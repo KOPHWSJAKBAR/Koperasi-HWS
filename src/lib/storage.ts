@@ -4751,7 +4751,7 @@ export function useKoperasiState() {
             if (activeSession.type === 'admin') {
               const isTargetedToAdmin =
                 notif.recipientId === activeSession.id || notif.recipientId === 'admin';
-              if (!isTargetedToAdmin || notif.type === 'setoran_verified' || notif.data?.depositId) {
+              if (!isTargetedToAdmin || notif.type === 'setoran_verified' || notif.type === 'mutasi_baru') {
                 return;
               }
             } else if (activeSession.type === 'member') {
@@ -4760,7 +4760,11 @@ export function useKoperasiState() {
               }
             }
 
-            if (notif.type === 'setoran_verified' || notif.type === 'mutasi_baru') {
+            if (
+              notif.type === 'setoran_verified' ||
+              notif.type === 'mutasi_baru' ||
+              notif.type === 'setoran_baru'
+            ) {
               playNotificationSound('deposit');
             } else {
               playNotificationSound('chat');
@@ -4777,7 +4781,6 @@ export function useKoperasiState() {
             window.dispatchEvent(new CustomEvent('hws:realtime_notification', { detail: notif }));
           }
         } else if (evType === 'NEW_SURAT') {
-          playNotificationSound('chat');
           const s = data.payload?.surat as SuratResmi | undefined;
           const delSuratSet = new Set<string>(globalState.deletedSuratIds || []);
           if (s && s.id && !isSuratDeletedClient(s, delSuratSet, globalState.suratResetAt)) {
@@ -4789,15 +4792,6 @@ export function useKoperasiState() {
               scheduleLocalStoragePersist();
               notifyListeners();
             }
-          }
-          triggerBrowserNotification(
-            '📬 Surat Baru Koperasi HWS',
-            s?.perihal || 'Ada surat masuk baru',
-            undefined,
-            s?.id ? `hws-surat-${s.id}` : undefined
-          );
-          if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
-            bumpDeviceAppBadge(1);
           }
           window.dispatchEvent(new CustomEvent('hws:new_surat', { detail: data.payload }));
         } else if (evType === 'SURAT_READ') {

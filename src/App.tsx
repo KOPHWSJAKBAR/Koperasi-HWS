@@ -13,7 +13,9 @@ import { installFirestoreSystemErrorGuard } from './lib/firebase-init';
 
 import { detectPlatform } from './lib/activityLogger';
 import { useNetworkStatus, getIsInternetConnected } from './components/NetworkStatusGuard';
-import { syncDeviceAppBadge } from './lib/appBadge';
+import { syncDeviceAppBadge, syncDeviceAppBadgeFromState } from './lib/appBadge';
+import { NotificationOverlay } from './components/NotificationOverlay';
+import { registerDevicePushAndFCM } from './lib/firebase-init';
 
 const SESSION_KEY = 'koperasi_hws_active_session';
 const LAST_ACTIVITY_KEY = 'koperasi_hws_last_activity';
@@ -55,6 +57,7 @@ export default function App() {
 
   const [backToastMessage, setBackToastMessage] = useState<string | null>(null);
   const [logoutNotice, setLogoutNotice] = useState<string | null>(null);
+  const [overlayAlertCount, setOverlayAlertCount] = useState(0);
 
   // Pasang penjaga kesalahan stream Firestore, sinkronisasi SW & versi build aplikasi lintas perangkat
   useEffect(() => {
@@ -135,11 +138,26 @@ export default function App() {
     window.addEventListener('visibilitychange', onVisibilityOrOnline);
     window.addEventListener('online', checkAppBuildVersion);
     window.addEventListener('hws:server_build_info', onServerBuildInfo);
+
+    const onSwMessage = (ev: MessageEvent) => {
+      if (ev.data?.type === 'NOTIFICATION_CLICKED') {
+        window.dispatchEvent(
+          new CustomEvent('hws:navigate_from_notification', { detail: ev.data.data || {} })
+        );
+      }
+    };
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('message', onSwMessage);
+    }
+
     return () => {
       window.removeEventListener('storage', handleStorageSync);
       window.removeEventListener('visibilitychange', onVisibilityOrOnline);
       window.removeEventListener('online', checkAppBuildVersion);
       window.removeEventListener('hws:server_build_info', onServerBuildInfo);
+      if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('message', onSwMessage);
+      }
     };
   }, []);
 
@@ -173,6 +191,7 @@ export default function App() {
     } catch {}
     setLogoutNotice(null);
     setActiveSession(session);
+    registerDevicePushAndFCM(member.id, 'member', { promptPermission: true }).catch(() => {});
   };
 
   // Handle Login Admin
@@ -186,6 +205,7 @@ export default function App() {
     } catch {}
     setLogoutNotice(null);
     setActiveSession(session);
+    registerDevicePushAndFCM(admin.id, 'admin', { promptPermission: true }).catch(() => {});
   };
 
   // Find active entity - Do NOT fallback to first member or super admin
@@ -199,11 +219,29 @@ export default function App() {
       ? state.admins.find((a) => a.id === activeSession.id) || null
       : null;
 
+  // Sinkronkan badge ikon aplikasi secara dinamis saat state.notifications, state.pendingTransactions, setoran, chat, atau surat berubah
   useEffect(() => {
     if (!currentMember && !currentAdmin) {
       syncDeviceAppBadge(0);
+      return;
     }
-  }, [currentMember, currentAdmin]);
+    syncDeviceAppBadgeFromState(state, activeSession, overlayAlertCount);
+  }, [
+    state.notifications,
+    state.pendingTransactions,
+    state.setoranList,
+    state.chatMessages,
+    state.suratList,
+    state.kasList,
+    state.pendingMutasiRequests,
+    state.sedekahList,
+    state.members,
+    activeSession?.id,
+    activeSession?.type,
+    currentMember,
+    currentAdmin,
+    overlayAlertCount,
+  ]);
 
   // Auto-logout dalam 2 menit (120 detik) apabila tidak dipergunakan
   const lastActivityRef = useRef<number>(Date.now());
@@ -553,6 +591,11 @@ export default function App() {
           </button>
         </div>
       )}
+
+      <NotificationOverlay
+        activeSession={activeSession}
+        onActiveCountChange={setOverlayAlertCount}
+      />
 
     </>
   );

@@ -9,6 +9,11 @@ import { fileURLToPath } from 'url';
 import { execFileSync } from 'child_process';
 import { createServer as createViteServer } from 'vite';
 import { WebSocketServer, WebSocket } from 'ws';
+import { createRequire } from 'module';
+import type webpushTypes from 'web-push';
+
+const requireCjs = createRequire(import.meta.url);
+const webpush = requireCjs('web-push') as typeof webpushTypes;
 
 const CANONICAL_APP_URL = (
   process.env.APP_URL ||
@@ -33,6 +38,153 @@ if (!fs.existsSync(UPLOADS_DIR)) {
 }
 if (!fs.existsSync(BACKUPS_DIR)) {
   fs.mkdirSync(BACKUPS_DIR, { recursive: true });
+}
+
+interface StoredPushSubscription {
+  endpoint: string;
+  userId: string;
+  role: 'admin' | 'member';
+  subscription: webpushTypes.PushSubscription;
+  updatedAt: string;
+}
+
+interface PushStoreData {
+  vapidPublicKey: string;
+  vapidPrivateKey: string;
+  subscriptions: StoredPushSubscription[];
+}
+
+const PUSH_STORE_FILE = path.join(DATA_DIR, 'push_subscriptions.json');
+
+function loadOrInitPushStore(): PushStoreData {
+  try {
+    if (fs.existsSync(PUSH_STORE_FILE)) {
+      const parsed = JSON.parse(fs.readFileSync(PUSH_STORE_FILE, 'utf-8'));
+      if (parsed?.vapidPublicKey && parsed?.vapidPrivateKey) {
+        return {
+          vapidPublicKey: String(parsed.vapidPublicKey),
+          vapidPrivateKey: String(parsed.vapidPrivateKey),
+          subscriptions: Array.isArray(parsed.subscriptions) ? parsed.subscriptions : [],
+        };
+      }
+    }
+  } catch {}
+
+  const generated = webpush.generateVAPIDKeys();
+  const initial: PushStoreData = {
+    vapidPublicKey: generated.publicKey,
+    vapidPrivateKey: generated.privateKey,
+    subscriptions: [],
+  };
+  try {
+    fs.writeFileSync(PUSH_STORE_FILE, JSON.stringify(initial, null, 2));
+  } catch {}
+  return initial;
+}
+
+const pushStore: PushStoreData = loadOrInitPushStore();
+try {
+  webpush.setVapidDetails(
+    'mailto:koperasi.hws.jkt@gmail.com',
+    pushStore.vapidPublicKey,
+    pushStore.vapidPrivateKey
+  );
+} catch (err) {
+  console.warn('[WebPush] VAPID init warning:', err);
+}
+
+function savePushStore() {
+  try {
+    fs.writeFileSync(PUSH_STORE_FILE, JSON.stringify(pushStore, null, 2));
+  } catch {}
+}
+
+function computeAdminBadgeCountServer(state: any): number {
+  const deletedSetoranIds = new Set<string>(state?.deletedSetoranIds || []);
+  const deletedSuratIds = new Set<string>(state?.deletedSuratIds || []);
+  const pendingSetoran = (state?.setoranList || []).filter(
+    (s: any) => s && !deletedSetoranIds.has(s.id) && s.status === 'pending'
+  ).length;
+  const unreadChats = (state?.chatMessages || []).filter(
+    (m: any) => m && m.senderType === 'member' && !m.isReadByAdmin
+  ).length;
+  const pendingKas = (state?.kasList || []).filter((k: any) => k && k.status === 'pending_approval').length;
+  const pendingMutasi = (state?.pendingMutasiRequests || []).filter((r: any) => r && r.status === 'pending').length;
+  const pendingSalur = (state?.sedekahList || []).filter(
+    (e: any) => e && e.tipe === 'penyaluran' && e.status === 'pending'
+  ).length;
+  const pendingLock = (state?.members || []).filter((m: any) => m && !!m.lockPokokRequest).length;
+  const unreadSurat = (state?.suratList || []).filter(
+    (s: any) => s && !deletedSuratIds.has(s.id) && (!s.readByAdminIds || s.readByAdminIds.length === 0)
+  ).length;
+  return Math.max(1, pendingSetoran + unreadChats + pendingKas + pendingMutasi + pendingSalur + pendingLock + unreadSurat);
+}
+
+function computeMemberBadgeCountServer(state: any, memberId: string): number {
+  const deletedSuratIds = new Set<string>(state?.deletedSuratIds || []);
+  const unreadChats = (state?.chatMessages || []).filter(
+    (m: any) => m && m.memberId === memberId && m.senderType === 'admin' && !m.isReadByMember
+  ).length;
+  const unreadSurat = (state?.suratList || []).filter((s: any) => {
+    if (!s || deletedSuratIds.has(s.id)) return false;
+    const isTarget = s.tujuanTipe === 'semua' || s.targetMemberId === memberId;
+    if (!isTarget) return false;
+    return !(s.readByMemberIds || []).includes(memberId);
+  }).length;
+  return Math.max(1, unreadChats + unreadSurat);
+}
+
+async function sendWebPushToRecipients(
+  target: { role?: 'admin' | 'member'; userId?: string },
+  buildPayload: (sub: StoredPushSubscription) => {
+    title: string;
+    body: string;
+    type: string;
+    tag?: string;
+    badgeCount?: number;
+    url?: string;
+    data?: Record<string, any>;
+  }
+) {
+  if (!pushStore.subscriptions.length) return;
+  const matched = pushStore.subscriptions.filter((sub) => {
+    if (target.role && sub.role !== target.role) return false;
+    if (target.userId && sub.userId !== target.userId) return false;
+    return true;
+  });
+  if (!matched.length) return;
+
+  const expiredEndpoints = new Set<string>();
+  await Promise.all(
+    matched.map(async (sub) => {
+      try {
+        const payloadObj = buildPayload(sub);
+        await webpush.sendNotification(
+          sub.subscription,
+          JSON.stringify({
+            ...payloadObj,
+            data: {
+              ...(payloadObj.data || {}),
+              type: payloadObj.type,
+              url: payloadObj.url || '/',
+              badgeCount: payloadObj.badgeCount,
+              tag: payloadObj.tag,
+            },
+          }),
+          { TTL: 86400, urgency: 'high' }
+        );
+      } catch (err: any) {
+        if (err?.statusCode === 410 || err?.statusCode === 404) {
+          expiredEndpoints.add(sub.endpoint);
+        }
+      }
+    })
+  );
+
+  if (expiredEndpoints.size > 0) {
+    pushStore.subscriptions = pushStore.subscriptions.filter((s) => !expiredEndpoints.has(s.endpoint));
+    savePushStore();
+  }
 }
 
 const isApprovalRoleServer = (role?: string | null): boolean =>
@@ -4732,13 +4884,32 @@ async function startServer() {
       : '💬 Pesan Baru dari Pengurus Koperasi HWS';
     const notifBody = message.pesan ? (message.pesan.length > 80 ? message.pesan.slice(0, 77) + '...' : message.pesan) : 'Mengirim lampiran gambar';
 
-    broadcastEvent('MEMBER_NOTIFICATION', {
+    const notifPayload = {
+      id: `notif-chat-${message.id}`,
       recipientId: notifRecipient,
       title: notifTitle,
       body: notifBody,
-      type: 'info',
-      data: { memberId: message.memberId, messageId: message.id },
-    });
+      type: 'chat',
+      url: isFromMember ? '/?tab=chat' : '/?menu=chat',
+      data: { memberId: message.memberId, messageId: message.id, type: 'chat' },
+    };
+
+    broadcastEvent('MEMBER_NOTIFICATION', notifPayload);
+
+    sendWebPushToRecipients(
+      isFromMember ? { role: 'admin' } : { role: 'member', userId: message.memberId },
+      (sub) => ({
+        title: notifTitle,
+        body: notifBody,
+        type: 'chat',
+        tag: `hws-chat-${message.id}`,
+        url: isFromMember ? '/?tab=chat' : '/?menu=chat',
+        badgeCount: isFromMember
+          ? computeAdminBadgeCountServer(currentState)
+          : computeMemberBadgeCountServer(currentState, sub.userId),
+        data: notifPayload.data,
+      })
+    ).catch(() => {});
 
     res.json({ success: true, message, digest: cachedStateDigest });
   });
@@ -5264,6 +5435,33 @@ async function startServer() {
       saveDatabase(currentState);
       broadcastStatePulse('updated');
       broadcastEvent('SETORAN_UPDATED', { action: 'submit', deposit });
+
+      if (deposit.status === 'pending') {
+        const adminTitle = '🔔 Setoran Masuk Baru - Koperasi HWS';
+        const adminBody = `${deposit.memberNama || 'Anggota'} mengajukan setoran ${deposit.jenis} sebesar Rp ${Number(deposit.nominal).toLocaleString('id-ID')}`;
+        const adminBadge = computeAdminBadgeCountServer(currentState);
+
+        broadcastEvent('MEMBER_NOTIFICATION', {
+          id: `notif-dep-${deposit.id}`,
+          recipientId: 'admin',
+          title: adminTitle,
+          body: adminBody,
+          type: 'setoran_baru',
+          badgeCount: adminBadge,
+          url: '/?tab=verifikasi',
+          data: { depositId: deposit.id, nominal: deposit.nominal, jenis: deposit.jenis },
+        });
+
+        sendWebPushToRecipients({ role: 'admin' }, () => ({
+          title: adminTitle,
+          body: adminBody,
+          type: 'setoran_baru',
+          tag: `hws-setoran-${deposit.id}`,
+          badgeCount: adminBadge,
+          url: '/?tab=verifikasi',
+          data: { depositId: deposit.id, nominal: deposit.nominal, jenis: deposit.jenis },
+        })).catch(() => {});
+      }
 
       // Push dokumen setoran (dan sedekah bila ada) + pulse metadata segera ke Firestore agar admin & semua perangkat langsung tersinkron
       ensureServerFirestore()
@@ -5814,14 +6012,31 @@ async function startServer() {
           : `Setoran Rp ${dep.nominal.toLocaleString('id-ID')} (${dep.jenis === 'kewajiban' ? 'Kewajiban Pokok' : 'Tabungan Umum'}) telah diverifikasi & masuk ke saldo rekening Anda.`
         : `Pengajuan setoran Rp ${dep.nominal.toLocaleString('id-ID')} ditolak: ${dep.catatanAdmin || 'Mohon periksa bukti setoran'}`;
 
+      const targetRecipientId = targetMember?.id || dep.memberId;
+      const memberNotifType = isApproved ? 'setoran_verified' : 'info';
+      const memberBadgeCount = computeMemberBadgeCountServer(currentState, targetRecipientId);
+
       broadcastEvent('MEMBER_NOTIFICATION', {
-        recipientId: targetMember?.id || dep.memberId,
+        id: `notif-ver-${dep.id}`,
+        recipientId: targetRecipientId,
         recipientNama: targetMember?.nama || dep.memberNama,
         title: notifTitle,
         body: notifBody,
-        type: isApproved ? 'setoran_verified' : 'info',
-        data: { depositId: dep.id, nominal: dep.nominal, status: finalDep.status }
+        type: memberNotifType,
+        badgeCount: memberBadgeCount,
+        url: '/?menu=mutasi',
+        data: { depositId: dep.id, nominal: dep.nominal, status: finalDep.status },
       });
+
+      sendWebPushToRecipients({ role: 'member', userId: targetRecipientId }, () => ({
+        title: notifTitle,
+        body: notifBody,
+        type: memberNotifType,
+        tag: `hws-verify-${dep.id}`,
+        badgeCount: memberBadgeCount,
+        url: '/?menu=mutasi',
+        data: { depositId: dep.id, nominal: dep.nominal, status: finalDep.status },
+      })).catch(() => {});
       res.json({
         success: true,
         message: `Setoran a/n ${targetMember?.nama || dep.memberNama} berhasil di-${isApproved ? 'setujui' : 'tolak'} secara online realtime!`,
@@ -8719,6 +8934,52 @@ async function startServer() {
   // In-memory FCM tokens map: userId -> device registration token
   const fcmTokens = new Map<string, { token: string; role: string; updatedAt: string }>();
 
+  // Public VAPID key & Device Web Push Subscription Endpoints (Closed-App Device Notifications)
+  app.get('/api/push/vapid-public-key', (_req: Request, res: Response) => {
+    res.json({ publicKey: pushStore.vapidPublicKey });
+  });
+
+  app.post('/api/push/subscribe', (req: Request, res: Response) => {
+    try {
+      const { userId, role, subscription } = req.body || {};
+      if (!userId || !subscription?.endpoint || !subscription?.keys?.p256dh || !subscription?.keys?.auth) {
+        return res.status(400).json({ error: 'Payload subscription push tidak lengkap.' });
+      }
+      const normalizedRole: 'admin' | 'member' = role === 'admin' ? 'admin' : 'member';
+      const nowIso = new Date().toISOString();
+      const idx = pushStore.subscriptions.findIndex((s) => s.endpoint === subscription.endpoint);
+      const record: StoredPushSubscription = {
+        endpoint: String(subscription.endpoint),
+        userId: String(userId),
+        role: normalizedRole,
+        subscription,
+        updatedAt: nowIso,
+      };
+      if (idx >= 0) {
+        pushStore.subscriptions[idx] = record;
+      } else {
+        pushStore.subscriptions.push(record);
+      }
+      savePushStore();
+      res.json({ success: true });
+    } catch (err: any) {
+      res.status(500).json({ error: 'Gagal menyimpan push subscription: ' + err.message });
+    }
+  });
+
+  app.post('/api/push/unsubscribe', (req: Request, res: Response) => {
+    try {
+      const { endpoint } = req.body || {};
+      if (endpoint) {
+        pushStore.subscriptions = pushStore.subscriptions.filter((s) => s.endpoint !== endpoint);
+        savePushStore();
+      }
+      res.json({ success: true });
+    } catch (err: any) {
+      res.status(500).json({ error: err.message });
+    }
+  });
+
   // Register device FCM token (Req 1)
   app.post('/api/fcm/register', (req: Request, res: Response) => {
     try {
@@ -8734,7 +8995,7 @@ async function startServer() {
     }
   });
 
-  // Broadcast real-time notification to member(s) (Req 1 & 5)
+  // Broadcast real-time notification to member(s)/admin(s) (SSE + Closed-App Web Push)
   app.post('/api/notifications/send', (req: Request, res: Response) => {
     try {
       const { recipientId, recipientNama, title, body, type, data } = req.body;
@@ -8753,8 +9014,26 @@ async function startServer() {
         data: data || {},
       };
 
-      // Broadcast ke SSE client realtime
       broadcastEvent('MEMBER_NOTIFICATION', notifPayload);
+
+      const pushTarget: { role?: 'admin' | 'member'; userId?: string } =
+        recipientId === 'admin'
+          ? { role: 'admin' }
+          : recipientId === 'all'
+          ? { role: 'member' }
+          : { userId: String(recipientId) };
+
+      sendWebPushToRecipients(pushTarget, (sub) => ({
+        title: notifPayload.title,
+        body: notifPayload.body,
+        type: notifPayload.type,
+        tag: `hws-api-${notifPayload.id}`,
+        badgeCount:
+          sub.role === 'admin'
+            ? computeAdminBadgeCountServer(currentState)
+            : computeMemberBadgeCountServer(currentState, sub.userId),
+        data: notifPayload.data,
+      })).catch(() => {});
 
       res.json({ success: true, notification: notifPayload });
     } catch (err: any) {
@@ -8826,14 +9105,37 @@ async function startServer() {
       saveDatabase(currentState);
       broadcastStatePulse('surat_created');
       broadcastEvent('NEW_SURAT', { surat: enrichedSurat });
+
+      const suratRecipient = enrichedSurat.tujuanTipe === 'perorangan' ? enrichedSurat.targetMemberId : 'all';
+      const suratTitle = '📬 Surat Resmi Baru Koperasi HWS';
+      const suratBody = `Perihal: "${enrichedSurat.perihal}". Nomor: ${enrichedSurat.nomorSurat}`;
+
       broadcastEvent('MEMBER_NOTIFICATION', {
-        recipientId: enrichedSurat.tujuanTipe === 'perorangan' ? enrichedSurat.targetMemberId : 'all',
+        id: `notif-surat-${enrichedSurat.id}`,
+        recipientId: suratRecipient,
         recipientNama: enrichedSurat.targetMemberNama,
-        title: '📬 Surat Resmi Baru Koperasi HWS',
-        body: `Perihal: "${enrichedSurat.perihal}". Nomor: ${enrichedSurat.nomorSurat}`,
+        title: suratTitle,
+        body: suratBody,
         type: 'surat_baru',
+        url: '/?menu=surat',
         data: { suratId: enrichedSurat.id },
       });
+
+      sendWebPushToRecipients(
+        enrichedSurat.tujuanTipe === 'perorangan'
+          ? { role: 'member', userId: String(enrichedSurat.targetMemberId) }
+          : { role: 'member' },
+        (sub) => ({
+          title: suratTitle,
+          body: suratBody,
+          type: 'surat_baru',
+          tag: `hws-surat-${enrichedSurat.id}`,
+          url: '/?menu=surat',
+          badgeCount: computeMemberBadgeCountServer(currentState, sub.userId),
+          data: { suratId: enrichedSurat.id },
+        })
+      ).catch(() => {});
+
       res.json({ success: true, surat: enrichedSurat, digest: cachedStateDigest });
     } catch (err: any) {
       res.status(500).json({ error: 'Gagal menerbitkan surat: ' + err.message });

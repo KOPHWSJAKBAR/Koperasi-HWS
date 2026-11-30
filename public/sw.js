@@ -1,5 +1,5 @@
 // Service Worker for Koperasi HWS PWA (Android, iOS, Web, PC, AI Studio)
-const CACHE_NAME = 'koperasi-hws-v2.12.0';
+const CACHE_NAME = 'koperasi-hws-v2.13.0';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -135,25 +135,34 @@ self.addEventListener('fetch', (event) => {
   );
 });
 
-// Real-time Push notifications listener + Device App Icon Badge
+// Unified Closed-App & Background Push Listener (Web Push VAPID + FCM payload) + Device App Icon Badge
 self.addEventListener('push', (event) => {
   if (!event.data) return;
   event.waitUntil((async () => {
     try {
-      const data = event.data.json();
-      const title = data.title || data.notification?.title || 'Notifikasi Koperasi HWS';
-      const explicitBadge = Number(data.badgeCount ?? data.data?.badgeCount ?? data.notification?.badgeCount);
+      const raw = event.data.json();
+      const nestedData = raw.data || {};
+      const notifBlock = raw.notification || {};
+      const title = raw.title || notifBlock.title || nestedData.title || 'Notifikasi Koperasi HWS';
+      const body = raw.body || notifBlock.body || nestedData.body || 'Anda menerima pembaruan terbaru.';
+      const explicitBadge = Number(raw.badgeCount ?? nestedData.badgeCount ?? notifBlock.badgeCount);
       const prevCount = await readStoredBadgeCount();
       const nextBadge = Number.isFinite(explicitBadge) && explicitBadge > 0 ? explicitBadge : prevCount + 1;
+      const targetUrl = raw.url || nestedData.url || '/';
 
       const options = {
-        body: data.body || data.notification?.body || 'Anda menerima notifikasi verifikasi atau mutasi.',
+        body,
         icon: '/icon-192.png',
         badge: '/icon-192.png',
-        tag: data.tag || data.data?.tag || `hws-push-${Date.now()}`,
+        tag: raw.tag || nestedData.tag || `hws-push-${Date.now()}`,
         renotify: true,
+        requireInteraction: false,
         vibrate: [200, 100, 200],
-        data: data.data || {},
+        data: {
+          ...nestedData,
+          url: targetUrl,
+          type: raw.type || nestedData.type || 'info',
+        },
       };
 
       await Promise.all([
@@ -169,6 +178,7 @@ self.addEventListener('push', (event) => {
           icon: '/icon-192.png',
           badge: '/icon-192.png',
           renotify: true,
+          data: { url: '/' },
         }),
         applySwAppBadge(prevCount + 1),
       ]);
@@ -178,15 +188,23 @@ self.addEventListener('push', (event) => {
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
+  const targetUrl = (event.notification && event.notification.data && event.notification.data.url) || '/';
   event.waitUntil(
-    clients.matchAll({ type: 'window', includeUncontrolled: true }).then((clientList) => {
+    clients.matchAll({ type: 'window', includeUncontrolled: true }).then(async (clientList) => {
       for (const client of clientList) {
         if (client.url && 'focus' in client) {
-          return client.focus();
+          await client.focus();
+          try {
+            client.postMessage({
+              type: 'NOTIFICATION_CLICKED',
+              data: event.notification.data || {},
+            });
+          } catch {}
+          return client;
         }
       }
       if (clients.openWindow) {
-        return clients.openWindow('/');
+        return clients.openWindow(targetUrl);
       }
     })
   );

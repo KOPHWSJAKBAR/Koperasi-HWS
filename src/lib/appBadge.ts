@@ -2,6 +2,8 @@
 // Mendukung W3C App Badging API (Android PWA, iOS 16.4+ PWA, Windows/macOS Desktop PWA)
 // serta fallback Favicon & Judul Tab pada browser desktop/mobile.
 
+import type { AppState } from '../types';
+
 const DEFAULT_DOCUMENT_TITLE = 'Koperasi Himpunan Wirausaha Sejahtera';
 const DEFAULT_ICON_PATH = '/icon-192.png';
 
@@ -125,7 +127,6 @@ async function updateFaviconWithBadge(count: number) {
     }
     badgedFaviconCache.set(label, dataUrl);
 
-    // Pastikan count masih > 0 sebelum menerapkan hasil render async
     if (currentAppBadgeCount > 0 && lastAppliedFaviconKey !== label) {
       lastAppliedFaviconKey = label;
       applyFaviconHref(dataUrl);
@@ -210,4 +211,128 @@ export function syncDeviceAppBadge(count: number): void {
 
 export function bumpDeviceAppBadge(delta = 1): void {
   syncDeviceAppBadge(currentAppBadgeCount + delta);
+}
+
+function canAdminApproveRequest(requestedByRole: string | undefined, adminRole: string | undefined): boolean {
+  if (!adminRole) return false;
+  if (adminRole === 'super_admin') return true;
+  if (adminRole === 'admin_approval' || adminRole === 'admin_kelola' || adminRole === 'admin_pembukuan') {
+    return (requestedByRole || 'admin_write') === 'admin_write';
+  }
+  return false;
+}
+
+/**
+ * Menghitung jumlah notifikasi & persetujuan pending secara dinamis dari AppState
+ * (termasuk state.notifications, state.pendingTransactions, setoranList, chatMessages, suratList, dan approval).
+ */
+export function computeUnreadBadgeCountFromState(
+  state: AppState | null | undefined,
+  activeSession: { type: 'member' | 'admin'; id: string } | null,
+  extraUnreadAlerts = 0
+): number {
+  if (!state || !activeSession || !activeSession.id) return 0;
+
+  const deletedSetoranIds = new Set(state.deletedSetoranIds || []);
+  const deletedSuratIds = new Set(state.deletedSuratIds || []);
+  const deletedMemberIds = new Set(state.deletedMemberIds || []);
+  const activeMemberIds = new Set(
+    (state.members || []).filter((m) => m && m.id && !deletedMemberIds.has(m.id)).map((m) => m.id)
+  );
+
+  if (activeSession.type === 'admin') {
+    const currentAdmin = (state.admins || []).find((a) => a && a.id === activeSession.id);
+    const adminRole = currentAdmin?.role;
+    const isApprover =
+      adminRole === 'super_admin' ||
+      adminRole === 'admin_approval' ||
+      adminRole === 'admin_kelola' ||
+      adminRole === 'admin_pembukuan';
+
+    const pendingSetoranCount = (state.setoranList || []).filter(
+      (s) => s && s.id && !deletedSetoranIds.has(s.id) && s.status === 'pending'
+    ).length;
+
+    const pendingTransactionsCount = (state.pendingTransactions || []).filter(
+      (tx) => tx && (tx.status === 'pending' || !tx.status)
+    ).length;
+
+    const unreadChatCount = (state.chatMessages || []).filter(
+      (m) => m && m.senderType === 'member' && !m.isReadByAdmin && activeMemberIds.has(m.memberId)
+    ).length;
+
+    const unreadSuratCount = (state.suratList || []).filter((s) => {
+      if (!s || !s.id || deletedSuratIds.has(s.id)) return false;
+      return !(s.readByAdminIds || []).includes(activeSession.id);
+    }).length;
+
+    const unreadCustomNotifications = (state.notifications || []).filter((n) => {
+      if (!n || n.read || n.isRead) return false;
+      return n.recipientId === 'admin' || n.recipientId === activeSession.id || n.recipientRole === 'admin';
+    }).length;
+
+    let pendingApprovalsCount = 0;
+    if (isApprover) {
+      pendingApprovalsCount += (state.members || []).filter(
+        (m) => m && m.lockPokokRequest && canAdminApproveRequest(m.lockPokokRequest.requestedByRole, adminRole)
+      ).length;
+      pendingApprovalsCount += (state.kasList || []).filter(
+        (k) => k && k.status === 'pending_approval' && canAdminApproveRequest(k.requestedByRole, adminRole)
+      ).length;
+      pendingApprovalsCount += (state.pendingMutasiRequests || []).filter(
+        (r) => r && r.status === 'pending' && canAdminApproveRequest(r.requestedByRole, adminRole)
+      ).length;
+      pendingApprovalsCount += (state.sedekahList || []).filter(
+        (e) =>
+          e &&
+          e.tipe === 'penyaluran' &&
+          e.status === 'pending' &&
+          canAdminApproveRequest(e.requestedByRole, adminRole)
+      ).length;
+    }
+
+    return (
+      pendingSetoranCount +
+      pendingTransactionsCount +
+      unreadChatCount +
+      unreadSuratCount +
+      unreadCustomNotifications +
+      pendingApprovalsCount +
+      Math.max(0, extraUnreadAlerts)
+    );
+  }
+
+  // Member session
+  const unreadMemberChatCount = (state.chatMessages || []).filter(
+    (m) => m && m.memberId === activeSession.id && m.senderType === 'admin' && !m.isReadByMember
+  ).length;
+
+  const unreadMemberSuratCount = (state.suratList || []).filter((s) => {
+    if (!s || !s.id || deletedSuratIds.has(s.id)) return false;
+    const isTarget = s.tujuanTipe === 'semua' || s.targetMemberId === activeSession.id;
+    if (!isTarget) return false;
+    return !(s.readByMemberIds || []).includes(activeSession.id);
+  }).length;
+
+  const unreadMemberNotifications = (state.notifications || []).filter((n) => {
+    if (!n || n.read || n.isRead) return false;
+    return n.recipientId === activeSession.id || n.recipientId === 'all';
+  }).length;
+
+  return (
+    unreadMemberChatCount +
+    unreadMemberSuratCount +
+    unreadMemberNotifications +
+    Math.max(0, extraUnreadAlerts)
+  );
+}
+
+export function syncDeviceAppBadgeFromState(
+  state: AppState | null | undefined,
+  activeSession: { type: 'member' | 'admin'; id: string } | null,
+  extraUnreadAlerts = 0
+): number {
+  const total = computeUnreadBadgeCountFromState(state, activeSession, extraUnreadAlerts);
+  syncDeviceAppBadge(total);
+  return total;
 }

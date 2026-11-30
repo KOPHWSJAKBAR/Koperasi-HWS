@@ -11,6 +11,14 @@ import {
 } from 'firebase/firestore';
 import { getAuth, Auth } from 'firebase/auth';
 import { getStorage, FirebaseStorage } from 'firebase/storage';
+import {
+  getMessaging,
+  getToken,
+  onMessage,
+  isSupported as isMessagingSupported,
+  Messaging,
+  MessagePayload,
+} from 'firebase/messaging';
 import appletFirebaseConfig from '../../firebase-applet-config.json';
 
 // Centralized Firebase configuration sourced directly from firebase-applet-config.json
@@ -21,6 +29,7 @@ let cachedApp: FirebaseApp | null = null;
 let cachedDb: Firestore | null = null;
 let cachedAuth: Auth | null = null;
 let cachedStorage: FirebaseStorage | null = null;
+let cachedMessaging: Messaging | null = null;
 
 // Suppress verbose Firebase SDK logs in browser / iframe
 try {
@@ -79,6 +88,289 @@ export function getFirebaseStorage(): FirebaseStorage {
     cachedStorage = getStorage(currentApp, firebaseConfig.storageBucket);
   }
   return cachedStorage;
+}
+
+const FALLBACK_FCM_VAPID_KEY =
+  'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDZKrxZJGESBuSnjvjFi0KrAFCcKeDTMrTvVIh6p5gu4';
+
+function urlBase64ToUint8Array(base64String: string): Uint8Array {
+  const padding = '='.repeat((4 - (base64String.length % 4)) % 4);
+  const base64 = (base64String + padding).replace(/-/g, '+').replace(/_/g, '/');
+  const rawData = window.atob(base64);
+  const outputArray = new Uint8Array(rawData.length);
+  for (let i = 0; i < rawData.length; ++i) {
+    outputArray[i] = rawData.charCodeAt(i);
+  }
+  return outputArray;
+}
+
+export async function getFirebaseMessagingSafe(): Promise<Messaging | null> {
+  if (typeof window === 'undefined') return null;
+  if (cachedMessaging) return cachedMessaging;
+  try {
+    const supported = await isMessagingSupported().catch(() => false);
+    if (supported && 'serviceWorker' in navigator) {
+      cachedMessaging = getMessaging(getFirebaseApp());
+      return cachedMessaging;
+    }
+  } catch {}
+  return null;
+}
+
+export interface NativeNotificationTriggerOptions {
+  tag?: string;
+  url?: string;
+  badgeCount?: number;
+  data?: Record<string, any>;
+  onClick?: () => void;
+}
+
+/**
+ * Menampilkan notifikasi sistem native (Android, iOS PWA, Desktop) melalui Service Worker aktif
+ * dengan fallback ke Window Notification API pada browser desktop.
+ */
+export async function triggerNativeSystemNotification(
+  title: string,
+  body: string,
+  options: NativeNotificationTriggerOptions = {}
+): Promise<void> {
+  if (typeof window === 'undefined' || !('Notification' in window)) return;
+  if (Notification.permission !== 'granted') return;
+
+  const notifTag = options.tag || `hws-${Date.now()}`;
+  const payloadData = {
+    url: options.url || '/',
+    tag: notifTag,
+    ...(options.data || {}),
+  };
+
+  const swSupported = typeof navigator !== 'undefined' && 'serviceWorker' in navigator;
+  const isStandalonePwa =
+    window.matchMedia?.('(display-mode: standalone)')?.matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+  const showViaSw = async (): Promise<boolean> => {
+    if (!swSupported) return false;
+    try {
+      const reg =
+        (await Promise.race([
+          navigator.serviceWorker.ready.catch(() => null),
+          new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+        ])) ||
+        (await navigator.serviceWorker.getRegistration('/sw.js').catch(() => null)) ||
+        (await navigator.serviceWorker.getRegistration('/').catch(() => null));
+
+      if (reg && typeof reg.showNotification === 'function') {
+        if (typeof options.badgeCount === 'number' && options.badgeCount >= 0) {
+          reg.active?.postMessage({ type: 'SET_APP_BADGE', count: options.badgeCount });
+        }
+        await reg.showNotification(title, {
+          body,
+          icon: '/icon-192.png',
+          badge: '/icon-192.png',
+          tag: notifTag,
+          renotify: true,
+          vibrate: [200, 100, 200],
+          data: payloadData,
+        } as NotificationOptions);
+        return true;
+      }
+    } catch {}
+    return false;
+  };
+
+  if (isStandalonePwa || swSupported) {
+    const shown = await showViaSw();
+    if (shown) return;
+  }
+
+  try {
+    const notif = new Notification(title, {
+      body,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: notifTag,
+    });
+    if (options.onClick) {
+      notif.onclick = () => {
+        window.focus();
+        options.onClick?.();
+        notif.close();
+      };
+    }
+  } catch {
+    await showViaSw();
+  }
+}
+
+export interface MappedPushNotification {
+  id: string;
+  recipientId: string;
+  title: string;
+  body: string;
+  type: 'setoran_baru' | 'setoran_verified' | 'mutasi_baru' | 'surat_baru' | 'chat' | 'info';
+  badgeCount?: number;
+  url?: string;
+  timestamp: string;
+  data: Record<string, any>;
+}
+
+/**
+ * Mendaftarkan Service Worker terpadu (/sw.js), Web Push VAPID Subscription untuk push saat aplikasi tertutup,
+ * dan Firebase Cloud Messaging (FCM) Token agar backend dapat mengirim notifikasi ke device.
+ */
+export async function registerDevicePushAndFCM(
+  userId: string,
+  role: 'member' | 'admin',
+  options?: { promptPermission?: boolean }
+): Promise<{ pushSubscribed: boolean; fcmToken: string | null }> {
+  if (typeof window === 'undefined' || !userId) {
+    return { pushSubscribed: false, fcmToken: null };
+  }
+
+  let swReg: ServiceWorkerRegistration | undefined;
+  if ('serviceWorker' in navigator) {
+    try {
+      swReg =
+        (await navigator.serviceWorker.getRegistration('/sw.js').catch(() => undefined)) ||
+        (await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => undefined));
+      const readyReg = await Promise.race([
+        navigator.serviceWorker.ready.catch(() => undefined),
+        new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 2500)),
+      ]);
+      if (readyReg) swReg = readyReg;
+    } catch {}
+  }
+
+  if (!('Notification' in window)) {
+    return { pushSubscribed: false, fcmToken: null };
+  }
+
+  if (Notification.permission === 'default' && options?.promptPermission) {
+    try {
+      await Notification.requestPermission();
+    } catch {}
+  }
+
+  if (Notification.permission !== 'granted') {
+    return { pushSubscribed: false, fcmToken: null };
+  }
+
+  let serverVapidPublicKey = '';
+  try {
+    const keyRes = await fetch('/api/push/vapid-public-key', { cache: 'no-store' });
+    if (keyRes.ok) {
+      const keyData = await keyRes.json();
+      if (keyData?.publicKey) serverVapidPublicKey = String(keyData.publicKey);
+    }
+  } catch {}
+
+  let pushSubscribed = false;
+  if (swReg && 'pushManager' in swReg && serverVapidPublicKey) {
+    try {
+      let subscription = await swReg.pushManager.getSubscription();
+      if (!subscription) {
+        subscription = await swReg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(serverVapidPublicKey) as BufferSource,
+        });
+      }
+      if (subscription) {
+        await fetch('/api/push/subscribe', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            userId,
+            role,
+            subscription: subscription.toJSON ? subscription.toJSON() : subscription,
+          }),
+        }).catch(() => {});
+        pushSubscribed = true;
+      }
+    } catch {
+      // Jika key lama berbeda, coba re-subscribe sekali dengan VAPID key server terbaru
+      try {
+        const existingSub = await swReg.pushManager.getSubscription();
+        if (existingSub) {
+          await existingSub.unsubscribe().catch(() => {});
+        }
+        const freshSub = await swReg.pushManager.subscribe({
+          userVisibleOnly: true,
+          applicationServerKey: urlBase64ToUint8Array(serverVapidPublicKey) as BufferSource,
+        });
+        if (freshSub) {
+          await fetch('/api/push/subscribe', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              userId,
+              role,
+              subscription: freshSub.toJSON ? freshSub.toJSON() : freshSub,
+            }),
+          }).catch(() => {});
+          pushSubscribed = true;
+        }
+      } catch {}
+    }
+  }
+
+  let fcmToken: string | null = null;
+  try {
+    const messaging = await getFirebaseMessagingSafe();
+    if (messaging) {
+      fcmToken = await getToken(messaging, {
+        vapidKey: serverVapidPublicKey || FALLBACK_FCM_VAPID_KEY,
+        serviceWorkerRegistration: swReg,
+      }).catch(() => null);
+
+      if (fcmToken) {
+        await fetch('/api/fcm/register', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ userId, role, token: fcmToken }),
+        }).catch(() => {});
+      }
+    }
+  } catch {}
+
+  return { pushSubscribed, fcmToken };
+}
+
+/**
+ * Mendengarkan pesan FCM saat aplikasi aktif di foreground, memetakan payload,
+ * memicu native system notification alert, dan meneruskannya ke handler UI.
+ */
+export async function subscribeForegroundFCMMessages(
+  onMappedMessage: (notif: MappedPushNotification) => void
+): Promise<() => void> {
+  const messaging = await getFirebaseMessagingSafe();
+  if (!messaging) return () => {};
+
+  const unsubscribe = onMessage(messaging, (payload: MessagePayload) => {
+    const rawData = (payload.data || {}) as Record<string, any>;
+    const title = payload.notification?.title || rawData.title || 'Notifikasi Koperasi HWS';
+    const body = payload.notification?.body || rawData.body || 'Anda menerima pembaruan terbaru.';
+    const type = (rawData.type || 'info') as MappedPushNotification['type'];
+    const recipientId = String(rawData.recipientId || '');
+    const parsedBadge = Number(rawData.badgeCount);
+    const badgeCount = Number.isFinite(parsedBadge) && parsedBadge >= 0 ? parsedBadge : undefined;
+
+    const mapped: MappedPushNotification = {
+      id: rawData.id || `fcm-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`,
+      recipientId,
+      title,
+      body,
+      type,
+      badgeCount,
+      url: rawData.url || '/',
+      timestamp: new Date().toISOString(),
+      data: rawData,
+    };
+
+    onMappedMessage(mapped);
+  });
+
+  return unsubscribe;
 }
 
 // Avoid calling firebase/analytics getAnalytics() which fetches firebase.googleapis.com/.../webConfig
@@ -261,6 +553,10 @@ export default {
   getFirebaseFirestore,
   getFirebaseAuth,
   getFirebaseStorage,
+  getFirebaseMessagingSafe,
+  triggerNativeSystemNotification,
+  registerDevicePushAndFCM,
+  subscribeForegroundFCMMessages,
   getFirebaseAnalyticsSafe,
   logAnalyticsEvent,
   testFirestoreConnection,

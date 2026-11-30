@@ -1,19 +1,23 @@
 // Firebase Cloud Messaging (FCM) & Real-time Push Notification Client for Koperasi HWS
-import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messaging';
-import { collection, addDoc, onSnapshot, query, where, orderBy, limit, serverTimestamp } from 'firebase/firestore';
-import { app, db, firebaseConfig } from './firebase';
-import { triggerBrowserNotification, playNotificationSound, sanitizeForFirestore } from './storage';
+import { collection, addDoc, onSnapshot, query, where, limit, serverTimestamp } from 'firebase/firestore';
+import {
+  db,
+  registerDevicePushAndFCM,
+  subscribeForegroundFCMMessages,
+  triggerNativeSystemNotification,
+} from './firebase-init';
+import { playNotificationSound, sanitizeForFirestore } from './storage';
 import { bumpDeviceAppBadge } from './appBadge';
 
 const recentNotificationDedup = new Map<string, number>();
 
-function isDuplicateNotificationEvent(key: string): boolean {
+export function isDuplicateNotificationEvent(key: string): boolean {
   const now = Date.now();
   for (const [k, ts] of recentNotificationDedup.entries()) {
-    if (now - ts > 4000) recentNotificationDedup.delete(k);
+    if (now - ts > 4500) recentNotificationDedup.delete(k);
   }
   const prev = recentNotificationDedup.get(key);
-  if (prev && now - prev < 3500) return true;
+  if (prev && now - prev < 4000) return true;
   recentNotificationDedup.set(key, now);
   return false;
 }
@@ -24,13 +28,14 @@ export interface HwsNotification {
   recipientNama?: string;
   title: string;
   body: string;
-  type: 'setoran_verified' | 'mutasi_baru' | 'surat_baru' | 'info';
+  type: 'setoran_baru' | 'setoran_verified' | 'mutasi_baru' | 'surat_baru' | 'chat' | 'info';
   timestamp?: string;
   read?: boolean;
+  badgeCount?: number;
+  url?: string;
   data?: Record<string, any>;
 }
 
-let activeMessaging: any = null;
 let currentToken: string | null = null;
 let unsubscribeFirestoreListener: (() => void) | null = null;
 let unsubscribeFcmOnMessage: (() => void) | null = null;
@@ -50,114 +55,80 @@ export function cleanupFCM() {
   }
 }
 
-// Initialize FCM & Real-time Notification Listener
+// Initialize FCM, Web Push VAPID Subscription, and Real-time Notification Listener
 export async function initFCM(
   userId: string,
   userRole: 'member' | 'admin',
-  onNotificationReceived?: (notif: HwsNotification) => void
+  onNotificationReceived?: (notif: HwsNotification) => void,
+  options?: { promptPermission?: boolean }
 ): Promise<string | null> {
   if (typeof window === 'undefined') return null;
 
   activeUserId = userId;
   activeUserRole = userRole;
 
-  // 1. Inisialisasi Service Worker & Web Push / FCM
+  // 1. Daftarkan Web Push + FCM token via firebase-init.ts (menggunakan /sw.js terpadu agar tidak bentrok scope)
   try {
-    let swReg: ServiceWorkerRegistration | undefined;
-    if ('serviceWorker' in navigator) {
-      try {
-        swReg = await navigator.serviceWorker.register('/firebase-messaging-sw.js');
-      } catch {
-        swReg = await navigator.serviceWorker.register('/sw.js').catch(() => undefined);
-      }
+    const regResult = await registerDevicePushAndFCM(userId, userRole, options);
+    if (regResult.fcmToken) {
+      currentToken = regResult.fcmToken;
     }
 
-    const supported = await isSupported().catch(() => false);
-    if (supported) {
-      activeMessaging = getMessaging(app);
-
-      // Ambil token registrasi FCM hanya jika izin notifikasi sudah disetujui (mencegah error di iframe/cloud)
-      if ('Notification' in window) {
-        if (Notification.permission === 'default') {
-          try {
-            await Notification.requestPermission();
-          } catch {}
-        }
-
-        if (Notification.permission === 'granted') {
-          try {
-            const readyReg = await navigator.serviceWorker.ready.catch(() => swReg);
-            const token = await getToken(activeMessaging, {
-              vapidKey: 'BEl62iUYgUivxIkv69yViEuiBIa-Ib9-SkvMeAtA3LFgDZKrxZJGESBuSnjvjFi0KrAFCcKeDTMrTvVIh6p5gu4',
-              serviceWorkerRegistration: readyReg || undefined,
-            });
-
-            if (token) {
-              currentToken = token;
-              // Kirim token ke backend
-              fetch('/api/fcm/register', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ userId, role: userRole, token }),
-              }).catch(() => {});
-            }
-          } catch (tokenErr) {
-            // Tangani silent fallback jika push service browser tidak mengizinkan di lingkungan iframe
-          }
-        }
-      }
-
-      if (unsubscribeFcmOnMessage) {
-        unsubscribeFcmOnMessage();
-        unsubscribeFcmOnMessage = null;
-      }
-
-      // Foreground Message Listener
-      unsubscribeFcmOnMessage = onMessage(activeMessaging, (payload) => {
-        if (!activeUserId || !activeUserRole) return;
-        const title = payload.notification?.title || payload.data?.title || 'Notifikasi Koperasi HWS';
-        const body = payload.notification?.body || payload.data?.body || 'Anda menerima pembaruan transaksi.';
-        const type = (payload.data?.type as any) || 'info';
-        const recipientId = payload.data?.recipientId || userId;
-
-        if (activeUserRole === 'admin') {
-          const isForAdmin = recipientId === activeUserId || recipientId === 'admin';
-          if (!isForAdmin || type === 'setoran_verified' || payload.data?.depositId) {
-            return;
-          }
-        } else if (activeUserRole === 'member') {
-          if (recipientId !== activeUserId && recipientId !== 'all') {
-            return;
-          }
-        }
-
-        const dedupKey = `${recipientId}:${title}:${body}`;
-        if (isDuplicateNotificationEvent(dedupKey)) return;
-
-        if (type === 'setoran_verified' || type === 'mutasi_baru') {
-          playNotificationSound('deposit');
-        } else {
-          playNotificationSound('chat');
-        }
-
-        triggerBrowserNotification(title, body, undefined, payload.data?.tag || `hws-fcm-${type}`);
-        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
-          bumpDeviceAppBadge(1);
-        }
-
-        const notifObj: HwsNotification = {
-          recipientId,
-          title,
-          body,
-          type,
-          timestamp: new Date().toISOString(),
-          data: payload.data || {},
-        };
-
-        window.dispatchEvent(new CustomEvent('hws:realtime_notification', { detail: notifObj }));
-        onNotificationReceived?.(notifObj);
-      });
+    if (unsubscribeFcmOnMessage) {
+      unsubscribeFcmOnMessage();
+      unsubscribeFcmOnMessage = null;
     }
+
+    unsubscribeFcmOnMessage = await subscribeForegroundFCMMessages((mapped) => {
+      if (!activeUserId || !activeUserRole) return;
+      const recipientId = mapped.recipientId || userId;
+
+      if (activeUserRole === 'admin') {
+        const isForAdmin = recipientId === activeUserId || recipientId === 'admin';
+        if (!isForAdmin || mapped.type === 'setoran_verified') {
+          return;
+        }
+      } else if (activeUserRole === 'member') {
+        if (recipientId !== activeUserId && recipientId !== 'all') {
+          return;
+        }
+      }
+
+      const dedupKey = `${recipientId}:${mapped.title}:${mapped.body}`;
+      if (isDuplicateNotificationEvent(dedupKey)) return;
+
+      if (mapped.type === 'setoran_verified' || mapped.type === 'mutasi_baru' || mapped.type === 'setoran_baru') {
+        playNotificationSound('deposit');
+      } else {
+        playNotificationSound('chat');
+      }
+
+      triggerNativeSystemNotification(mapped.title, mapped.body, {
+        tag: mapped.data?.tag || `hws-fcm-${mapped.type}`,
+        url: mapped.url,
+        badgeCount: mapped.badgeCount,
+        data: mapped.data,
+      }).catch(() => {});
+
+      if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+        bumpDeviceAppBadge(1);
+      }
+
+      const notifObj: HwsNotification = {
+        id: mapped.id,
+        recipientId,
+        title: mapped.title,
+        body: mapped.body,
+        type: mapped.type,
+        badgeCount: mapped.badgeCount,
+        url: mapped.url,
+        timestamp: mapped.timestamp,
+        data: mapped.data,
+      };
+
+      window.dispatchEvent(new CustomEvent('hws:realtime_notification', { detail: notifObj }));
+      onNotificationReceived?.(notifObj);
+    });
   } catch {}
 
   // 2. Real-time Firestore Listener (Single-field query tanpa memerlukan composite index manual)
@@ -175,75 +146,84 @@ export async function initFCM(
     );
 
     let initialLoadDone = false;
-    unsubscribeFirestoreListener = onSnapshot(q, (snapshot) => {
-      if (!initialLoadDone) {
-        initialLoadDone = true;
-        return; // Lewati data lama saat pertama mount
-      }
-
-      snapshot.docChanges().forEach((change) => {
-        if (change.type === 'added') {
-          const data = change.doc.data() as any;
-          const notif: HwsNotification = {
-            id: change.doc.id,
-            recipientId: data.recipientId || userId,
-            recipientNama: data.recipientNama,
-            title: data.title || 'Notifikasi Koperasi HWS',
-            body: data.body || 'Pemberitahuan transaksi atau verifikasi baru.',
-            type: data.type || 'info',
-            timestamp: data.createdAt?.toDate ? data.createdAt.toDate().toISOString() : (data.createdAt || new Date().toISOString()),
-            data: data.data || {},
-          };
-
-          if (activeUserRole === 'admin') {
-            const isForAdmin = notif.recipientId === activeUserId || notif.recipientId === 'admin';
-            if (!isForAdmin || notif.type === 'setoran_verified' || notif.data?.depositId) {
-              return;
-            }
-          } else if (activeUserRole === 'member') {
-            if (notif.recipientId !== activeUserId && notif.recipientId !== 'all') {
-              return;
-            }
-          }
-
-          const dedupKey = `${notif.recipientId}:${notif.title}:${notif.body}`;
-          if (isDuplicateNotificationEvent(dedupKey)) return;
-
-          // Mainkan suara & browser banner
-          if (notif.type === 'setoran_verified' || notif.type === 'mutasi_baru') {
-            playNotificationSound('deposit');
-          } else {
-            playNotificationSound('chat');
-          }
-
-          triggerBrowserNotification(notif.title, notif.body, undefined, notif.id ? `hws-fs-${notif.id}` : undefined);
-          if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
-            bumpDeviceAppBadge(1);
-          }
-          window.dispatchEvent(new CustomEvent('hws:realtime_notification', { detail: notif }));
-          onNotificationReceived?.(notif);
+    unsubscribeFirestoreListener = onSnapshot(
+      q,
+      (snapshot) => {
+        if (!initialLoadDone) {
+          initialLoadDone = true;
+          return;
         }
-      });
-    }, () => {
-      // Silent error handler - realtime SSE & Polling tetap aktif sebagai fallback utama
-    });
+
+        snapshot.docChanges().forEach((change) => {
+          if (change.type === 'added') {
+            const data = change.doc.data() as any;
+            const notif: HwsNotification = {
+              id: change.doc.id,
+              recipientId: data.recipientId || userId,
+              recipientNama: data.recipientNama,
+              title: data.title || 'Notifikasi Koperasi HWS',
+              body: data.body || 'Pemberitahuan transaksi atau verifikasi baru.',
+              type: data.type || 'info',
+              timestamp: data.createdAt?.toDate
+                ? data.createdAt.toDate().toISOString()
+                : data.createdAt || new Date().toISOString(),
+              data: data.data || {},
+            };
+
+            if (activeUserRole === 'admin') {
+              const isForAdmin = notif.recipientId === activeUserId || notif.recipientId === 'admin';
+              if (!isForAdmin || notif.type === 'setoran_verified') {
+                return;
+              }
+            } else if (activeUserRole === 'member') {
+              if (notif.recipientId !== activeUserId && notif.recipientId !== 'all') {
+                return;
+              }
+            }
+
+            const dedupKey = `${notif.recipientId}:${notif.title}:${notif.body}`;
+            if (isDuplicateNotificationEvent(dedupKey)) return;
+
+            if (notif.type === 'setoran_verified' || notif.type === 'mutasi_baru' || notif.type === 'setoran_baru') {
+              playNotificationSound('deposit');
+            } else {
+              playNotificationSound('chat');
+            }
+
+            triggerNativeSystemNotification(notif.title, notif.body, {
+              tag: notif.id ? `hws-fs-${notif.id}` : undefined,
+              data: notif.data,
+            }).catch(() => {});
+
+            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+              bumpDeviceAppBadge(1);
+            }
+            window.dispatchEvent(new CustomEvent('hws:realtime_notification', { detail: notif }));
+            onNotificationReceived?.(notif);
+          }
+        });
+      },
+      () => {
+        // Silent error handler - Web Push, SSE & Polling tetap aktif sebagai jalur utama
+      }
+    );
   } catch {}
 
   return currentToken;
 }
 
-// Function to send real-time notification to member across Server, FCM & Firestore
+// Function to send real-time notification across Server Push, FCM & Firestore
 export async function sendRealtimeNotification(notification: {
   recipientId: string;
   recipientNama?: string;
   title: string;
   body: string;
-  type: 'setoran_verified' | 'mutasi_baru' | 'surat_baru' | 'info';
+  type: 'setoran_baru' | 'setoran_verified' | 'mutasi_baru' | 'surat_baru' | 'chat' | 'info';
   data?: Record<string, any>;
 }): Promise<boolean> {
   let success = false;
 
-  // 1. Kirim via Server Endpoint (Server-Side FCM Broadcast)
+  // 1. Kirim via Server Endpoint (SSE + Web Push VAPID ke perangkat tertutup)
   try {
     const res = await fetch('/api/notifications/send', {
       method: 'POST',
@@ -251,11 +231,9 @@ export async function sendRealtimeNotification(notification: {
       body: JSON.stringify(notification),
     });
     if (res.ok) success = true;
-  } catch (e) {
-    console.warn('[Notification API] Call error:', e);
-  }
+  } catch {}
 
-  // 2. Simpan ke Firestore Realtime Collection (Trigger Realtime onSnapshot di perangkat anggota)
+  // 2. Simpan ke Firestore Realtime Collection
   try {
     const notifCol = collection(db, 'notifications');
     const cleanNotif = sanitizeForFirestore({
@@ -267,9 +245,7 @@ export async function sendRealtimeNotification(notification: {
       createdAt: serverTimestamp(),
     });
     success = true;
-  } catch (firestoreErr) {
-    console.warn('[Firestore] Notification save note:', firestoreErr);
-  }
+  } catch {}
 
   return success;
 }

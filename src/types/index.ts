@@ -494,6 +494,22 @@ export interface AppState {
   chatClearedBeforeByMember?: Record<string, string>;
   usedAccountNumbers?: string[]; // Rekening yang pernah dipakai tidak dapat digunakan kembali (termasuk anggota dihapus)
   usedMemberNumbers?: string[];  // Disamakan dengan usedAccountNumbers untuk kompatibilitas sinkronisasi
+  notifications?: Array<{
+    id: string;
+    recipientId?: string;
+    recipientRole?: string;
+    title?: string;
+    body?: string;
+    type?: string;
+    read?: boolean;
+    isRead?: boolean;
+    createdAt?: string;
+  }>;
+  pendingTransactions?: Array<{
+    id: string;
+    status?: string;
+    memberId?: string;
+  }>;
 }
 
 

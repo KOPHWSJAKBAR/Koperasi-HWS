@@ -253,26 +253,31 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       const notif = e.detail;
       if (!notif) return;
       if (notif.recipientId === currentMember.id || notif.recipientId === 'all') {
-        if (notif.type !== 'surat_baru') {
+        if (notif.type !== 'surat_baru' && notif.type !== 'chat') {
           setUnreadSystemAlerts((c) => c + 1);
         }
-        setMemberToasts((prev) => [
-          {
-            id: `toast-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
-            title: notif.title || 'Pemberitahuan Koperasi HWS',
-            message: notif.body || '',
-            type: notif.type || 'info',
-            timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-            action: notif.type === 'surat_baru' ? () => setActiveMenu('surat') : undefined,
-          },
-          ...prev.slice(0, 3),
-        ]);
       }
     };
 
+    const handleNavigateFromNotif = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail || {};
+      const type = String(detail.type || '');
+      const url = String(detail.url || '');
+      if (type === 'surat_baru' || url.includes('menu=surat')) {
+        setActiveMenu('surat');
+      } else if (type === 'chat' || url.includes('menu=chat')) {
+        setActiveMenu('chat');
+      } else if (type === 'setoran_verified' || type === 'mutasi_baru' || url.includes('menu=mutasi')) {
+        setActiveMenu('mutasi');
+      }
+      setUnreadSystemAlerts(0);
+    };
+
     window.addEventListener('hws:realtime_notification', handleNotifEvent);
+    window.addEventListener('hws:navigate_from_notification', handleNavigateFromNotif);
     return () => {
       window.removeEventListener('hws:realtime_notification', handleNotifEvent);
+      window.removeEventListener('hws:navigate_from_notification', handleNavigateFromNotif);
       cleanupFCM();
     };
   }, [currentMember.id]);
@@ -298,16 +303,38 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     if (newlyArrived.length > 0 && activeMenu !== 'chat') {
       playNotificationSound('chat');
       newlyArrived.forEach((msg) => {
+        const title = `💬 Pesan dari ${msg.senderNama || 'Admin Koperasi HWS'}`;
+        const body = msg.pesan || 'Ada pesan balasan baru dari pengurus.';
         triggerBrowserNotification(
-          `💬 Pesan dari ${msg.senderNama || 'Admin Koperasi HWS'}`,
-          msg.pesan || 'Ada pesan balasan baru dari pengurus.',
+          title,
+          body,
           () => setActiveMenu('chat'),
           `hws-chat-${msg.id}`
+        );
+        window.dispatchEvent(
+          new CustomEvent('hws:realtime_notification', {
+            detail: {
+              id: `notif-chat-${msg.id}`,
+              recipientId: currentMember.id,
+              type: 'chat',
+              title,
+              body,
+              url: '/?menu=chat',
+              data: { memberId: currentMember.id, messageId: msg.id },
+            },
+          })
         );
       });
     }
     memberAdminChats.forEach((m) => seenAdminChatIdsRef.current.add(m.id));
   }, [state.chatMessages, currentMember.id, activeMenu]);
+
+  // Reset unreadSystemAlerts ketika member membuka menu mutasi / surat / chat
+  useEffect(() => {
+    if (activeMenu === 'mutasi' || activeMenu === 'surat' || activeMenu === 'chat') {
+      setUnreadSystemAlerts(0);
+    }
+  }, [activeMenu]);
 
   // Sinkronkan total notifikasi belum terbaca anggota ke badge ikon aplikasi pada device
   const totalMemberBadgeCount = unreadChatCount + unreadSuratCount + unreadSystemAlerts;
@@ -2236,50 +2263,6 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
           member={currentMember}
           onClose={() => setShowKtaModal(false)}
         />
-      )}
-
-      {/* ================= REAL-TIME NOTIFICATIONS TOAST (REQ 1 & 5) ================= */}
-      {memberToasts.length > 0 && (
-        <div className="fixed top-4 right-4 z-[110] max-w-sm w-full space-y-2 pointer-events-none">
-          {memberToasts.map((toast) => (
-            <div
-              key={toast.id}
-              onClick={() => {
-                toast.action?.();
-                if (toast.type !== 'surat_baru') {
-                  setUnreadSystemAlerts((c) => Math.max(0, c - 1));
-                }
-                setMemberToasts((prev) => prev.filter((t) => t.id !== toast.id));
-              }}
-              className="pointer-events-auto p-3.5 bg-slate-900/95 border border-amber-500/80 rounded-2xl shadow-2xl backdrop-blur text-white flex items-start gap-3 cursor-pointer hover:border-amber-400 transition-all animate-bounce"
-            >
-              <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 text-sm font-bold border border-amber-500/30">
-                {toast.type === 'surat_baru' ? '📬' : toast.type === 'setoran_verified' ? '✅' : '💳'}
-              </div>
-              <div className="flex-1 text-xs">
-                <div className="flex items-center justify-between">
-                  <span className="font-extrabold text-amber-300">{toast.title}</span>
-                  <span className="text-[10px] text-slate-400">{toast.timestamp}</span>
-                </div>
-                <p className="text-slate-200 mt-0.5 line-clamp-2">{toast.message}</p>
-                <span className="text-[10px] text-amber-400 font-bold block mt-1">Ketuk untuk membuka ›</span>
-              </div>
-              <button
-                type="button"
-                onClick={(e) => {
-                  e.stopPropagation();
-                  if (toast.type !== 'surat_baru') {
-                    setUnreadSystemAlerts((c) => Math.max(0, c - 1));
-                  }
-                  setMemberToasts((prev) => prev.filter((t) => t.id !== toast.id));
-                }}
-                className="text-slate-400 hover:text-white"
-              >
-                ✕
-              </button>
-            </div>
-          ))}
-        </div>
       )}
 
       {/* ================= FLOATING BACK / LOGOUT TOAST (REQ 7) ================= */}

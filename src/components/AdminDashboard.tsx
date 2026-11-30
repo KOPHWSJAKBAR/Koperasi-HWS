@@ -274,11 +274,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const detail = (e as CustomEvent)?.detail;
       dismissByDepositId(detail?.depositId);
     };
+    const onNavigateFromNotif = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail || {};
+      const type = String(detail.type || '');
+      const url = String(detail.url || '');
+      if (type === 'setoran_baru' || type === 'deposit' || url.includes('tab=verifikasi')) {
+        setActiveTab('verifikasi');
+      } else if (type === 'chat' || url.includes('tab=chat')) {
+        setActiveTab('chat');
+      } else if (type === 'surat_baru' || url.includes('tab=surat')) {
+        setActiveTab('surat');
+      }
+    };
     window.addEventListener('hws:setoran_updated', onSetoranUpdated);
     window.addEventListener('hws:setoran_processed', onSetoranProcessed);
+    window.addEventListener('hws:navigate_from_notification', onNavigateFromNotif);
     return () => {
       window.removeEventListener('hws:setoran_updated', onSetoranUpdated);
       window.removeEventListener('hws:setoran_processed', onSetoranProcessed);
+      window.removeEventListener('hws:navigate_from_notification', onNavigateFromNotif);
     };
   }, []);
 
@@ -303,16 +317,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       '🔔 Tes Notifikasi Koperasi HWS',
       'Sistem notifikasi suara, badge ikon aplikasi, dan push notifikasi admin aktif dengan normal!'
     );
-    setToasts((prev) => [
-      {
-        id: `toast-test-${Date.now()}`,
-        type: 'test',
-        title: 'Tes Notifikasi Berhasil!',
-        message: 'Perangkat admin kini siap menerima notifikasi dan badge ikon aplikasi secara realtime.',
-        timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-      },
-      ...prev,
-    ]);
+    window.dispatchEvent(
+      new CustomEvent('hws:realtime_notification', {
+        detail: {
+          id: `toast-test-${Date.now()}`,
+          recipientId: 'admin',
+          type: 'info',
+          title: 'Tes Notifikasi Berhasil!',
+          body: 'Perangkat admin kini siap menerima notifikasi dan badge ikon aplikasi secara realtime.',
+          url: '/?tab=verifikasi',
+        },
+      })
+    );
   };
 
   // Detection effect for incoming deposits and chats (with remote hydration guard & auto-dismissal)
@@ -362,24 +378,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         newPendingDeposits.forEach((dep) => {
           notifiedDepositIdsRef.current.add(dep.id);
+          const depTitle = '🔔 Setoran Masuk Baru - Koperasi HWS';
+          const depBody = `${dep.memberNama} mengajukan setoran ${dep.jenis} sebesar Rp ${dep.nominal.toLocaleString('id-ID')} (${dep.metode})`;
           triggerBrowserNotification(
-            '🔔 Setoran Masuk Baru - Koperasi HWS',
-            `${dep.memberNama} mengajukan setoran ${dep.jenis} sebesar Rp ${dep.nominal.toLocaleString('id-ID')} (${dep.metode})`,
+            depTitle,
+            depBody,
             () => setActiveTab('verifikasi'),
             `hws-setoran-${dep.id}`
           );
-
-          setToasts((prev) => [
-            {
-              id: `toast-dep-${dep.id}-${Date.now()}`,
-              type: 'deposit',
-              title: 'Setoran Masuk Baru!',
-              message: `${dep.memberNama} • Rp ${dep.nominal.toLocaleString('id-ID')} (${dep.jenis})`,
-              timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-              targetId: dep.id,
-            },
-            ...prev.slice(0, 4),
-          ]);
+          window.dispatchEvent(
+            new CustomEvent('hws:realtime_notification', {
+              detail: {
+                id: `notif-dep-${dep.id}`,
+                recipientId: 'admin',
+                type: 'setoran_baru',
+                title: depTitle,
+                body: depBody,
+                url: '/?tab=verifikasi',
+                data: { depositId: dep.id },
+              },
+            })
+          );
         });
       }
       prevPendingIdsRef.current = currentPendingIds;
@@ -405,23 +424,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       }
 
       newChatMessages.forEach((msg) => {
+        const chatTitle = `💬 Chat dari ${msg.senderNama}`;
         triggerBrowserNotification(
-          `💬 Pesan Chat dari ${msg.senderNama}`,
+          chatTitle,
           msg.pesan,
-          () => setActiveTab('chat')
+          () => setActiveTab('chat'),
+          `hws-chat-${msg.id}`
         );
-
-        setToasts((prev) => [
-          {
-            id: `toast-chat-${msg.id}-${Date.now()}`,
-            type: 'chat',
-            title: `Pesan Chat: ${msg.senderNama}`,
-            message: msg.pesan,
-            timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
-            targetId: msg.memberId,
-          },
-          ...prev.slice(0, 4),
-        ]);
+        window.dispatchEvent(
+          new CustomEvent('hws:realtime_notification', {
+            detail: {
+              id: `notif-chat-${msg.id}`,
+              recipientId: 'admin',
+              type: 'chat',
+              title: chatTitle,
+              body: msg.pesan || 'Mengirim pesan atau lampiran baru',
+              url: '/?tab=chat',
+              data: { memberId: msg.memberId, messageId: msg.id },
+            },
+          })
+        );
       });
     }
     prevChatIdsRef.current = new Set(state.chatMessages.map((m) => m.id));
@@ -2167,84 +2189,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           </main>
         </div>
       </div>
-
-      {/* ================= FLOATING NOTIFICATION TOASTS ================= */}
-      {toasts.length > 0 && (
-        <div className="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm w-full pointer-events-none">
-          {toasts.map((toast) => (
-            <div
-              key={toast.id}
-              className={`p-3.5 rounded-2xl shadow-2xl border pointer-events-auto transition-all transform animate-in slide-in-from-bottom-3 duration-300 ${
-                toast.type === 'deposit'
-                  ? 'bg-[#0f172a] border-emerald-500/60 shadow-emerald-500/20'
-                  : toast.type === 'chat'
-                  ? 'bg-[#0f172a] border-sky-500/60 shadow-sky-500/20'
-                  : 'bg-[#0f172a] border-amber-500/60 shadow-amber-500/20'
-              }`}
-            >
-              <div className="flex items-start justify-between gap-2">
-                <div className="flex items-start gap-2.5">
-                  <div
-                    className={`w-8 h-8 rounded-xl flex items-center justify-center shrink-0 font-bold ${
-                      toast.type === 'deposit'
-                        ? 'bg-emerald-500/20 text-emerald-400'
-                        : toast.type === 'chat'
-                        ? 'bg-sky-500/20 text-sky-400'
-                        : 'bg-amber-500/20 text-amber-400'
-                    }`}
-                  >
-                    {toast.type === 'deposit' ? '💵' : toast.type === 'chat' ? '💬' : '🔔'}
-                  </div>
-                  <div>
-                    <div className="flex items-center gap-2">
-                      <span className="font-extrabold text-white text-xs">{toast.title}</span>
-                      <span className="text-[10px] text-slate-400">{toast.timestamp}</span>
-                    </div>
-                    <p className="text-slate-300 text-[11px] mt-0.5 line-clamp-2">
-                      {toast.message}
-                    </p>
-                  </div>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => setToasts((prev) => prev.filter((t) => t.id !== toast.id))}
-                  className="text-slate-400 hover:text-white p-1 rounded-lg"
-                >
-                  <X className="w-3.5 h-3.5" />
-                </button>
-              </div>
-
-              {/* Action Buttons */}
-              <div className="mt-2.5 pt-2 border-t border-slate-800 flex items-center justify-end gap-2">
-                {toast.type === 'deposit' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('verifikasi');
-                      setToasts((prev) => prev.filter((t) => t.id !== toast.id));
-                    }}
-                    className="px-3 py-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-[10px] rounded-lg transition-colors"
-                  >
-                    Buka Verifikasi →
-                  </button>
-                )}
-                {toast.type === 'chat' && (
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setActiveTab('chat');
-                      setToasts((prev) => prev.filter((t) => t.id !== toast.id));
-                    }}
-                    className="px-3 py-1 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black text-[10px] rounded-lg transition-colors"
-                  >
-                    Buka Chat →
-                  </button>
-                )}
-              </div>
-            </div>
-          ))}
-        </div>
-      )}
 
       {/* ================= SETTING MODAL ================= */}
       {showSettings && (
