@@ -3,6 +3,10 @@
 // serta fallback Favicon & Judul Tab pada browser desktop/mobile.
 
 import type { AppState } from '../types';
+import {
+  getMemberNotificationPreferences,
+  isNotificationAllowedForMember,
+} from './notificationPrefs';
 
 const DEFAULT_DOCUMENT_TITLE = 'Koperasi Himpunan Wirausaha Sejahtera';
 const DEFAULT_ICON_PATH = '/icon-192.png';
@@ -302,21 +306,29 @@ export function computeUnreadBadgeCountFromState(
     );
   }
 
-  // Member session
-  const unreadMemberChatCount = (state.chatMessages || []).filter(
-    (m) => m && m.memberId === activeSession.id && m.senderType === 'admin' && !m.isReadByMember
-  ).length;
+  // Member session (patuhi preferensi kategori notifikasi anggota)
+  const currentMemberObj = (state.members || []).find((m) => m && m.id === activeSession.id);
+  const memberPrefs = getMemberNotificationPreferences(activeSession.id, currentMemberObj);
 
-  const unreadMemberSuratCount = (state.suratList || []).filter((s) => {
-    if (!s || !s.id || deletedSuratIds.has(s.id)) return false;
-    const isTarget = s.tujuanTipe === 'semua' || s.targetMemberId === activeSession.id;
-    if (!isTarget) return false;
-    return !(s.readByMemberIds || []).includes(activeSession.id);
-  }).length;
+  const unreadMemberChatCount = memberPrefs.chatAdmin
+    ? (state.chatMessages || []).filter(
+        (m) => m && m.memberId === activeSession.id && m.senderType === 'admin' && !m.isReadByMember
+      ).length
+    : 0;
+
+  const unreadMemberSuratCount = memberPrefs.suratMasuk
+    ? (state.suratList || []).filter((s) => {
+        if (!s || !s.id || deletedSuratIds.has(s.id)) return false;
+        const isTarget = s.tujuanTipe === 'semua' || s.targetMemberId === activeSession.id;
+        if (!isTarget) return false;
+        return !(s.readByMemberIds || []).includes(activeSession.id);
+      }).length
+    : 0;
 
   const unreadMemberNotifications = (state.notifications || []).filter((n) => {
     if (!n || n.read || n.isRead) return false;
-    return n.recipientId === activeSession.id || n.recipientId === 'all';
+    if (n.recipientId !== activeSession.id && n.recipientId !== 'all') return false;
+    return isNotificationAllowedForMember(n.type, activeSession.id, memberPrefs);
   }).length;
 
   return (

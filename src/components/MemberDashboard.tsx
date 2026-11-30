@@ -1,14 +1,16 @@
 import React, { useState, useRef, useEffect } from 'react';
-import {
-  AppState,
-  MemberUser,
-  MemberTransaction,
-  KasEntry,
-} from '../types';
+import { AppState, MemberUser, MemberTransaction, KasEntry, MemberNotificationPreferences } from '../types';
 import { formatRupiah, applyAuthoritativeServerState, createAuditLog, fetchStateFromServer, getWibDateStr, getWibTimeStr, triggerBrowserNotification, playNotificationSound, requestNotificationPermission, getHasHydratedRemoteState, getUnifiedSedekahList, isMemberBiodataIncomplete, filterAndDeduplicateMemberTransactions } from '../lib/storage';
 import { LogoHws } from '../lib/logo';
 import { initFCM, cleanupFCM } from '../lib/fcm';
 import { syncDeviceAppBadge } from '../lib/appBadge';
+import {
+  DEFAULT_MEMBER_NOTIFICATION_PREFS,
+  NotificationCategoryKey,
+  getMemberNotificationPreferences,
+  isNotificationAllowedForMember,
+  saveMemberNotificationPreferencesLocal,
+} from '../lib/notificationPrefs';
 import { MemberVerificationView } from './MemberVerificationView';
 import { MutasiRekeningView } from './MutasiRekeningView';
 import { ZakatQurbanView } from './ZakatQurbanView';
@@ -49,6 +51,11 @@ import {
   ChevronRight,
   LogOut,
   Home,
+  Bell,
+  BellRing,
+  SlidersHorizontal,
+  Sparkles,
+  Wallet,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -149,6 +156,109 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
   const [backToast, setBackToast] = useState<string | null>(null);
   const [unreadSystemAlerts, setUnreadSystemAlerts] = useState(0);
+  const [showNotifPanel, setShowNotifPanel] = useState(false);
+  const [notifPrefs, setNotifPrefs] = useState<MemberNotificationPreferences>(() =>
+    getMemberNotificationPreferences(currentMember.id, currentMember)
+  );
+  const [prefsSavedBanner, setPrefsSavedBanner] = useState<string | null>(null);
+  const [isBellShaking, setIsBellShaking] = useState(false);
+  const [bellShakeKey, setBellShakeKey] = useState(0);
+  const bellShakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasSeededMemberBellRef = useRef(false);
+  const prevMemberBadgeCountRef = useRef(0);
+
+  const triggerMemberBellShake = React.useCallback(() => {
+    setBellShakeKey((k) => k + 1);
+    setIsBellShaking(true);
+    if (bellShakeTimerRef.current) {
+      clearTimeout(bellShakeTimerRef.current);
+    }
+    bellShakeTimerRef.current = setTimeout(() => {
+      setIsBellShaking(false);
+    }, 1900);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (bellShakeTimerRef.current) clearTimeout(bellShakeTimerRef.current);
+    };
+  }, []);
+
+  // Sinkronkan preferensi notifikasi anggota dari state server/Firestore ke state lokal & localStorage
+  useEffect(() => {
+    if (currentMember.notificationPreferences) {
+      const merged = saveMemberNotificationPreferencesLocal(
+        currentMember.id,
+        currentMember.notificationPreferences
+      );
+      setNotifPrefs(merged);
+    } else {
+      setNotifPrefs(getMemberNotificationPreferences(currentMember.id, currentMember));
+    }
+  }, [currentMember.id, currentMember.notificationPreferences]);
+
+  const handleSaveNotifPrefs = async (nextPrefs: MemberNotificationPreferences, label?: string) => {
+    const stamped: MemberNotificationPreferences = {
+      ...nextPrefs,
+      updatedAt: new Date().toISOString(),
+    };
+    const normalized = saveMemberNotificationPreferencesLocal(currentMember.id, stamped);
+    setNotifPrefs(normalized);
+    setPrefsSavedBanner(label || 'Preferensi notifikasi tersimpan & disinkronkan.');
+    setTimeout(() => setPrefsSavedBanner(null), 2600);
+
+    try {
+      await updateState((prev) => ({
+        ...prev,
+        members: (prev.members || []).map((m) =>
+          m.id === currentMember.id
+            ? {
+                ...m,
+                notificationPreferences: normalized,
+                updatedAt: new Date().toISOString(),
+              }
+            : m
+        ),
+      }));
+    } catch {}
+  };
+
+  const handleToggleNotifCategory = (key: NotificationCategoryKey) => {
+    const nextPrefs: MemberNotificationPreferences = {
+      ...notifPrefs,
+      [key]: !notifPrefs[key],
+    };
+    handleSaveNotifPrefs(nextPrefs);
+  };
+
+  const handleTestMemberBellAndNotif = () => {
+    playNotificationSound('deposit');
+    triggerMemberBellShake();
+    triggerBrowserNotification(
+      '🔔 Tes Lonceng Notifikasi Anggota HWS',
+      'Preferensi kategori notifikasi & animasi lonceng aktif dengan normal.',
+      () => setShowNotifPanel(true)
+    );
+    window.dispatchEvent(
+      new CustomEvent('hws:realtime_notification', {
+        detail: {
+          id: `member-bell-test-${Date.now()}`,
+          recipientId: currentMember.id,
+          type: notifPrefs.transaksiPenting
+            ? 'setoran_verified'
+            : notifPrefs.chatAdmin
+            ? 'chat'
+            : notifPrefs.suratMasuk
+            ? 'surat_baru'
+            : 'info',
+          title: '🔔 Tes Notifikasi Anggota Berhasil',
+          body: 'Lonceng bergetar & notifikasi sesuai kategori pilihan Anda aktif.',
+          url: '/?menu=dashboard',
+        },
+      })
+    );
+  };
+
   const [memberToasts, setMemberToasts] = useState<Array<{
     id: string;
     title: string;
@@ -189,7 +299,9 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
   useEffect(() => {
     const onAppBack = (e: Event) => {
       if (e.defaultPrevented) return;
-      if (showSettings) {
+      if (showNotifPanel) {
+        setShowNotifPanel(false);
+      } else if (showSettings) {
         setShowSettings(false);
       } else if (showBerbagiModal) {
         setShowBerbagiModal(false);
@@ -205,7 +317,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     };
     window.addEventListener('app:back_press', onAppBack);
     return () => window.removeEventListener('app:back_press', onAppBack);
-  }, [showSettings, showBerbagiModal, showTransferModal, showTarikModal, showKtaModal, activeMenu]);
+  }, [showNotifPanel, showSettings, showBerbagiModal, showTransferModal, showTarikModal, showKtaModal, activeMenu]);
 
   // Auto-lookup recipient for transfer (Req 2: Transfer sesama anggota terkirim akurat)
   const cleanTargetQuery = tfTargetRek.trim().toLowerCase();
@@ -253,6 +365,10 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       const notif = e.detail;
       if (!notif) return;
       if (notif.recipientId === currentMember.id || notif.recipientId === 'all') {
+        if (!isNotificationAllowedForMember(notif.type, currentMember.id)) {
+          return;
+        }
+        triggerMemberBellShake();
         if (notif.type !== 'surat_baru' && notif.type !== 'chat') {
           setUnreadSystemAlerts((c) => c + 1);
         }
@@ -280,7 +396,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       window.removeEventListener('hws:navigate_from_notification', handleNavigateFromNotif);
       cleanupFCM();
     };
-  }, [currentMember.id]);
+  }, [currentMember.id, triggerMemberBellShake]);
 
   // Trigger notifikasi perangkat saat ada pesan chat baru dari Admin setelah hidrasi awal selesai
   useEffect(() => {
@@ -300,7 +416,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     }
 
     const newlyArrived = memberAdminChats.filter((m) => !seenAdminChatIdsRef.current.has(m.id));
-    if (newlyArrived.length > 0 && activeMenu !== 'chat') {
+    if (newlyArrived.length > 0 && activeMenu !== 'chat' && notifPrefs.chatAdmin) {
       playNotificationSound('chat');
       newlyArrived.forEach((msg) => {
         const title = `💬 Pesan dari ${msg.senderNama || 'Admin Koperasi HWS'}`;
@@ -327,7 +443,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       });
     }
     memberAdminChats.forEach((m) => seenAdminChatIdsRef.current.add(m.id));
-  }, [state.chatMessages, currentMember.id, activeMenu]);
+  }, [state.chatMessages, currentMember.id, activeMenu, notifPrefs.chatAdmin]);
 
   // Reset unreadSystemAlerts ketika member membuka menu mutasi / surat / chat
   useEffect(() => {
@@ -336,11 +452,28 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     }
   }, [activeMenu]);
 
-  // Sinkronkan total notifikasi belum terbaca anggota ke badge ikon aplikasi pada device
-  const totalMemberBadgeCount = unreadChatCount + unreadSuratCount + unreadSystemAlerts;
+  // Sinkronkan total notifikasi belum terbaca anggota (sesuai preferensi) ke badge ikon device & animasi lonceng
+  const totalMemberBadgeCount =
+    (notifPrefs.chatAdmin ? unreadChatCount : 0) +
+    (notifPrefs.suratMasuk ? unreadSuratCount : 0) +
+    unreadSystemAlerts;
+
   useEffect(() => {
     syncDeviceAppBadge(totalMemberBadgeCount);
-  }, [totalMemberBadgeCount]);
+    if (!getHasHydratedRemoteState()) {
+      prevMemberBadgeCountRef.current = totalMemberBadgeCount;
+      return;
+    }
+    if (!hasSeededMemberBellRef.current) {
+      hasSeededMemberBellRef.current = true;
+      prevMemberBadgeCountRef.current = totalMemberBadgeCount;
+      return;
+    }
+    if (totalMemberBadgeCount > prevMemberBadgeCountRef.current) {
+      triggerMemberBellShake();
+    }
+    prevMemberBadgeCountRef.current = totalMemberBadgeCount;
+  }, [totalMemberBadgeCount, triggerMemberBellShake]);
 
   const handleCopyRekening = () => {
     navigator.clipboard?.writeText(currentMember.nomorRekening);
@@ -757,7 +890,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveMenu('chat')}
-                className="relative p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition-all"
+                className="relative p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition-all cursor-pointer"
                 title="Chat Online Pengurus"
               >
                 <MessageSquare className="w-4 h-4" />
@@ -771,7 +904,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveMenu('surat')}
-                className="relative p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition-all"
+                className="relative p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition-all cursor-pointer"
                 title="Surat Menyurat & Edaran Resmi"
               >
                 <Mail className="w-4 h-4 text-sky-400" />
@@ -784,8 +917,33 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
               <button
                 type="button"
+                onClick={() => setShowNotifPanel((prev) => !prev)}
+                className={`relative py-1.5 px-2.5 rounded-xl bg-[#162035] hover:bg-slate-800 text-slate-200 border transition-all flex items-center gap-1.5 cursor-pointer ${
+                  isBellShaking
+                    ? 'border-amber-400 ring-2 ring-amber-400/40 shadow-lg shadow-amber-500/25'
+                    : showNotifPanel
+                    ? 'border-amber-400/70'
+                    : 'border-slate-700/80'
+                }`}
+                title="Pusat & Preferensi Notifikasi Anggota"
+              >
+                <Bell
+                  key={`desk-${bellShakeKey}`}
+                  className={`w-4 h-4 ${
+                    isBellShaking ? 'text-amber-300 animate-bell-shake' : 'text-amber-400'
+                  }`}
+                />
+                {totalMemberBadgeCount > 0 && (
+                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white font-black text-[10px] flex items-center justify-center tabular-nums">
+                    {totalMemberBadgeCount}
+                  </span>
+                )}
+              </button>
+
+              <button
+                type="button"
                 onClick={() => setShowSettings(true)}
-                className="py-1.5 px-3 rounded-xl bg-[#162035] hover:bg-slate-800 text-amber-400 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition-all"
+                className="py-1.5 px-3 rounded-xl bg-[#162035] hover:bg-slate-800 text-amber-400 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
               >
                 <Settings className="w-4 h-4 text-amber-500" />
                 <span>Pengaturan</span>
@@ -826,8 +984,31 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
             <button
               type="button"
+              onClick={() => setShowNotifPanel((prev) => !prev)}
+              className={`relative ml-auto py-1.5 px-2.5 rounded-xl bg-[#162035] hover:bg-slate-800 text-slate-200 border flex items-center gap-1.5 transition-all shadow-sm shrink-0 ${
+                isBellShaking
+                  ? 'border-amber-400 ring-2 ring-amber-400/40'
+                  : 'border-slate-700'
+              }`}
+              title="Pusat & Preferensi Notifikasi Anggota"
+            >
+              <Bell
+                key={`mob-${bellShakeKey}`}
+                className={`w-4 h-4 ${
+                  isBellShaking ? 'text-amber-300 animate-bell-shake' : 'text-amber-400'
+                }`}
+              />
+              {totalMemberBadgeCount > 0 && (
+                <span className="min-w-[16px] h-[16px] px-1 rounded-full bg-red-500 text-white font-black text-[9px] flex items-center justify-center tabular-nums">
+                  {totalMemberBadgeCount}
+                </span>
+              )}
+            </button>
+
+            <button
+              type="button"
               onClick={() => setShowSettings(true)}
-              className="w-8 h-8 rounded-xl bg-[#162035] hover:bg-slate-800 text-amber-400 border border-amber-500/40 flex items-center justify-center transition-all shadow-sm shrink-0 ml-auto"
+              className="w-8 h-8 rounded-xl bg-[#162035] hover:bg-slate-800 text-amber-400 border border-amber-500/40 flex items-center justify-center transition-all shadow-sm shrink-0"
               title="Pengaturan Koperasi"
             >
               <Settings className="w-4 h-4 text-amber-500" />
@@ -2270,6 +2451,253 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
         <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 bg-slate-900/95 border border-amber-500/60 text-amber-300 text-xs sm:text-sm font-bold rounded-2xl shadow-2xl backdrop-blur-md animate-bounce flex items-center gap-2">
           <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
           <span>{backToast}</span>
+        </div>
+      )}
+
+      {/* ================= MODAL PUSAT & PREFERENSI NOTIFIKASI ANGGOTA ================= */}
+      {showNotifPanel && (
+        <div
+          className="fixed inset-0 z-[120] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+          onClick={() => setShowNotifPanel(false)}
+        >
+          <div
+            className="w-full max-w-md bg-[#0f172a] border border-slate-700 rounded-3xl shadow-2xl overflow-hidden text-slate-100"
+            onClick={(e) => e.stopPropagation()}
+          >
+            {/* Header */}
+            <div className="p-4 bg-[#162035] border-b border-slate-800 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                  <BellRing className={`w-4 h-4 ${isBellShaking ? 'animate-bell-shake' : ''}`} />
+                </div>
+                <div>
+                  <h3 className="text-sm font-black text-white leading-tight">
+                    Preferensi & Pusat Notifikasi
+                  </h3>
+                  <p className="text-[11px] text-slate-400">
+                    Pilih kategori notifikasi yang ingin Anda terima
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => setShowNotifPanel(false)}
+                className="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                aria-label="Tutup panel notifikasi"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-4 space-y-4 max-h-[80vh] overflow-y-auto">
+              {/* Bar Status & Tes Lonceng */}
+              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
+                <button
+                  type="button"
+                  onClick={handleTestMemberBellAndNotif}
+                  className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Tes Lonceng & Suara
+                </button>
+                <button
+                  type="button"
+                  onClick={() => requestNotificationPermission().catch(() => {})}
+                  className="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-[11px] font-bold transition-colors cursor-pointer"
+                >
+                  Izin Push Device
+                </button>
+              </div>
+
+              {prefsSavedBanner && (
+                <div className="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 shrink-0" />
+                  <span>{prefsSavedBanner}</span>
+                </div>
+              )}
+
+              {/* Preset Cepat */}
+              <div className="space-y-1.5">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
+                  <span>Mode Cepat</span>
+                </div>
+                <div className="grid grid-cols-3 gap-1.5">
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSaveNotifPrefs(
+                        { ...DEFAULT_MEMBER_NOTIFICATION_PREFS },
+                        'Mode Semua Notifikasi diaktifkan.'
+                      )
+                    }
+                    className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                      notifPrefs.transaksiPenting &&
+                      notifPrefs.chatAdmin &&
+                      notifPrefs.suratMasuk &&
+                      notifPrefs.infoUmum
+                        ? 'bg-amber-500 text-slate-950 border-amber-400'
+                        : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300 border-slate-700'
+                    }`}
+                  >
+                    Semua Aktif
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSaveNotifPrefs(
+                        {
+                          transaksiPenting: true,
+                          chatAdmin: true,
+                          suratMasuk: false,
+                          infoUmum: false,
+                        },
+                        'Hanya Transaksi Penting & Chat Admin yang aktif.'
+                      )
+                    }
+                    className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                      notifPrefs.transaksiPenting &&
+                      notifPrefs.chatAdmin &&
+                      !notifPrefs.suratMasuk &&
+                      !notifPrefs.infoUmum
+                        ? 'bg-amber-500 text-slate-950 border-amber-400'
+                        : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300 border-slate-700'
+                    }`}
+                  >
+                    Transaksi & Chat
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() =>
+                      handleSaveNotifPrefs(
+                        {
+                          transaksiPenting: true,
+                          chatAdmin: false,
+                          suratMasuk: false,
+                          infoUmum: false,
+                        },
+                        'Hanya Transaksi Penting yang aktif.'
+                      )
+                    }
+                    className={`py-2 px-2 rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                      notifPrefs.transaksiPenting &&
+                      !notifPrefs.chatAdmin &&
+                      !notifPrefs.suratMasuk &&
+                      !notifPrefs.infoUmum
+                        ? 'bg-amber-500 text-slate-950 border-amber-400'
+                        : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300 border-slate-700'
+                    }`}
+                  >
+                    Hanya Transaksi
+                  </button>
+                </div>
+              </div>
+
+              {/* Pengaturan Per Kategori */}
+              <div className="space-y-2">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                  Pilih Kategori Notifikasi
+                </div>
+
+                {[
+                  {
+                    key: 'transaksiPenting' as NotificationCategoryKey,
+                    title: 'Transaksi Penting & Approval',
+                    desc: 'Verifikasi setoran disetujui/ditolak & mutasi saldo tabungan',
+                    icon: <Wallet className="w-4 h-4 text-emerald-400" />,
+                  },
+                  {
+                    key: 'chatAdmin' as NotificationCategoryKey,
+                    title: 'Chat Online Admin',
+                    desc: 'Pesan balasan & informasi langsung dari pengurus koperasi',
+                    icon: <MessageSquare className="w-4 h-4 text-sky-400" />,
+                  },
+                  {
+                    key: 'suratMasuk' as NotificationCategoryKey,
+                    title: 'Surat Resmi & Edaran',
+                    desc: 'Surat resmi dan pemberitahuan penting untuk anggota',
+                    icon: <Mail className="w-4 h-4 text-indigo-400" />,
+                  },
+                  {
+                    key: 'infoUmum' as NotificationCategoryKey,
+                    title: 'Informasi & Pembaruan Umum',
+                    desc: 'Pengumuman sistem & info kegiatan koperasi lainnya',
+                    icon: <Bell className="w-4 h-4 text-amber-400" />,
+                  },
+                ].map((cat) => {
+                  const enabled = notifPrefs[cat.key];
+                  return (
+                    <button
+                      key={cat.key}
+                      type="button"
+                      onClick={() => handleToggleNotifCategory(cat.key)}
+                      className={`w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
+                        enabled
+                          ? 'bg-slate-900/90 border-slate-700 hover:border-amber-500/40'
+                          : 'bg-slate-950/60 border-slate-800/70 opacity-75 hover:opacity-100'
+                      }`}
+                    >
+                      <div className="flex items-start gap-2.5 min-w-0">
+                        <div className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 mt-0.5">
+                          {cat.icon}
+                        </div>
+                        <div className="min-w-0">
+                          <div className="text-xs font-extrabold text-white">{cat.title}</div>
+                          <div className="text-[11px] text-slate-400 leading-snug">{cat.desc}</div>
+                        </div>
+                      </div>
+                      <span
+                        className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
+                          enabled ? 'bg-emerald-500' : 'bg-slate-700'
+                        }`}
+                      >
+                        <span
+                          className={`inline-block h-4 w-4 transform rounded-full bg-white shadow transition-transform ${
+                            enabled ? 'translate-x-6' : 'translate-x-1'
+                          }`}
+                        />
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
+
+              {/* Ringkasan Aktivitas Belum Dibaca */}
+              {(unreadChatCount > 0 || unreadSuratCount > 0) && (
+                <div className="pt-2 border-t border-slate-800 space-y-2">
+                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    Menunggu Dibaca
+                  </div>
+                  {unreadChatCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowNotifPanel(false);
+                        setActiveMenu('chat');
+                      }}
+                      className="w-full p-2.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 flex items-center justify-between text-xs font-bold text-sky-300 cursor-pointer"
+                    >
+                      <span>💬 {unreadChatCount} Pesan Chat Admin belum dibaca</span>
+                      <span className="text-[11px] underline">Buka Chat ›</span>
+                    </button>
+                  )}
+                  {unreadSuratCount > 0 && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowNotifPanel(false);
+                        setActiveMenu('surat');
+                      }}
+                      className="w-full p-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-between text-xs font-bold text-indigo-300 cursor-pointer"
+                    >
+                      <span>📬 {unreadSuratCount} Surat Resmi belum dibaca</span>
+                      <span className="text-[11px] underline">Buka Surat ›</span>
+                    </button>
+                  )}
+                </div>
+              )}
+            </div>
+          </div>
         </div>
       )}
 

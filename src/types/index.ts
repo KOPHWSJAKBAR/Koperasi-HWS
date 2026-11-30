@@ -137,6 +137,14 @@ export interface AdminUser {
   freezeRequest?: FreezeRequest;
 }
 
+export interface MemberNotificationPreferences {
+  transaksiPenting: boolean; // Approval setoran, mutasi rekening, & transaksi penting
+  chatAdmin: boolean;        // Pesan chat masuk dari pengurus/admin
+  suratMasuk: boolean;       // Surat resmi & pengumuman masuk
+  infoUmum: boolean;         // Informasi umum & pembaruan koperasi
+  updatedAt?: string;
+}
+
 export interface MemberUser {
   id: string;
   nomorAnggota: string; // Disamakan otoritatif dengan nomorRekening (KV + DD + HP2 + YY + 770..)
@@ -189,6 +197,7 @@ export interface MemberUser {
     requestedByRole: AdminRole | string;
     requestedAt: string;
   };
+  notificationPreferences?: MemberNotificationPreferences;
   terdaftarSejak: string;
   createdAt?: string;
   updatedAt?: string;

@@ -1,6 +1,7 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bell, CheckCircle2, Mail, MessageSquare, Wallet, X, Sparkles } from 'lucide-react';
 import { registerDevicePushAndFCM } from '../lib/firebase-init';
+import { isNotificationAllowedForMember } from '../lib/notificationPrefs';
 
 export interface OverlayNotificationItem {
   id: string;
@@ -66,6 +67,7 @@ export const NotificationOverlay: React.FC<NotificationOverlayProps> = ({
       } else if (activeSession.type === 'member') {
         const isForMember = recipientId === activeSession.id || recipientId === 'all';
         if (!isForMember) return;
+        if (!isNotificationAllowedForMember(detail.type, activeSession.id)) return;
       }
 
       const title = String(detail.title || 'Pemberitahuan Koperasi HWS');

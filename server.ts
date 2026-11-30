@@ -120,17 +120,49 @@ function computeAdminBadgeCountServer(state: any): number {
   return Math.max(1, pendingSetoran + unreadChats + pendingKas + pendingMutasi + pendingSalur + pendingLock + unreadSurat);
 }
 
+function isMemberPushAllowedServer(state: any, memberId: string, notifType?: string): boolean {
+  const member = (state?.members || []).find((m: any) => m && m.id === memberId);
+  const prefs = member?.notificationPreferences;
+  if (!prefs) return true;
+  const cleanType = String(notifType || '').trim().toLowerCase();
+  if (
+    cleanType === 'setoran_verified' ||
+    cleanType === 'mutasi_baru' ||
+    cleanType === 'setoran_baru' ||
+    cleanType === 'deposit' ||
+    cleanType === 'transaction' ||
+    cleanType === 'approval'
+  ) {
+    return prefs.transaksiPenting !== false;
+  }
+  if (cleanType === 'chat') {
+    return prefs.chatAdmin !== false;
+  }
+  if (cleanType === 'surat_baru' || cleanType === 'surat') {
+    return prefs.suratMasuk !== false;
+  }
+  return prefs.infoUmum !== false;
+}
+
 function computeMemberBadgeCountServer(state: any, memberId: string): number {
+  const member = (state?.members || []).find((m: any) => m && m.id === memberId);
+  const prefs = member?.notificationPreferences;
+  const allowChat = !prefs || prefs.chatAdmin !== false;
+  const allowSurat = !prefs || prefs.suratMasuk !== false;
   const deletedSuratIds = new Set<string>(state?.deletedSuratIds || []);
-  const unreadChats = (state?.chatMessages || []).filter(
-    (m: any) => m && m.memberId === memberId && m.senderType === 'admin' && !m.isReadByMember
-  ).length;
-  const unreadSurat = (state?.suratList || []).filter((s: any) => {
-    if (!s || deletedSuratIds.has(s.id)) return false;
-    const isTarget = s.tujuanTipe === 'semua' || s.targetMemberId === memberId;
-    if (!isTarget) return false;
-    return !(s.readByMemberIds || []).includes(memberId);
-  }).length;
+  const unreadChats = allowChat
+    ? (state?.chatMessages || []).filter(
+        (m: any) => m && m.memberId === memberId && m.senderType === 'admin' && !m.isReadByMember
+      ).length
+    : 0;
+  const unreadSurat = allowSurat
+    ? (state?.suratList || []).filter((s: any) => {
+        if (!s || deletedSuratIds.has(s.id)) return false;
+        const isTarget = s.tujuanTipe === 'semua' || s.targetMemberId === memberId;
+        if (!isTarget) return false;
+        return !(s.readByMemberIds || []).includes(memberId);
+      }).length
+    : 0;
   return Math.max(1, unreadChats + unreadSurat);
 }
 
@@ -159,6 +191,9 @@ async function sendWebPushToRecipients(
     matched.map(async (sub) => {
       try {
         const payloadObj = buildPayload(sub);
+        if (sub.role === 'member' && !isMemberPushAllowedServer(currentState, sub.userId, payloadObj.type)) {
+          return;
+        }
         await webpush.sendNotification(
           sub.subscription,
           JSON.stringify({

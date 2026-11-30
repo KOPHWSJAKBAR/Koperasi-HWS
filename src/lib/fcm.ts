@@ -8,6 +8,7 @@ import {
 } from './firebase-init';
 import { playNotificationSound, sanitizeForFirestore } from './storage';
 import { bumpDeviceAppBadge } from './appBadge';
+import { isNotificationAllowedForMember } from './notificationPrefs';
 
 const recentNotificationDedup = new Map<string, number>();
 
@@ -90,6 +91,9 @@ export async function initFCM(
         }
       } else if (activeUserRole === 'member') {
         if (recipientId !== activeUserId && recipientId !== 'all') {
+          return;
+        }
+        if (!isNotificationAllowedForMember(mapped.type, activeUserId)) {
           return;
         }
       }
@@ -177,6 +181,9 @@ export async function initFCM(
               }
             } else if (activeUserRole === 'member') {
               if (notif.recipientId !== activeUserId && notif.recipientId !== 'all') {
+                return;
+              }
+              if (!isNotificationAllowedForMember(notif.type, activeUserId)) {
                 return;
               }
             }

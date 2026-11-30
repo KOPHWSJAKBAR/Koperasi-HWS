@@ -19,6 +19,7 @@ import {
 } from '../types';
 import { getIsInternetConnected } from '../components/NetworkStatusGuard';
 import { bumpDeviceAppBadge } from './appBadge';
+import { isNotificationAllowedForMember } from './notificationPrefs';
 
 const STORAGE_KEY = 'koperasi_hws_local_cache';
 const PENDING_OFFLINE_SYNC_KEY = 'koperasi_hws_pending_offline_sync';
@@ -4756,6 +4757,10 @@ export function useKoperasiState() {
               }
             } else if (activeSession.type === 'member') {
               if (notif.recipientId !== activeSession.id && notif.recipientId !== 'all') {
+                return;
+              }
+              const memberObj = (globalState.members || []).find((m) => m.id === activeSession?.id);
+              if (!isNotificationAllowedForMember(notif.type, activeSession.id, memberObj?.notificationPreferences)) {
                 return;
               }
             }

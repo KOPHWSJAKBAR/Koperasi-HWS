@@ -118,6 +118,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Notification state
   const [toasts, setToasts] = useState<AdminToast[]>([]);
   const [showNotifCenter, setShowNotifCenter] = useState(false);
+  const [isBellShaking, setIsBellShaking] = useState(false);
+  const [bellShakeKey, setBellShakeKey] = useState(0);
+  const bellShakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const hasSeededBellRef = useRef(false);
+  const prevTotalNotifRef = useRef(0);
+
+  const triggerAdminBellShake = React.useCallback(() => {
+    setBellShakeKey((k) => k + 1);
+    setIsBellShaking(true);
+    if (bellShakeTimerRef.current) {
+      clearTimeout(bellShakeTimerRef.current);
+    }
+    bellShakeTimerRef.current = setTimeout(() => {
+      setIsBellShaking(false);
+    }, 1900);
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      if (bellShakeTimerRef.current) clearTimeout(bellShakeTimerRef.current);
+    };
+  }, []);
+
   const [soundEnabled, setSoundEnabled] = useState<boolean>(() => {
     try {
       return localStorage.getItem('koperasi_admin_sound') !== 'false';
@@ -286,15 +309,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         setActiveTab('surat');
       }
     };
+    const onRealtimeAdminNotif = (e: Event) => {
+      const detail = (e as CustomEvent)?.detail;
+      if (!detail) return;
+      const recipientId = String(detail.recipientId || '');
+      if (recipientId === 'admin' || recipientId === currentAdmin?.id) {
+        triggerAdminBellShake();
+      }
+    };
     window.addEventListener('hws:setoran_updated', onSetoranUpdated);
     window.addEventListener('hws:setoran_processed', onSetoranProcessed);
     window.addEventListener('hws:navigate_from_notification', onNavigateFromNotif);
+    window.addEventListener('hws:realtime_notification', onRealtimeAdminNotif);
     return () => {
       window.removeEventListener('hws:setoran_updated', onSetoranUpdated);
       window.removeEventListener('hws:setoran_processed', onSetoranProcessed);
       window.removeEventListener('hws:navigate_from_notification', onNavigateFromNotif);
+      window.removeEventListener('hws:realtime_notification', onRealtimeAdminNotif);
     };
-  }, []);
+  }, [currentAdmin?.id, triggerAdminBellShake]);
 
   // Save sound setting
   const toggleSound = () => {
@@ -549,7 +582,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Sinkronkan jumlah notifikasi belum terbaca ke badge ikon aplikasi pada device (Android/iOS/Desktop)
   useEffect(() => {
     syncDeviceAppBadge(totalNotifCount);
-  }, [totalNotifCount]);
+    if (!getHasHydratedRemoteState()) {
+      prevTotalNotifRef.current = totalNotifCount;
+      return;
+    }
+    if (!hasSeededBellRef.current) {
+      hasSeededBellRef.current = true;
+      prevTotalNotifRef.current = totalNotifCount;
+      return;
+    }
+    if (totalNotifCount > prevTotalNotifRef.current) {
+      triggerAdminBellShake();
+    }
+    prevTotalNotifRef.current = totalNotifCount;
+  }, [totalNotifCount, triggerAdminBellShake]);
 
   // Bersihkan notifikasi & tandai pesan/surat sudah terbaca permanen
   const handleClearAllNotifications = async () => {
@@ -842,10 +888,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowNotifCenter(!showNotifCenter)}
-                className="relative min-w-[40px] min-h-[40px] sm:min-h-[36px] py-1.5 px-2 sm:px-2.5 rounded-xl bg-[#162035] hover:bg-slate-800 text-slate-300 hover:text-white border border-slate-700/80 transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer"
+                className={`relative min-w-[40px] min-h-[40px] sm:min-h-[36px] py-1.5 px-2 sm:px-2.5 rounded-xl bg-[#162035] hover:bg-slate-800 text-slate-300 hover:text-white border transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer ${
+                  isBellShaking
+                    ? 'border-amber-400 ring-2 ring-amber-400/40 shadow-amber-500/30'
+                    : 'border-slate-700/80'
+                }`}
                 title="Pusat Notifikasi Realtime"
               >
-                <Bell className="w-4 h-4 text-amber-400" />
+                <Bell
+                  key={bellShakeKey}
+                  className={`w-4 h-4 ${
+                    isBellShaking ? 'text-amber-300 animate-bell-shake' : 'text-amber-400'
+                  }`}
+                />
                 {totalNotifCount > 0 ? (
                   <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center shadow tabular-nums">
                     {totalNotifCount}
