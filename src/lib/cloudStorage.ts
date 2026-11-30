@@ -12,7 +12,7 @@ export interface UploadOptions {
   contentType?: string;
 }
 
-const STORAGE_UPLOAD_TIMEOUT_MS = 4000;
+const STORAGE_UPLOAD_TIMEOUT_MS = 1800;
 
 function withTimeout<T>(promise: Promise<T>, ms: number, label: string): Promise<T> {
   return new Promise<T>((resolve, reject) => {
@@ -43,8 +43,8 @@ export async function uploadToCloudStorage(
 
   // 1. If it's a base64 Data URL
   if (typeof fileOrDataUrl === 'string') {
-    if (!fileOrDataUrl.startsWith('data:')) {
-      // Already an HTTP or Cloud Storage URL
+    if (!fileOrDataUrl.startsWith('data:') || fileOrDataUrl.length <= 280_000) {
+      // Already an HTTP URL or compact JPEG Data URL (safely persisted in Firestore & archived to /data/uploads/)
       return fileOrDataUrl;
     }
 

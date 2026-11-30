@@ -18,6 +18,7 @@ import {
   WILAYAH_ABBR_MAP,
 } from '../types';
 import { getIsInternetConnected } from '../components/NetworkStatusGuard';
+import { bumpDeviceAppBadge } from './appBadge';
 
 const STORAGE_KEY = 'koperasi_hws_local_cache';
 const PENDING_OFFLINE_SYNC_KEY = 'koperasi_hws_pending_offline_sync';
@@ -757,9 +758,7 @@ function resolveDuplicateMemberSuffixesClient(
       isValidUnifiedAccountV2Client(rek) &&
       seq !== null &&
       !assignedNos.has(rek) &&
-      !assignedSeqs.has(seq) &&
-      !retiredNos.has(rek) &&
-      !retiredSeqs.has(seq)
+      !assignedSeqs.has(seq)
     ) {
       assignedNos.add(rek);
       assignedSeqs.add(seq);
@@ -1189,6 +1188,40 @@ export function dismissBrowserNotification(tag: string) {
   } catch {}
 }
 
+function showNotificationViaServiceWorker(
+  title: string,
+  body: string,
+  notifTag: string
+): void {
+  if (typeof navigator === 'undefined' || !('serviceWorker' in navigator)) return;
+  const options: NotificationOptions & { vibrate?: number[]; renotify?: boolean } = {
+    body,
+    icon: '/icon-192.png',
+    badge: '/icon-192.png',
+    tag: notifTag,
+    renotify: true,
+    vibrate: [200, 100, 200],
+    data: { url: '/', tag: notifTag },
+  };
+
+  const withTimeout = Promise.race([
+    navigator.serviceWorker.ready.catch(() => null),
+    new Promise<null>((resolve) => setTimeout(() => resolve(null), 1500)),
+  ]);
+
+  withTimeout
+    .then(async (reg) => {
+      const targetReg =
+        reg ||
+        (await navigator.serviceWorker.getRegistration('/sw.js').catch(() => undefined)) ||
+        (await navigator.serviceWorker.getRegistration('/').catch(() => undefined));
+      if (targetReg && typeof targetReg.showNotification === 'function') {
+        await targetReg.showNotification(title, options);
+      }
+    })
+    .catch(() => {});
+}
+
 export function triggerBrowserNotification(
   title: string,
   body: string,
@@ -1196,34 +1229,46 @@ export function triggerBrowserNotification(
   tag?: string
 ) {
   if (typeof window === 'undefined' || !('Notification' in window)) return;
-  if (Notification.permission === 'granted') {
-    try {
-      const notifTag = tag || `hws-${Date.now()}`;
-      if (tag) {
-        dismissBrowserNotification(tag);
+  if (Notification.permission !== 'granted') return;
+
+  const notifTag = tag || `hws-${Date.now()}`;
+  if (tag) {
+    dismissBrowserNotification(tag);
+  }
+
+  const isStandalonePwa =
+    window.matchMedia?.('(display-mode: standalone)')?.matches ||
+    (window.navigator as Navigator & { standalone?: boolean }).standalone === true;
+
+  // Di Android Chrome & iOS PWA, konstruktor `new Notification()` melempar Illegal constructor;
+  // gunakan ServiceWorkerRegistration.showNotification() agar notifikasi & badge ikon aplikasi muncul.
+  if (isStandalonePwa && 'serviceWorker' in navigator) {
+    showNotificationViaServiceWorker(title, body, notifTag);
+    return;
+  }
+
+  try {
+    const notif = new Notification(title, {
+      body,
+      icon: '/icon-192.png',
+      badge: '/icon-192.png',
+      tag: notifTag,
+    });
+    activeBrowserNotifications.set(notifTag, notif);
+    notif.onclose = () => {
+      if (activeBrowserNotifications.get(notifTag) === notif) {
+        activeBrowserNotifications.delete(notifTag);
       }
-      const notif = new Notification(title, {
-        body,
-        icon: '/icon-192.png',
-        badge: '/icon-192.png',
-        tag: notifTag,
-      });
-      activeBrowserNotifications.set(notifTag, notif);
-      notif.onclose = () => {
-        if (activeBrowserNotifications.get(notifTag) === notif) {
-          activeBrowserNotifications.delete(notifTag);
-        }
+    };
+    if (onClick) {
+      notif.onclick = () => {
+        window.focus();
+        onClick();
+        notif.close();
       };
-      if (onClick) {
-        notif.onclick = () => {
-          window.focus();
-          onClick();
-          notif.close();
-        };
-      }
-    } catch (e) {
-      console.warn('Failed to display browser notification:', e);
     }
+  } catch {
+    showNotificationViaServiceWorker(title, body, notifTag);
   }
 }
 
@@ -4720,7 +4765,15 @@ export function useKoperasiState() {
             } else {
               playNotificationSound('chat');
             }
-            triggerBrowserNotification(notif.title || 'Notifikasi Koperasi HWS', notif.body || '');
+            triggerBrowserNotification(
+              notif.title || 'Notifikasi Koperasi HWS',
+              notif.body || '',
+              undefined,
+              notif.id ? `hws-notif-${notif.id}` : undefined
+            );
+            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+              bumpDeviceAppBadge(1);
+            }
             window.dispatchEvent(new CustomEvent('hws:realtime_notification', { detail: notif }));
           }
         } else if (evType === 'NEW_SURAT') {
@@ -4737,7 +4790,15 @@ export function useKoperasiState() {
               notifyListeners();
             }
           }
-          triggerBrowserNotification('📬 Surat Baru Koperasi HWS', s?.perihal || 'Ada surat masuk baru');
+          triggerBrowserNotification(
+            '📬 Surat Baru Koperasi HWS',
+            s?.perihal || 'Ada surat masuk baru',
+            undefined,
+            s?.id ? `hws-surat-${s.id}` : undefined
+          );
+          if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+            bumpDeviceAppBadge(1);
+          }
           window.dispatchEvent(new CustomEvent('hws:new_surat', { detail: data.payload }));
         } else if (evType === 'SURAT_READ') {
           const p = data.payload;

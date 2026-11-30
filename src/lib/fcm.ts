@@ -3,6 +3,20 @@ import { getMessaging, getToken, onMessage, isSupported } from 'firebase/messagi
 import { collection, addDoc, onSnapshot, query, where, orderBy, limit, serverTimestamp } from 'firebase/firestore';
 import { app, db, firebaseConfig } from './firebase';
 import { triggerBrowserNotification, playNotificationSound, sanitizeForFirestore } from './storage';
+import { bumpDeviceAppBadge } from './appBadge';
+
+const recentNotificationDedup = new Map<string, number>();
+
+function isDuplicateNotificationEvent(key: string): boolean {
+  const now = Date.now();
+  for (const [k, ts] of recentNotificationDedup.entries()) {
+    if (now - ts > 4000) recentNotificationDedup.delete(k);
+  }
+  const prev = recentNotificationDedup.get(key);
+  if (prev && now - prev < 3500) return true;
+  recentNotificationDedup.set(key, now);
+  return false;
+}
 
 export interface HwsNotification {
   id?: string;
@@ -117,13 +131,19 @@ export async function initFCM(
           }
         }
 
+        const dedupKey = `${recipientId}:${title}:${body}`;
+        if (isDuplicateNotificationEvent(dedupKey)) return;
+
         if (type === 'setoran_verified' || type === 'mutasi_baru') {
           playNotificationSound('deposit');
         } else {
           playNotificationSound('chat');
         }
 
-        triggerBrowserNotification(title, body);
+        triggerBrowserNotification(title, body, undefined, payload.data?.tag || `hws-fcm-${type}`);
+        if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+          bumpDeviceAppBadge(1);
+        }
 
         const notifObj: HwsNotification = {
           recipientId,
@@ -186,6 +206,9 @@ export async function initFCM(
             }
           }
 
+          const dedupKey = `${notif.recipientId}:${notif.title}:${notif.body}`;
+          if (isDuplicateNotificationEvent(dedupKey)) return;
+
           // Mainkan suara & browser banner
           if (notif.type === 'setoran_verified' || notif.type === 'mutasi_baru') {
             playNotificationSound('deposit');
@@ -193,7 +216,10 @@ export async function initFCM(
             playNotificationSound('chat');
           }
 
-          triggerBrowserNotification(notif.title, notif.body);
+          triggerBrowserNotification(notif.title, notif.body, undefined, notif.id ? `hws-fs-${notif.id}` : undefined);
+          if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+            bumpDeviceAppBadge(1);
+          }
           window.dispatchEvent(new CustomEvent('hws:realtime_notification', { detail: notif }));
           onNotificationReceived?.(notif);
         }

@@ -11,6 +11,7 @@ import {
 } from '../types';
 import { formatRupiah, createAuditLog, sortMembersDesc, canApproveByRole, getRequiredApproverLabel, applyAuthoritativeServerState, commitLocalStatePatch, scheduleShardedFirestoreSync, getWibDateStr, getWibTimeStr, dismissBrowserNotification, findBlockingDoubleDepositClient, fetchStateFromServer } from '../lib/storage';
 import { uploadToCloudStorage } from '../lib/cloudStorage';
+import { processProofImageFile } from '../lib/imageUpload';
 import { exportLaporanBerbagiPdf, exportLaporanBerbagiExcel } from '../lib/exportPdf';
 import { LogoHws } from '../lib/logo';
 import {
@@ -169,6 +170,7 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
   const [tftuError, setTftuError] = useState<string>('');
   const [doaPesan, setDoaPesan] = useState<string>('');
   const [buktiTransferUrl, setBuktiTransferUrl] = useState<string>('');
+  const [isUploadingProof, setIsUploadingProof] = useState(false);
   const [isSubmittingDonasi, setIsSubmittingDonasi] = useState(false);
   const [donasiSuccessEntry, setDonasiSuccessEntry] = useState<SedekahBerbagiEntry | null>(null);
   const [previewBukti, setPreviewBukti] = useState<string | null>(null);
@@ -256,46 +258,22 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
     .reduce((sum, e) => sum + e.nominal, 0);
   const umumSaldo = Math.max(0, umumMasuk - umumKeluar);
 
-  // Upload Bukti Pembayaran QRIS JPG/PNG (Kompresi otomatis agar ringan & sinkron realtime)
-  const handleFileUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Upload Bukti Pembayaran QRIS (Kompresi EXIF-aware otomatis agar ringan & sinkron realtime)
+  const handleFileUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    if (file.size > 5 * 1024 * 1024) {
-      alert('Ukuran file maksimal 5MB.');
-      return;
+
+    setIsUploadingProof(true);
+    setTftuError('');
+    try {
+      const compressedDataUrl = await processProofImageFile(file);
+      setBuktiTransferUrl(compressedDataUrl);
+    } catch (err: any) {
+      setTftuError(err?.message || 'Gagal memproses foto bukti transfer QRIS. Silakan pilih foto lain.');
+    } finally {
+      setIsUploadingProof(false);
     }
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const img = new Image();
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 800;
-        const MAX_HEIGHT = 800;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width *= MAX_HEIGHT / height;
-            height = MAX_HEIGHT;
-          }
-        }
-
-        canvas.width = width;
-        canvas.height = height;
-        const ctx = canvas.getContext('2d');
-        ctx?.drawImage(img, 0, 0, width, height);
-        const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-        setBuktiTransferUrl(compressedDataUrl);
-      };
-      img.src = event.target?.result as string;
-    };
-    reader.readAsDataURL(file);
   };
 
   // Label Periode Laporan
@@ -616,7 +594,7 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
       const cleanNote = doaPesan.trim();
 
       let finalBukti = buktiTransferUrl;
-      if (finalBukti && finalBukti.startsWith('data:image')) {
+      if (finalBukti && finalBukti.startsWith('data:image') && finalBukti.length > 280_000) {
         try {
           const cloudUrl = await uploadToCloudStorage(finalBukti, {
             folder: 'bukti_transfer',
@@ -656,6 +634,8 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
         memberRekening: currentMember ? currentMember.nomorRekening : '-',
         memberNomorAnggota: currentMember?.nomorAnggota,
         memberWilayah: currentMember?.wilayah,
+        memberWhatsapp: currentMember?.whatsapp,
+        memberEmail: currentMember?.email,
         jenis: 'sedekah' as const,
         nominal,
         rekeningTujuan: 'QRIS Resmi Kas Berbagi',
@@ -1794,37 +1774,56 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                         <span>Foto Bukti Transfer / Resi QRIS:</span>
                         <span className="text-[10px] text-rose-400 font-extrabold">* Wajib Di-upload</span>
                       </span>
-                      {buktiTransferUrl ? (
+                      {isUploadingProof ? (
+                        <span className="text-amber-300 text-[10px] font-bold">Memproses...</span>
+                      ) : buktiTransferUrl ? (
                         <span className="text-emerald-400 text-[10px] font-bold">✓ Foto terlampir</span>
                       ) : (
-                        <span className="text-amber-400 text-[10px]">Format JPG / PNG</span>
+                        <span className="text-amber-400 text-[10px]">Format JPG / PNG / WebP</span>
                       )}
                     </label>
-                    <div className="flex items-center gap-3">
+                    <div className="flex items-center gap-2">
                       <label className={`flex-1 p-2.5 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors ${
-                        buktiTransferUrl
+                        isUploadingProof
+                          ? 'bg-slate-800 border border-amber-500/50 text-amber-300'
+                          : buktiTransferUrl
                           ? 'bg-slate-800 border border-emerald-500/50 text-emerald-300'
                           : 'bg-slate-800 border border-slate-700 hover:border-slate-500 text-slate-300'
                       }`}>
                         <Upload className="w-4 h-4 text-amber-400" />
-                        <span>{buktiTransferUrl ? 'Ganti Foto Bukti Transfer QRIS' : 'Pilih File Foto Bukti Transfer QRIS *'}</span>
+                        <span>
+                          {isUploadingProof
+                            ? 'Memproses foto bukti...'
+                            : buktiTransferUrl
+                            ? 'Ganti Foto Bukti Transfer QRIS'
+                            : 'Pilih File Foto Bukti Transfer QRIS *'}
+                        </span>
                         <input
                           type="file"
-                          required
-                          accept="image/jpeg,image/png,image/jpg"
+                          accept="image/*"
                           onChange={handleFileUpload}
                           className="hidden"
                         />
                       </label>
                       {buktiTransferUrl && (
-                        <button
-                          type="button"
-                          onClick={() => setPreviewBukti(buktiTransferUrl)}
-                          className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-xl text-xs font-bold border border-sky-500/30 flex items-center gap-1 cursor-pointer shrink-0"
-                        >
-                          <Eye className="w-3.5 h-3.5" />
-                          <span>Pratinjau</span>
-                        </button>
+                        <>
+                          <button
+                            type="button"
+                            onClick={() => setPreviewBukti(buktiTransferUrl)}
+                            className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-xl text-xs font-bold border border-sky-500/30 flex items-center gap-1 cursor-pointer shrink-0"
+                          >
+                            <Eye className="w-3.5 h-3.5" />
+                            <span>Pratinjau</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => setBuktiTransferUrl('')}
+                            className="py-2.5 px-2.5 bg-rose-950/70 hover:bg-rose-600 text-rose-300 hover:text-white rounded-xl text-xs font-bold border border-rose-500/40 flex items-center cursor-pointer shrink-0"
+                            title="Hapus foto bukti"
+                          >
+                            <X className="w-3.5 h-3.5" />
+                          </button>
+                        </>
                       )}
                     </div>
                   </div>
@@ -1882,7 +1881,7 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                     />
                   </div>
 
-                  {tftuError && (
+                  {tftuError && sumberDana === 'tabungan_umum' && (
                     <div className="p-2.5 bg-red-950/70 border border-red-500/40 rounded-xl text-xs text-red-300 font-semibold">
                       {tftuError}
                     </div>
@@ -1904,12 +1903,19 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                 />
               </div>
 
+              {tftuError && sumberDana === 'qris' && (
+                <div className="p-2.5 bg-red-950/70 border border-red-500/40 rounded-xl text-xs text-red-300 font-semibold">
+                  {tftuError}
+                </div>
+              )}
+
               {/* Tombol Kirim */}
               <div className="pt-2">
                 <button
                   type="submit"
                   disabled={
                     isSubmittingDonasi ||
+                    isUploadingProof ||
                     !customNominal ||
                     Number(customNominal) < 1000 ||
                     (sumberDana === 'qris' && !buktiTransferUrl) ||
@@ -1922,7 +1928,9 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                 >
                   <Heart className="w-4 h-4 fill-white" />
                   <span>
-                    {isSubmittingDonasi
+                    {isUploadingProof
+                      ? 'Memproses Foto Bukti...'
+                      : isSubmittingDonasi
                       ? 'Memproses Setoran Sedekah...'
                       : sumberDana === 'qris' && !buktiTransferUrl
                       ? '⚠️ Upload Bukti Transfer QRIS Dahulu'

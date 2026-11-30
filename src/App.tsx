@@ -13,6 +13,7 @@ import { installFirestoreSystemErrorGuard } from './lib/firebase-init';
 
 import { detectPlatform } from './lib/activityLogger';
 import { useNetworkStatus, getIsInternetConnected } from './components/NetworkStatusGuard';
+import { syncDeviceAppBadge } from './lib/appBadge';
 
 const SESSION_KEY = 'koperasi_hws_active_session';
 const LAST_ACTIVITY_KEY = 'koperasi_hws_last_activity';
@@ -151,6 +152,7 @@ export default function App() {
       localStorage.removeItem(SESSION_KEY);
       localStorage.removeItem(LAST_ACTIVITY_KEY);
     } catch {}
+    syncDeviceAppBadge(0);
     setActiveSession(null);
     if (typeof reason === 'string' && reason.trim()) {
       setLogoutNotice(reason.trim());
@@ -196,6 +198,12 @@ export default function App() {
     activeSession?.type === 'admin'
       ? state.admins.find((a) => a.id === activeSession.id) || null
       : null;
+
+  useEffect(() => {
+    if (!currentMember && !currentAdmin) {
+      syncDeviceAppBadge(0);
+    }
+  }, [currentMember, currentAdmin]);
 
   // Auto-logout dalam 2 menit (120 detik) apabila tidak dipergunakan
   const lastActivityRef = useRef<number>(Date.now());

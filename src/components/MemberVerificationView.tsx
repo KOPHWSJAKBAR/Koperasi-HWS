@@ -25,6 +25,7 @@ import {
 } from '../lib/storage';
 import { sendRealtimeNotification } from '../lib/fcm';
 import { uploadToCloudStorage } from '../lib/cloudStorage';
+import { processProofImageFile } from '../lib/imageUpload';
 import { LogoHws } from '../lib/logo';
 import { downloadExcelCsv, printDocumentHtml } from '../lib/exportPdf';
 import {
@@ -74,6 +75,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
   const [buktiUrl, setBuktiUrl] = useState<string>('');
   const [catatan, setCatatan] = useState<string>('');
   const [isSubmitting, setIsSubmitting] = useState(false);
+  const [isUploadingProof, setIsUploadingProof] = useState(false);
   const [msg, setMsg] = useState<{ type: 'success' | 'error'; text: string } | null>(null);
   const proofInputRef = useRef<HTMLInputElement | null>(null);
 
@@ -181,75 +183,26 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     setTimeout(() => setIsSyncing(false), 400);
   };
 
-  // Handle image upload for proof (Kompresi otomatis agar upload online realtime lancar)
-  const handleProofUpload = (e: React.ChangeEvent<HTMLInputElement>) => {
+  // Handle image upload for proof (Kompresi EXIF-aware otomatis agar upload Android/iOS/Web/PC lancar)
+  const handleProofUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
+    e.target.value = '';
     if (!file) return;
-    if (file.type && !file.type.startsWith('image/')) {
-      setMsg({ type: 'error', text: 'File bukti setoran harus berupa gambar (JPG, PNG, WebP).' });
-      if (proofInputRef.current) proofInputRef.current.value = '';
-      return;
+
+    setIsUploadingProof(true);
+    setMsg(null);
+    try {
+      const compressedDataUrl = await processProofImageFile(file);
+      setBuktiUrl(compressedDataUrl);
+      setMsg(null);
+    } catch (err: any) {
+      setMsg({
+        type: 'error',
+        text: err?.message || 'Gagal memproses foto bukti setoran. Silakan pilih foto lain atau screenshot resi.',
+      });
+    } finally {
+      setIsUploadingProof(false);
     }
-    if (file.size > 15 * 1024 * 1024) {
-      setMsg({ type: 'error', text: 'Ukuran foto bukti maksimal 15 MB.' });
-      if (proofInputRef.current) proofInputRef.current.value = '';
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onerror = () => {
-      setMsg({ type: 'error', text: 'Gagal membaca file foto bukti. Silakan pilih ulang foto.' });
-      if (proofInputRef.current) proofInputRef.current.value = '';
-    };
-    reader.onload = (event) => {
-      const rawDataUrl = event.target?.result as string;
-      if (!rawDataUrl) {
-        setMsg({ type: 'error', text: 'File gambar kosong atau tidak terbaca.' });
-        return;
-      }
-      const img = new Image();
-      img.onerror = () => {
-        setMsg({ type: 'error', text: 'Format foto bukti tidak didukung. Gunakan foto JPG/PNG.' });
-        if (proofInputRef.current) proofInputRef.current.value = '';
-      };
-      img.onload = () => {
-        const canvas = document.createElement('canvas');
-        const MAX_WIDTH = 800;
-        const MAX_HEIGHT = 800;
-        let width = img.width;
-        let height = img.height;
-
-        if (width > height) {
-          if (width > MAX_WIDTH) {
-            height *= MAX_WIDTH / width;
-            width = MAX_WIDTH;
-          }
-        } else {
-          if (height > MAX_HEIGHT) {
-            width *= MAX_HEIGHT / height;
-            height = MAX_HEIGHT;
-          }
-        }
-
-        canvas.width = Math.max(1, Math.round(width));
-        canvas.height = Math.max(1, Math.round(height));
-        const ctx = canvas.getContext('2d');
-        if (!ctx) {
-          setBuktiUrl(rawDataUrl);
-          return;
-        }
-        try {
-          ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-          const compressedDataUrl = canvas.toDataURL('image/jpeg', 0.72);
-          setBuktiUrl(compressedDataUrl || rawDataUrl);
-        } catch {
-          setBuktiUrl(rawDataUrl);
-        }
-        setMsg(null);
-      };
-      img.src = rawDataUrl;
-    };
-    reader.readAsDataURL(file);
   };
 
   // Submit deposit
@@ -315,7 +268,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     setIsSubmitting(true);
     setMsg(null);
     let finalBukti = buktiUrl;
-    if (finalBukti && finalBukti.startsWith('data:image')) {
+    if (finalBukti && finalBukti.startsWith('data:image') && finalBukti.length > 280_000) {
       try {
         const cloudUrl = await uploadToCloudStorage(finalBukti, {
           folder: 'bukti_transfer',
@@ -328,7 +281,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     }
 
     const depId = `dep-${Date.now()}`;
-    const newDeposit: SetoranVerifikasi = {
+    const newDeposit: SetoranVerifikasi & { memberWhatsapp?: string; memberEmail?: string } = {
       id: depId,
       nomorReferensi: `REF-HWS-${Date.now().toString().slice(-6)}`,
       memberId: currentMember.id,
@@ -336,6 +289,8 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
       memberRekening: currentMember.nomorRekening,
       memberNomorAnggota: currentMember.nomorAnggota,
       memberWilayah: currentMember.wilayah,
+      memberWhatsapp: currentMember.whatsapp,
+      memberEmail: currentMember.email,
       jenis: jenisSetoran,
       jumlahHari: jenisSetoran === 'kewajiban' ? daysCount : undefined,
       nominal: nominalFinal,
@@ -1647,8 +1602,8 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                     </span>
                     <input
                       type="number"
-                      min={10000}
-                      step={1000}
+                      min={1000}
+                      step={100}
                       required
                       value={nominalUmum}
                       onChange={(e) => setNominalUmum(e.target.value)}
@@ -1737,42 +1692,74 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               </div>
 
               {/* Upload Bukti Pembayaran QRIS */}
-              <div className="bg-slate-800/60 p-3.5 rounded-2xl border border-dashed border-slate-600">
-                <div className="flex justify-between items-center mb-1">
+              <div className="bg-slate-800/60 p-3.5 rounded-2xl border border-dashed border-slate-600 space-y-2.5">
+                <div className="flex justify-between items-center gap-2">
                   <label className="block text-xs font-bold text-slate-200 flex items-center gap-1.5">
                     <span>Upload Bukti Transaksi / Resi QRIS</span>
                     <span className="text-[10px] text-rose-400 font-extrabold">* Wajib Di-upload</span>
                   </label>
-                  <span className="text-[10px] text-amber-400 font-semibold">
-                    {buktiUrl ? '✓ Foto Terlampir' : 'Format JPG/PNG/Foto Resi'}
+                  <span className="text-[10px] text-amber-400 font-semibold shrink-0">
+                    {isUploadingProof
+                      ? 'Memproses...'
+                      : buktiUrl
+                      ? '✓ Foto Terlampir'
+                      : 'JPG / PNG / WebP'}
                   </span>
                 </div>
-                <div className="flex flex-col sm:flex-row items-center gap-3">
-                  <input
-                    ref={proofInputRef}
-                    type="file"
-                    required={!buktiUrl}
-                    accept="image/*"
-                    onChange={handleProofUpload}
-                    className="text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer"
-                  />
+                <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3">
+                  <label
+                    className={`flex-1 py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border cursor-pointer transition-all ${
+                      isUploadingProof
+                        ? 'bg-slate-800 border-amber-500/50 text-amber-300'
+                        : buktiUrl
+                        ? 'bg-slate-900/90 border-emerald-500/60 text-emerald-300 hover:bg-slate-800'
+                        : 'bg-amber-500 hover:bg-amber-400 border-amber-400 text-slate-950 shadow-sm'
+                    }`}
+                  >
+                    <Upload className="w-4 h-4 shrink-0" />
+                    <span>
+                      {isUploadingProof
+                        ? 'Memproses foto bukti...'
+                        : buktiUrl
+                        ? 'Ganti Foto Bukti Setoran'
+                        : 'Pilih / Foto Bukti Resi QRIS'}
+                    </span>
+                    <input
+                      ref={proofInputRef}
+                      type="file"
+                      accept="image/*"
+                      onChange={handleProofUpload}
+                      className="hidden"
+                    />
+                  </label>
                   {buktiUrl ? (
-                    <div className="relative w-24 h-16 rounded-xl overflow-hidden border border-emerald-500 shadow-md shrink-0">
-                      <img src={buktiUrl} alt="Preview Bukti" className="w-full h-full object-cover" />
+                    <div className="flex items-center gap-2 shrink-0">
+                      <div className="relative w-24 h-16 rounded-xl overflow-hidden border border-emerald-500 shadow-md shrink-0">
+                        <img src={buktiUrl} alt="Preview Bukti" className="w-full h-full object-cover" />
+                        <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[9px] text-center text-emerald-400 py-0.5 font-bold">
+                          ✓ Terlampir
+                        </span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setPreviewBukti(buktiUrl)}
+                        className="py-2 px-2.5 bg-slate-900 hover:bg-slate-700 text-sky-400 rounded-xl text-[11px] font-bold border border-sky-500/30 flex items-center gap-1 cursor-pointer"
+                        title="Lihat ukuran penuh"
+                      >
+                        <Eye className="w-3.5 h-3.5" />
+                        <span>Pratinjau</span>
+                      </button>
                       <button
                         type="button"
                         onClick={() => {
                           setBuktiUrl('');
                           if (proofInputRef.current) proofInputRef.current.value = '';
                         }}
-                        className="absolute top-1 right-1 w-5 h-5 rounded-full bg-rose-600 hover:bg-rose-500 text-white flex items-center justify-center shadow cursor-pointer"
+                        className="py-2 px-2.5 bg-rose-950/70 hover:bg-rose-600 text-rose-300 hover:text-white rounded-xl text-[11px] font-bold border border-rose-500/40 flex items-center gap-1 cursor-pointer"
                         title="Hapus & ganti foto bukti"
                       >
-                        <X className="w-3 h-3" />
+                        <X className="w-3.5 h-3.5" />
                       </button>
-                      <span className="absolute bottom-0 inset-x-0 bg-black/70 text-[9px] text-center text-emerald-400 py-0.5 font-bold">
-                        ✓ Terlampir
-                      </span>
                     </div>
                   ) : (
                     <div className="p-2 rounded-xl bg-rose-950/40 border border-rose-500/40 text-[10px] text-rose-300 text-left">
@@ -1794,13 +1781,26 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                 />
               </div>
 
+              {msg && msg.type === 'error' && (
+                <div className="p-3 rounded-xl text-xs flex items-center gap-2 bg-red-950/80 border border-red-500/40 text-red-200">
+                  <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+                  <span>{msg.text}</span>
+                </div>
+              )}
+
               <button
                 type="submit"
-                disabled={isSubmitting || !buktiUrl}
+                disabled={isSubmitting || isUploadingProof || !buktiUrl}
                 className="w-full py-3 bg-[#f59e0b] hover:bg-[#d97706] active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm rounded-xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 <Send className="w-4 h-4" />
-                {isSubmitting ? 'Mengirim Data...' : !buktiUrl ? '⚠️ Wajib Upload Bukti Setoran Dahulu' : `Kirim Setoran (${formatRupiah(nominalFinal)})`}
+                {isUploadingProof
+                  ? 'Memproses Foto Bukti...'
+                  : isSubmitting
+                  ? 'Mengirim Data...'
+                  : !buktiUrl
+                  ? '⚠️ Wajib Upload Bukti Setoran Dahulu'
+                  : `Kirim Setoran (${formatRupiah(nominalFinal)})`}
               </button>
             </form>
           </div>

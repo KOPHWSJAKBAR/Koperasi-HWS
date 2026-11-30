@@ -32,6 +32,7 @@ import { HapusTransaksiAnggotaModal } from './HapusTransaksiAnggotaModal';
 import { TabunganUmumView } from './TabunganUmumView';
 import { downloadExcelCsv, printDocumentHtml } from '../lib/exportPdf';
 import { initFCM, cleanupFCM } from '../lib/fcm';
+import { syncDeviceAppBadge } from '../lib/appBadge';
 import {
   BookOpen,
   Users,
@@ -294,16 +295,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const handleTestNotification = () => {
     playNotificationSound('deposit');
     setTimeout(() => playNotificationSound('chat'), 500);
+    syncDeviceAppBadge(Math.max(1, totalNotifCount));
+    setTimeout(() => {
+      syncDeviceAppBadge(totalNotifCount);
+    }, 6000);
     triggerBrowserNotification(
       '🔔 Tes Notifikasi Koperasi HWS',
-      'Sistem notifikasi suara dan push notifikasi admin aktif dengan normal!'
+      'Sistem notifikasi suara, badge ikon aplikasi, dan push notifikasi admin aktif dengan normal!'
     );
     setToasts((prev) => [
       {
         id: `toast-test-${Date.now()}`,
         type: 'test',
         title: 'Tes Notifikasi Berhasil!',
-        message: 'Perangkat admin kini siap menerima notifikasi setoran masuk dan chat secara realtime.',
+        message: 'Perangkat admin kini siap menerima notifikasi dan badge ikon aplikasi secara realtime.',
         timestamp: new Date().toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' }),
       },
       ...prev,
@@ -519,6 +524,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     unreadSuratAdminCount +
     ((isSuperAdmin || isApproval) ? pendingLockPokokCount + pendingKasCount + pendingMutasiCount + pendingSalurCount : 0);
 
+  // Sinkronkan jumlah notifikasi belum terbaca ke badge ikon aplikasi pada device (Android/iOS/Desktop)
+  useEffect(() => {
+    syncDeviceAppBadge(totalNotifCount);
+  }, [totalNotifCount]);
+
   // Bersihkan notifikasi & tandai pesan/surat sudah terbaca permanen
   const handleClearAllNotifications = async () => {
     try {
@@ -537,6 +547,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         }),
       }).catch(() => {});
     } catch {}
+
+    const remainingPending =
+      pendingDepositsCount +
+      ((isSuperAdmin || isApproval) ? pendingLockPokokCount + pendingKasCount + pendingMutasiCount + pendingSalurCount : 0);
+    syncDeviceAppBadge(remainingPending);
 
     await updateState((prev) => ({
       ...prev,

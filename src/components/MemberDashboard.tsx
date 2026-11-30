@@ -5,9 +5,10 @@ import {
   MemberTransaction,
   KasEntry,
 } from '../types';
-import { formatRupiah, applyAuthoritativeServerState, createAuditLog, fetchStateFromServer, getWibDateStr, getWibTimeStr, triggerBrowserNotification, playNotificationSound, getUnifiedSedekahList, isMemberBiodataIncomplete, filterAndDeduplicateMemberTransactions } from '../lib/storage';
+import { formatRupiah, applyAuthoritativeServerState, createAuditLog, fetchStateFromServer, getWibDateStr, getWibTimeStr, triggerBrowserNotification, playNotificationSound, requestNotificationPermission, getHasHydratedRemoteState, getUnifiedSedekahList, isMemberBiodataIncomplete, filterAndDeduplicateMemberTransactions } from '../lib/storage';
 import { LogoHws } from '../lib/logo';
-import { initFCM } from '../lib/fcm';
+import { initFCM, cleanupFCM } from '../lib/fcm';
+import { syncDeviceAppBadge } from '../lib/appBadge';
 import { MemberVerificationView } from './MemberVerificationView';
 import { MutasiRekeningView } from './MutasiRekeningView';
 import { ZakatQurbanView } from './ZakatQurbanView';
@@ -147,6 +148,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
   const memberSaldoSedekah = Math.max(0, memberApprovedSedekah - memberDisbursedAllocation);
 
   const [backToast, setBackToast] = useState<string | null>(null);
+  const [unreadSystemAlerts, setUnreadSystemAlerts] = useState(0);
   const [memberToasts, setMemberToasts] = useState<Array<{
     id: string;
     title: string;
@@ -155,6 +157,8 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     timestamp: string;
     action?: () => void;
   }>>([]);
+  const hasSeededChatRef = useRef(false);
+  const seenAdminChatIdsRef = useRef<Set<string>>(new Set());
 
   // Requirement 7: 1x klik kembali ke menu sebelumnya, 3x klik logout
   const backClicksRef = useRef<number>(0);
@@ -242,12 +246,16 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
   // Initialize FCM and listen for real-time notifications (Req 1 & 5)
   useEffect(() => {
+    requestNotificationPermission().catch(() => {});
     initFCM(currentMember.id, 'member').catch(() => {});
 
     const handleNotifEvent = (e: any) => {
       const notif = e.detail;
       if (!notif) return;
       if (notif.recipientId === currentMember.id || notif.recipientId === 'all') {
+        if (notif.type !== 'surat_baru') {
+          setUnreadSystemAlerts((c) => c + 1);
+        }
         setMemberToasts((prev) => [
           {
             id: `toast-${Date.now()}-${Math.random().toString(36).slice(2, 5)}`,
@@ -263,8 +271,49 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     };
 
     window.addEventListener('hws:realtime_notification', handleNotifEvent);
-    return () => window.removeEventListener('hws:realtime_notification', handleNotifEvent);
+    return () => {
+      window.removeEventListener('hws:realtime_notification', handleNotifEvent);
+      cleanupFCM();
+    };
   }, [currentMember.id]);
+
+  // Trigger notifikasi perangkat saat ada pesan chat baru dari Admin setelah hidrasi awal selesai
+  useEffect(() => {
+    const memberAdminChats = state.chatMessages.filter(
+      (m) => m.memberId === currentMember.id && m.senderType === 'admin' && !m.isReadByMember
+    );
+
+    if (!getHasHydratedRemoteState()) {
+      seenAdminChatIdsRef.current = new Set(memberAdminChats.map((m) => m.id));
+      return;
+    }
+
+    if (!hasSeededChatRef.current) {
+      hasSeededChatRef.current = true;
+      seenAdminChatIdsRef.current = new Set(memberAdminChats.map((m) => m.id));
+      return;
+    }
+
+    const newlyArrived = memberAdminChats.filter((m) => !seenAdminChatIdsRef.current.has(m.id));
+    if (newlyArrived.length > 0 && activeMenu !== 'chat') {
+      playNotificationSound('chat');
+      newlyArrived.forEach((msg) => {
+        triggerBrowserNotification(
+          `💬 Pesan dari ${msg.senderNama || 'Admin Koperasi HWS'}`,
+          msg.pesan || 'Ada pesan balasan baru dari pengurus.',
+          () => setActiveMenu('chat'),
+          `hws-chat-${msg.id}`
+        );
+      });
+    }
+    memberAdminChats.forEach((m) => seenAdminChatIdsRef.current.add(m.id));
+  }, [state.chatMessages, currentMember.id, activeMenu]);
+
+  // Sinkronkan total notifikasi belum terbaca anggota ke badge ikon aplikasi pada device
+  const totalMemberBadgeCount = unreadChatCount + unreadSuratCount + unreadSystemAlerts;
+  useEffect(() => {
+    syncDeviceAppBadge(totalMemberBadgeCount);
+  }, [totalMemberBadgeCount]);
 
   const handleCopyRekening = () => {
     navigator.clipboard?.writeText(currentMember.nomorRekening);
@@ -2197,6 +2246,9 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               key={toast.id}
               onClick={() => {
                 toast.action?.();
+                if (toast.type !== 'surat_baru') {
+                  setUnreadSystemAlerts((c) => Math.max(0, c - 1));
+                }
                 setMemberToasts((prev) => prev.filter((t) => t.id !== toast.id));
               }}
               className="pointer-events-auto p-3.5 bg-slate-900/95 border border-amber-500/80 rounded-2xl shadow-2xl backdrop-blur text-white flex items-start gap-3 cursor-pointer hover:border-amber-400 transition-all animate-bounce"
@@ -2216,6 +2268,9 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 type="button"
                 onClick={(e) => {
                   e.stopPropagation();
+                  if (toast.type !== 'surat_baru') {
+                    setUnreadSystemAlerts((c) => Math.max(0, c - 1));
+                  }
                   setMemberToasts((prev) => prev.filter((t) => t.id !== toast.id));
                 }}
                 className="text-slate-400 hover:text-white"

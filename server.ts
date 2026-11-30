@@ -1025,7 +1025,7 @@ function mergeServerState(current: any, incoming: any): any {
   const mergedAdmins = Array.from(adminMap.values()).map((a: any) => {
     const clean = { ...a };
     delete clean.biometricActive;
-    return clean;
+    return sanitizeServerDocForFirestore(clean);
   });
   const mergedDeletedAdminIds = Array.from(allDeletedAdminIds);
 
@@ -1036,12 +1036,12 @@ function mergeServerState(current: any, incoming: any): any {
     ? incomingRek
     : (Array.isArray(currentRek) ? currentRek : []);
 
-  const profile = {
+  const profile = sanitizeServerDocForFirestore({
     ...current.profile,
     ...(incoming.profile || {}),
     rekeningPenampungan,
     qrisImageUrl: incoming.profile?.qrisImageUrl || current.profile?.qrisImageUrl,
-  };
+  });
 
   // 11. Sedekah List (with terminal status guard & deletedSetoranIds filter)
   const sedekahMap = new Map<string, any>();
@@ -1094,22 +1094,24 @@ function mergeServerState(current: any, incoming: any): any {
   });
 
   // 12. Pengaturan Berbagi (Names, rekening, & QRIS Sedekah)
-  const pengaturanBerbagi = {
+  const pengaturanBerbagi = sanitizeServerDocForFirestore({
     ...current.pengaturanBerbagi,
     ...(incoming.pengaturanBerbagi || {}),
     qrisImageUrl: incoming.pengaturanBerbagi?.qrisImageUrl || current.pengaturanBerbagi?.qrisImageUrl,
-  };
+  });
 
-  const mergedCategoriesKas =
+  const mergedCategoriesKas = sanitizeServerDocForFirestore(
     incoming.categoriesKasKoperasi &&
     (Array.isArray(incoming.categoriesKasKoperasi.pemasukan) || Array.isArray(incoming.categoriesKasKoperasi.pengeluaran))
       ? incoming.categoriesKasKoperasi
-      : current.categoriesKasKoperasi;
+      : current.categoriesKasKoperasi
+  );
 
-  const mergedMaintenanceLock =
+  const mergedMaintenanceLock = sanitizeServerDocForFirestore(
     incoming.maintenanceLock && typeof incoming.maintenanceLock === 'object'
       ? incoming.maintenanceLock
-      : current.maintenanceLock || { isLocked: false };
+      : current.maintenanceLock || { isLocked: false }
+  );
 
   const isSchemaV2 =
     current.accountNumberSchemaVersion === 2 ||
@@ -2540,10 +2542,23 @@ async function initServerFirestoreRealtimeWatchers() {
             if (!mId || String(mId).includes('-dup-') || delMemSet.has(mId)) continue;
             currentState.members = currentState.members || [];
             const ex = currentState.members.find((m: any) => m.id === mId);
+            const exRekValid = ex && isValidUnifiedAccountV2Server(ex.nomorRekening);
+            const inRekValid = isValidUnifiedAccountV2Server(cleanDoc.nomorRekening);
+            const stableRek = exRekValid
+              ? ex.nomorRekening
+              : inRekValid
+              ? cleanDoc.nomorRekening
+              : (cleanDoc.nomorRekening || ex?.nomorRekening || '');
+            const stableNoAng =
+              exRekValid || inRekValid
+                ? stableRek
+                : (ex?.nomorAnggota || cleanDoc.nomorAnggota || stableRek);
             const mergedMem = ex
               ? {
                   ...ex,
                   ...cleanDoc,
+                  nomorRekening: stableRek,
+                  nomorAnggota: stableNoAng,
                   fotoProfilUrl: cleanDoc.fotoProfilUrl || ex.fotoProfilUrl,
                   dokumenKtpUrl: cleanDoc.dokumenKtpUrl || ex.dokumenKtpUrl,
                 }
@@ -2695,13 +2710,17 @@ async function initServerFirestoreRealtimeWatchers() {
           } else if (colName === 'logs') {
             const lId = cleanDoc.id || docId;
             if (!lId) continue;
+            const logWithoutServerTs = { ...cleanDoc };
+            delete logWithoutServerTs.createdAtServer;
+            const cleanLogStr = JSON.stringify(sanitizeServerDocForFirestore(logWithoutServerTs));
+            if (serverFirestoreHashMap.get(`logs/${lId}`) === cleanLogStr) continue;
             currentState.auditLogs = currentState.auditLogs || [];
             if (!currentState.auditLogs.some((l: any) => l.id === lId)) {
-              currentState.auditLogs.unshift({ id: lId, ...cleanDoc });
+              currentState.auditLogs.unshift({ id: lId, ...logWithoutServerTs });
               currentState.auditLogs = currentState.auditLogs
                 .sort((a: any, b: any) => (b.timestamp > a.timestamp ? 1 : -1))
                 .slice(0, 300);
-              serverFirestoreHashMap.set(`logs/${lId}`, cleanStr);
+              serverFirestoreHashMap.set(`logs/${lId}`, cleanLogStr);
               hasActualMutation = true;
             }
           }
@@ -2779,10 +2798,10 @@ async function initServerFirestoreRealtimeWatchers() {
         serverFirestoreHashMap.set('settings/general', coreHash);
 
         const patch: any = {};
-        if (d.profile && typeof d.profile === 'object') patch.profile = d.profile;
-        if (d.pengaturanBerbagi && typeof d.pengaturanBerbagi === 'object') patch.pengaturanBerbagi = d.pengaturanBerbagi;
-        if (d.categoriesKasKoperasi && typeof d.categoriesKasKoperasi === 'object') patch.categoriesKasKoperasi = d.categoriesKasKoperasi;
-        if (d.maintenanceLock && typeof d.maintenanceLock === 'object') patch.maintenanceLock = d.maintenanceLock;
+        if (d.profile && typeof d.profile === 'object') patch.profile = sanitizeServerDocForFirestore(d.profile);
+        if (d.pengaturanBerbagi && typeof d.pengaturanBerbagi === 'object') patch.pengaturanBerbagi = sanitizeServerDocForFirestore(d.pengaturanBerbagi);
+        if (d.categoriesKasKoperasi && typeof d.categoriesKasKoperasi === 'object') patch.categoriesKasKoperasi = sanitizeServerDocForFirestore(d.categoriesKasKoperasi);
+        if (d.maintenanceLock && typeof d.maintenanceLock === 'object') patch.maintenanceLock = sanitizeServerDocForFirestore(d.maintenanceLock);
         if (Array.isArray(d.penyaluranList)) patch.penyaluranList = d.penyaluranList;
         if (Array.isArray(d.pendingMutasiRequests)) patch.pendingMutasiRequests = d.pendingMutasiRequests;
         if (Array.isArray(d.deletedMemberIds)) patch.deletedMemberIds = d.deletedMemberIds;
@@ -2983,9 +3002,7 @@ function reconcileLegacyMemberNumbers(state: any): { state: any; migratedCount: 
       isValidUnifiedAccountV2Server(rek) &&
       seq !== null &&
       !assignedNos.has(rek) &&
-      !assignedSeqs.has(seq) &&
-      !retiredNos.has(rek) &&
-      !retiredSeqs.has(seq)
+      !assignedSeqs.has(seq)
     ) {
       assignedNos.add(rek);
       assignedSeqs.add(seq);
@@ -5131,11 +5148,15 @@ async function startServer() {
       // Validasi & sinkronisasi identitas anggota pemilik setoran
       const findMatchingMember = () => {
         const deletedMemSet = new Set<string>(currentState.deletedMemberIds || []);
+        const depWa = String(deposit.memberWhatsapp || '').replace(/\D/g, '');
+        const depEmail = String(deposit.memberEmail || '').trim().toLowerCase();
         return (currentState.members || []).find((m: any) => {
           if (!m || !m.id || deletedMemSet.has(m.id)) return false;
           if (deposit.memberId && m.id === deposit.memberId) return true;
           if (deposit.memberRekening && m.nomorRekening && String(m.nomorRekening).trim().toLowerCase() === String(deposit.memberRekening).trim().toLowerCase()) return true;
           if (deposit.memberNomorAnggota && m.nomorAnggota && String(m.nomorAnggota).trim().toLowerCase() === String(deposit.memberNomorAnggota).trim().toLowerCase()) return true;
+          if (depWa && depWa.length >= 8 && m.whatsapp && String(m.whatsapp).replace(/\D/g, '') === depWa) return true;
+          if (depEmail && m.email && String(m.email).trim().toLowerCase() === depEmail) return true;
           if (deposit.memberNama && m.nama && String(m.nama).trim().toLowerCase() === String(deposit.memberNama).trim().toLowerCase()) return true;
           return false;
         });
