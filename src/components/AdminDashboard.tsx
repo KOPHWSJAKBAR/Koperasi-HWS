@@ -32,6 +32,7 @@ import { HapusTransaksiAnggotaModal } from './HapusTransaksiAnggotaModal';
 import { TabunganUmumView } from './TabunganUmumView';
 import { downloadExcelCsv, printDocumentHtml } from '../lib/exportPdf';
 import { initFCM, cleanupFCM } from '../lib/fcm';
+import { sendTestDevicePush } from '../lib/firebase-init';
 import { syncDeviceAppBadge } from '../lib/appBadge';
 import {
   BookOpen,
@@ -96,7 +97,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
   const [activeTab, setActiveTab] = useState<
     'dashboard' | 'verifikasi' | 'anggota' | 'kas' | 'penyesuaian_saldo' | 'zakat' | 'surat' | 'chat' | 'tabungan_umum'
-  >('dashboard');
+  >(() => {
+    if (typeof window === 'undefined') return 'dashboard';
+    const tabParam = new URLSearchParams(window.location.search).get('tab');
+    const validTabs = new Set([
+      'dashboard',
+      'verifikasi',
+      'anggota',
+      'kas',
+      'penyesuaian_saldo',
+      'zakat',
+      'surat',
+      'chat',
+      'tabungan_umum',
+    ]);
+    return tabParam && validTabs.has(tabParam) ? (tabParam as any) : 'dashboard';
+  });
 
   const [showSettings, setShowSettings] = useState(false);
   const [settingSubModal, setSettingSubModal] = useState<any>(null);
@@ -955,8 +971,26 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </button>
                       <button
                         type="button"
-                        onClick={() => requestNotificationPermission()}
-                        className="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-[10px] flex items-center gap-1 transition-all"
+                        onClick={async () => {
+                          const res = await sendTestDevicePush(currentAdmin.id, 'admin');
+                          window.dispatchEvent(
+                            new CustomEvent('hws:realtime_notification', {
+                              detail: {
+                                id: `push-perm-${Date.now()}`,
+                                recipientId: 'admin',
+                                type: 'info',
+                                title: res.pushSubscribed
+                                  ? '✅ Notifikasi Push Device Aktif'
+                                  : '⚠️ Cek Izin Notifikasi Browser',
+                                body: res.pushSubscribed
+                                  ? 'Perangkat admin terdaftar menerima notifikasi setoran & chat walau aplikasi tertutup.'
+                                  : 'Mohon izinkan notifikasi pada setelan browser/perangkat Anda.',
+                                url: '/?tab=verifikasi',
+                              },
+                            })
+                          );
+                        }}
+                        className="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-[10px] flex items-center gap-1 transition-all cursor-pointer"
                       >
                         Izin Push
                       </button>

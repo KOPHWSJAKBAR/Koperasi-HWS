@@ -215,9 +215,22 @@ export interface MappedPushNotification {
   data: Record<string, any>;
 }
 
+function applicationServerKeysMatch(
+  existingKey: ArrayBuffer | null | undefined,
+  expectedBytes: Uint8Array
+): boolean {
+  if (!existingKey) return false;
+  const existingBytes = new Uint8Array(existingKey);
+  if (existingBytes.length !== expectedBytes.length) return false;
+  for (let i = 0; i < existingBytes.length; i++) {
+    if (existingBytes[i] !== expectedBytes[i]) return false;
+  }
+  return true;
+}
+
 /**
  * Mendaftarkan Service Worker terpadu (/sw.js), Web Push VAPID Subscription untuk push saat aplikasi tertutup,
- * dan Firebase Cloud Messaging (FCM) Token agar backend dapat mengirim notifikasi ke device.
+ * dan menjaga kecocokan kunci VAPID server agar notifikasi perangkat & badge ikon selalu aktif.
  */
 export async function registerDevicePushAndFCM(
   userId: string,
@@ -236,7 +249,7 @@ export async function registerDevicePushAndFCM(
         (await navigator.serviceWorker.register('/sw.js', { scope: '/', updateViaCache: 'none' }).catch(() => undefined));
       const readyReg = await Promise.race([
         navigator.serviceWorker.ready.catch(() => undefined),
-        new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 2500)),
+        new Promise<undefined>((resolve) => setTimeout(() => resolve(undefined), 3000)),
       ]);
       if (readyReg) swReg = readyReg;
     } catch {}
@@ -267,16 +280,21 @@ export async function registerDevicePushAndFCM(
 
   let pushSubscribed = false;
   if (swReg && 'pushManager' in swReg && serverVapidPublicKey) {
+    const expectedKeyBytes = urlBase64ToUint8Array(serverVapidPublicKey);
     try {
       let subscription = await swReg.pushManager.getSubscription();
+      if (subscription && !applicationServerKeysMatch(subscription.options?.applicationServerKey, expectedKeyBytes)) {
+        await subscription.unsubscribe().catch(() => {});
+        subscription = null;
+      }
       if (!subscription) {
         subscription = await swReg.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(serverVapidPublicKey) as BufferSource,
+          applicationServerKey: expectedKeyBytes as BufferSource,
         });
       }
       if (subscription) {
-        await fetch('/api/push/subscribe', {
+        const subRes = await fetch('/api/push/subscribe', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
@@ -284,11 +302,10 @@ export async function registerDevicePushAndFCM(
             role,
             subscription: subscription.toJSON ? subscription.toJSON() : subscription,
           }),
-        }).catch(() => {});
-        pushSubscribed = true;
+        }).catch(() => null);
+        pushSubscribed = Boolean(subRes && subRes.ok);
       }
     } catch {
-      // Jika key lama berbeda, coba re-subscribe sekali dengan VAPID key server terbaru
       try {
         const existingSub = await swReg.pushManager.getSubscription();
         if (existingSub) {
@@ -296,10 +313,10 @@ export async function registerDevicePushAndFCM(
         }
         const freshSub = await swReg.pushManager.subscribe({
           userVisibleOnly: true,
-          applicationServerKey: urlBase64ToUint8Array(serverVapidPublicKey) as BufferSource,
+          applicationServerKey: expectedKeyBytes as BufferSource,
         });
         if (freshSub) {
-          await fetch('/api/push/subscribe', {
+          const subRes = await fetch('/api/push/subscribe', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify({
@@ -307,33 +324,59 @@ export async function registerDevicePushAndFCM(
               role,
               subscription: freshSub.toJSON ? freshSub.toJSON() : freshSub,
             }),
-          }).catch(() => {});
-          pushSubscribed = true;
+          }).catch(() => null);
+          pushSubscribed = Boolean(subRes && subRes.ok);
         }
       } catch {}
     }
   }
 
+  // Hanya ambil FCM token tambahan apabila Web Push subscription utama sudah aman & tidak menimpa key VAPID server
   let fcmToken: string | null = null;
-  try {
-    const messaging = await getFirebaseMessagingSafe();
-    if (messaging) {
-      fcmToken = await getToken(messaging, {
-        vapidKey: serverVapidPublicKey || FALLBACK_FCM_VAPID_KEY,
-        serviceWorkerRegistration: swReg,
-      }).catch(() => null);
+  if (!pushSubscribed) {
+    try {
+      const messaging = await getFirebaseMessagingSafe();
+      if (messaging) {
+        fcmToken = await getToken(messaging, {
+          vapidKey: serverVapidPublicKey || FALLBACK_FCM_VAPID_KEY,
+          serviceWorkerRegistration: swReg,
+        }).catch(() => null);
 
-      if (fcmToken) {
-        await fetch('/api/fcm/register', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ userId, role, token: fcmToken }),
-        }).catch(() => {});
+        if (fcmToken) {
+          await fetch('/api/fcm/register', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ userId, role, token: fcmToken }),
+          }).catch(() => {});
+        }
       }
-    }
-  } catch {}
+    } catch {}
+  }
 
   return { pushSubscribed, fcmToken };
+}
+
+export async function sendTestDevicePush(
+  userId: string,
+  role: 'member' | 'admin'
+): Promise<{ ok: boolean; pushSubscribed: boolean; sent: number }> {
+  const reg = await registerDevicePushAndFCM(userId, role, { promptPermission: true });
+  try {
+    const res = await fetch('/api/push/test', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify({ userId, role }),
+    });
+    if (res.ok) {
+      const data = await res.json().catch(() => ({}));
+      return {
+        ok: true,
+        pushSubscribed: reg.pushSubscribed,
+        sent: Number(data?.sent || 0),
+      };
+    }
+  } catch {}
+  return { ok: false, pushSubscribed: reg.pushSubscribed, sent: 0 };
 }
 
 /**

@@ -177,16 +177,19 @@ async function sendWebPushToRecipients(
     url?: string;
     data?: Record<string, any>;
   }
-) {
-  if (!pushStore.subscriptions.length) return;
+): Promise<{ matched: number; sent: number; failed: number }> {
+  if (!pushStore.subscriptions.length) return { matched: 0, sent: 0, failed: 0 };
   const matched = pushStore.subscriptions.filter((sub) => {
     if (target.role && sub.role !== target.role) return false;
     if (target.userId && sub.userId !== target.userId) return false;
     return true;
   });
-  if (!matched.length) return;
+  if (!matched.length) return { matched: 0, sent: 0, failed: 0 };
 
   const expiredEndpoints = new Set<string>();
+  let sent = 0;
+  let failed = 0;
+
   await Promise.all(
     matched.map(async (sub) => {
       try {
@@ -208,10 +211,14 @@ async function sendWebPushToRecipients(
           }),
           { TTL: 86400, urgency: 'high' }
         );
+        sent += 1;
       } catch (err: any) {
-        if (err?.statusCode === 410 || err?.statusCode === 404) {
+        failed += 1;
+        const code = Number(err?.statusCode || 0);
+        if (code === 400 || code === 401 || code === 403 || code === 404 || code === 410) {
           expiredEndpoints.add(sub.endpoint);
         }
+        console.warn(`[WebPush] Failed (${code || 'unknown'}) for ${sub.role}:${sub.userId}`);
       }
     })
   );
@@ -220,6 +227,8 @@ async function sendWebPushToRecipients(
     pushStore.subscriptions = pushStore.subscriptions.filter((s) => !expiredEndpoints.has(s.endpoint));
     savePushStore();
   }
+
+  return { matched: matched.length, sent, failed };
 }
 
 const isApprovalRoleServer = (role?: string | null): boolean =>
@@ -4741,12 +4750,152 @@ async function startServer() {
     if (!newState || typeof newState !== 'object') {
       return res.status(400).json({ error: 'Invalid state object' });
     }
+
+    const prevSetoranStatusById = new Map<string, string>();
+    (currentState.setoranList || []).forEach((s: any) => {
+      if (s && s.id) prevSetoranStatusById.set(s.id, String(s.status || ''));
+    });
+    const prevChatIds = new Set<string>((currentState.chatMessages || []).map((c: any) => c?.id).filter(Boolean));
+    const prevSuratIds = new Set<string>((currentState.suratList || []).map((s: any) => s?.id).filter(Boolean));
+
     // Merge state with existing state to ensure no files or previously inputted records are lost
     currentState = mergeServerState(currentState, newState);
     const postRecon = reconcileLegacyMemberNumbers(currentState);
     currentState = postRecon.state;
     saveDatabase(currentState);
     broadcastStatePulse('state_post');
+
+    // Emit realtime + closed-app Web Push untuk perubahan baru yang masuk lewat fallback /api/state
+    try {
+      const delSetoran = new Set<string>(currentState.deletedSetoranIds || []);
+      const delSurat = new Set<string>(currentState.deletedSuratIds || []);
+
+      // 1. Setoran baru (untuk admin) & approval/tolak setoran (untuk anggota)
+      (currentState.setoranList || []).forEach((dep: any) => {
+        if (!dep || !dep.id || delSetoran.has(dep.id)) return;
+        const prevStatus = prevSetoranStatusById.get(dep.id);
+        if (!prevStatus && dep.status === 'pending') {
+          const adminTitle = '🔔 Setoran Masuk Baru - Koperasi HWS';
+          const adminBody = `${dep.memberNama || 'Anggota'} mengajukan setoran ${dep.jenis} sebesar Rp ${Number(dep.nominal || 0).toLocaleString('id-ID')}`;
+          const adminBadge = computeAdminBadgeCountServer(currentState);
+          broadcastEvent('MEMBER_NOTIFICATION', {
+            id: `notif-dep-${dep.id}`,
+            recipientId: 'admin',
+            title: adminTitle,
+            body: adminBody,
+            type: 'setoran_baru',
+            badgeCount: adminBadge,
+            url: '/?tab=verifikasi',
+            data: { depositId: dep.id, nominal: dep.nominal, jenis: dep.jenis },
+          });
+          sendWebPushToRecipients({ role: 'admin' }, () => ({
+            title: adminTitle,
+            body: adminBody,
+            type: 'setoran_baru',
+            tag: `hws-setoran-${dep.id}`,
+            badgeCount: adminBadge,
+            url: '/?tab=verifikasi',
+            data: { depositId: dep.id, nominal: dep.nominal, jenis: dep.jenis },
+          })).catch(() => {});
+        } else if (prevStatus === 'pending' && (dep.status === 'disetujui' || dep.status === 'ditolak')) {
+          const isApproved = dep.status === 'disetujui';
+          const targetRecipientId = dep.memberId;
+          if (targetRecipientId) {
+            const notifTitle = isApproved ? '✅ Verifikasi Setoran Berhasil' : '⚠️ Setoran Belum Disetujui';
+            const notifBody = isApproved
+              ? `Setoran Rp ${Number(dep.nominal || 0).toLocaleString('id-ID')} (${dep.jenis}) telah diverifikasi & disetujui.`
+              : `Pengajuan setoran Rp ${Number(dep.nominal || 0).toLocaleString('id-ID')} ditolak: ${dep.alasanTolak || dep.catatanAdmin || 'Periksa kembali bukti setoran'}`;
+            const memberNotifType = isApproved ? 'setoran_verified' : 'info';
+            const memberBadge = computeMemberBadgeCountServer(currentState, targetRecipientId);
+            broadcastEvent('MEMBER_NOTIFICATION', {
+              id: `notif-ver-${dep.id}`,
+              recipientId: targetRecipientId,
+              title: notifTitle,
+              body: notifBody,
+              type: memberNotifType,
+              badgeCount: memberBadge,
+              url: '/?menu=mutasi',
+              data: { depositId: dep.id, nominal: dep.nominal, status: dep.status },
+            });
+            sendWebPushToRecipients({ role: 'member', userId: targetRecipientId }, () => ({
+              title: notifTitle,
+              body: notifBody,
+              type: memberNotifType,
+              tag: `hws-verify-${dep.id}`,
+              badgeCount: memberBadge,
+              url: '/?menu=mutasi',
+              data: { depositId: dep.id, nominal: dep.nominal, status: dep.status },
+            })).catch(() => {});
+          }
+        }
+      });
+
+      // 2. Chat baru (untuk admin & anggota)
+      (currentState.chatMessages || []).forEach((msg: any) => {
+        if (!msg || !msg.id || prevChatIds.has(msg.id)) return;
+        const isFromMember = msg.senderType === 'member';
+        const notifTitle = isFromMember
+          ? `💬 Chat dari ${msg.senderNama || 'Anggota'}`
+          : '💬 Pesan Baru dari Pengurus Koperasi HWS';
+        const rawText = String(msg.pesan || '');
+        const notifBody = rawText ? (rawText.length > 80 ? rawText.slice(0, 77) + '...' : rawText) : 'Mengirim lampiran gambar';
+        broadcastEvent('MEMBER_NOTIFICATION', {
+          id: `notif-chat-${msg.id}`,
+          recipientId: isFromMember ? 'admin' : msg.memberId,
+          title: notifTitle,
+          body: notifBody,
+          type: 'chat',
+          url: isFromMember ? '/?tab=chat' : '/?menu=chat',
+          data: { memberId: msg.memberId, messageId: msg.id, type: 'chat' },
+        });
+        sendWebPushToRecipients(
+          isFromMember ? { role: 'admin' } : { role: 'member', userId: msg.memberId },
+          (sub) => ({
+            title: notifTitle,
+            body: notifBody,
+            type: 'chat',
+            tag: `hws-chat-${msg.id}`,
+            url: isFromMember ? '/?tab=chat' : '/?menu=chat',
+            badgeCount: isFromMember
+              ? computeAdminBadgeCountServer(currentState)
+              : computeMemberBadgeCountServer(currentState, sub.userId),
+            data: { memberId: msg.memberId, messageId: msg.id, type: 'chat' },
+          })
+        ).catch(() => {});
+      });
+
+      // 3. Surat masuk baru (untuk anggota)
+      (currentState.suratList || []).forEach((s: any) => {
+        if (!s || !s.id || delSurat.has(s.id) || prevSuratIds.has(s.id)) return;
+        const suratRecipient = s.tujuanTipe === 'perorangan' ? s.targetMemberId : 'all';
+        const suratTitle = '📬 Surat Resmi Baru Koperasi HWS';
+        const suratBody = `Perihal: "${s.perihal || 'Pemberitahuan Resmi'}". Nomor: ${s.nomorSurat || '-'}`;
+        broadcastEvent('MEMBER_NOTIFICATION', {
+          id: `notif-surat-${s.id}`,
+          recipientId: suratRecipient,
+          title: suratTitle,
+          body: suratBody,
+          type: 'surat_baru',
+          url: '/?menu=surat',
+          data: { suratId: s.id },
+        });
+        sendWebPushToRecipients(
+          s.tujuanTipe === 'perorangan' && s.targetMemberId
+            ? { role: 'member', userId: String(s.targetMemberId) }
+            : { role: 'member' },
+          (sub) => ({
+            title: suratTitle,
+            body: suratBody,
+            type: 'surat_baru',
+            tag: `hws-surat-${s.id}`,
+            url: '/?menu=surat',
+            badgeCount: computeMemberBadgeCountServer(currentState, sub.userId),
+            data: { suratId: s.id },
+          })
+        ).catch(() => {});
+      });
+    } catch {}
+
     res.json({
       success: true,
       digest: cachedStateDigest,
@@ -9012,6 +9161,38 @@ async function startServer() {
       res.json({ success: true });
     } catch (err: any) {
       res.status(500).json({ error: err.message });
+    }
+  });
+
+  app.post('/api/push/test', async (req: Request, res: Response) => {
+    try {
+      const { userId, role } = req.body || {};
+      const targetRole: 'admin' | 'member' = role === 'admin' ? 'admin' : 'member';
+      const target =
+        targetRole === 'admin'
+          ? userId
+            ? { role: 'admin' as const, userId: String(userId) }
+            : { role: 'admin' as const }
+          : userId
+          ? { role: 'member' as const, userId: String(userId) }
+          : { role: 'member' as const };
+
+      const result = await sendWebPushToRecipients(target, (sub) => ({
+        title: '🔔 Tes Push Realtime Koperasi HWS',
+        body: 'Notifikasi perangkat & badge ikon aplikasi aktif walau aplikasi ditutup.',
+        type: targetRole === 'admin' ? 'setoran_baru' : 'setoran_verified',
+        tag: `hws-test-${Date.now()}`,
+        badgeCount:
+          sub.role === 'admin'
+            ? computeAdminBadgeCountServer(currentState)
+            : computeMemberBadgeCountServer(currentState, sub.userId),
+        url: targetRole === 'admin' ? '/?tab=verifikasi' : '/?menu=mutasi',
+        data: { test: true },
+      }));
+
+      res.json({ success: true, ...result });
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Gagal menguji Web Push' });
     }
   });
 

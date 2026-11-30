@@ -3,6 +3,7 @@ import { AppState, MemberUser, MemberTransaction, KasEntry, MemberNotificationPr
 import { formatRupiah, applyAuthoritativeServerState, createAuditLog, fetchStateFromServer, getWibDateStr, getWibTimeStr, triggerBrowserNotification, playNotificationSound, requestNotificationPermission, getHasHydratedRemoteState, getUnifiedSedekahList, isMemberBiodataIncomplete, filterAndDeduplicateMemberTransactions } from '../lib/storage';
 import { LogoHws } from '../lib/logo';
 import { initFCM, cleanupFCM } from '../lib/fcm';
+import { sendTestDevicePush } from '../lib/firebase-init';
 import { syncDeviceAppBadge } from '../lib/appBadge';
 import {
   DEFAULT_MEMBER_NOTIFICATION_PREFS,
@@ -85,7 +86,12 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
   const [activeMenu, setActiveMenu] = useState<
     'dashboard' | 'setoran' | 'kta' | 'mutasi' | 'zakat' | 'surat' | 'chat'
-  >('dashboard');
+  >(() => {
+    if (typeof window === 'undefined') return 'dashboard';
+    const menuParam = new URLSearchParams(window.location.search).get('menu');
+    const validMenus = new Set(['dashboard', 'setoran', 'kta', 'mutasi', 'zakat', 'surat', 'chat']);
+    return menuParam && validMenus.has(menuParam) ? (menuParam as any) : 'dashboard';
+  });
 
   const [showSettings, setShowSettings] = useState(false);
   const [settingsInitialSubModal, setSettingsInitialSubModal] = useState<null | 'edit_profile'>(null);
@@ -2502,7 +2508,15 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 </button>
                 <button
                   type="button"
-                  onClick={() => requestNotificationPermission().catch(() => {})}
+                  onClick={async () => {
+                    const res = await sendTestDevicePush(currentMember.id, 'member');
+                    setPrefsSavedBanner(
+                      res.pushSubscribed
+                        ? 'Push Device aktif! Notifikasi muncul walau aplikasi tertutup.'
+                        : 'Izin notifikasi belum aktif — aktifkan izin notifikasi di browser/perangkat.'
+                    );
+                    setTimeout(() => setPrefsSavedBanner(null), 3500);
+                  }}
                   className="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-[11px] font-bold transition-colors cursor-pointer"
                 >
                   Izin Push Device

@@ -1,5 +1,5 @@
 // Service Worker for Koperasi HWS PWA (Android, iOS, Web, PC, AI Studio)
-const CACHE_NAME = 'koperasi-hws-v2.13.0';
+const CACHE_NAME = 'koperasi-hws-v2.14.0';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
@@ -164,6 +164,25 @@ self.addEventListener('push', (event) => {
           type: raw.type || nestedData.type || 'info',
         },
       };
+
+      const openClients = await clients.matchAll({ type: 'window', includeUncontrolled: true }).catch(() => []);
+      openClients.forEach((client) => {
+        try {
+          client.postMessage({
+            type: 'REALTIME_PUSH_RECEIVED',
+            notification: {
+              id: raw.id || nestedData.id || `sw-push-${Date.now()}`,
+              recipientId: raw.recipientId || nestedData.recipientId || '',
+              title,
+              body,
+              type: raw.type || nestedData.type || 'info',
+              url: targetUrl,
+              badgeCount: nextBadge,
+              data: nestedData,
+            },
+          });
+        } catch {}
+      });
 
       await Promise.all([
         self.registration.showNotification(title, options),

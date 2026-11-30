@@ -144,6 +144,24 @@ export default function App() {
         window.dispatchEvent(
           new CustomEvent('hws:navigate_from_notification', { detail: ev.data.data || {} })
         );
+      } else if (ev.data?.type === 'REALTIME_PUSH_RECEIVED' && ev.data.notification) {
+        const notif = ev.data.notification;
+        let sessionFallbackId = '';
+        try {
+          const raw = localStorage.getItem(SESSION_KEY);
+          if (raw) {
+            const parsed = JSON.parse(raw);
+            sessionFallbackId = parsed?.type === 'admin' ? 'admin' : parsed?.id || '';
+          }
+        } catch {}
+        window.dispatchEvent(
+          new CustomEvent('hws:realtime_notification', {
+            detail: {
+              ...notif,
+              recipientId: notif.recipientId || sessionFallbackId,
+            },
+          })
+        );
       }
     };
     if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
@@ -242,6 +260,61 @@ export default function App() {
     currentAdmin,
     overlayAlertCount,
   ]);
+
+  // Pastikan langganan Web Push perangkat selalu sinkron saat izin diberikan, tab fokus, atau Service Worker aktif
+  useEffect(() => {
+    if (!activeSession?.id || !activeSession?.type) return;
+    let lastSyncAt = 0;
+    let permStatusObj: PermissionStatus | null = null;
+
+    const ensurePushSynced = (force = false) => {
+      if (typeof window === 'undefined' || !('Notification' in window)) return;
+      if (Notification.permission !== 'granted') return;
+      const now = Date.now();
+      if (!force && now - lastSyncAt < 30000) return;
+      lastSyncAt = now;
+      registerDevicePushAndFCM(activeSession.id, activeSession.type).catch(() => {});
+    };
+
+    ensurePushSynced(true);
+
+    const onVisibilityOrFocus = () => {
+      if (document.visibilityState === 'visible') {
+        ensurePushSynced(false);
+      }
+    };
+    const onSwControllerChange = () => ensurePushSynced(true);
+
+    window.addEventListener('focus', onVisibilityOrFocus);
+    document.addEventListener('visibilitychange', onVisibilityOrFocus);
+    if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+      navigator.serviceWorker.addEventListener('controllerchange', onSwControllerChange);
+    }
+    if (typeof navigator !== 'undefined' && navigator.permissions?.query) {
+      navigator.permissions
+        .query({ name: 'notifications' as PermissionName })
+        .then((status) => {
+          permStatusObj = status;
+          status.onchange = () => {
+            if (status.state === 'granted') {
+              ensurePushSynced(true);
+            }
+          };
+        })
+        .catch(() => {});
+    }
+
+    return () => {
+      window.removeEventListener('focus', onVisibilityOrFocus);
+      document.removeEventListener('visibilitychange', onVisibilityOrFocus);
+      if (typeof navigator !== 'undefined' && 'serviceWorker' in navigator) {
+        navigator.serviceWorker.removeEventListener('controllerchange', onSwControllerChange);
+      }
+      if (permStatusObj) {
+        permStatusObj.onchange = null;
+      }
+    };
+  }, [activeSession?.id, activeSession?.type]);
 
   // Auto-logout dalam 2 menit (120 detik) apabila tidak dipergunakan
   const lastActivityRef = useRef<number>(Date.now());
@@ -482,14 +555,20 @@ export default function App() {
 
     if ('Notification' in window && Notification.permission === 'default') {
       try {
-        Notification.requestPermission();
+        Notification.requestPermission()
+          .then((perm) => {
+            if (perm === 'granted' && activeSession?.id && activeSession?.type) {
+              registerDevicePushAndFCM(activeSession.id, activeSession.type).catch(() => {});
+            }
+          })
+          .catch(() => {});
       } catch {}
     }
 
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     };
-  }, []);
+  }, [activeSession?.id, activeSession?.type]);
 
   // Enforce Maintenance Lock: Hanya mengunci akun anggota saat mode maintenance aktif (Admin tetap aktif & tidak terkunci)
   const isMaintenanceActive = !!state.maintenanceLock?.isLocked;

@@ -23,6 +23,7 @@ import {
 } from '../lib/storage';
 import { downloadExcelCsv, printDocumentHtml } from '../lib/exportPdf';
 import { LogoHws } from '../lib/logo';
+import { sendTestDevicePush } from '../lib/firebase-init';
 import { GoogleDriveModal } from './GoogleDriveModal';
 import { InstallAppModal } from './InstallAppModal';
 import { HapusTransaksiAnggotaModal } from './HapusTransaksiAnggotaModal';
@@ -1191,36 +1192,47 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
   // Toggle Mobile Notifications (Req 8)
   const handleToggleMobileNotifications = async () => {
+    const targetUserId = currentMember?.id || currentAdmin?.id;
+    const targetRole: 'member' | 'admin' = isMember ? 'member' : 'admin';
+
     if (typeof window === 'undefined' || !('Notification' in window)) {
-      alert('Perangkat Anda telah siap menerima notifikasi in-app untuk setiap surat dan chat masuk.');
+      localStorage.setItem('hws_mobile_push_enabled', 'true');
+      setMobileNotifEnabled(true);
       return;
     }
 
-    if (Notification.permission === 'granted') {
+    const res = targetUserId
+      ? await sendTestDevicePush(targetUserId, targetRole)
+      : { ok: false, pushSubscribed: false, sent: 0 };
+
+    if (Notification.permission === 'granted' || res.pushSubscribed) {
       localStorage.setItem('hws_mobile_push_enabled', 'true');
       setMobileNotifEnabled(true);
-      try {
-        new Notification('Koperasi HWS', {
-          body: 'Notifikasi mobile untuk Surat Resmi & Chat telah aktif di perangkat ini!',
-          icon: '/favicon.ico',
-        });
-      } catch {}
-      alert('🔔 Notifikasi mobile aktif! Anda akan menerima pemberitahuan setiap ada surat atau pesan baru masuk.');
+      window.dispatchEvent(
+        new CustomEvent('hws:realtime_notification', {
+          detail: {
+            id: `notif-mobile-enable-${Date.now()}`,
+            recipientId: targetRole === 'admin' ? 'admin' : targetUserId || 'all',
+            type: 'info',
+            title: '🔔 Notifikasi Device Aktif',
+            body: 'Notifikasi setoran, approval, chat & surat aktif di perangkat walau aplikasi ditutup.',
+            url: '/',
+          },
+        })
+      );
     } else {
-      const permission = await Notification.requestPermission();
-      if (permission === 'granted') {
-        localStorage.setItem('hws_mobile_push_enabled', 'true');
-        setMobileNotifEnabled(true);
-        try {
-          new Notification('Koperasi HWS', {
-            body: 'Notifikasi mobile berhasil diaktifkan!',
-            icon: '/favicon.ico',
-          });
-        } catch {}
-        alert('🔔 Izin notifikasi berhasil diberikan! Notifikasi mobile kini aktif saat aplikasi terinstal.');
-      } else {
-        alert('Izin notifikasi belum diaktifkan. Anda dapat mengizinkannya di setelan peramban atau perangkat.');
-      }
+      window.dispatchEvent(
+        new CustomEvent('hws:realtime_notification', {
+          detail: {
+            id: `notif-mobile-deny-${Date.now()}`,
+            recipientId: targetRole === 'admin' ? 'admin' : targetUserId || 'all',
+            type: 'info',
+            title: '⚠️ Izin Notifikasi Belum Aktif',
+            body: 'Silakan izinkan notifikasi pada setelan peramban atau perangkat Anda.',
+            url: '/',
+          },
+        })
+      );
     }
   };
 
