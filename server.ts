@@ -95,8 +95,57 @@ try {
 
 function savePushStore() {
   try {
-    fs.writeFileSync(PUSH_STORE_FILE, JSON.stringify(pushStore, null, 2));
-  } catch {}
+    const tmpFile = `${PUSH_STORE_FILE}.tmp`;
+    fs.writeFileSync(tmpFile, JSON.stringify(pushStore, null, 2));
+    fs.renameSync(tmpFile, PUSH_STORE_FILE);
+  } catch {
+    try {
+      fs.writeFileSync(PUSH_STORE_FILE, JSON.stringify(pushStore, null, 2));
+    } catch {}
+  }
+}
+
+function upsertPersistentNotificationServer(
+  state: any,
+  notif: {
+    id: string;
+    recipientId: string;
+    recipientNama?: string;
+    title: string;
+    body: string;
+    type: string;
+    url?: string;
+    data?: Record<string, any>;
+    createdAt?: string;
+  }
+) {
+  if (!state || !notif || !notif.id || !notif.recipientId) return;
+  state.notifications = Array.isArray(state.notifications) ? state.notifications : [];
+  const nextEntry = {
+    id: notif.id,
+    recipientId: notif.recipientId,
+    ...(notif.recipientNama ? { recipientNama: notif.recipientNama } : {}),
+    title: notif.title,
+    body: notif.body,
+    type: notif.type,
+    url: notif.url || '/',
+    read: false,
+    isRead: false,
+    createdAt: notif.createdAt || new Date().toISOString(),
+    data: notif.data || {},
+  };
+  const existingIdx = state.notifications.findIndex((n: any) => n && n.id === notif.id);
+  if (existingIdx >= 0) {
+    state.notifications[existingIdx] = {
+      ...state.notifications[existingIdx],
+      ...nextEntry,
+    };
+  } else {
+    state.notifications.unshift(nextEntry);
+    if (state.notifications.length > 150) {
+      state.notifications = state.notifications.slice(0, 150);
+    }
+  }
 }
 
 function computeAdminBadgeCountServer(state: any): number {
@@ -144,7 +193,7 @@ function isMemberPushAllowedServer(state: any, memberId: string, notifType?: str
   return prefs.infoUmum !== false;
 }
 
-function computeMemberBadgeCountServer(state: any, memberId: string): number {
+function computeMemberBadgeCountServer(state: any, memberId: string, minOne = true): number {
   const member = (state?.members || []).find((m: any) => m && m.id === memberId);
   const prefs = member?.notificationPreferences;
   const allowChat = !prefs || prefs.chatAdmin !== false;
@@ -163,7 +212,13 @@ function computeMemberBadgeCountServer(state: any, memberId: string): number {
         return !(s.readByMemberIds || []).includes(memberId);
       }).length
     : 0;
-  return Math.max(1, unreadChats + unreadSurat);
+  const unreadNotifs = (state?.notifications || []).filter((n: any) => {
+    if (!n || n.read || n.isRead) return false;
+    if (n.recipientId !== memberId && n.recipientId !== 'all') return false;
+    return isMemberPushAllowedServer(state, memberId, n.type);
+  }).length;
+  const total = unreadChats + unreadSurat + unreadNotifs;
+  return minOne ? Math.max(1, total) : total;
 }
 
 async function sendWebPushToRecipients(
@@ -201,8 +256,10 @@ async function sendWebPushToRecipients(
           sub.subscription,
           JSON.stringify({
             ...payloadObj,
+            recipientId: sub.role === 'admin' ? 'admin' : sub.userId,
             data: {
               ...(payloadObj.data || {}),
+              recipientId: sub.role === 'admin' ? 'admin' : sub.userId,
               type: payloadObj.type,
               url: payloadObj.url || '/',
               badgeCount: payloadObj.badgeCount,
@@ -4621,7 +4678,28 @@ saveDatabase(currentState, { skipFirestore: true });
 
 async function startServer() {
   const app = express();
-  const PORT = process.env.PORT || 3000;
+  let parsedPort = Number(process.env.PORT) || 3000;
+  let parsedHost = '0.0.0.0';
+
+  for (let i = 2; i < process.argv.length; i++) {
+    const arg = process.argv[i];
+    const nextArg = process.argv[i + 1];
+    if ((arg === '--port' || arg === '-p') && nextArg) {
+      const p = Number(nextArg);
+      if (Number.isFinite(p) && p > 0) parsedPort = p;
+      i++;
+    } else if (arg.startsWith('--port=')) {
+      const p = Number(arg.split('=')[1]);
+      if (Number.isFinite(p) && p > 0) parsedPort = p;
+    } else if (arg === '--host' && nextArg) {
+      parsedHost = nextArg;
+      i++;
+    } else if (arg.startsWith('--host=')) {
+      parsedHost = arg.split('=')[1];
+    }
+  }
+  if (parsedHost === '0.0' || !parsedHost) parsedHost = '0.0.0.0';
+  const PORT = parsedPort;
 
   // Trust reverse proxy (Cloud Run, load balancers) so req.protocol and req.headers are accurate HTTPS
   app.set('trust proxy', true);
@@ -4806,6 +4884,17 @@ async function startServer() {
               ? `Setoran Rp ${Number(dep.nominal || 0).toLocaleString('id-ID')} (${dep.jenis}) telah diverifikasi & disetujui.`
               : `Pengajuan setoran Rp ${Number(dep.nominal || 0).toLocaleString('id-ID')} ditolak: ${dep.alasanTolak || dep.catatanAdmin || 'Periksa kembali bukti setoran'}`;
             const memberNotifType = isApproved ? 'setoran_verified' : 'info';
+            upsertPersistentNotificationServer(currentState, {
+              id: `notif-ver-${dep.id}`,
+              recipientId: targetRecipientId,
+              recipientNama: dep.memberNama,
+              title: notifTitle,
+              body: notifBody,
+              type: memberNotifType,
+              url: '/?menu=mutasi',
+              data: { depositId: dep.id, nominal: dep.nominal, status: dep.status },
+            });
+            saveDatabase(currentState);
             const memberBadge = computeMemberBadgeCountServer(currentState, targetRecipientId);
             broadcastEvent('MEMBER_NOTIFICATION', {
               id: `notif-ver-${dep.id}`,
@@ -6143,6 +6232,30 @@ async function startServer() {
         (id: string) => !beforeDelSetIds.has(id)
       );
 
+      const notifTitle = isApproved
+        ? '✅ Verifikasi Setoran Berhasil'
+        : '⚠️ Setoran Belum Disetujui';
+      const notifBody = isApproved
+        ? dep.jenis === 'sedekah'
+          ? `Setoran Sedekah Rp ${dep.nominal.toLocaleString('id-ID')} telah disetujui, tercatat di Buku Kas Koperasi & Mutasi Anggota.`
+          : `Setoran Rp ${dep.nominal.toLocaleString('id-ID')} (${dep.jenis === 'kewajiban' ? 'Kewajiban Pokok' : 'Tabungan Umum'}) telah diverifikasi & masuk ke saldo rekening Anda.`
+        : `Pengajuan setoran Rp ${dep.nominal.toLocaleString('id-ID')} ditolak: ${dep.catatanAdmin || 'Mohon periksa bukti setoran'}`;
+
+      const targetRecipientId = targetMember?.id || dep.memberId;
+      const memberNotifType = isApproved ? 'setoran_verified' : 'info';
+
+      upsertPersistentNotificationServer(currentState, {
+        id: `notif-ver-${dep.id}`,
+        recipientId: targetRecipientId,
+        recipientNama: targetMember?.nama || dep.memberNama,
+        title: notifTitle,
+        body: notifBody,
+        type: memberNotifType,
+        url: '/?menu=mutasi',
+        createdAt: now.toISOString(),
+        data: { depositId: dep.id, nominal: dep.nominal, status: finalDep.status },
+      });
+
       saveDatabase(currentState);
       broadcastStatePulse('setoran_verified');
       if (newlyRemovedSiblingIds.length > 0) {
@@ -6186,18 +6299,6 @@ async function startServer() {
         })
         .catch(() => {});
 
-      // FCM Realtime Member Notification (Hanya untuk Anggota pemilik setoran, BUKAN untuk admin lain)
-      const notifTitle = isApproved
-        ? '✅ Verifikasi Setoran Berhasil'
-        : '⚠️ Setoran Belum Disetujui';
-      const notifBody = isApproved
-        ? dep.jenis === 'sedekah'
-          ? `Setoran Sedekah Rp ${dep.nominal.toLocaleString('id-ID')} telah disetujui, tercatat di Buku Kas Koperasi & Mutasi Anggota.`
-          : `Setoran Rp ${dep.nominal.toLocaleString('id-ID')} (${dep.jenis === 'kewajiban' ? 'Kewajiban Pokok' : 'Tabungan Umum'}) telah diverifikasi & masuk ke saldo rekening Anda.`
-        : `Pengajuan setoran Rp ${dep.nominal.toLocaleString('id-ID')} ditolak: ${dep.catatanAdmin || 'Mohon periksa bukti setoran'}`;
-
-      const targetRecipientId = targetMember?.id || dep.memberId;
-      const memberNotifType = isApproved ? 'setoran_verified' : 'info';
       const memberBadgeCount = computeMemberBadgeCountServer(currentState, targetRecipientId);
 
       broadcastEvent('MEMBER_NOTIFICATION', {
@@ -9196,6 +9297,54 @@ async function startServer() {
     }
   });
 
+  app.get('/api/push/status', (req: Request, res: Response) => {
+    const userId = String(req.query.userId || '').trim();
+    const role = String(req.query.role || '').trim();
+    const matched = pushStore.subscriptions.filter((sub) => {
+      if (role && sub.role !== role) return false;
+      if (userId && sub.userId !== userId) return false;
+      return true;
+    });
+    res.json({
+      vapidConfigured: Boolean(pushStore.vapidPublicKey && pushStore.vapidPrivateKey),
+      totalSubscriptions: pushStore.subscriptions.length,
+      matchedCount: matched.length,
+    });
+  });
+
+  app.post('/api/notifications/read', (req: Request, res: Response) => {
+    try {
+      const { memberId, notificationIds, markAll, types } = req.body || {};
+      if (!memberId) {
+        return res.status(400).json({ error: 'memberId diperlukan' });
+      }
+      const targetIds = Array.isArray(notificationIds) ? new Set(notificationIds.map(String)) : null;
+      const targetTypes = Array.isArray(types) ? new Set(types.map(String)) : null;
+      let changed = 0;
+      currentState.notifications = (currentState.notifications || []).map((n: any) => {
+        if (!n) return n;
+        const belongs = n.recipientId === memberId || n.recipientId === 'all';
+        if (!belongs) return n;
+        if (n.read || n.isRead) return n;
+        const matchId = targetIds ? targetIds.has(String(n.id)) : true;
+        const matchType = targetTypes ? targetTypes.has(String(n.type || '')) : true;
+        if (markAll || (matchId && matchType)) {
+          changed += 1;
+          return { ...n, read: true, isRead: true, readAt: new Date().toISOString() };
+        }
+        return n;
+      });
+      if (changed > 0) {
+        saveDatabase(currentState);
+        broadcastStatePulse('notifications_read');
+      }
+      const unreadCount = computeMemberBadgeCountServer(currentState, String(memberId), false);
+      res.json({ success: true, changed, unreadCount });
+    } catch (err: any) {
+      res.status(500).json({ error: err?.message || 'Gagal menandai notifikasi terbaca' });
+    }
+  });
+
   // Register device FCM token (Req 1)
   app.post('/api/fcm/register', (req: Request, res: Response) => {
     try {
@@ -10198,9 +10347,9 @@ exit
   ]);
   initServerFirestoreRealtimeWatchers().catch(() => {});
 
-  server.listen(Number(PORT), '0.0.0.0', () => {
+  server.listen(Number(PORT), parsedHost, () => {
     rebuildStateHttpCache(currentState);
-    console.log(`Koperasi HWS Realtime Server running on http://0.0.0.0:${PORT}`);
+    console.log(`Koperasi HWS Realtime Server running on http://${parsedHost}:${PORT}`);
     // Safety-net sync berkala setiap 60 detik sebagai cadangan di samping realtime WebSocket, SSE, dan Firestore delta listener
     setInterval(pullFromFirestoreServer, 60000);
   });

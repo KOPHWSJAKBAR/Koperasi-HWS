@@ -15,7 +15,12 @@ import { detectPlatform } from './lib/activityLogger';
 import { useNetworkStatus, getIsInternetConnected } from './components/NetworkStatusGuard';
 import { syncDeviceAppBadge, syncDeviceAppBadgeFromState } from './lib/appBadge';
 import { NotificationOverlay } from './components/NotificationOverlay';
-import { registerDevicePushAndFCM } from './lib/firebase-init';
+import {
+  registerDevicePushAndFCM,
+  getStoredPushIdentity,
+  setStoredPushIdentity,
+  StoredPushIdentity,
+} from './lib/firebase-init';
 
 const SESSION_KEY = 'koperasi_hws_active_session';
 const LAST_ACTIVITY_KEY = 'koperasi_hws_last_activity';
@@ -58,6 +63,9 @@ export default function App() {
   const [backToastMessage, setBackToastMessage] = useState<string | null>(null);
   const [logoutNotice, setLogoutNotice] = useState<string | null>(null);
   const [overlayAlertCount, setOverlayAlertCount] = useState(0);
+  const [storedPushIdentity, setStoredPushIdentityState] = useState<StoredPushIdentity | null>(() =>
+    getStoredPushIdentity()
+  );
 
   // Pasang penjaga kesalahan stream Firestore, sinkronisasi SW & versi build aplikasi lintas perangkat
   useEffect(() => {
@@ -132,9 +140,15 @@ export default function App() {
         } catch {
           setActiveSession(null);
         }
+      } else if (ev.key === 'koperasi_hws_push_identity') {
+        setStoredPushIdentityState(getStoredPushIdentity());
       }
     };
+    const handlePushIdentityChanged = () => {
+      setStoredPushIdentityState(getStoredPushIdentity());
+    };
     window.addEventListener('storage', handleStorageSync);
+    window.addEventListener('hws:push_identity_changed', handlePushIdentityChanged);
     window.addEventListener('visibilitychange', onVisibilityOrOnline);
     window.addEventListener('online', checkAppBuildVersion);
     window.addEventListener('hws:server_build_info', onServerBuildInfo);
@@ -152,6 +166,11 @@ export default function App() {
           if (raw) {
             const parsed = JSON.parse(raw);
             sessionFallbackId = parsed?.type === 'admin' ? 'admin' : parsed?.id || '';
+          } else {
+            const storedPush = getStoredPushIdentity();
+            if (storedPush) {
+              sessionFallbackId = storedPush.type === 'admin' ? 'admin' : storedPush.id;
+            }
           }
         } catch {}
         window.dispatchEvent(
@@ -170,6 +189,7 @@ export default function App() {
 
     return () => {
       window.removeEventListener('storage', handleStorageSync);
+      window.removeEventListener('hws:push_identity_changed', handlePushIdentityChanged);
       window.removeEventListener('visibilitychange', onVisibilityOrOnline);
       window.removeEventListener('online', checkAppBuildVersion);
       window.removeEventListener('hws:server_build_info', onServerBuildInfo);
@@ -182,18 +202,26 @@ export default function App() {
   // Sinkronisasi realtime sharded telah terhubung langsung dan otomatis melalui useKoperasiState di lib/storage.ts
   // Tanpa reset credential auth anonim yang memutus stream Listen/Write Firestore.
 
-  // Handle Logout secara aman tanpa memutus koneksi jaringan Firestore aktif
-  const handleLogout = useCallback(async (reason?: unknown) => {
-    try {
-      localStorage.removeItem(SESSION_KEY);
-      localStorage.removeItem(LAST_ACTIVITY_KEY);
-    } catch {}
-    syncDeviceAppBadge(0);
-    setActiveSession(null);
-    if (typeof reason === 'string' && reason.trim()) {
-      setLogoutNotice(reason.trim());
-    }
-  }, []);
+  // Handle Logout secara aman tanpa memutus langganan notifikasi perangkat maupun badge ikon aplikasi
+  const handleLogout = useCallback(
+    async (reason?: unknown) => {
+      try {
+        localStorage.removeItem(SESSION_KEY);
+        localStorage.removeItem(LAST_ACTIVITY_KEY);
+      } catch {}
+      const pushIdentity = getStoredPushIdentity();
+      if (pushIdentity) {
+        syncDeviceAppBadgeFromState(state, pushIdentity, 0);
+      } else {
+        syncDeviceAppBadge(0);
+      }
+      setActiveSession(null);
+      if (typeof reason === 'string' && reason.trim()) {
+        setLogoutNotice(reason.trim());
+      }
+    },
+    [state]
+  );
 
   // Keep background network state tracked without color monitoring or offline auto-logout
   const { checkNow } = useNetworkStatus();
@@ -201,12 +229,15 @@ export default function App() {
   // Handle Login Member
   const handleLoginMember = async (member: MemberUser) => {
     const session = { type: 'member' as const, id: member.id };
+    const pushIdentity: StoredPushIdentity = { type: 'member', id: member.id, nama: member.nama };
     const now = Date.now();
     lastActivityRef.current = now;
     try {
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
     } catch {}
+    setStoredPushIdentity(pushIdentity);
+    setStoredPushIdentityState(pushIdentity);
     setLogoutNotice(null);
     setActiveSession(session);
     registerDevicePushAndFCM(member.id, 'member', { promptPermission: true }).catch(() => {});
@@ -215,12 +246,15 @@ export default function App() {
   // Handle Login Admin
   const handleLoginAdmin = async (admin: AdminUser) => {
     const session = { type: 'admin' as const, id: admin.id };
+    const pushIdentity: StoredPushIdentity = { type: 'admin', id: admin.id, nama: admin.nama };
     const now = Date.now();
     lastActivityRef.current = now;
     try {
       localStorage.setItem(SESSION_KEY, JSON.stringify(session));
       localStorage.setItem(LAST_ACTIVITY_KEY, String(now));
     } catch {}
+    setStoredPushIdentity(pushIdentity);
+    setStoredPushIdentityState(pushIdentity);
     setLogoutNotice(null);
     setActiveSession(session);
     registerDevicePushAndFCM(admin.id, 'admin', { promptPermission: true }).catch(() => {});
@@ -237,13 +271,32 @@ export default function App() {
       ? state.admins.find((a) => a.id === activeSession.id) || null
       : null;
 
-  // Sinkronkan badge ikon aplikasi secara dinamis saat state.notifications, state.pendingTransactions, setoran, chat, atau surat berubah
+  // Pastikan koperasi_hws_push_identity terisi bila sesi aktif dipulihkan dari localStorage
   useEffect(() => {
-    if (!currentMember && !currentAdmin) {
+    if (currentMember) {
+      const nextId: StoredPushIdentity = { type: 'member', id: currentMember.id, nama: currentMember.nama };
+      setStoredPushIdentity(nextId);
+      setStoredPushIdentityState((prev) =>
+        prev?.id === nextId.id && prev?.type === nextId.type && prev?.nama === nextId.nama ? prev : nextId
+      );
+    } else if (currentAdmin) {
+      const nextId: StoredPushIdentity = { type: 'admin', id: currentAdmin.id, nama: currentAdmin.nama };
+      setStoredPushIdentity(nextId);
+      setStoredPushIdentityState((prev) =>
+        prev?.id === nextId.id && prev?.type === nextId.type && prev?.nama === nextId.nama ? prev : nextId
+      );
+    }
+  }, [currentMember?.id, currentMember?.nama, currentAdmin?.id, currentAdmin?.nama]);
+
+  // Sinkronkan badge ikon aplikasi secara dinamis baik saat login maupun saat logout (menggunakan storedPushIdentity perangkat)
+  useEffect(() => {
+    const effectiveBadgeTarget =
+      currentMember || currentAdmin ? activeSession : storedPushIdentity;
+    if (!effectiveBadgeTarget) {
       syncDeviceAppBadge(0);
       return;
     }
-    syncDeviceAppBadgeFromState(state, activeSession, overlayAlertCount);
+    syncDeviceAppBadgeFromState(state, effectiveBadgeTarget, overlayAlertCount);
   }, [
     state.notifications,
     state.pendingTransactions,
@@ -254,16 +307,20 @@ export default function App() {
     state.pendingMutasiRequests,
     state.sedekahList,
     state.members,
+    state.admins,
     activeSession?.id,
     activeSession?.type,
+    storedPushIdentity?.id,
+    storedPushIdentity?.type,
     currentMember,
     currentAdmin,
     overlayAlertCount,
   ]);
 
-  // Pastikan langganan Web Push perangkat selalu sinkron saat izin diberikan, tab fokus, atau Service Worker aktif
+  // Pastikan langganan Web Push perangkat selalu sinkron (baik saat aktif login maupun logout) ketika izin diberikan
+  const pushSyncTarget = activeSession || storedPushIdentity;
   useEffect(() => {
-    if (!activeSession?.id || !activeSession?.type) return;
+    if (!pushSyncTarget?.id || !pushSyncTarget?.type) return;
     let lastSyncAt = 0;
     let permStatusObj: PermissionStatus | null = null;
 
@@ -273,7 +330,7 @@ export default function App() {
       const now = Date.now();
       if (!force && now - lastSyncAt < 30000) return;
       lastSyncAt = now;
-      registerDevicePushAndFCM(activeSession.id, activeSession.type).catch(() => {});
+      registerDevicePushAndFCM(pushSyncTarget.id, pushSyncTarget.type).catch(() => {});
     };
 
     ensurePushSynced(true);
@@ -314,7 +371,7 @@ export default function App() {
         permStatusObj.onchange = null;
       }
     };
-  }, [activeSession?.id, activeSession?.type]);
+  }, [pushSyncTarget?.id, pushSyncTarget?.type]);
 
   // Auto-logout dalam 2 menit (120 detik) apabila tidak dipergunakan
   const lastActivityRef = useRef<number>(Date.now());
@@ -557,8 +614,8 @@ export default function App() {
       try {
         Notification.requestPermission()
           .then((perm) => {
-            if (perm === 'granted' && activeSession?.id && activeSession?.type) {
-              registerDevicePushAndFCM(activeSession.id, activeSession.type).catch(() => {});
+            if (perm === 'granted' && pushSyncTarget?.id && pushSyncTarget?.type) {
+              registerDevicePushAndFCM(pushSyncTarget.id, pushSyncTarget.type).catch(() => {});
             }
           })
           .catch(() => {});
@@ -568,7 +625,7 @@ export default function App() {
     return () => {
       window.removeEventListener('beforeinstallprompt', handleBeforeInstallPrompt);
     };
-  }, [activeSession?.id, activeSession?.type]);
+  }, [pushSyncTarget?.id, pushSyncTarget?.type]);
 
   // Enforce Maintenance Lock: Hanya mengunci akun anggota saat mode maintenance aktif (Admin tetap aktif & tidak terkunci)
   const isMaintenanceActive = !!state.maintenanceLock?.isLocked;
@@ -673,6 +730,7 @@ export default function App() {
 
       <NotificationOverlay
         activeSession={activeSession}
+        fallbackIdentity={storedPushIdentity}
         onActiveCountChange={setOverlayAlertCount}
       />
 

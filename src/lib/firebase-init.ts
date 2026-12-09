@@ -215,6 +215,66 @@ export interface MappedPushNotification {
   data: Record<string, any>;
 }
 
+export interface StoredPushIdentity {
+  type: 'member' | 'admin';
+  id: string;
+  nama?: string;
+}
+
+const PUSH_IDENTITY_STORAGE_KEY = 'koperasi_hws_push_identity';
+
+export function getStoredPushIdentity(): StoredPushIdentity | null {
+  if (typeof window === 'undefined') return null;
+  try {
+    const raw = localStorage.getItem(PUSH_IDENTITY_STORAGE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw);
+    if (parsed && (parsed.type === 'member' || parsed.type === 'admin') && typeof parsed.id === 'string' && parsed.id.trim()) {
+      return {
+        type: parsed.type,
+        id: parsed.id.trim(),
+        nama: typeof parsed.nama === 'string' ? parsed.nama : undefined,
+      };
+    }
+  } catch {}
+  return null;
+}
+
+export function setStoredPushIdentity(identity: StoredPushIdentity): void {
+  if (typeof window === 'undefined' || !identity?.id) return;
+  try {
+    localStorage.setItem(
+      PUSH_IDENTITY_STORAGE_KEY,
+      JSON.stringify({
+        type: identity.type,
+        id: identity.id,
+        ...(identity.nama ? { nama: identity.nama } : {}),
+      })
+    );
+  } catch {}
+}
+
+export function clearStoredPushIdentity(): void {
+  if (typeof window === 'undefined') return;
+  try {
+    localStorage.removeItem(PUSH_IDENTITY_STORAGE_KEY);
+  } catch {}
+}
+
+export function isIosDevice(): boolean {
+  if (typeof navigator === 'undefined') return false;
+  const ua = navigator.userAgent || '';
+  return /iPhone|iPad|iPod/i.test(ua) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+}
+
+export function isStandalonePwaMode(): boolean {
+  if (typeof window === 'undefined') return false;
+  return Boolean(
+    window.matchMedia?.('(display-mode: standalone)')?.matches ||
+      (window.navigator as Navigator & { standalone?: boolean }).standalone === true
+  );
+}
+
 function applicationServerKeysMatch(
   existingKey: ArrayBuffer | null | undefined,
   expectedBytes: Uint8Array
@@ -229,17 +289,25 @@ function applicationServerKeysMatch(
 }
 
 /**
- * Mendaftarkan Service Worker terpadu (/sw.js), Web Push VAPID Subscription untuk push saat aplikasi tertutup,
- * dan menjaga kecocokan kunci VAPID server agar notifikasi perangkat & badge ikon selalu aktif.
+ * Mendaftarkan Service Worker terpadu (/sw.js), Web Push VAPID Subscription untuk push saat aplikasi tertutup/logout,
+ * dan menjaga kecocokan kunci VAPID server agar notifikasi perangkat & badge ikon selalu aktif di Android & iOS.
  */
 export async function registerDevicePushAndFCM(
   userId: string,
   role: 'member' | 'admin',
   options?: { promptPermission?: boolean }
-): Promise<{ pushSubscribed: boolean; fcmToken: string | null }> {
+): Promise<{ pushSubscribed: boolean; fcmToken: string | null; permission: NotificationPermission | 'unsupported' }> {
   if (typeof window === 'undefined' || !userId) {
-    return { pushSubscribed: false, fcmToken: null };
+    return { pushSubscribed: false, fcmToken: null, permission: 'unsupported' };
   }
+
+  // PENTING untuk iOS 16.4+ & Android Safari/Chrome:
+  // Panggil Notification.requestPermission() SECARA SINKRON sebelum await apa pun agar user-gesture tidak kedaluwarsa.
+  const notificationsSupported = 'Notification' in window;
+  const pendingPermissionPromise =
+    notificationsSupported && options?.promptPermission && Notification.permission === 'default'
+      ? Notification.requestPermission().catch(() => Notification.permission)
+      : null;
 
   let swReg: ServiceWorkerRegistration | undefined;
   if ('serviceWorker' in navigator) {
@@ -255,18 +323,17 @@ export async function registerDevicePushAndFCM(
     } catch {}
   }
 
-  if (!('Notification' in window)) {
-    return { pushSubscribed: false, fcmToken: null };
+  if (!notificationsSupported) {
+    return { pushSubscribed: false, fcmToken: null, permission: 'unsupported' };
   }
 
-  if (Notification.permission === 'default' && options?.promptPermission) {
-    try {
-      await Notification.requestPermission();
-    } catch {}
+  if (pendingPermissionPromise) {
+    await pendingPermissionPromise;
   }
 
-  if (Notification.permission !== 'granted') {
-    return { pushSubscribed: false, fcmToken: null };
+  const finalPermission = Notification.permission;
+  if (finalPermission !== 'granted') {
+    return { pushSubscribed: false, fcmToken: null, permission: finalPermission };
   }
 
   let serverVapidPublicKey = '';
@@ -331,7 +398,7 @@ export async function registerDevicePushAndFCM(
     }
   }
 
-  // Hanya ambil FCM token tambahan apabila Web Push subscription utama sudah aman & tidak menimpa key VAPID server
+  // Hanya ambil FCM token tambahan apabila Web Push subscription utama tidak tersedia
   let fcmToken: string | null = null;
   if (!pushSubscribed) {
     try {
@@ -353,13 +420,32 @@ export async function registerDevicePushAndFCM(
     } catch {}
   }
 
-  return { pushSubscribed, fcmToken };
+  return { pushSubscribed, fcmToken, permission: finalPermission };
+}
+
+export async function unregisterDevicePushAndIdentity(): Promise<void> {
+  clearStoredPushIdentity();
+  if (typeof window === 'undefined' || !('serviceWorker' in navigator)) return;
+  try {
+    const reg =
+      (await navigator.serviceWorker.getRegistration('/sw.js').catch(() => undefined)) ||
+      (await navigator.serviceWorker.getRegistration('/').catch(() => undefined));
+    const sub = await reg?.pushManager?.getSubscription().catch(() => null);
+    if (sub) {
+      await fetch('/api/push/unsubscribe', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ endpoint: sub.endpoint }),
+      }).catch(() => {});
+      await sub.unsubscribe().catch(() => {});
+    }
+  } catch {}
 }
 
 export async function sendTestDevicePush(
   userId: string,
   role: 'member' | 'admin'
-): Promise<{ ok: boolean; pushSubscribed: boolean; sent: number }> {
+): Promise<{ ok: boolean; pushSubscribed: boolean; sent: number; permission: NotificationPermission | 'unsupported' }> {
   const reg = await registerDevicePushAndFCM(userId, role, { promptPermission: true });
   try {
     const res = await fetch('/api/push/test', {
@@ -373,10 +459,11 @@ export async function sendTestDevicePush(
         ok: true,
         pushSubscribed: reg.pushSubscribed,
         sent: Number(data?.sent || 0),
+        permission: reg.permission,
       };
     }
   } catch {}
-  return { ok: false, pushSubscribed: reg.pushSubscribed, sent: 0 };
+  return { ok: false, pushSubscribed: reg.pushSubscribed, sent: 0, permission: reg.permission };
 }
 
 /**

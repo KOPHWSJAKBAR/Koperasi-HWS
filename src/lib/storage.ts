@@ -18,7 +18,7 @@ import {
   WILAYAH_ABBR_MAP,
 } from '../types';
 import { getIsInternetConnected } from '../components/NetworkStatusGuard';
-import { bumpDeviceAppBadge } from './appBadge';
+import { bumpDeviceAppBadge, syncDeviceAppBadge } from './appBadge';
 import { isNotificationAllowedForMember } from './notificationPrefs';
 
 const STORAGE_KEY = 'koperasi_hws_local_cache';
@@ -4739,10 +4739,17 @@ export function useKoperasiState() {
           const notif = data.payload;
           if (notif) {
             let activeSession: { type?: 'member' | 'admin'; id?: string } | null = null;
+            let isLoggedOutSession = false;
             try {
               const rawSession = localStorage.getItem('koperasi_hws_active_session');
               if (rawSession) {
                 activeSession = JSON.parse(rawSession);
+              } else {
+                const rawPushIdentity = localStorage.getItem('koperasi_hws_push_identity');
+                if (rawPushIdentity) {
+                  activeSession = JSON.parse(rawPushIdentity);
+                  isLoggedOutSession = true;
+                }
               }
             } catch {}
 
@@ -4780,7 +4787,10 @@ export function useKoperasiState() {
               undefined,
               notif.id ? `hws-notif-${notif.id}` : undefined
             );
-            if (typeof document !== 'undefined' && document.visibilityState === 'hidden') {
+            const explicitBadge = Number(notif.badgeCount);
+            if (Number.isFinite(explicitBadge) && explicitBadge >= 0) {
+              syncDeviceAppBadge(explicitBadge);
+            } else if (isLoggedOutSession || (typeof document !== 'undefined' && document.visibilityState === 'hidden')) {
               bumpDeviceAppBadge(1);
             }
             window.dispatchEvent(new CustomEvent('hws:realtime_notification', { detail: notif }));

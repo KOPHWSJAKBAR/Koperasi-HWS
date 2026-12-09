@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useRef, useEffect, useCallback } from 'react';
 import { AppState, MemberUser, MemberTransaction, KasEntry, MemberNotificationPreferences } from '../types';
 import { formatRupiah, applyAuthoritativeServerState, createAuditLog, fetchStateFromServer, getWibDateStr, getWibTimeStr, triggerBrowserNotification, playNotificationSound, requestNotificationPermission, getHasHydratedRemoteState, getUnifiedSedekahList, isMemberBiodataIncomplete, filterAndDeduplicateMemberTransactions } from '../lib/storage';
 import { LogoHws } from '../lib/logo';
@@ -362,6 +362,43 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     return !readList.includes(currentMember.id);
   }).length;
 
+  const unreadMemberNotificationsList = (state.notifications || []).filter((n) => {
+    if (!n || n.read || n.isRead) return false;
+    if (n.recipientId !== currentMember.id && n.recipientId !== 'all') return false;
+    return isNotificationAllowedForMember(n.type, currentMember.id, notifPrefs);
+  });
+  const unreadMemberNotificationsCount = unreadMemberNotificationsList.length;
+
+  const markMemberNotificationsRead = useCallback(
+    async (types?: string[]) => {
+      const hasUnread = unreadMemberNotificationsList.some((n) =>
+        types ? types.includes(String(n.type || '')) : true
+      );
+      if (!hasUnread) return;
+      try {
+        fetch('/api/notifications/read', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            memberId: currentMember.id,
+            ...(types ? { types } : { markAll: true }),
+          }),
+        }).catch(() => {});
+      } catch {}
+      await updateState((prev) => ({
+        ...prev,
+        notifications: (prev.notifications || []).map((n) => {
+          if (!n || n.read || n.isRead) return n;
+          const belongs = n.recipientId === currentMember.id || n.recipientId === 'all';
+          if (!belongs) return n;
+          if (types && !types.includes(String(n.type || ''))) return n;
+          return { ...n, read: true, isRead: true };
+        }),
+      }));
+    },
+    [currentMember.id, unreadMemberNotificationsList, updateState]
+  );
+
   // Initialize FCM and listen for real-time notifications (Req 1 & 5)
   useEffect(() => {
     requestNotificationPermission().catch(() => {});
@@ -376,7 +413,12 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
         }
         triggerMemberBellShake();
         if (notif.type !== 'surat_baru' && notif.type !== 'chat') {
-          setUnreadSystemAlerts((c) => c + 1);
+          const alreadyPersisted = (state.notifications || []).some(
+            (n) => n && n.id === notif.id && !n.read && !n.isRead
+          );
+          if (!alreadyPersisted) {
+            setUnreadSystemAlerts((c) => c + 1);
+          }
         }
       }
     };
@@ -402,7 +444,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       window.removeEventListener('hws:navigate_from_notification', handleNavigateFromNotif);
       cleanupFCM();
     };
-  }, [currentMember.id, triggerMemberBellShake]);
+  }, [currentMember.id, triggerMemberBellShake, state.notifications]);
 
   // Trigger notifikasi perangkat saat ada pesan chat baru dari Admin setelah hidrasi awal selesai
   useEffect(() => {
@@ -451,18 +493,21 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     memberAdminChats.forEach((m) => seenAdminChatIdsRef.current.add(m.id));
   }, [state.chatMessages, currentMember.id, activeMenu, notifPrefs.chatAdmin]);
 
-  // Reset unreadSystemAlerts ketika member membuka menu mutasi / surat / chat
+  // Reset unreadSystemAlerts & tandai notifikasi approval terbaca saat member membuka menu mutasi / surat / chat
   useEffect(() => {
-    if (activeMenu === 'mutasi' || activeMenu === 'surat' || activeMenu === 'chat') {
+    if (activeMenu === 'mutasi') {
+      setUnreadSystemAlerts(0);
+      markMemberNotificationsRead(['setoran_verified', 'mutasi_baru', 'info']).catch(() => {});
+    } else if (activeMenu === 'surat' || activeMenu === 'chat') {
       setUnreadSystemAlerts(0);
     }
-  }, [activeMenu]);
+  }, [activeMenu, markMemberNotificationsRead]);
 
   // Sinkronkan total notifikasi belum terbaca anggota (sesuai preferensi) ke badge ikon device & animasi lonceng
   const totalMemberBadgeCount =
     (notifPrefs.chatAdmin ? unreadChatCount : 0) +
     (notifPrefs.suratMasuk ? unreadSuratCount : 0) +
-    unreadSystemAlerts;
+    Math.max(unreadMemberNotificationsCount, unreadSystemAlerts);
 
   useEffect(() => {
     syncDeviceAppBadge(totalMemberBadgeCount);
@@ -2677,11 +2722,43 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               </div>
 
               {/* Ringkasan Aktivitas Belum Dibaca */}
-              {(unreadChatCount > 0 || unreadSuratCount > 0) && (
+              {(unreadChatCount > 0 || unreadSuratCount > 0 || unreadMemberNotificationsCount > 0) && (
                 <div className="pt-2 border-t border-slate-800 space-y-2">
-                  <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
-                    Menunggu Dibaca
+                  <div className="flex items-center justify-between">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                      Menunggu Dibaca
+                    </span>
+                    {unreadMemberNotificationsCount > 0 && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setUnreadSystemAlerts(0);
+                          markMemberNotificationsRead().catch(() => {});
+                        }}
+                        className="text-[10px] font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer"
+                      >
+                        Tandai Dibaca
+                      </button>
+                    )}
                   </div>
+                  {unreadMemberNotificationsList.slice(0, 4).map((notifItem) => (
+                    <button
+                      key={notifItem.id}
+                      type="button"
+                      onClick={() => {
+                        setShowNotifPanel(false);
+                        setUnreadSystemAlerts(0);
+                        markMemberNotificationsRead().catch(() => {});
+                        setActiveMenu('mutasi');
+                      }}
+                      className="w-full p-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-between gap-2 text-left text-xs font-bold text-emerald-300 cursor-pointer"
+                    >
+                      <span className="truncate">
+                        {notifItem.title}: {notifItem.body}
+                      </span>
+                      <span className="text-[11px] underline shrink-0">Mutasi ›</span>
+                    </button>
+                  ))}
                   {unreadChatCount > 0 && (
                     <button
                       type="button"

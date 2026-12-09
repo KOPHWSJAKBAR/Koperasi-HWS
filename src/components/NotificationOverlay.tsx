@@ -1,6 +1,12 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Bell, CheckCircle2, Mail, MessageSquare, Wallet, X, Sparkles } from 'lucide-react';
-import { registerDevicePushAndFCM } from '../lib/firebase-init';
+import {
+  registerDevicePushAndFCM,
+  getStoredPushIdentity,
+  isIosDevice,
+  isStandalonePwaMode,
+  StoredPushIdentity,
+} from '../lib/firebase-init';
 import { isNotificationAllowedForMember } from '../lib/notificationPrefs';
 
 export interface OverlayNotificationItem {
@@ -16,12 +22,14 @@ export interface OverlayNotificationItem {
 
 interface NotificationOverlayProps {
   activeSession: { type: 'member' | 'admin'; id: string } | null;
+  fallbackIdentity?: StoredPushIdentity | null;
   onNavigate?: (target: { type: string; url?: string; data?: Record<string, any> }) => void;
   onActiveCountChange?: (count: number) => void;
 }
 
 export const NotificationOverlay: React.FC<NotificationOverlayProps> = ({
   activeSession,
+  fallbackIdentity,
   onNavigate,
   onActiveCountChange,
 }) => {
@@ -32,6 +40,9 @@ export const NotificationOverlay: React.FC<NotificationOverlayProps> = ({
   });
   const [dismissedPrompt, setDismissedPrompt] = useState(false);
   const recentKeysRef = useRef<Map<string, number>>(new Map());
+
+  const effectiveIdentity = activeSession || fallbackIdentity || getStoredPushIdentity();
+  const needsIosHomeScreen = isIosDevice() && !isStandalonePwaMode();
 
   useEffect(() => {
     onActiveCountChange?.(alerts.length);
@@ -50,30 +61,31 @@ export const NotificationOverlay: React.FC<NotificationOverlayProps> = ({
   }, []);
 
   useEffect(() => {
-    if (!activeSession) {
+    if (!effectiveIdentity) {
       setAlerts([]);
     }
-  }, [activeSession?.id, activeSession?.type]);
+  }, [effectiveIdentity?.id, effectiveIdentity?.type]);
 
   useEffect(() => {
     const handleRealtimeNotif = (ev: Event) => {
       const detail = (ev as CustomEvent)?.detail;
-      if (!detail || !activeSession) return;
+      const targetId = effectiveIdentity;
+      if (!detail || !targetId) return;
 
       const recipientId = String(detail.recipientId || '');
-      if (activeSession.type === 'admin') {
-        const isForAdmin = recipientId === 'admin' || recipientId === activeSession.id;
+      if (targetId.type === 'admin') {
+        const isForAdmin = recipientId === 'admin' || recipientId === targetId.id;
         if (!isForAdmin) return;
-      } else if (activeSession.type === 'member') {
-        const isForMember = recipientId === activeSession.id || recipientId === 'all';
+      } else if (targetId.type === 'member') {
+        const isForMember = recipientId === targetId.id || recipientId === 'all';
         if (!isForMember) return;
-        if (!isNotificationAllowedForMember(detail.type, activeSession.id)) return;
+        if (!isNotificationAllowedForMember(detail.type, targetId.id)) return;
       }
 
       const title = String(detail.title || 'Pemberitahuan Koperasi HWS');
       const body = String(detail.body || detail.message || '');
       const type = String(detail.type || 'info');
-      const dedupKey = `${activeSession.id}:${type}:${title}:${body}`;
+      const dedupKey = `${targetId.id}:${type}:${title}:${body}`;
       const now = Date.now();
       for (const [k, ts] of recentKeysRef.current.entries()) {
         if (now - ts > 4500) recentKeysRef.current.delete(k);
@@ -103,7 +115,7 @@ export const NotificationOverlay: React.FC<NotificationOverlayProps> = ({
 
     window.addEventListener('hws:realtime_notification', handleRealtimeNotif);
     return () => window.removeEventListener('hws:realtime_notification', handleRealtimeNotif);
-  }, [activeSession]);
+  }, [effectiveIdentity?.id, effectiveIdentity?.type]);
 
   // Auto-dismiss alert terlama setiap 8 detik saat aplikasi aktif digunakan
   useEffect(() => {
@@ -115,9 +127,9 @@ export const NotificationOverlay: React.FC<NotificationOverlayProps> = ({
   }, [alerts]);
 
   const handleEnableDeviceNotifications = async () => {
-    if (!activeSession) return;
+    if (!effectiveIdentity) return;
     try {
-      await registerDevicePushAndFCM(activeSession.id, activeSession.type, {
+      await registerDevicePushAndFCM(effectiveIdentity.id, effectiveIdentity.type, {
         promptPermission: true,
       });
       if ('Notification' in window) {
@@ -157,7 +169,9 @@ export const NotificationOverlay: React.FC<NotificationOverlayProps> = ({
   };
 
   const showEnableBanner =
-    !!activeSession && permissionState === 'default' && !dismissedPrompt;
+    !!effectiveIdentity &&
+    (permissionState === 'default' || (needsIosHomeScreen && permissionState === 'unsupported')) &&
+    !dismissedPrompt;
 
   if (!showEnableBanner && alerts.length === 0) {
     return null;
@@ -176,21 +190,27 @@ export const NotificationOverlay: React.FC<NotificationOverlayProps> = ({
             </div>
             <div className="min-w-0">
               <div className="text-xs font-extrabold text-amber-300 truncate">
-                Aktifkan Notifikasi Device & Ikon
+                {needsIosHomeScreen
+                  ? 'Pasang ke Layar Utama (iOS Push & Badge)'
+                  : 'Aktifkan Notifikasi Device & Ikon'}
               </div>
               <div className="text-[10px] text-slate-300 leading-tight">
-                Agar notifikasi setoran, approval, chat & surat muncul walau aplikasi tertutup.
+                {needsIosHomeScreen
+                  ? 'Tekan ikon Bagikan (Share) → "Add to Home Screen" di Safari iPhone/iPad agar push & badge angka aktif walau logout/tertutup.'
+                  : 'Agar notifikasi setoran, approval, chat & surat muncul di Android/iOS walau logout atau tertutup.'}
               </div>
             </div>
           </div>
           <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={handleEnableDeviceNotifications}
-              className="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] transition-colors cursor-pointer"
-            >
-              Aktifkan
-            </button>
+            {!needsIosHomeScreen && (
+              <button
+                type="button"
+                onClick={handleEnableDeviceNotifications}
+                className="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-[11px] transition-colors cursor-pointer"
+              >
+                Aktifkan
+              </button>
+            )}
             <button
               type="button"
               onClick={() => setDismissedPrompt(true)}
