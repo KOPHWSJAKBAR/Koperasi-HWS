@@ -998,12 +998,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-500 via-emerald-700 to-emerald-950 text-amber-100 flex flex-col justify-center items-center p-4 relative overflow-hidden selection:bg-amber-400 selection:text-slate-950">
+    <div className="min-h-screen bg-[#04150f] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950 via-[#04150f] to-[#010a06] text-amber-100 flex flex-col justify-center items-center p-4 relative overflow-hidden selection:bg-amber-400 selection:text-slate-950">
       {/* Luxury Gold Watermark Pattern & Motifs */}
-      <div className="absolute inset-0 opacity-[0.12] pointer-events-none bg-[radial-gradient(#f59e0b_2px,transparent_2px)] [background-size:36px_36px]"></div>
-      <div className="absolute inset-0 opacity-[0.08] pointer-events-none bg-[linear-gradient(135deg,transparent_45%,rgba(245,158,11,0.8)_50%,transparent_55%)] [background-size:72px_72px]"></div>
-      <div className="absolute -top-24 -left-24 w-96 h-96 rounded-full border-[32px] border-amber-400/10 pointer-events-none blur-2xl"></div>
-      <div className="absolute -bottom-24 -right-24 w-96 h-96 rounded-full border-[32px] border-amber-400/10 pointer-events-none blur-2xl"></div>
+      <div className="absolute inset-0 opacity-[0.10] pointer-events-none bg-[radial-gradient(#f59e0b_1.5px,transparent_1.5px)] [background-size:32px_32px]"></div>
+      <div className="absolute inset-0 opacity-[0.05] pointer-events-none bg-[linear-gradient(45deg,transparent_48%,rgba(245,158,11,0.6)_50%,transparent_52%)] [background-size:48px_48px]"></div>
+      <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full border-[32px] border-amber-400/10 pointer-events-none blur-3xl"></div>
+      <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full border-[32px] border-amber-400/10 pointer-events-none blur-3xl"></div>
 
       {/* Container matching Tampilan Login.png */}
       <div className="w-full max-w-[430px] flex flex-col items-center relative z-10">
@@ -1023,18 +1023,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
           Cengkareng • Kalideres • Kembangan • Kebon Jeruk
         </p>
 
-        {/* Tab Switcher */}
-        <div className="w-full mt-6 bg-[#162035] p-1.5 rounded-2xl flex gap-1 border border-slate-700/60 shadow-inner">
+        {/* Tab Switcher (Borderless, text directly on background) */}
+        <div className="w-full mt-6 flex justify-center gap-8 border-b border-amber-500/20 pb-3">
           <button
             type="button"
             onClick={() => {
               setActiveTab('member');
               setErrorMessage('');
             }}
-            className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+            className={`text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer pb-1 border-b-2 ${
               activeTab === 'member'
-                ? 'bg-[#f59e0b] text-slate-950 shadow-md'
-                : 'text-slate-300 hover:text-white'
+                ? 'text-amber-400 border-amber-400'
+                : 'text-slate-400 border-transparent hover:text-white'
             }`}
           >
             <User className="w-4 h-4" />
@@ -1046,10 +1046,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
               setActiveTab('admin');
               setErrorMessage('');
             }}
-            className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all ${
+            className={`text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer pb-1 border-b-2 ${
               activeTab === 'admin'
-                ? 'bg-[#f59e0b] text-slate-950 shadow-md'
-                : 'text-slate-300 hover:text-white'
+                ? 'text-amber-400 border-amber-400'
+                : 'text-slate-400 border-transparent hover:text-white'
             }`}
           >
             <ShieldCheck className="w-4 h-4" />
@@ -1232,21 +1232,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 </span>
               </label>
 
-              {/* Biometric Login Button: Terhubung di semua perangkat (Android, iOS, Web) */}
+              {/* Biometric Login Button: Borderless text directly on background */}
               <button
                 type="button"
                 onClick={handleBiometricAuth}
-                className="w-full py-2.5 px-3 border border-emerald-500/50 hover:border-emerald-400 bg-emerald-950/60 hover:bg-emerald-900/60 text-emerald-200 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-all shadow-sm active:scale-[0.99] cursor-pointer"
+                className="w-full py-2 text-emerald-300 hover:text-emerald-200 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
-                <div className="flex items-center gap-2 truncate">
-                  <Fingerprint className="w-4 h-4 shrink-0 text-emerald-400" />
-                  <span className="truncate">
-                    Masuk dengan Sidik Jari (Scan Fingerprint)
-                  </span>
-                </div>
-                <span className="text-[9px] px-1.5 py-0.5 rounded font-black shrink-0 bg-emerald-600 text-white shadow-sm">
-                  ⚡ Scan Fingerprint
-                </span>
+                <Fingerprint className="w-4 h-4 text-emerald-400" />
+                <span>Masuk dengan Sidik Jari (Scan Fingerprint)</span>
               </button>
 
               <div className="flex justify-center -mt-1">
@@ -1281,9 +1274,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     setRegForm(INITIAL_REG_FORM);
                     setShowRegisterModal(true);
                   }}
-                  className="w-full py-2.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 text-xs font-black rounded-xl flex items-center justify-center gap-2 transition-all shadow-md shadow-amber-500/20 cursor-pointer"
+                  className="w-full py-2 text-amber-300 hover:text-amber-200 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer underline"
                 >
-                  <UserPlus className="w-4 h-4 text-slate-950" />
+                  <UserPlus className="w-4 h-4 text-amber-400" />
                   <span>Daftar Anggota Baru (Pendaftaran Mandiri Online)</span>
                 </button>
               </div>

@@ -911,7 +911,13 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       : 'Dashboard Utama';
 
   return (
-    <div className="min-h-screen bg-[#0b1120] text-slate-100 flex flex-col font-sans selection:bg-amber-500 selection:text-black">
+    <div className="min-h-screen bg-gradient-to-br from-emerald-500 via-emerald-700 to-emerald-950 text-slate-100 flex flex-col font-sans relative overflow-x-hidden selection:bg-amber-500 selection:text-black">
+      {/* Luxury Gold Watermark Pattern & Motifs */}
+      <div className="absolute inset-0 opacity-[0.12] pointer-events-none bg-[radial-gradient(#f59e0b_2px,transparent_2px)] [background-size:36px_36px] fixed"></div>
+      <div className="absolute inset-0 opacity-[0.08] pointer-events-none bg-[linear-gradient(135deg,transparent_45%,rgba(245,158,11,0.8)_50%,transparent_55%)] [background-size:72px_72px] fixed"></div>
+      <div className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full border-[40px] border-amber-400/10 pointer-events-none blur-3xl fixed"></div>
+      <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] rounded-full border-[40px] border-amber-400/10 pointer-events-none blur-3xl fixed"></div>
+
       {/* ================= HEADER (Matching Anggota PC Dashboard.png & Mobile) ================= */}
       <header className="sticky top-0 z-40 bg-[#0d1424]/90 backdrop-blur-md border-b border-slate-800/80 px-3 sm:px-6 py-2.5 sm:py-3">
         <div className={`${activeMenu === 'dashboard' ? 'max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl' : 'max-w-md md:max-w-4xl lg:max-w-[1440px]'} mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4`}>
