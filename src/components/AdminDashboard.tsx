@@ -864,15 +864,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }>;
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-emerald-500 via-emerald-700 to-emerald-950 text-slate-100 flex flex-col font-sans relative overflow-x-hidden selection:bg-amber-500 selection:text-black">
-      {/* Luxury Gold Watermark Pattern & Motifs */}
-      <div className="absolute inset-0 opacity-[0.12] pointer-events-none bg-[radial-gradient(#f59e0b_2px,transparent_2px)] [background-size:36px_36px] fixed"></div>
-      <div className="absolute inset-0 opacity-[0.08] pointer-events-none bg-[linear-gradient(135deg,transparent_45%,rgba(245,158,11,0.8)_50%,transparent_55%)] [background-size:72px_72px] fixed"></div>
+    <div className="min-h-screen bg-[#04150f] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950 via-[#04150f] to-[#010a06] text-slate-100 flex flex-col font-sans relative overflow-x-hidden selection:bg-amber-500 selection:text-black">
+      {/* Professional Luxury Gold Watermark Pattern & Motifs */}
+      <div className="absolute inset-0 opacity-[0.10] pointer-events-none bg-[radial-gradient(#f59e0b_1.5px,transparent_1.5px)] [background-size:32px_32px] fixed"></div>
+      <div className="absolute inset-0 opacity-[0.05] pointer-events-none bg-[linear-gradient(45deg,transparent_48%,rgba(245,158,11,0.6)_50%,transparent_52%)] [background-size:48px_48px] fixed"></div>
       <div className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full border-[40px] border-amber-400/10 pointer-events-none blur-3xl fixed"></div>
       <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] rounded-full border-[40px] border-amber-400/10 pointer-events-none blur-3xl fixed"></div>
 
-      {/* ================= HEADER ================= */}
-      <header className="sticky top-0 z-40 bg-[#0d1424]/95 backdrop-blur-md border-b border-slate-800/80 px-3 sm:px-6 py-2 sm:py-3">
+      {/* ================= HEADER (Fixed Sticky Top, Non-moving on scroll) ================= */}
+      <header className="sticky top-0 z-50 bg-[#061d15]/95 backdrop-blur-md border-b border-amber-500/30 px-3 sm:px-6 py-2 sm:py-3 shadow-xl">
         <div className={`${activeTab === 'dashboard' ? 'max-w-7xl' : 'max-w-[1440px]'} mx-auto flex items-center justify-between gap-2 sm:gap-3`}>
           {/* Left Brand & Admin Badge */}
           <button
