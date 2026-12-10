@@ -26,7 +26,6 @@ import {
 import { sendRealtimeNotification } from '../lib/fcm';
 import { uploadToCloudStorage } from '../lib/cloudStorage';
 import { processProofImageFile } from '../lib/imageUpload';
-import { LogoHws } from '../lib/logo';
 import { downloadExcelCsv, printDocumentHtml } from '../lib/exportPdf';
 import {
   Upload,
@@ -1458,9 +1457,9 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     <div className="space-y-6">
       {/* ================= MEMBER SIDE ================= */}
       {isMember && (
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-          {/* Left Column: Form Setoran */}
-          <div className="lg:col-span-7 hws-glass-card rounded-3xl p-5 sm:p-6 shadow-xl">
+        <div className="w-full">
+          {/* Form Setoran */}
+          <div className="hws-glass-card rounded-3xl p-5 sm:p-6 shadow-xl">
             <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 mb-5">
               <div>
                 <h3 className="text-base sm:text-lg font-extrabold text-[#07261e]">
@@ -1804,82 +1803,6 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               </button>
             </form>
           </div>
-
-          {/* Right Column: QRIS Resmi Koperasi Preview */}
-          <div className="lg:col-span-5 space-y-4">
-            {/* Dynamic QRIS Card */}
-            <div className="hws-glass-card rounded-3xl p-5 shadow-xl text-center">
-              <div className="flex items-center justify-center gap-2 mb-2">
-                <QrCode className="w-5 h-5 text-amber-600" />
-                <h4 className="text-sm font-extrabold text-[#07261e]">
-                  QRIS Resmi Koperasi HWS
-                </h4>
-              </div>
-              <p className="text-[11px] text-slate-600 mb-3">
-                Scan menggunakan BCA Mobile, Livin, BRImo, Dana, OVO, Gopay
-              </p>
-
-              {/* QR Code Container with Logo Center */}
-              <div className="w-48 h-48 mx-auto bg-white p-3 rounded-2xl shadow-md flex flex-col items-center justify-center relative border-4 border-emerald-900/15">
-                {state.profile.qrisImageUrl ? (
-                  <img
-                    src={state.profile.qrisImageUrl}
-                    alt="QRIS Koperasi"
-                    className="w-full h-full object-contain"
-                  />
-                ) : (
-                  /* SVG QR Mockup with HWS Logo Center */
-                  <div className="relative w-full h-full flex items-center justify-center">
-                    <svg viewBox="0 0 100 100" className="w-full h-full text-slate-900 fill-current">
-                      <rect x="5" y="5" width="25" height="25" fill="#000" />
-                      <rect x="8" y="8" width="19" height="19" fill="#fff" />
-                      <rect x="12" y="12" width="11" height="11" fill="#000" />
-
-                      <rect x="70" y="5" width="25" height="25" fill="#000" />
-                      <rect x="73" y="8" width="19" height="19" fill="#fff" />
-                      <rect x="77" y="12" width="11" height="11" fill="#000" />
-
-                      <rect x="5" y="70" width="25" height="25" fill="#000" />
-                      <rect x="8" y="73" width="19" height="19" fill="#fff" />
-                      <rect x="12" y="77" width="11" height="11" fill="#000" />
-
-                      {/* Pattern dots */}
-                      <rect x="35" y="10" width="8" height="8" fill="#000" />
-                      <rect x="50" y="15" width="10" height="6" fill="#000" />
-                      <rect x="40" y="30" width="20" height="8" fill="#000" />
-                      <rect x="65" y="40" width="10" height="10" fill="#000" />
-                      <rect x="35" y="55" width="12" height="12" fill="#000" />
-                      <rect x="55" y="60" width="10" height="8" fill="#000" />
-                      <rect x="75" y="75" width="15" height="15" fill="#000" />
-                    </svg>
-                    <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-10 h-10 bg-white rounded-full p-1 shadow overflow-hidden">
-                        <LogoHws className="w-full h-full rounded-full" />
-                      </div>
-                    </div>
-                  </div>
-                )}
-              </div>
-
-              <div className="mt-3 flex flex-col items-center gap-2">
-                <div className="py-1.5 px-3 bg-amber-50 border border-amber-300 rounded-xl inline-block">
-                  <span className="text-xs font-mono font-black text-amber-800">
-                    Nominal: {formatRupiah(nominalFinal)}
-                  </span>
-                </div>
-                <button
-                  type="button"
-                  onClick={handleDownloadQrisJpg}
-                  className="w-full py-2 px-3 bg-white/90 hover:bg-white text-amber-800 border border-amber-300 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
-                  title="Unduh Gambar QRIS Format JPG"
-                >
-                  <Download className="w-3.5 h-3.5 text-amber-600" />
-                  <span>Unduh QRIS (JPG)</span>
-                </button>
-              </div>
-            </div>
-
-          </div>
         </div>
       )}
 
@@ -2002,16 +1925,18 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
-            <button
-              type="button"
-              onClick={handleManualSync}
-              disabled={isSyncing}
-              className="px-2.5 py-1.5 bg-white/90 hover:bg-white text-sky-700 border border-sky-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
-              title="Sinkronkan data verifikasi setoran terbaru dari server"
-            >
-              <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
-              {isSyncing ? 'Sinkron...' : 'Sinkronkan'}
-            </button>
+            {!isMember && (
+              <button
+                type="button"
+                onClick={handleManualSync}
+                disabled={isSyncing}
+                className="px-2.5 py-1.5 bg-white/90 hover:bg-white text-sky-700 border border-sky-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
+                title="Sinkronkan data verifikasi setoran terbaru dari server"
+              >
+                <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
+                {isSyncing ? 'Sinkron...' : 'Sinkronkan'}
+              </button>
+            )}
 
             {/* Sort Dropdown */}
             <select
