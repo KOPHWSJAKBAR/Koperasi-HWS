@@ -1300,28 +1300,28 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
 
   return (
     <div
-      className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
+      className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto"
       onClick={(e) => {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="bg-[#0f172a] text-slate-100 border border-rose-500/40 w-full max-w-3xl rounded-3xl p-4 sm:p-6 shadow-2xl space-y-4 my-auto relative animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col overflow-hidden">
+      <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-3xl rounded-3xl shadow-2xl my-auto relative animate-in fade-in zoom-in-95 duration-150 max-h-[92vh] flex flex-col overflow-hidden">
         {/* Header - Fixed on Top */}
-        <div className="flex items-center justify-between pb-3 border-b border-slate-700/80 shrink-0">
+        <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-gradient-to-br from-rose-500/20 to-amber-500/20 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0 shadow">
-              <Heart className="w-6 h-6 text-rose-400 fill-rose-400/30" />
+            <div className="w-11 h-11 rounded-2xl bg-white/15 text-rose-200 flex items-center justify-center border border-white/25 shrink-0 shadow">
+              <Heart className="w-6 h-6 text-rose-300 fill-rose-300/30" />
             </div>
             <div>
-              <div className="flex items-center gap-2">
+              <div className="flex items-center gap-2 flex-wrap">
                 <h3 className="text-base sm:text-lg font-black text-white">
                   Menu Berbagi & Sedekah Koperasi HWS
                 </h3>
-                <span className="text-[10px] bg-rose-500/20 text-rose-300 font-bold px-2 py-0.5 rounded-full border border-rose-500/30">
+                <span className="text-[10px] bg-white/15 text-amber-200 font-bold px-2 py-0.5 rounded-full border border-white/25">
                   Sosial & Berkah
                 </span>
               </div>
-              <p className="text-xs text-slate-400 mt-0.5">
+              <p className="text-xs text-emerald-100/85 mt-0.5">
                 {namaSubuh}, {namaJumat}, dan {namaUmum} • Dikelola Transparan di Buku Kas Koperasi
               </p>
             </div>
@@ -1329,1103 +1329,269 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+            className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer shrink-0"
           >
             <X className="w-4 h-4" />
           </button>
         </div>
 
-        {/* Tab Navigation - Khusus Admin (Anggota murni setor sedekah tanpa tab laporan / penyaluran) */}
-        {isAdmin ? (
-          <div className="flex bg-[#162035] p-1 rounded-2xl border border-slate-700 text-xs font-bold shrink-0">
-            <button
-              type="button"
-              onClick={() => setActiveTab('laporan')}
-              className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                activeTab === 'laporan'
-                  ? 'bg-sky-500 text-slate-950 font-black shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <FileSpreadsheet className="w-3.5 h-3.5" />
-              <span>Laporan Sedekah</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('salurkan')}
-              className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer relative ${
-                activeTab === 'salurkan'
-                  ? 'bg-amber-500 text-slate-950 font-black shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Send className="w-3.5 h-3.5" />
-              <span>Penyaluran Sedekah</span>
-              {pendingSalurList.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black animate-pulse" title={`${pendingSalurList.length} Pengajuan Penyaluran Menunggu Otorisasi`}>
-                  {pendingSalurList.length} Butuh Approval
-                </span>
-              )}
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('konfirmasi')}
-              className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer relative ${
-                activeTab === 'konfirmasi'
-                  ? 'bg-purple-600 text-white font-black shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <CheckSquare className="w-3.5 h-3.5" />
-              <span>Konfirmasi Masuk</span>
-              {pendingSedekahList.length > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black animate-pulse">
-                  {pendingSedekahList.length}
-                </span>
-              )}
-            </button>
-          </div>
-        ) : (
-          /* Tab Navigation Khusus Anggota: HANYA Donasi dan Riwayat Saya (Laporan & Penyaluran Ditiadakan) */
-          <div className="flex bg-[#162035] p-1 rounded-2xl border border-rose-500/30 text-xs font-bold shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                setActiveTab('berbagi');
-                setDonasiSuccessEntry(null);
-              }}
-              className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
-                activeTab === 'berbagi'
-                  ? 'bg-gradient-to-r from-rose-500 to-rose-600 text-white font-black shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <Heart className="w-3.5 h-3.5 fill-current" />
-              <span>Kirim Donasi / Berbagi</span>
-            </button>
-
-            <button
-              type="button"
-              onClick={() => setActiveTab('riwayat_saya')}
-              className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer relative ${
-                activeTab === 'riwayat_saya'
-                  ? 'bg-gradient-to-r from-amber-500 to-amber-600 text-slate-950 font-black shadow-md'
-                  : 'text-slate-400 hover:text-white'
-              }`}
-            >
-              <History className="w-3.5 h-3.5" />
-              <span>Riwayat Donasi Saya</span>
-              {myPendingSedekahCount > 0 && (
-                <span className="px-1.5 py-0.2 rounded-full bg-rose-500 text-white text-[9px] font-black animate-pulse">
-                  {myPendingSedekahCount}
-                </span>
-              )}
-            </button>
-          </div>
-        )}
-
-        {/* Scrollable Body Content */}
-        <div className="flex-1 overflow-y-auto pr-1 space-y-4 custom-scrollbar">
-          {/* Summary Card Khusus Admin */}
+        <div className="p-4 sm:p-5 flex-1 min-h-0 flex flex-col space-y-4 overflow-hidden">
+          {/* Tab Navigation - Khusus Admin (Anggota murni setor sedekah tanpa tab laporan / penyaluran) */}
           {isAdmin ? (
-            <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
-              <div className="p-3 bg-slate-800/80 rounded-2xl border border-slate-700">
-                <span className="text-[10px] text-slate-400 font-semibold block">Total Diterima (Disetujui)</span>
-                <div className="text-sm font-black text-emerald-400 mt-0.5">{formatRupiah(totalPenerimaan)}</div>
-                <span className="text-[9px] text-slate-400">Tercatat di Kas Koperasi</span>
-              </div>
+            <div className="flex bg-emerald-950/5 p-1 rounded-2xl border border-[#082d23]/12 text-xs font-bold shrink-0">
+              <button
+                type="button"
+                onClick={() => setActiveTab('laporan')}
+                className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === 'laporan'
+                    ? 'hws-navy-pattern-header text-white font-black shadow-md'
+                    : 'text-slate-600 hover:text-[#07261e]'
+                }`}
+              >
+                <FileSpreadsheet className="w-3.5 h-3.5" />
+                <span>Laporan Sedekah</span>
+              </button>
 
-              <div className="p-3 bg-slate-800/80 rounded-2xl border border-slate-700">
-                <span className="text-[10px] text-slate-400 font-semibold block">Total Disalurkan</span>
-                <div className="text-sm font-black text-rose-400 mt-0.5">{formatRupiah(totalPenyaluran)}</div>
-                <span className="text-[9px] text-slate-400">Resmi oleh pengurus</span>
-              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('salurkan')}
+                className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer relative ${
+                  activeTab === 'salurkan'
+                    ? 'hws-navy-pattern-header text-white font-black shadow-md'
+                    : 'text-slate-600 hover:text-[#07261e]'
+                }`}
+              >
+                <Send className="w-3.5 h-3.5" />
+                <span>Penyaluran Sedekah</span>
+                {pendingSalurList.length > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-black animate-pulse" title={`${pendingSalurList.length} Pengajuan Penyaluran Menunggu Otorisasi`}>
+                    {pendingSalurList.length} Butuh Approval
+                  </span>
+                )}
+              </button>
 
-              <div className="p-3 bg-slate-800/80 rounded-2xl border border-amber-500/30">
-                <span className="text-[10px] text-amber-300 font-semibold block">Saldo Siap Salur</span>
-                <div className="text-sm font-black text-amber-400 mt-0.5">{formatRupiah(saldoTersedia)}</div>
-                <span className="text-[9px] text-emerald-400">Kas Berbagi</span>
-              </div>
-
-              <div className="p-3 bg-slate-800/80 rounded-2xl border border-slate-700">
-                <span className="text-[10px] text-slate-400 font-semibold block">Saldo Per Program</span>
-                <div className="text-[10px] text-slate-300 font-mono mt-1 space-y-0.5">
-                  <div className="flex justify-between">
-                    <span className="truncate pr-1">{namaSubuh}:</span>
-                    <span className="text-amber-400 font-bold">{formatRupiah(subuhSaldo)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="truncate pr-1">{namaJumat}:</span>
-                    <span className="text-emerald-400 font-bold">{formatRupiah(jumatSaldo)}</span>
-                  </div>
-                  <div className="flex justify-between">
-                    <span className="truncate pr-1">{namaUmum}:</span>
-                    <span className="text-sky-400 font-bold">{formatRupiah(umumSaldo)}</span>
-                  </div>
-                </div>
-              </div>
+              <button
+                type="button"
+                onClick={() => setActiveTab('konfirmasi')}
+                className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer relative ${
+                  activeTab === 'konfirmasi'
+                    ? 'hws-navy-pattern-header text-white font-black shadow-md'
+                    : 'text-slate-600 hover:text-[#07261e]'
+                }`}
+              >
+                <CheckSquare className="w-3.5 h-3.5" />
+                <span>Konfirmasi Masuk</span>
+                {pendingSedekahList.length > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-black animate-pulse">
+                    {pendingSedekahList.length}
+                  </span>
+                )}
+              </button>
             </div>
-          ) : currentMember ? (
-            /* Saldo Sedekah Khusus Anggota (Req 1C & 2) */
-            <div className="p-4 bg-gradient-to-r from-rose-950/70 via-slate-900 to-[#1e1528] rounded-2xl border border-rose-500/50 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-              <div className="space-y-1">
-                <div className="text-[11px] font-bold text-rose-300 flex items-center gap-1.5">
-                  <Heart className="w-4 h-4 text-rose-400 fill-rose-400/40" />
-                  <span>Saldo Sedekah Saya:</span>
-                </div>
-                <div className="text-xl sm:text-2xl font-black text-white font-mono">
-                  {formatRupiah(memberSaldoSedekah)}
-                </div>
-                <div className="text-[10px] text-rose-300/80">
-                  • Tercatat di Buku Kas Koperasi & Mutasi Anggota • Berkurang saat penyaluran resmi disahkan pengurus
-                </div>
-              </div>
-              <div className="sm:text-right">
-                <span className="inline-block px-3 py-1 rounded-xl bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-extrabold uppercase">
-                  Siap Disalurkan
-                </span>
-              </div>
-            </div>
-          ) : null}
+          ) : (
+            /* Tab Navigation Khusus Anggota: HANYA Donasi dan Riwayat Saya (Laporan & Penyaluran Ditiadakan) */
+            <div className="flex bg-emerald-950/5 p-1 rounded-2xl border border-[#082d23]/12 text-xs font-bold shrink-0">
+              <button
+                type="button"
+                onClick={() => {
+                  setActiveTab('berbagi');
+                  setDonasiSuccessEntry(null);
+                }}
+                className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer ${
+                  activeTab === 'berbagi'
+                    ? 'hws-navy-pattern-header text-white font-black shadow-md'
+                    : 'text-slate-600 hover:text-[#07261e]'
+                }`}
+              >
+                <Heart className="w-3.5 h-3.5 fill-current" />
+                <span>Kirim Donasi / Berbagi</span>
+              </button>
 
-          {/* ================= TAB 1: FORM DONASI SEDEKAH (ANGGOTA / UMUM) ================= */}
-          {!isAdmin && activeTab === 'berbagi' && !donasiSuccessEntry && (
-            <form onSubmit={handleKirimDonasi} className="space-y-4">
-              {/* Pilihan 3 Program Berbagi */}
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-2">
-                  1. Pilih Program Berbagi Koperasi:
-                </label>
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {/* 1. Sedekah Subuh */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedJenis('sedekah_subuh')}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden ${
-                      selectedJenis === 'sedekah_subuh'
-                        ? 'bg-amber-500/20 border-amber-500 ring-2 ring-amber-500/50 shadow'
-                        : 'bg-slate-800/80 border-slate-700 hover:border-slate-600'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-xl bg-amber-500/20 text-amber-400">
-                        <Sun className="w-4 h-4" />
-                      </div>
-                      <div className="font-extrabold text-xs text-white truncate">{namaSubuh}</div>
-                    </div>
-                    <div className="text-[10px] text-slate-300 mt-1.5">
-                      Membuka pintu rezeki di awal hari & doa malaikat subuh.
-                    </div>
-                    {selectedJenis === 'sedekah_subuh' && (
-                      <div className="mt-2 text-[9px] font-bold text-amber-400 uppercase tracking-wider">
-                        ✓ Dipilih
-                      </div>
-                    )}
-                  </button>
-
-                  {/* 2. Sedekah Jumat */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedJenis('sedekah_jumat')}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden ${
-                      selectedJenis === 'sedekah_jumat'
-                        ? 'bg-emerald-500/20 border-emerald-500 ring-2 ring-emerald-500/50 shadow'
-                        : 'bg-slate-800/80 border-slate-700 hover:border-slate-600'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-xl bg-emerald-500/20 text-emerald-400">
-                        <Calendar className="w-4 h-4" />
-                      </div>
-                      <div className="font-extrabold text-xs text-white truncate">{namaJumat}</div>
-                    </div>
-                    <div className="text-[10px] text-slate-300 mt-1.5">
-                      Pahala berlipat ganda di hari Sayyidul Ayyam penuh berkah.
-                    </div>
-                    {selectedJenis === 'sedekah_jumat' && (
-                      <div className="mt-2 text-[9px] font-bold text-emerald-400 uppercase tracking-wider">
-                        ✓ Dipilih
-                      </div>
-                    )}
-                  </button>
-
-                  {/* 3. Sedekah Umum */}
-                  <button
-                    type="button"
-                    onClick={() => setSelectedJenis('sedekah_umum')}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden ${
-                      selectedJenis === 'sedekah_umum'
-                        ? 'bg-sky-500/20 border-sky-500 ring-2 ring-sky-500/50 shadow'
-                        : 'bg-slate-800/80 border-slate-700 hover:border-slate-600'
-                    }`}
-                  >
-                    <div className="flex items-center gap-2">
-                      <div className="p-1.5 rounded-xl bg-sky-500/20 text-sky-400">
-                        <Sparkles className="w-4 h-4" />
-                      </div>
-                      <div className="font-extrabold text-xs text-white truncate">{namaUmum}</div>
-                    </div>
-                    <div className="text-[10px] text-slate-300 mt-1.5">
-                      Kapan saja untuk kemaslahatan anggota, dhuafa & anak yatim.
-                    </div>
-                    {selectedJenis === 'sedekah_umum' && (
-                      <div className="mt-2 text-[9px] font-bold text-sky-400 uppercase tracking-wider">
-                        ✓ Dipilih
-                      </div>
-                    )}
-                  </button>
-                </div>
-              </div>
-
-              {/* Input Nominal Saja (User Req: hapuskan nominal angka berbagi hanya input nominal) */}
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1.5 flex items-center justify-between">
-                  <span>2. Masukkan Nominal Berbagi (Ketik Bebas Sesuai Keikhlasan): *</span>
-                  {customNominal && (
-                    <span className="text-amber-400 font-mono font-bold">
-                      {formatRupiah(Number(customNominal) || 0)}
-                    </span>
-                  )}
-                </label>
-                <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm text-amber-400 font-bold font-mono">
-                    Rp
+              <button
+                type="button"
+                onClick={() => setActiveTab('riwayat_saya')}
+                className={`flex-1 py-2 rounded-xl flex items-center justify-center gap-1.5 transition-all cursor-pointer relative ${
+                  activeTab === 'riwayat_saya'
+                    ? 'hws-navy-pattern-header text-white font-black shadow-md'
+                    : 'text-slate-600 hover:text-[#07261e]'
+                }`}
+              >
+                <History className="w-3.5 h-3.5" />
+                <span>Riwayat Donasi Saya</span>
+                {myPendingSedekahCount > 0 && (
+                  <span className="px-1.5 py-0.2 rounded-full bg-rose-600 text-white text-[9px] font-black animate-pulse">
+                    {myPendingSedekahCount}
                   </span>
-                  <input
-                    type="number"
-                    min="1000"
-                    step="1000"
-                    required
-                    value={customNominal}
-                    onChange={(e) => setCustomNominal(e.target.value)}
-                    placeholder="Contoh: 25000, 50000, 100000..."
-                    className="w-full pl-11 pr-4 py-3 bg-slate-800/90 border-2 border-slate-700 hover:border-rose-500 focus:border-rose-500 rounded-2xl text-base font-black text-white focus:outline-none font-mono tracking-wide placeholder-slate-500"
-                  />
-                </div>
-                <p className="text-[10px] text-slate-400 mt-1">
-                  * Bebas menentukan nominal berapa pun mulai dari Rp 1.000 tanpa batasan angka preset.
-                </p>
-              </div>
-
-              {/* Metode Pembayaran Sedekah: 1. QRIS (Wajib Bukti) atau 2. Dari Tabungan Umum Anggota (TFTU) */}
-              <div className="space-y-2.5">
-                <label className="block text-xs font-bold text-slate-300">
-                  3. Pilih Metode Setoran Sedekah:
-                </label>
-
-                <div className={`grid grid-cols-1 ${currentMember ? 'sm:grid-cols-2' : ''} gap-2.5`}>
-                  {/* Metode 1: QRIS */}
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setSumberDana('qris');
-                      setTftuError('');
-                    }}
-                    className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
-                      sumberDana === 'qris'
-                        ? 'bg-rose-950/50 border-rose-500 ring-2 ring-rose-500/40 shadow'
-                        : 'bg-slate-800/80 border-slate-700 hover:border-slate-600'
-                    }`}
-                  >
-                    <div className="flex items-center justify-between gap-2">
-                      <div className="flex items-center gap-2">
-                        <div className="w-8 h-8 rounded-lg bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0">
-                          <QrCode className="w-4 h-4" />
-                        </div>
-                        <div className="text-xs font-extrabold text-white">1. QRIS Resmi</div>
-                      </div>
-                      {sumberDana === 'qris' && (
-                        <span className="text-[10px] text-rose-300 font-black">✓ Dipilih</span>
-                      )}
-                    </div>
-                    <div className="text-[10px] text-slate-300 mt-1.5 leading-snug">
-                      Wajib upload bukti transfer • Tercatat di Buku Kas Koperasi & Mutasi Anggota
-                    </div>
-                  </button>
-
-                  {/* Metode 2: Dari Tabungan Umum Anggota (TFTU) */}
-                  {currentMember && (
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setSumberDana('tabungan_umum');
-                        setTftuError('');
-                      }}
-                      className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
-                        sumberDana === 'tabungan_umum'
-                          ? 'bg-emerald-950/50 border-emerald-500 ring-2 ring-emerald-500/40 shadow'
-                          : 'bg-slate-800/80 border-slate-700 hover:border-slate-600'
-                      }`}
-                    >
-                      <div className="flex items-center justify-between gap-2">
-                        <div className="flex items-center gap-2">
-                          <div className="w-8 h-8 rounded-lg bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0">
-                            <Wallet className="w-4 h-4" />
-                          </div>
-                          <div className="text-xs font-extrabold text-white">2. Tabungan Umum (TFTU)</div>
-                        </div>
-                        {sumberDana === 'tabungan_umum' && (
-                          <span className="text-[10px] text-emerald-300 font-black">✓ Dipilih</span>
-                        )}
-                      </div>
-                      <div className="text-[10px] text-slate-300 mt-1.5 leading-snug">
-                        Saldo Tabungan Umum: <b className="text-emerald-400 font-mono">{formatRupiah(currentMember.saldoUmum)}</b> • Pindah dari Buku Kas Anggota ke Buku Kas Koperasi
-                      </div>
-                    </button>
-                  )}
-                </div>
-              </div>
-
-              {sumberDana === 'qris' ? (
-                <>
-                  {/* TAMPILKAN QRIS KAS BERBAGI RESMI */}
-                  <div className="p-3.5 bg-gradient-to-br from-slate-900 via-[#131d35] to-slate-900 border border-rose-500/30 rounded-2xl space-y-3">
-                    <div className="flex items-center justify-between flex-wrap gap-2">
-                      <div className="flex items-center gap-2">
-                        <div className="flex items-center bg-white px-2 py-0.5 rounded-lg border border-slate-300 shadow-sm">
-                          <span className="text-red-600 font-black tracking-tighter text-xs">QRIS</span>
-                          <span className="text-[8px] text-slate-700 font-bold ml-1 border-l border-slate-300 pl-1">NASIONAL</span>
-                        </div>
-                        <span className="text-xs font-extrabold text-white">
-                          QRIS Resmi Kas Berbagi Koperasi
-                        </span>
-                      </div>
-                      <span className="text-[10px] px-2 py-0.5 bg-rose-500/25 text-rose-300 font-extrabold rounded-full border border-rose-500/40">
-                        Wajib Bukti Transfer
-                      </span>
-                    </div>
-
-                    {/* QRIS Code Preview Box */}
-                    <div className="p-4 bg-white rounded-2xl text-slate-900 text-center space-y-2.5 border-2 border-rose-500 shadow-xl max-w-xs mx-auto animate-in zoom-in-95">
-                      <div className="flex items-center justify-between border-b pb-1.5 border-slate-200">
-                        <div className="flex items-center gap-1.5">
-                          <span className="text-red-600 font-black text-base tracking-tighter">QRIS</span>
-                          <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide">
-                            Resmi Kas Berbagi
-                          </span>
-                        </div>
-                        <span className="text-[9px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.5 rounded">
-                          Koperasi HWS
-                        </span>
-                      </div>
-
-                      <div className="font-extrabold text-xs text-slate-800">
-                        {namaPemilikRekening}
-                      </div>
-
-                      <div className="w-48 h-48 mx-auto bg-slate-50 rounded-xl p-2 border-2 border-slate-800 flex items-center justify-center relative overflow-hidden">
-                        {sedekahQrisUrl ? (
-                          <img
-                            src={sedekahQrisUrl}
-                            alt="QRIS Resmi Sedekah Koperasi"
-                            className="w-full h-full object-contain"
-                          />
-                        ) : (
-                          <div className="w-full h-full bg-white p-1 grid grid-cols-7 grid-rows-7 gap-0.5">
-                            {Array.from({ length: 49 }).map((_, i) => {
-                              const isCorner =
-                                (i < 3 || (i >= 4 && i < 7) || (i >= 42 && i < 45)) ||
-                                (i % 7 < 3 && i < 21) ||
-                                (i % 7 >= 4 && i < 21) ||
-                                (i % 7 < 3 && i >= 28);
-                              const isDark = (i * 17 + 3) % 2 === 0 || isCorner;
-                              return (
-                                <div
-                                  key={i}
-                                  className={`${isDark ? 'bg-slate-950' : 'bg-white'} rounded-[1px]`}
-                                />
-                              );
-                            })}
-                          </div>
-                        )}
-                        {!sedekahQrisUrl && (
-                          <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                            <div className="bg-white p-1 rounded-md border border-slate-400 shadow">
-                              <Heart className="w-5 h-5 text-rose-500 fill-rose-500" />
-                            </div>
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="text-[10px] text-slate-600 font-semibold leading-tight">
-                        Scan via BCA Mobile, Livin Mandiri, BRImo, BNI, GoPay, OVO, DANA, ShopeePay
-                      </div>
-
-                      {sedekahQrisUrl && (
-                        <button
-                          type="button"
-                          onClick={handleDownloadQrisJpg}
-                          className="w-full py-1.5 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow transition-all cursor-pointer"
-                          title="Unduh Berkas Gambar QRIS"
-                        >
-                          <Download className="w-3.5 h-3.5" />
-                          <span>Unduh QRIS (JPG)</span>
-                        </button>
-                      )}
-                    </div>
-                  </div>
-
-                  {/* Upload Foto Bukti Resi QRIS (Wajib) */}
-                  <div className="bg-slate-850 p-3 rounded-2xl border border-dashed border-slate-700 space-y-1.5">
-                    <label className="block text-xs font-bold text-slate-300 flex items-center justify-between">
-                      <span className="flex items-center gap-1.5">
-                        <span>Foto Bukti Transfer / Resi QRIS:</span>
-                        <span className="text-[10px] text-rose-400 font-extrabold">* Wajib Di-upload</span>
-                      </span>
-                      {isUploadingProof ? (
-                        <span className="text-amber-300 text-[10px] font-bold">Memproses...</span>
-                      ) : buktiTransferUrl ? (
-                        <span className="text-emerald-400 text-[10px] font-bold">✓ Foto terlampir</span>
-                      ) : (
-                        <span className="text-amber-400 text-[10px]">Format JPG / PNG / WebP</span>
-                      )}
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <label className={`flex-1 p-2.5 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors ${
-                        isUploadingProof
-                          ? 'bg-slate-800 border border-amber-500/50 text-amber-300'
-                          : buktiTransferUrl
-                          ? 'bg-slate-800 border border-emerald-500/50 text-emerald-300'
-                          : 'bg-slate-800 border border-slate-700 hover:border-slate-500 text-slate-300'
-                      }`}>
-                        <Upload className="w-4 h-4 text-amber-400" />
-                        <span>
-                          {isUploadingProof
-                            ? 'Memproses foto bukti...'
-                            : buktiTransferUrl
-                            ? 'Ganti Foto Bukti Transfer QRIS'
-                            : 'Pilih File Foto Bukti Transfer QRIS *'}
-                        </span>
-                        <input
-                          type="file"
-                          accept="image/*"
-                          onChange={handleFileUpload}
-                          className="hidden"
-                        />
-                      </label>
-                      {buktiTransferUrl && (
-                        <>
-                          <button
-                            type="button"
-                            onClick={() => setPreviewBukti(buktiTransferUrl)}
-                            className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-xl text-xs font-bold border border-sky-500/30 flex items-center gap-1 cursor-pointer shrink-0"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>Pratinjau</span>
-                          </button>
-                          <button
-                            type="button"
-                            onClick={() => setBuktiTransferUrl('')}
-                            className="py-2.5 px-2.5 bg-rose-950/70 hover:bg-rose-600 text-rose-300 hover:text-white rounded-xl text-xs font-bold border border-rose-500/40 flex items-center cursor-pointer shrink-0"
-                            title="Hapus foto bukti"
-                          >
-                            <X className="w-3.5 h-3.5" />
-                          </button>
-                        </>
-                      )}
-                    </div>
-                  </div>
-                </>
-              ) : (
-                /* Metode 2: Dari Tabungan Umum Anggota (TFTU) */
-                <div className="p-3.5 bg-gradient-to-br from-emerald-950/50 via-[#131d35] to-slate-900 border border-emerald-500/40 rounded-2xl space-y-3">
-                  <div className="flex items-center justify-between flex-wrap gap-2">
-                    <div className="flex items-center gap-2">
-                      <Wallet className="w-4 h-4 text-emerald-400" />
-                      <span className="text-xs font-extrabold text-white">
-                        Mekanisme TFTU Dari Tabungan Umum Anggota
-                      </span>
-                    </div>
-                    <span className="text-[10px] px-2 py-0.5 bg-emerald-500/20 text-emerald-300 font-bold rounded-full border border-emerald-500/40">
-                      Tanpa Upload Bukti
-                    </span>
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                    <div className="p-2.5 bg-slate-900/90 rounded-xl border border-slate-700">
-                      <span className="text-[10px] text-slate-400 block">Saldo Tabungan Umum Anda (Buku Kas Anggota):</span>
-                      <span className="font-mono font-black text-emerald-400 text-sm">
-                        {formatRupiah(currentMember?.saldoUmum || 0)}
-                      </span>
-                    </div>
-                    <div className="p-2.5 bg-slate-900/90 rounded-xl border border-slate-700">
-                      <span className="text-[10px] text-slate-400 block">Tujuan Pemindahan Kas:</span>
-                      <span className="font-bold text-amber-300 text-xs">
-                        Buku Kas Koperasi • {getJenisLabel(selectedJenis)}
-                      </span>
-                      <div className="text-[10px] text-slate-400 truncate">
-                        Ket: TFTU Sedekah dari {currentMember?.nama}
-                      </div>
-                    </div>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1 flex items-center gap-1.5">
-                      <Lock className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Masukkan PIN Transaksi 6-Digit Anggota *</span>
-                    </label>
-                    <input
-                      type="password"
-                      inputMode="numeric"
-                      maxLength={6}
-                      required
-                      value={pinTftu}
-                      onChange={(e) => {
-                        setPinTftu(e.target.value.replace(/\D/g, '').slice(0, 6));
-                        setTftuError('');
-                      }}
-                      placeholder="•••••• (Default: 123456 jika belum diubah)"
-                      className="w-full px-3.5 py-2.5 bg-slate-900 border border-slate-700 focus:border-emerald-500 rounded-xl text-sm font-mono font-bold text-white tracking-widest focus:outline-none"
-                    />
-                  </div>
-
-                  {tftuError && sumberDana === 'tabungan_umum' && (
-                    <div className="p-2.5 bg-red-950/70 border border-red-500/40 rounded-xl text-xs text-red-300 font-semibold">
-                      {tftuError}
-                    </div>
-                  )}
-                </div>
-              )}
-
-              {/* Doa / Pesan Kebaikan */}
-              <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
-                  Doa / Niat / Catatan Sedekah (Opsional):
-                </label>
-                <textarea
-                  rows={2}
-                  value={doaPesan}
-                  onChange={(e) => setDoaPesan(e.target.value)}
-                  placeholder="Contoh: Niat sedekah untuk kelancaran usaha, kesehatan orang tua, dan berkah keluarga..."
-                  className="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-rose-500 placeholder-slate-500"
-                />
-              </div>
-
-              {tftuError && sumberDana === 'qris' && (
-                <div className="p-2.5 bg-red-950/70 border border-red-500/40 rounded-xl text-xs text-red-300 font-semibold">
-                  {tftuError}
-                </div>
-              )}
-
-              {/* Tombol Kirim */}
-              <div className="pt-2">
-                <button
-                  type="submit"
-                  disabled={
-                    isSubmittingDonasi ||
-                    isUploadingProof ||
-                    !customNominal ||
-                    Number(customNominal) < 1000 ||
-                    (sumberDana === 'qris' && !buktiTransferUrl) ||
-                    (sumberDana === 'tabungan_umum' &&
-                      (!currentMember ||
-                        Number(customNominal) > (currentMember?.saldoUmum || 0) ||
-                        pinTftu.trim().length < 6))
-                  }
-                  className="w-full py-3 bg-gradient-to-r from-rose-500 via-rose-600 to-amber-600 hover:from-rose-400 hover:to-amber-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-sm rounded-2xl shadow-lg shadow-rose-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
-                >
-                  <Heart className="w-4 h-4 fill-white" />
-                  <span>
-                    {isUploadingProof
-                      ? 'Memproses Foto Bukti...'
-                      : isSubmittingDonasi
-                      ? 'Memproses Setoran Sedekah...'
-                      : sumberDana === 'qris' && !buktiTransferUrl
-                      ? '⚠️ Upload Bukti Transfer QRIS Dahulu'
-                      : sumberDana === 'tabungan_umum' && currentMember && Number(customNominal) > (currentMember.saldoUmum || 0)
-                      ? '⚠️ Saldo Tabungan Umum Tidak Mencukupi'
-                      : sumberDana === 'tabungan_umum'
-                      ? `Bismillah, TFTU Sedekah ${formatRupiah(Number(customNominal) || 0)} Dari Tabungan Umum`
-                      : `Bismillah, Kirim Sedekah QRIS ${formatRupiah(Number(customNominal) || 0)}`}
-                  </span>
-                </button>
-              </div>
-            </form>
-          )}
-
-          {/* Notifikasi Bukti Pengajuan Berhasil */}
-          {!isAdmin && donasiSuccessEntry && (
-            <div className="bg-emerald-950/70 border border-emerald-500/50 rounded-3xl p-5 text-center space-y-3 animate-in zoom-in-95">
-              <div className="w-14 h-14 rounded-full bg-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto text-2xl border border-emerald-500/40">
-                ✓
-              </div>
-              <div>
-                <h4 className="text-base font-extrabold text-white">
-                  {donasiSuccessEntry.status === 'approved'
-                    ? 'Alhamdulillah, Sedekah TFTU Berhasil Diproses!'
-                    : 'Alhamdulillah, Pengajuan Sedekah QRIS Terkirim!'}
-                </h4>
-                <p className="text-xs text-emerald-300 mt-1">
-                  {donasiSuccessEntry.status === 'approved'
-                    ? 'Saldo Tabungan Umum dari Buku Kas Anggota telah berpindah ke Buku Kas Koperasi dan tercatat pada Mutasi Anggota Anda.'
-                    : 'Sedekah QRIS Anda menunggu konfirmasi Admin. Setelah disetujui, tercatat di Buku Kas Koperasi & Mutasi Anggota.'}
-                </p>
-              </div>
-
-              <div className="bg-slate-900/90 rounded-2xl p-3 border border-slate-700 text-left text-xs space-y-1.5 max-w-sm mx-auto">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Kategori:</span>
-                  <span className="font-bold text-white">
-                    {donasiSuccessEntry.namaBerbagiKustom || getJenisLabel(donasiSuccessEntry.jenis)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Metode:</span>
-                  <span className="font-bold text-sky-300">
-                    {donasiSuccessEntry.sumberDana === 'tabungan_umum' ? 'Tabungan Umum (TFTU)' : 'QRIS Resmi'}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Nominal:</span>
-                  <span className="font-mono font-black text-emerald-400">
-                    {formatRupiah(donasiSuccessEntry.nominal)}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Status:</span>
-                  {donasiSuccessEntry.status === 'approved' ? (
-                    <span className="px-2 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 font-bold border border-emerald-500/30 text-[10px]">
-                      Berhasil (Tercatat di Kas & Mutasi)
-                    </span>
-                  ) : (
-                    <span className="px-2 py-0.2 rounded-full bg-amber-500/20 text-amber-300 font-bold border border-amber-500/30 text-[10px]">
-                      Pending Konfirmasi Admin
-                    </span>
-                  )}
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Tanggal:</span>
-                  <span className="font-mono text-slate-300">{donasiSuccessEntry.tanggal} {donasiSuccessEntry.jam}</span>
-                </div>
-              </div>
-
-              <div className="flex flex-wrap gap-2 justify-center pt-2">
-                <button
-                  type="button"
-                  onClick={() => setDonasiSuccessEntry(null)}
-                  className="py-2.5 px-4 bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 rounded-xl cursor-pointer transition-colors"
-                >
-                  Kembali / Donasi Lagi
-                </button>
-                <button
-                  type="button"
-                  onClick={() => {
-                    setDonasiSuccessEntry(null);
-                    setActiveTab('riwayat_saya');
-                  }}
-                  className="py-2.5 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black rounded-xl cursor-pointer transition-all flex items-center gap-1.5 shadow"
-                >
-                  <History className="w-3.5 h-3.5" />
-                  <span>Lihat Riwayat Donasi Saya</span>
-                </button>
-                <button
-                  type="button"
-                  onClick={onClose}
-                  className="py-2.5 px-5 bg-gradient-to-r from-emerald-500 to-emerald-600 hover:from-emerald-400 hover:to-emerald-500 text-slate-950 text-xs font-black rounded-xl shadow-lg shadow-emerald-500/20 cursor-pointer transition-all"
-                >
-                  Selesai & Tutup
-                </button>
-              </div>
+                )}
+              </button>
             </div>
           )}
 
-          {/* ================= TAB KHUSUS ANGGOTA: RIWAYAT DONASI SAYA ================= */}
-          {!isAdmin && activeTab === 'riwayat_saya' && (
-            <div className="space-y-3.5 animate-in fade-in duration-150">
-              {/* Header Box Riwayat */}
-              <div className="p-3.5 bg-gradient-to-r from-amber-950/60 via-slate-900 to-slate-900 rounded-2xl border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
-                    <History className="w-5 h-5" />
-                  </div>
-                  <div>
-                    <h4 className="text-sm font-black text-white">
-                      Riwayat Donasi Berbagi Saya
-                    </h4>
-                    <p className="text-[11px] text-amber-300/90">
-                      Total {memberDonasiList.length} transaksi donasi tercatat untuk akun Anda ({currentMember?.nama || 'Anggota'})
-                    </p>
-                  </div>
+          {/* Scrollable Body Content */}
+          <div className="flex-1 overflow-y-auto pr-1 space-y-4 custom-scrollbar">
+            {/* Summary Card Khusus Admin */}
+            {isAdmin ? (
+              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+                <div className="p-3 hws-glass-subcard rounded-2xl">
+                  <span className="text-[10px] text-slate-500 font-semibold block">Total Diterima (Disetujui)</span>
+                  <div className="text-sm font-black text-emerald-700 mt-0.5">{formatRupiah(totalPenerimaan)}</div>
+                  <span className="text-[9px] text-slate-500">Tercatat di Kas Koperasi</span>
                 </div>
-                <div className="flex items-center gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setActiveTab('berbagi')}
-                    className="py-1.5 px-3 bg-rose-500 hover:bg-rose-400 text-white font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 shadow transition-all cursor-pointer"
-                  >
-                    <Heart className="w-3.5 h-3.5 fill-current" />
-                    <span>+ Donasi Baru</span>
-                  </button>
+
+                <div className="p-3 hws-glass-subcard rounded-2xl">
+                  <span className="text-[10px] text-slate-500 font-semibold block">Total Disalurkan</span>
+                  <div className="text-sm font-black text-rose-700 mt-0.5">{formatRupiah(totalPenyaluran)}</div>
+                  <span className="text-[9px] text-slate-500">Resmi oleh pengurus</span>
+                </div>
+
+                <div className="p-3 bg-amber-50/90 rounded-2xl border border-amber-200">
+                  <span className="text-[10px] text-amber-800 font-semibold block">Saldo Siap Salur</span>
+                  <div className="text-sm font-black text-amber-700 mt-0.5">{formatRupiah(saldoTersedia)}</div>
+                  <span className="text-[9px] text-emerald-700 font-semibold">Kas Berbagi</span>
+                </div>
+
+                <div className="p-3 hws-glass-subcard rounded-2xl">
+                  <span className="text-[10px] text-slate-500 font-semibold block">Saldo Per Program</span>
+                  <div className="text-[10px] text-slate-700 font-mono mt-1 space-y-0.5">
+                    <div className="flex justify-between">
+                      <span className="truncate pr-1">{namaSubuh}:</span>
+                      <span className="text-amber-700 font-bold">{formatRupiah(subuhSaldo)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="truncate pr-1">{namaJumat}:</span>
+                      <span className="text-emerald-700 font-bold">{formatRupiah(jumatSaldo)}</span>
+                    </div>
+                    <div className="flex justify-between">
+                      <span className="truncate pr-1">{namaUmum}:</span>
+                      <span className="text-sky-700 font-bold">{formatRupiah(umumSaldo)}</span>
+                    </div>
+                  </div>
                 </div>
               </div>
-
-              {/* Ringkasan Akumulasi Donasi Anggota */}
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
-                <div className="p-3 bg-slate-900/90 rounded-2xl border border-slate-800">
-                  <span className="text-[10px] text-slate-400 font-semibold block">Total Donasi Terverifikasi</span>
-                  <div className="text-sm font-black text-emerald-400 mt-0.5 font-mono">
-                    {formatRupiah(myApprovedSedekahTotal)}
+            ) : currentMember ? (
+              /* Saldo Sedekah Khusus Anggota (Req 1C & 2) */
+              <div className="p-4 hws-glass-card rounded-2xl border border-rose-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                <div className="space-y-1">
+                  <div className="text-[11px] font-bold text-rose-700 flex items-center gap-1.5">
+                    <Heart className="w-4 h-4 text-rose-600 fill-rose-600/20" />
+                    <span>Saldo Sedekah Saya:</span>
                   </div>
-                  <span className="text-[9px] text-emerald-400/80">Resmi masuk ke Kas Koperasi</span>
-                </div>
-
-                <div className="p-3 bg-slate-900/90 rounded-2xl border border-slate-800">
-                  <span className="text-[10px] text-slate-400 font-semibold block">Menunggu Konfirmasi</span>
-                  <div className="text-sm font-black text-amber-400 mt-0.5 font-mono">
-                    {myPendingSedekahCount} Transaksi
-                  </div>
-                  <span className="text-[9px] text-amber-300/80">Sedang ditinjau oleh Admin</span>
-                </div>
-
-                <div className="p-3 bg-slate-900/90 rounded-2xl border border-rose-500/30 col-span-2 sm:col-span-1">
-                  <span className="text-[10px] text-rose-300 font-semibold block">Saldo Siap Disalurkan</span>
-                  <div className="text-sm font-black text-white mt-0.5 font-mono">
+                  <div className="text-xl sm:text-2xl font-black text-[#07261e] font-mono">
                     {formatRupiah(memberSaldoSedekah)}
                   </div>
-                  <span className="text-[9px] text-rose-300/80">Alokasi berkah sosial Anda</span>
+                  <div className="text-[10px] text-slate-600">
+                    • Tercatat di Buku Kas Koperasi & Mutasi Anggota • Berkurang saat penyaluran resmi disahkan pengurus
+                  </div>
+                </div>
+                <div className="sm:text-right">
+                  <span className="inline-block px-3 py-1 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-extrabold uppercase">
+                    Siap Disalurkan
+                  </span>
                 </div>
               </div>
+            ) : null}
 
-              {/* Filter Status Donasi */}
-              <div className="flex items-center gap-1.5 bg-[#162035] p-1 rounded-xl border border-slate-800 text-xs overflow-x-auto">
-                <button
-                  type="button"
-                  onClick={() => setRiwayatFilterStatus('semua')}
-                  className={`px-3 py-1.5 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
-                    riwayatFilterStatus === 'semua'
-                      ? 'bg-slate-700 text-white shadow'
-                      : 'text-slate-400 hover:text-slate-200'
-                  }`}
-                >
-                  Semua ({memberDonasiList.length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRiwayatFilterStatus('pending')}
-                  className={`px-3 py-1.5 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
-                    riwayatFilterStatus === 'pending'
-                      ? 'bg-amber-500 text-slate-950 font-black shadow'
-                      : 'text-amber-400/80 hover:text-amber-300'
-                  }`}
-                >
-                  Pending ({myPendingSedekahCount})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRiwayatFilterStatus('approved')}
-                  className={`px-3 py-1.5 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
-                    riwayatFilterStatus === 'approved'
-                      ? 'bg-emerald-500 text-slate-950 font-black shadow'
-                      : 'text-emerald-400/80 hover:text-emerald-300'
-                  }`}
-                >
-                  Terverifikasi ({memberDonasiList.filter((e) => e.status === 'approved').length})
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRiwayatFilterStatus('rejected')}
-                  className={`px-3 py-1.5 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
-                    riwayatFilterStatus === 'rejected'
-                      ? 'bg-red-500 text-white font-black shadow'
-                      : 'text-red-400/80 hover:text-red-300'
-                  }`}
-                >
-                  Ditolak ({memberDonasiList.filter((e) => e.status === 'rejected').length})
-                </button>
-              </div>
-
-              {/* Daftar Riwayat Donasi */}
-              {filteredMemberDonasi.length === 0 ? (
-                <div className="p-8 text-center text-slate-400 bg-slate-900/60 rounded-2xl border border-slate-800 text-xs space-y-2">
-                  <div className="text-2xl">🤲</div>
-                  <div className="font-bold text-white">
-                    {riwayatFilterStatus === 'semua'
-                      ? 'Belum ada riwayat donasi berbagi yang diajukan.'
-                      : `Tidak ada riwayat donasi dengan status "${riwayatFilterStatus}".`}
-                  </div>
-                  <p className="text-[11px] text-slate-400 max-w-sm mx-auto">
-                    Kirimkan donasi sedekah subuh, jumat berkah, atau sedekah umum secara mudah melalui scan QRIS resmi koperasi.
-                  </p>
-                  <div className="pt-2">
+            {/* ================= TAB 1: FORM DONASI SEDEKAH (ANGGOTA / UMUM) ================= */}
+            {!isAdmin && activeTab === 'berbagi' && !donasiSuccessEntry && (
+              <form onSubmit={handleKirimDonasi} className="space-y-4">
+                {/* Pilihan 3 Program Berbagi */}
+                <div>
+                  <label className="block text-xs font-bold text-[#07261e] mb-2">
+                    1. Pilih Program Berbagi Koperasi:
+                  </label>
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {/* 1. Sedekah Subuh */}
                     <button
                       type="button"
-                      onClick={() => setActiveTab('berbagi')}
-                      className="py-2 px-4 bg-gradient-to-r from-rose-500 to-rose-600 hover:from-rose-400 hover:to-rose-500 text-white font-bold text-xs rounded-xl shadow cursor-pointer transition-all"
+                      onClick={() => setSelectedJenis('sedekah_subuh')}
+                      className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden ${
+                        selectedJenis === 'sedekah_subuh'
+                          ? 'bg-amber-50/90 border-amber-500 ring-2 ring-amber-500/30 shadow-sm'
+                          : 'hws-glass-subcard hover:border-[#082d23]/25'
+                      }`}
                     >
-                      Mulai Donasi Sekarang
+                      <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-xl bg-amber-100 text-amber-700 border border-amber-200">
+                          <Sun className="w-4 h-4" />
+                        </div>
+                        <div className="font-extrabold text-xs text-[#07261e] truncate">{namaSubuh}</div>
+                      </div>
+                      <div className="text-[10px] text-slate-600 mt-1.5">
+                        Membuka pintu rezeki di awal hari & doa malaikat subuh.
+                      </div>
+                      {selectedJenis === 'sedekah_subuh' && (
+                        <div className="mt-2 text-[9px] font-bold text-amber-700 uppercase tracking-wider">
+                          ✓ Dipilih
+                        </div>
+                      )}
+                    </button>
+
+                    {/* 2. Sedekah Jumat */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedJenis('sedekah_jumat')}
+                      className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden ${
+                        selectedJenis === 'sedekah_jumat'
+                          ? 'bg-emerald-50/90 border-emerald-500 ring-2 ring-emerald-500/30 shadow-sm'
+                          : 'hws-glass-subcard hover:border-[#082d23]/25'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-xl bg-emerald-100 text-emerald-700 border border-emerald-200">
+                          <Calendar className="w-4 h-4" />
+                        </div>
+                        <div className="font-extrabold text-xs text-[#07261e] truncate">{namaJumat}</div>
+                      </div>
+                      <div className="text-[10px] text-slate-600 mt-1.5">
+                        Pahala berlipat ganda di hari Sayyidul Ayyam penuh berkah.
+                      </div>
+                      {selectedJenis === 'sedekah_jumat' && (
+                        <div className="mt-2 text-[9px] font-bold text-emerald-700 uppercase tracking-wider">
+                          ✓ Dipilih
+                        </div>
+                      )}
+                    </button>
+
+                    {/* 3. Sedekah Umum */}
+                    <button
+                      type="button"
+                      onClick={() => setSelectedJenis('sedekah_umum')}
+                      className={`p-3 rounded-2xl border text-left transition-all cursor-pointer relative overflow-hidden ${
+                        selectedJenis === 'sedekah_umum'
+                          ? 'bg-sky-50/90 border-sky-500 ring-2 ring-sky-500/30 shadow-sm'
+                          : 'hws-glass-subcard hover:border-[#082d23]/25'
+                      }`}
+                    >
+                      <div className="flex items-center gap-2">
+                        <div className="p-1.5 rounded-xl bg-sky-100 text-sky-700 border border-sky-200">
+                          <Sparkles className="w-4 h-4" />
+                        </div>
+                        <div className="font-extrabold text-xs text-[#07261e] truncate">{namaUmum}</div>
+                      </div>
+                      <div className="text-[10px] text-slate-600 mt-1.5">
+                        Kapan saja untuk kemaslahatan anggota, dhuafa & anak yatim.
+                      </div>
+                      {selectedJenis === 'sedekah_umum' && (
+                        <div className="mt-2 text-[9px] font-bold text-sky-700 uppercase tracking-wider">
+                          ✓ Dipilih
+                        </div>
+                      )}
                     </button>
                   </div>
                 </div>
-              ) : (
-                <div className="space-y-2">
-                  {filteredMemberDonasi.map((entry, idx) => (
-                    <div
-                      key={entry.id || idx}
-                      className="p-3.5 bg-slate-900/90 rounded-2xl border border-slate-800 hover:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition-colors"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="px-2.5 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-extrabold text-[10px] border border-rose-500/30">
-                            {entry.namaBerbagiKustom || getJenisLabel(entry.jenis)}
-                          </span>
-                          {entry.status === 'approved' ? (
-                            <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 font-bold text-[10px] border border-emerald-500/30 flex items-center gap-1">
-                              <CheckCircle2 className="w-3 h-3" />
-                              Terverifikasi (Masuk Kas)
-                            </span>
-                          ) : entry.status === 'rejected' ? (
-                            <span className="px-2 py-0.5 rounded-full bg-red-500/20 text-red-300 font-bold text-[10px] border border-red-500/30 flex items-center gap-1">
-                              <XCircle className="w-3 h-3" />
-                              Ditolak
-                            </span>
-                          ) : (
-                            <span className="px-2 py-0.5 rounded-full bg-amber-500/20 text-amber-300 font-bold text-[10px] border border-amber-500/30 flex items-center gap-1">
-                              <Clock className="w-3 h-3" />
-                              Pending Konfirmasi Admin
-                            </span>
-                          )}
-                        </div>
 
-                        <div className="text-[11px] text-slate-400 flex items-center gap-2">
-                          <span className="font-mono text-slate-300">{entry.tanggal} {entry.jam}</span>
-                          <span>•</span>
-                          <span>Metode: <b className="text-slate-200">{entry.sumberDana === 'tabungan_umum' ? 'Tabungan Umum (TFTU)' : 'QRIS Resmi'}</b></span>
-                        </div>
-
-                        {entry.keterangan && (
-                          <div className="text-[11px] text-slate-300 italic bg-slate-800/60 p-1.5 rounded-lg border border-slate-700/50">
-                            "{entry.keterangan}"
-                          </div>
-                        )}
-
-                        {entry.catatanAdmin && (
-                          <div className="text-[11px] text-amber-300 bg-amber-950/40 p-1.5 rounded-lg border border-amber-500/30">
-                            Catatan Pengurus: {entry.catatanAdmin}
-                          </div>
-                        )}
-                      </div>
-
-                      <div className="sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-1.5 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-slate-800">
-                        <div className="font-mono font-black text-emerald-400 text-sm sm:text-base">
-                          {formatRupiah(entry.nominal)}
-                        </div>
-                        {entry.buktiTransferUrl ? (
-                          <button
-                            type="button"
-                            onClick={() => setPreviewBukti(entry.buktiTransferUrl!)}
-                            className="py-1 px-2.5 bg-slate-800 hover:bg-slate-700 text-sky-400 hover:text-sky-300 rounded-lg text-[10px] font-bold border border-slate-700 flex items-center gap-1 cursor-pointer transition-colors"
-                          >
-                            <Eye className="w-3 h-3" />
-                            <span>Lihat Bukti</span>
-                          </button>
-                        ) : (
-                          <span className="text-[10px] text-slate-500 italic">Tanpa lampiran foto</span>
-                        )}
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ================= TAB 2: KONFIRMASI BERBAGI (ADMIN ONLY) ================= */}
-          {activeTab === 'konfirmasi' && isAdmin && (
-            <div className="space-y-3">
-              <div className="p-3 bg-purple-950/40 rounded-2xl border border-purple-500/40 text-purple-200 text-xs flex items-center justify-between">
-                <div className="flex items-center gap-2">
-                  <CheckSquare className="w-5 h-5 text-purple-400 shrink-0" />
-                  <div>
-                    <div className="font-black text-white text-xs">
-                      Antrean Konfirmasi Donasi Berbagi ({pendingSedekahList.length})
-                    </div>
-                    <div className="text-[10px] text-purple-300">
-                      Periksa bukti scan QRIS anggota, konfirmasi donasi untuk dicatat resmi pada Buku Kas Koperasi.
-                    </div>
-                  </div>
-                </div>
-                <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-500/20 text-purple-300 font-bold border border-purple-500/40">
-                  Otoritas Admin
-                </span>
-              </div>
-
-              {pendingSedekahList.length === 0 ? (
-                <div className="p-8 text-center text-slate-400 bg-slate-900/60 rounded-2xl border border-slate-800 text-xs">
-                  Tidak ada antrean donasi berbagi yang menunggu konfirmasi saat ini.
-                </div>
-              ) : (
-                <div className="space-y-2.5">
-                  {pendingSedekahList.map((entry) => (
-                    <div
-                      key={entry.id}
-                      className="p-3.5 bg-slate-900/90 rounded-2xl border border-slate-800 hover:border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
-                    >
-                      <div className="space-y-1">
-                        <div className="flex items-center gap-2 flex-wrap">
-                          <span className="font-black text-white text-sm">
-                            {entry.donaturNama || 'Hamba Allah'}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-slate-800 text-slate-300 font-mono text-[10px]">
-                            Wilayah {entry.donaturWilayah || '-'}
-                          </span>
-                          <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-extrabold text-[10px] border border-rose-500/30">
-                            {entry.namaBerbagiKustom || getJenisLabel(entry.jenis)}
-                          </span>
-                        </div>
-                        <div className="text-[11px] text-slate-400">
-                          {entry.tanggal} {entry.jam} • Metode: <b className="text-slate-200">{entry.sumberDana === 'tabungan_umum' ? 'Tabungan Umum (TFTU)' : 'QRIS Resmi'}</b>
-                        </div>
-                        {entry.keterangan && (
-                          <div className="text-[11px] text-slate-300 italic bg-slate-800/60 p-1.5 rounded-lg border border-slate-700/50">
-                            "{entry.keterangan}"
-                          </div>
-                        )}
-                        {entry.buktiTransferUrl && (
-                          <button
-                            type="button"
-                            onClick={() => setPreviewBukti(entry.buktiTransferUrl!)}
-                            className="text-[11px] text-sky-400 hover:underline flex items-center gap-1 font-bold pt-0.5 cursor-pointer"
-                          >
-                            <Eye className="w-3.5 h-3.5" />
-                            <span>Lihat Foto Bukti Resi QRIS</span>
-                          </button>
-                        )}
-                      </div>
-
-                      <div className="flex items-center gap-2 sm:self-center shrink-0">
-                        <div className="text-right sm:mr-2">
-                          <div className="text-[10px] text-slate-400 font-bold uppercase">Nominal</div>
-                          <div className="text-sm font-mono font-black text-emerald-400">
-                            {formatRupiah(entry.nominal)}
-                          </div>
-                        </div>
-                        <button
-                          type="button"
-                          onClick={() => handleApproveDonasi(entry)}
-                          className="py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs flex items-center gap-1 shadow-md shadow-emerald-600/30 transition-all cursor-pointer"
-                        >
-                          <Check className="w-3.5 h-3.5" />
-                          <span>Setujui</span>
-                        </button>
-                        <button
-                          type="button"
-                          onClick={() => handleRejectDonasi(entry)}
-                          className="py-2 px-2.5 bg-red-900/60 hover:bg-red-800 text-red-300 font-bold rounded-xl text-xs transition-colors cursor-pointer"
-                        >
-                          ✕ Tolak
-                        </button>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              )}
-            </div>
-          )}
-
-          {/* ================= TAB 3: SALURKAN DANA BERBAGI (ADMIN ONLY) ================= */}
-          {activeTab === 'salurkan' && isAdmin && (
-            <div className="space-y-4">
-              {pendingSalurList.length > 0 && (
-                <div className="p-3.5 bg-amber-950/40 border border-amber-500/40 rounded-2xl space-y-2.5">
-                  <div className="text-xs font-black text-amber-300 flex items-center justify-between">
-                    <span>Antrean Persetujuan Penyaluran Sedekah ({pendingSalurList.length})</span>
-                    <span className="text-[10px] font-bold text-amber-200/80">Hierarki Approval</span>
-                  </div>
-                  <div className="space-y-2">
-                    {pendingSalurList.map((entry) => {
-                      const canAct = canApproveByRole(entry.requestedByRole || 'admin_write', currentAdmin?.role);
-                      return (
-                        <div key={entry.id} className="p-3 bg-slate-900/90 rounded-xl border border-slate-700 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
-                          <div className="space-y-0.5">
-                            <div className="font-bold text-white">
-                              {entry.namaBerbagiKustom || getJenisLabel(entry.jenis)} • {formatRupiah(entry.nominal)}
-                            </div>
-                            <div className="text-[11px] text-slate-300">
-                              Penerima: <b>{entry.penerimaManfaat || '-'}</b> • {entry.tanggal}
-                            </div>
-                            <div className="text-[10px] text-slate-400">
-                              Diajukan oleh: <b className="text-amber-300">{entry.inputBy || 'Admin'}</b> ({entry.requestedByRole || 'admin_write'})
-                            </div>
-                          </div>
-                          <div className="flex items-center gap-2 shrink-0">
-                            {canAct ? (
-                              <>
-                                <button
-                                  type="button"
-                                  onClick={() => handleRejectPenyaluran(entry)}
-                                  className="px-2.5 py-1.5 bg-red-950/70 hover:bg-red-900 text-red-300 font-bold rounded-lg text-[11px] cursor-pointer"
-                                >
-                                  Tolak
-                                </button>
-                                <button
-                                  type="button"
-                                  onClick={() => handleApprovePenyaluran(entry)}
-                                  className="px-3 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-lg text-[11px] cursor-pointer"
-                                >
-                                  Setujui & Catat Kas
-                                </button>
-                              </>
-                            ) : (
-                              <span className="px-2.5 py-1 bg-slate-800 text-amber-300 rounded-lg text-[10px] font-bold border border-amber-500/30">
-                                Menunggu {getRequiredApproverLabel(entry.requestedByRole)}
-                              </span>
-                            )}
-                          </div>
-                        </div>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
-
-              <form onSubmit={handleKirimPenyaluran} className="space-y-4">
-                <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center gap-2.5 text-xs text-amber-300">
-                  <ShieldCheck className="w-5 h-5 text-amber-400 shrink-0" />
-                  <span>
-                    {currentAdmin?.role === 'super_admin'
-                      ? 'Otorisasi Super Admin: Penyaluran dana sedekah langsung disahkan dan dicatat pada Buku Kas Koperasi.'
-                      : `Otorisasi Berjenjang: Pengajuan penyaluran Anda akan diteruskan untuk persetujuan ${getRequiredApproverLabel(currentAdmin?.role)}.`}
-                  </span>
-                </div>
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">
-                      Pilih Program Sedekah yang Disalurkan:
-                    </label>
-                    <select
-                      value={salurJenis}
-                      onChange={(e) => setSalurJenis(e.target.value as JenisSedekahBerbagi)}
-                      className="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-500 cursor-pointer"
-                    >
-                      <option value="sedekah_subuh">{namaSubuh} (Tersedia: {formatRupiah(subuhSaldo)})</option>
-                      <option value="sedekah_jumat">{namaJumat} (Tersedia: {formatRupiah(jumatSaldo)})</option>
-                      <option value="sedekah_umum">{namaUmum} (Tersedia: {formatRupiah(umumSaldo)})</option>
-                    </select>
-                  </div>
-
-                  <div>
-                    <label className="block text-xs font-bold text-slate-300 mb-1">
-                      Tanggal Penyaluran:
-                    </label>
-                    <input
-                      type="date"
-                      required
-                      value={salurTanggal}
-                      onChange={(e) => setSalurTanggal(e.target.value)}
-                      className="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                    />
-                  </div>
-                </div>
-
+                {/* Input Nominal Saja (User Req: hapuskan nominal angka berbagi hanya input nominal) */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Nominal Dana yang Disalurkan:
+                  <label className="block text-xs font-bold text-[#07261e] mb-1.5 flex items-center justify-between">
+                    <span>2. Masukkan Nominal Berbagi (Ketik Bebas Sesuai Keikhlasan): *</span>
+                    {customNominal && (
+                      <span className="text-amber-700 font-mono font-bold">
+                        {formatRupiah(Number(customNominal) || 0)}
+                      </span>
+                    )}
                   </label>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs text-slate-400 font-bold">
+                    <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-sm text-[#07261e] font-bold font-mono">
                       Rp
                     </span>
                     <input
@@ -2433,366 +1599,1202 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                       min="1000"
                       step="1000"
                       required
-                      value={salurNominal}
-                      onChange={(e) => setSalurNominal(e.target.value)}
-                      placeholder="Masukkan nominal penyaluran..."
-                      className="w-full pl-9 pr-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm font-bold text-white focus:outline-none focus:ring-2 focus:ring-amber-500 font-mono"
+                      value={customNominal}
+                      onChange={(e) => setCustomNominal(e.target.value)}
+                      placeholder="Contoh: 25000, 50000, 100000..."
+                      className="w-full pl-11 pr-4 py-3 bg-white/90 border-2 border-[#082d23]/20 hover:border-[#0a3b2e] focus:border-[#0a3b2e] rounded-2xl text-base font-black text-[#07261e] focus:outline-none font-mono tracking-wide placeholder-slate-400"
                     />
+                  </div>
+                  <p className="text-[10px] text-slate-500 mt-1">
+                    * Bebas menentukan nominal berapa pun mulai dari Rp 1.000 tanpa batasan angka preset.
+                  </p>
+                </div>
+
+                {/* Metode Pembayaran Sedekah: 1. QRIS (Wajib Bukti) atau 2. Dari Tabungan Umum Anggota (TFTU) */}
+                <div className="space-y-2.5">
+                  <label className="block text-xs font-bold text-[#07261e]">
+                    3. Pilih Metode Setoran Sedekah:
+                  </label>
+
+                  <div className={`grid grid-cols-1 ${currentMember ? 'sm:grid-cols-2' : ''} gap-2.5`}>
+                    {/* Metode 1: QRIS */}
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setSumberDana('qris');
+                        setTftuError('');
+                      }}
+                      className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                        sumberDana === 'qris'
+                          ? 'bg-rose-50/90 border-rose-500 ring-2 ring-rose-500/30 shadow-sm'
+                          : 'hws-glass-subcard hover:border-[#082d23]/25'
+                      }`}
+                    >
+                      <div className="flex items-center justify-between gap-2">
+                        <div className="flex items-center gap-2">
+                          <div className="w-8 h-8 rounded-lg bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center shrink-0">
+                            <QrCode className="w-4 h-4" />
+                          </div>
+                          <div className="text-xs font-extrabold text-[#07261e]">1. QRIS Resmi</div>
+                        </div>
+                        {sumberDana === 'qris' && (
+                          <span className="text-[10px] text-rose-700 font-black">✓ Dipilih</span>
+                        )}
+                      </div>
+                      <div className="text-[10px] text-slate-600 mt-1.5 leading-snug">
+                        Wajib upload bukti transfer • Tercatat di Buku Kas Koperasi & Mutasi Anggota
+                      </div>
+                    </button>
+
+                    {/* Metode 2: Dari Tabungan Umum Anggota (TFTU) */}
+                    {currentMember && (
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setSumberDana('tabungan_umum');
+                          setTftuError('');
+                        }}
+                        className={`p-3 rounded-2xl border text-left transition-all cursor-pointer ${
+                          sumberDana === 'tabungan_umum'
+                            ? 'bg-emerald-50/90 border-emerald-500 ring-2 ring-emerald-500/30 shadow-sm'
+                            : 'hws-glass-subcard hover:border-[#082d23]/25'
+                        }`}
+                      >
+                        <div className="flex items-center justify-between gap-2">
+                          <div className="flex items-center gap-2">
+                            <div className="w-8 h-8 rounded-lg bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center justify-center shrink-0">
+                              <Wallet className="w-4 h-4" />
+                            </div>
+                            <div className="text-xs font-extrabold text-[#07261e]">2. Tabungan Umum (TFTU)</div>
+                          </div>
+                          {sumberDana === 'tabungan_umum' && (
+                            <span className="text-[10px] text-emerald-700 font-black">✓ Dipilih</span>
+                          )}
+                        </div>
+                        <div className="text-[10px] text-slate-600 mt-1.5 leading-snug">
+                          Saldo Tabungan Umum: <b className="text-emerald-700 font-mono">{formatRupiah(currentMember.saldoUmum)}</b> • Pindah dari Buku Kas Anggota ke Buku Kas Koperasi
+                        </div>
+                      </button>
+                    )}
                   </div>
                 </div>
 
-                <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Nama Penerima Manfaat / Lembaga / Sasaran *:
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={salurPenerima}
-                    onChange={(e) => setSalurPenerima(e.target.value)}
-                    placeholder="Contoh: Panti Asuhan Yatim Piatu Al-Barokah / 25 Kaum Dhuafa Kembangan"
-                    className="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
-                  />
-                </div>
+                {sumberDana === 'qris' ? (
+                  <>
+                    {/* TAMPILKAN QRIS KAS BERBAGI RESMI */}
+                    <div className="p-3.5 hws-glass-subcard rounded-2xl space-y-3">
+                      <div className="flex items-center justify-between flex-wrap gap-2">
+                        <div className="flex items-center gap-2">
+                          <div className="flex items-center bg-white px-2 py-0.5 rounded-lg border border-slate-300 shadow-sm">
+                            <span className="text-red-600 font-black tracking-tighter text-xs">QRIS</span>
+                            <span className="text-[8px] text-slate-700 font-bold ml-1 border-l border-slate-300 pl-1">NASIONAL</span>
+                          </div>
+                          <span className="text-xs font-extrabold text-[#07261e]">
+                            QRIS Resmi Kas Berbagi Koperasi
+                          </span>
+                        </div>
+                        <span className="text-[10px] px-2 py-0.5 bg-rose-50 text-rose-700 font-extrabold rounded-full border border-rose-200">
+                          Wajib Bukti Transfer
+                        </span>
+                      </div>
 
+                      {/* QRIS Code Preview Box */}
+                      <div className="p-4 bg-white rounded-2xl text-slate-900 text-center space-y-2.5 border-2 border-[#082d23]/20 shadow-lg max-w-xs mx-auto animate-in zoom-in-95">
+                        <div className="flex items-center justify-between border-b pb-1.5 border-slate-200">
+                          <div className="flex items-center gap-1.5">
+                            <span className="text-red-600 font-black text-base tracking-tighter">QRIS</span>
+                            <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide">
+                              Resmi Kas Berbagi
+                            </span>
+                          </div>
+                          <span className="text-[9px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.5 rounded">
+                            Koperasi HWS
+                          </span>
+                        </div>
+
+                        <div className="font-extrabold text-xs text-slate-800">
+                          {namaPemilikRekening}
+                        </div>
+
+                        <div className="w-48 h-48 mx-auto bg-slate-50 rounded-xl p-2 border-2 border-slate-800 flex items-center justify-center relative overflow-hidden">
+                          {sedekahQrisUrl ? (
+                            <img
+                              src={sedekahQrisUrl}
+                              alt="QRIS Resmi Sedekah Koperasi"
+                              className="w-full h-full object-contain"
+                            />
+                          ) : (
+                            <div className="w-full h-full bg-white p-1 grid grid-cols-7 grid-rows-7 gap-0.5">
+                              {Array.from({ length: 49 }).map((_, i) => {
+                                const isCorner =
+                                  (i < 3 || (i >= 4 && i < 7) || (i >= 42 && i < 45)) ||
+                                  (i % 7 < 3 && i < 21) ||
+                                  (i % 7 >= 4 && i < 21) ||
+                                  (i % 7 < 3 && i >= 28);
+                                const isDark = (i * 17 + 3) % 2 === 0 || isCorner;
+                                return (
+                                  <div
+                                    key={i}
+                                    className={`${isDark ? 'bg-slate-950' : 'bg-white'} rounded-[1px]`}
+                                  />
+                                );
+                              })}
+                            </div>
+                          )}
+                          {!sedekahQrisUrl && (
+                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                              <div className="bg-white p-1 rounded-md border border-slate-400 shadow">
+                                <Heart className="w-5 h-5 text-rose-500 fill-rose-500" />
+                              </div>
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="text-[10px] text-slate-600 font-semibold leading-tight">
+                          Scan via BCA Mobile, Livin Mandiri, BRImo, BNI, GoPay, OVO, DANA, ShopeePay
+                        </div>
+
+                        {sedekahQrisUrl && (
+                          <button
+                            type="button"
+                            onClick={handleDownloadQrisJpg}
+                            className="w-full py-1.5 hws-navy-pattern-header hover:brightness-110 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow transition-all cursor-pointer"
+                            title="Unduh Berkas Gambar QRIS"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>Unduh QRIS (JPG)</span>
+                          </button>
+                        )}
+                      </div>
+                    </div>
+
+                    {/* Upload Foto Bukti Resi QRIS (Wajib) */}
+                    <div className="hws-glass-subcard p-3 rounded-2xl border-2 border-dashed border-[#082d23]/20 space-y-1.5">
+                      <label className="block text-xs font-bold text-[#07261e] flex items-center justify-between flex-wrap gap-1">
+                        <span className="flex items-center gap-1.5">
+                          <span>Foto Bukti Transfer / Resi QRIS:</span>
+                          <span className="text-[10px] text-rose-700 font-extrabold">* Wajib Di-upload</span>
+                        </span>
+                        {isUploadingProof ? (
+                          <span className="text-amber-700 text-[10px] font-bold">Memproses...</span>
+                        ) : buktiTransferUrl ? (
+                          <span className="text-emerald-700 text-[10px] font-bold">✓ Foto terlampir</span>
+                        ) : (
+                          <span className="text-amber-700 text-[10px]">Format JPG / PNG / WebP</span>
+                        )}
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <label className={`flex-1 p-2.5 rounded-xl text-xs flex items-center justify-center gap-2 cursor-pointer transition-colors font-semibold ${
+                          isUploadingProof
+                            ? 'bg-amber-50 border border-amber-300 text-amber-800'
+                            : buktiTransferUrl
+                            ? 'bg-emerald-50 border border-emerald-300 text-emerald-800'
+                            : 'bg-white/90 border border-[#082d23]/20 hover:border-[#0a3b2e] text-[#07261e]'
+                        }`}>
+                          <Upload className="w-4 h-4 text-amber-600" />
+                          <span>
+                            {isUploadingProof
+                              ? 'Memproses foto bukti...'
+                              : buktiTransferUrl
+                              ? 'Ganti Foto Bukti Transfer QRIS'
+                              : 'Pilih File Foto Bukti Transfer QRIS *'}
+                          </span>
+                          <input
+                            type="file"
+                            accept="image/*"
+                            onChange={handleFileUpload}
+                            className="hidden"
+                          />
+                        </label>
+                        {buktiTransferUrl && (
+                          <>
+                            <button
+                              type="button"
+                              onClick={() => setPreviewBukti(buktiTransferUrl)}
+                              className="py-2.5 px-3 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-xl text-xs font-bold border border-sky-200 flex items-center gap-1 cursor-pointer shrink-0"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>Pratinjau</span>
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setBuktiTransferUrl('')}
+                              className="py-2.5 px-2.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white rounded-xl text-xs font-bold border border-rose-200 flex items-center cursor-pointer shrink-0 transition-colors"
+                              title="Hapus foto bukti"
+                            >
+                              <X className="w-3.5 h-3.5" />
+                            </button>
+                          </>
+                        )}
+                      </div>
+                    </div>
+                  </>
+                ) : (
+                  /* Metode 2: Dari Tabungan Umum Anggota (TFTU) */
+                  <div className="p-3.5 bg-emerald-50/85 border border-emerald-200 rounded-2xl space-y-3">
+                    <div className="flex items-center justify-between flex-wrap gap-2">
+                      <div className="flex items-center gap-2">
+                        <Wallet className="w-4 h-4 text-emerald-700" />
+                        <span className="text-xs font-extrabold text-[#07261e]">
+                          Mekanisme TFTU Dari Tabungan Umum Anggota
+                        </span>
+                      </div>
+                      <span className="text-[10px] px-2 py-0.5 bg-emerald-100 text-emerald-800 font-bold rounded-full border border-emerald-200">
+                        Tanpa Upload Bukti
+                      </span>
+                    </div>
+
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
+                      <div className="p-2.5 bg-white/90 rounded-xl border border-[#082d23]/10">
+                        <span className="text-[10px] text-slate-500 block">Saldo Tabungan Umum Anda (Buku Kas Anggota):</span>
+                        <span className="font-mono font-black text-emerald-700 text-sm">
+                          {formatRupiah(currentMember?.saldoUmum || 0)}
+                        </span>
+                      </div>
+                      <div className="p-2.5 bg-white/90 rounded-xl border border-[#082d23]/10">
+                        <span className="text-[10px] text-slate-500 block">Tujuan Pemindahan Kas:</span>
+                        <span className="font-bold text-amber-700 text-xs">
+                          Buku Kas Koperasi • {getJenisLabel(selectedJenis)}
+                        </span>
+                        <div className="text-[10px] text-slate-500 truncate">
+                          Ket: TFTU Sedekah dari {currentMember?.nama}
+                        </div>
+                      </div>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#07261e] mb-1 flex items-center gap-1.5">
+                        <Lock className="w-3.5 h-3.5 text-amber-600" />
+                        <span>Masukkan PIN Transaksi 6-Digit Anggota *</span>
+                      </label>
+                      <input
+                        type="password"
+                        inputMode="numeric"
+                        maxLength={6}
+                        required
+                        value={pinTftu}
+                        onChange={(e) => {
+                          setPinTftu(e.target.value.replace(/\D/g, '').slice(0, 6));
+                          setTftuError('');
+                        }}
+                        placeholder="•••••• (Default: 123456 jika belum diubah)"
+                        className="w-full px-3.5 py-2.5 bg-white/90 border border-[#082d23]/20 focus:border-[#0a3b2e] rounded-xl text-sm font-mono font-bold text-[#07261e] tracking-widest focus:outline-none placeholder:text-slate-400"
+                      />
+                    </div>
+
+                    {tftuError && sumberDana === 'tabungan_umum' && (
+                      <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-semibold">
+                        {tftuError}
+                      </div>
+                    )}
+                  </div>
+                )}
+
+                {/* Doa / Pesan Kebaikan */}
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
-                    Keterangan Penyaluran / Dokumentasi:
+                  <label className="block text-xs font-bold text-[#07261e] mb-1">
+                    Doa / Niat / Catatan Sedekah (Opsional):
                   </label>
                   <textarea
                     rows={2}
-                    value={salurKeterangan}
-                    onChange={(e) => setSalurKeterangan(e.target.value)}
-                    placeholder="Rincian paket sembako, santunan tunai, atau kebutuhan yang dibagikan..."
-                    className="w-full p-2.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:ring-2 focus:ring-amber-500"
+                    value={doaPesan}
+                    onChange={(e) => setDoaPesan(e.target.value)}
+                    placeholder="Contoh: Niat sedekah untuk kelancaran usaha, kesehatan orang tua, dan berkah keluarga..."
+                    className="w-full p-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 placeholder-slate-400"
                   />
                 </div>
 
+                {tftuError && sumberDana === 'qris' && (
+                  <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-semibold">
+                    {tftuError}
+                  </div>
+                )}
+
+                {/* Tombol Kirim */}
                 <div className="pt-2">
                   <button
                     type="submit"
-                    disabled={isSubmittingSalur}
-                    className="w-full py-3 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black text-sm rounded-2xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                    disabled={
+                      isSubmittingDonasi ||
+                      isUploadingProof ||
+                      !customNominal ||
+                      Number(customNominal) < 1000 ||
+                      (sumberDana === 'qris' && !buktiTransferUrl) ||
+                      (sumberDana === 'tabungan_umum' &&
+                        (!currentMember ||
+                          Number(customNominal) > (currentMember?.saldoUmum || 0) ||
+                          pinTftu.trim().length < 6))
+                    }
+                    className="w-full py-3 hws-navy-pattern-header hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black text-sm rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
-                    <Send className="w-4 h-4" />
+                    <Heart className="w-4 h-4 fill-rose-300 text-rose-300" />
                     <span>
-                      {isSubmittingSalur
-                        ? 'Memproses Penyaluran...'
-                        : currentAdmin?.role === 'super_admin'
-                        ? 'Sahkan & Catat Penyaluran ke Kas Koperasi'
-                        : `Ajukan Penyaluran (Persetujuan ${getRequiredApproverLabel(currentAdmin?.role)})`}
+                      {isUploadingProof
+                        ? 'Memproses Foto Bukti...'
+                        : isSubmittingDonasi
+                        ? 'Memproses Setoran Sedekah...'
+                        : sumberDana === 'qris' && !buktiTransferUrl
+                        ? '⚠️ Upload Bukti Transfer QRIS Dahulu'
+                        : sumberDana === 'tabungan_umum' && currentMember && Number(customNominal) > (currentMember.saldoUmum || 0)
+                        ? '⚠️ Saldo Tabungan Umum Tidak Mencukupi'
+                        : sumberDana === 'tabungan_umum'
+                        ? `Bismillah, TFTU Sedekah ${formatRupiah(Number(customNominal) || 0)} Dari Tabungan Umum`
+                        : `Bismillah, Kirim Sedekah QRIS ${formatRupiah(Number(customNominal) || 0)}`}
                     </span>
                   </button>
                 </div>
               </form>
-            </div>
-          )}
+            )}
 
-          {/* ================= TAB 4: RIWAYAT & UNDUH LAPORAN BERBAGI (ADMIN ONLY) ================= */}
-          {activeTab === 'laporan' && isAdmin && (
-            <div className="space-y-4">
-              {/* Filter Wilayah / Per Anggota / Periode (Harian, Bulanan, Tahunan) */}
-              <div className="p-3.5 bg-slate-800/90 rounded-2xl border border-slate-700 space-y-3">
-                <div className="flex flex-wrap items-center justify-between gap-2 border-b border-slate-700 pb-2.5">
-                  <div className="flex items-center gap-2 text-xs font-extrabold text-white">
-                    <Filter className="w-4 h-4 text-sky-400" />
-                    <span>Filter Laporan Berbagi (Wilayah, Anggota, Periode):</span>
+            {/* Notifikasi Bukti Pengajuan Berhasil */}
+            {!isAdmin && donasiSuccessEntry && (
+              <div className="bg-emerald-50/90 border border-emerald-300 rounded-3xl p-5 text-center space-y-3 animate-in zoom-in-95">
+                <div className="w-14 h-14 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto text-2xl border border-emerald-300">
+                  ✓
+                </div>
+                <div>
+                  <h4 className="text-base font-extrabold text-[#07261e]">
+                    {donasiSuccessEntry.status === 'approved'
+                      ? 'Alhamdulillah, Sedekah TFTU Berhasil Diproses!'
+                      : 'Alhamdulillah, Pengajuan Sedekah QRIS Terkirim!'}
+                  </h4>
+                  <p className="text-xs text-emerald-800 mt-1">
+                    {donasiSuccessEntry.status === 'approved'
+                      ? 'Saldo Tabungan Umum dari Buku Kas Anggota telah berpindah ke Buku Kas Koperasi dan tercatat pada Mutasi Anggota Anda.'
+                      : 'Sedekah QRIS Anda menunggu konfirmasi Admin. Setelah disetujui, tercatat di Buku Kas Koperasi & Mutasi Anggota.'}
+                  </p>
+                </div>
+
+                <div className="bg-white/95 rounded-2xl p-3 border border-[#082d23]/12 text-left text-xs space-y-1.5 max-w-sm mx-auto shadow-sm">
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Kategori:</span>
+                    <span className="font-bold text-[#07261e]">
+                      {donasiSuccessEntry.namaBerbagiKustom || getJenisLabel(donasiSuccessEntry.jenis)}
+                    </span>
                   </div>
-
-                  {/* Periode Selector Buttons */}
-                  <div className="flex items-center gap-1.5">
-                    <button
-                      type="button"
-                      onClick={() => setLaporanPeriodeTipe('harian')}
-                      className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
-                        laporanPeriodeTipe === 'harian'
-                          ? 'bg-sky-500 text-slate-950 font-black'
-                          : 'bg-slate-700 text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      Harian
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setLaporanPeriodeTipe('bulanan')}
-                      className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
-                        laporanPeriodeTipe === 'bulanan'
-                          ? 'bg-sky-500 text-slate-950 font-black'
-                          : 'bg-slate-700 text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      Bulanan
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setLaporanPeriodeTipe('tahunan')}
-                      className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
-                        laporanPeriodeTipe === 'tahunan'
-                          ? 'bg-sky-500 text-slate-950 font-black'
-                          : 'bg-slate-700 text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      Tahunan
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => setLaporanPeriodeTipe('semua')}
-                      className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
-                        laporanPeriodeTipe === 'semua'
-                          ? 'bg-sky-500 text-slate-950 font-black'
-                          : 'bg-slate-700 text-slate-300 hover:text-white'
-                      }`}
-                    >
-                      Semua
-                    </button>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Metode:</span>
+                    <span className="font-bold text-sky-700">
+                      {donasiSuccessEntry.sumberDana === 'tabungan_umum' ? 'Tabungan Umum (TFTU)' : 'QRIS Resmi'}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Nominal:</span>
+                    <span className="font-mono font-black text-emerald-700">
+                      {formatRupiah(donasiSuccessEntry.nominal)}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Status:</span>
+                    {donasiSuccessEntry.status === 'approved' ? (
+                      <span className="px-2 py-0.2 rounded-full bg-emerald-100 text-emerald-800 font-bold border border-emerald-200 text-[10px]">
+                        Berhasil (Tercatat di Kas & Mutasi)
+                      </span>
+                    ) : (
+                      <span className="px-2 py-0.2 rounded-full bg-amber-100 text-amber-800 font-bold border border-amber-200 text-[10px]">
+                        Pending Konfirmasi Admin
+                      </span>
+                    )}
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Tanggal:</span>
+                    <span className="font-mono text-slate-700">{donasiSuccessEntry.tanggal} {donasiSuccessEntry.jam}</span>
                   </div>
                 </div>
 
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
-                  {/* Filter Wilayah */}
-                  <div>
-                    <label className="block text-[11px] text-slate-400 font-bold mb-1 flex items-center gap-1">
-                      <MapPin className="w-3 h-3 text-amber-400" />
-                      <span>Wilayah:</span>
-                    </label>
-                    <select
-                      value={laporanWilayah}
-                      onChange={(e) => setLaporanWilayah(e.target.value as any)}
-                      className="w-full p-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white font-bold cursor-pointer"
-                    >
-                      <option value="semua">Keseluruhan Wilayah</option>
-                      <option value="Cengkareng">Cengkareng</option>
-                      <option value="Kalideres">Kalideres</option>
-                      <option value="Kembangan">Kembangan</option>
-                      <option value="Kebon Jeruk">Kebon Jeruk</option>
-                    </select>
-                  </div>
-
-                  {/* Filter Per Anggota */}
-                  <div>
-                    <label className="block text-[11px] text-slate-400 font-bold mb-1 flex items-center gap-1">
-                      <Users className="w-3 h-3 text-sky-400" />
-                      <span>Per Anggota:</span>
-                    </label>
-                    <select
-                      value={laporanMemberId}
-                      onChange={(e) => setLaporanMemberId(e.target.value)}
-                      className="w-full p-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white font-bold cursor-pointer"
-                    >
-                      <option value="semua">Keseluruhan Anggota</option>
-                      {sortMembersDesc(state.members)
-                        .filter((m) => (laporanWilayah === 'semua' ? true : m.wilayah === laporanWilayah))
-                        .map((m) => (
-                          <option key={m.id} value={m.id}>
-                            {m.nama} ({m.wilayah})
-                          </option>
-                        ))}
-                    </select>
-                  </div>
-
-                  {/* Filter Kategori Program Berbagi */}
-                  <div>
-                    <label className="block text-[11px] text-slate-400 font-bold mb-1 flex items-center gap-1">
-                      <Heart className="w-3 h-3 text-rose-400" />
-                      <span>Kategori Berbagi:</span>
-                    </label>
-                    <select
-                      value={laporanKategori}
-                      onChange={(e) => setLaporanKategori(e.target.value)}
-                      className="w-full p-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white font-bold cursor-pointer"
-                    >
-                      <option value="semua">Semua Program Berbagi</option>
-                      <option value="sedekah_subuh">{namaSubuh}</option>
-                      <option value="sedekah_jumat">{namaJumat}</option>
-                      <option value="sedekah_umum">{namaUmum}</option>
-                    </select>
-                  </div>
+                <div className="flex flex-wrap gap-2 justify-center pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setDonasiSuccessEntry(null)}
+                    className="py-2.5 px-4 bg-white/90 hover:bg-white border border-[#082d23]/15 text-xs font-bold text-[#07261e] rounded-xl cursor-pointer transition-colors"
+                  >
+                    Kembali / Donasi Lagi
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setDonasiSuccessEntry(null);
+                      setActiveTab('riwayat_saya');
+                    }}
+                    className="py-2.5 px-4 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-black rounded-xl cursor-pointer transition-all flex items-center gap-1.5 shadow-sm"
+                  >
+                    <History className="w-3.5 h-3.5" />
+                    <span>Lihat Riwayat Donasi Saya</span>
+                  </button>
+                  <button
+                    type="button"
+                    onClick={onClose}
+                    className="py-2.5 px-5 hws-navy-pattern-header hover:brightness-110 text-white text-xs font-black rounded-xl shadow-lg cursor-pointer transition-all"
+                  >
+                    Selesai & Tutup
+                  </button>
                 </div>
+              </div>
+            )}
 
-                {/* Date Inputs based on selected period */}
-                <div className="pt-1">
-                  {laporanPeriodeTipe === 'harian' && (
-                    <div className="max-w-xs">
-                      <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Pilih Tanggal:</label>
-                      <input
-                        type="date"
-                        value={laporanHarianDate}
-                        onChange={(e) => setLaporanHarianDate(e.target.value)}
-                        className="w-full p-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white"
-                      />
+            {/* ================= TAB KHUSUS ANGGOTA: RIWAYAT DONASI SAYA ================= */}
+            {!isAdmin && activeTab === 'riwayat_saya' && (
+              <div className="space-y-3.5 animate-in fade-in duration-150">
+                {/* Header Box Riwayat */}
+                <div className="p-3.5 bg-amber-50/85 rounded-2xl border border-amber-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                  <div className="flex items-center gap-3">
+                    <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 border border-amber-300 flex items-center justify-center shrink-0">
+                      <History className="w-5 h-5" />
                     </div>
-                  )}
-
-                  {laporanPeriodeTipe === 'bulanan' && (
-                    <div className="max-w-xs">
-                      <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Pilih Bulan & Tahun:</label>
-                      <input
-                        type="month"
-                        value={laporanBulan}
-                        onChange={(e) => setLaporanBulan(e.target.value)}
-                        className="w-full p-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white"
-                      />
+                    <div>
+                      <h4 className="text-sm font-black text-[#07261e]">
+                        Riwayat Donasi Berbagi Saya
+                      </h4>
+                      <p className="text-[11px] text-amber-800">
+                        Total {memberDonasiList.length} transaksi donasi tercatat untuk akun Anda ({currentMember?.nama || 'Anggota'})
+                      </p>
                     </div>
-                  )}
-
-                  {laporanPeriodeTipe === 'tahunan' && (
-                    <div className="max-w-xs">
-                      <label className="block text-[11px] text-slate-400 mb-1 font-semibold">Pilih Tahun:</label>
-                      <select
-                        value={laporanTahun}
-                        onChange={(e) => setLaporanTahun(e.target.value)}
-                        className="w-full p-2 bg-slate-900 border border-slate-700 rounded-xl text-xs text-white font-bold cursor-pointer"
-                      >
-                        {[2024, 2025, 2026, 2027, 2028].map((y) => (
-                          <option key={y} value={y.toString()}>
-                            Tahun {y}
-                          </option>
-                        ))}
-                      </select>
-                    </div>
-                  )}
-                </div>
-
-                {/* Action Buttons: Cetak PDF & Unduh Excel */}
-                <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-700/60">
-                  <span className="text-[11px] text-slate-400">
-                    Ditemukan: <b>{filteredSedekah.length} Transaksi</b> ({getPeriodeLabel()} • {getWilayahLabel()})
-                  </span>
-
+                  </div>
                   <div className="flex items-center gap-2">
                     <button
                       type="button"
-                      onClick={handleExportPdf}
-                      className="py-1.5 px-3 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+                      onClick={() => setActiveTab('berbagi')}
+                      className="py-1.5 px-3 hws-navy-pattern-header hover:brightness-110 text-white font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 shadow transition-all cursor-pointer"
                     >
-                      <Printer className="w-3.5 h-3.5 text-amber-400" />
-                      <span>Unduh PDF</span>
-                    </button>
-
-                    <button
-                      type="button"
-                      onClick={handleExportExcel}
-                      className="py-1.5 px-3 bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
-                    >
-                      <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400" />
-                      <span>Unduh Excel</span>
+                      <Heart className="w-3.5 h-3.5 fill-current text-rose-300" />
+                      <span>+ Donasi Baru</span>
                     </button>
                   </div>
                 </div>
-              </div>
 
-              {/* Tabel Mutasi Sedekah / Berbagi */}
-              <div className="border border-slate-700/80 rounded-2xl overflow-hidden max-h-72 overflow-y-auto custom-scrollbar">
-                <table className="w-full text-left text-xs border-collapse">
-                  <thead>
-                    <tr className="bg-slate-800 text-slate-300 font-extrabold text-[10px] uppercase border-b border-slate-700">
-                      <th className="py-2.5 px-3">NO</th>
-                      <th className="py-2.5 px-3">TGL & JAM</th>
-                      <th className="py-2.5 px-3">NAMA</th>
-                      <th className="py-2.5 px-3">WILAYAH</th>
-                      <th className="py-2.5 px-3">NAMA BERBAGI</th>
-                      <th className="py-2.5 px-3">STATUS</th>
-                      <th className="py-2.5 px-3 text-right">JUMLAH (RP)</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-slate-800">
-                    {filteredSedekah.length === 0 ? (
-                      <tr>
-                        <td colSpan={7} className="py-6 text-center text-slate-400 italic text-xs">
-                          Belum ada riwayat mutasi sedekah pada kriteria filter ini.
-                        </td>
-                      </tr>
-                    ) : (
-                      filteredSedekah.map((e, idx) => (
-                        <tr key={e.id} className="hover:bg-slate-800/40">
-                          <td className="py-2.5 px-3 font-mono text-slate-400 text-center">{idx + 1}</td>
-                          <td className="py-2.5 px-3 font-mono text-slate-300 text-[11px] whitespace-nowrap">
-                            {e.tanggal} <span className="text-[10px] text-slate-500">{e.jam}</span>
-                          </td>
-                          <td className="py-2.5 px-3 font-semibold text-white">
-                            {e.tipe === 'penerimaan' ? (
-                              <span className="text-emerald-400">{e.donaturNama || 'Hamba Allah'}</span>
-                            ) : (
-                              <span className="text-rose-400">{e.penerimaManfaat || 'Penerima'}</span>
-                            )}
-                          </td>
-                          <td className="py-2.5 px-3 text-slate-300 text-[11px]">
-                            {e.tipe === 'penerimaan' ? e.donaturWilayah || '-' : 'Penyaluran'}
-                          </td>
-                          <td className="py-2.5 px-3">
-                            <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-slate-800 text-slate-200 border border-slate-700">
-                              {e.namaBerbagiKustom || getJenisLabel(e.jenis)}
+                {/* Ringkasan Akumulasi Donasi Anggota */}
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-2.5">
+                  <div className="p-3 hws-glass-subcard rounded-2xl">
+                    <span className="text-[10px] text-slate-500 font-semibold block">Total Donasi Terverifikasi</span>
+                    <div className="text-sm font-black text-emerald-700 mt-0.5 font-mono">
+                      {formatRupiah(myApprovedSedekahTotal)}
+                    </div>
+                    <span className="text-[9px] text-emerald-700">Resmi masuk ke Kas Koperasi</span>
+                  </div>
+
+                  <div className="p-3 hws-glass-subcard rounded-2xl">
+                    <span className="text-[10px] text-slate-500 font-semibold block">Menunggu Konfirmasi</span>
+                    <div className="text-sm font-black text-amber-700 mt-0.5 font-mono">
+                      {myPendingSedekahCount} Transaksi
+                    </div>
+                    <span className="text-[9px] text-amber-700">Sedang ditinjau oleh Admin</span>
+                  </div>
+
+                  <div className="p-3 bg-rose-50/85 rounded-2xl border border-rose-200 col-span-2 sm:col-span-1">
+                    <span className="text-[10px] text-rose-700 font-semibold block">Saldo Siap Disalurkan</span>
+                    <div className="text-sm font-black text-[#07261e] mt-0.5 font-mono">
+                      {formatRupiah(memberSaldoSedekah)}
+                    </div>
+                    <span className="text-[9px] text-rose-700">Alokasi berkah sosial Anda</span>
+                  </div>
+                </div>
+
+                {/* Filter Status Donasi */}
+                <div className="flex items-center gap-1.5 bg-emerald-950/5 p-1 rounded-xl border border-[#082d23]/12 text-xs overflow-x-auto">
+                  <button
+                    type="button"
+                    onClick={() => setRiwayatFilterStatus('semua')}
+                    className={`px-3 py-1.5 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
+                      riwayatFilterStatus === 'semua'
+                        ? 'hws-navy-pattern-header text-white shadow'
+                        : 'text-slate-600 hover:text-[#07261e]'
+                    }`}
+                  >
+                    Semua ({memberDonasiList.length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRiwayatFilterStatus('pending')}
+                    className={`px-3 py-1.5 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
+                      riwayatFilterStatus === 'pending'
+                        ? 'bg-amber-500 text-white font-black shadow'
+                        : 'text-amber-700 hover:bg-amber-50'
+                    }`}
+                  >
+                    Pending ({myPendingSedekahCount})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRiwayatFilterStatus('approved')}
+                    className={`px-3 py-1.5 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
+                      riwayatFilterStatus === 'approved'
+                        ? 'bg-emerald-600 text-white font-black shadow'
+                        : 'text-emerald-700 hover:bg-emerald-50'
+                    }`}
+                  >
+                    Terverifikasi ({memberDonasiList.filter((e) => e.status === 'approved').length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRiwayatFilterStatus('rejected')}
+                    className={`px-3 py-1.5 rounded-lg font-bold text-[11px] whitespace-nowrap transition-all cursor-pointer ${
+                      riwayatFilterStatus === 'rejected'
+                        ? 'bg-rose-600 text-white font-black shadow'
+                        : 'text-rose-700 hover:bg-rose-50'
+                    }`}
+                  >
+                    Ditolak ({memberDonasiList.filter((e) => e.status === 'rejected').length})
+                  </button>
+                </div>
+
+                {/* Daftar Riwayat Donasi */}
+                {filteredMemberDonasi.length === 0 ? (
+                  <div className="p-8 text-center text-slate-500 hws-glass-subcard rounded-2xl text-xs space-y-2">
+                    <div className="text-2xl">🤲</div>
+                    <div className="font-bold text-[#07261e]">
+                      {riwayatFilterStatus === 'semua'
+                        ? 'Belum ada riwayat donasi berbagi yang diajukan.'
+                        : `Tidak ada riwayat donasi dengan status "${riwayatFilterStatus}".`}
+                    </div>
+                    <p className="text-[11px] text-slate-600 max-w-sm mx-auto">
+                      Kirimkan donasi sedekah subuh, jumat berkah, atau sedekah umum secara mudah melalui scan QRIS resmi koperasi.
+                    </p>
+                    <div className="pt-2">
+                      <button
+                        type="button"
+                        onClick={() => setActiveTab('berbagi')}
+                        className="py-2 px-4 hws-navy-pattern-header hover:brightness-110 text-white font-bold text-xs rounded-xl shadow cursor-pointer transition-all"
+                      >
+                        Mulai Donasi Sekarang
+                      </button>
+                    </div>
+                  </div>
+                ) : (
+                  <div className="space-y-2">
+                    {filteredMemberDonasi.map((entry, idx) => (
+                      <div
+                        key={entry.id || idx}
+                        className="p-3.5 hws-glass-subcard hover:border-[#082d23]/25 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs transition-colors"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 font-extrabold text-[10px] border border-rose-200">
+                              {entry.namaBerbagiKustom || getJenisLabel(entry.jenis)}
                             </span>
-                          </td>
-                          <td className="py-2.5 px-3">
-                            {e.tipe === 'penerimaan' ? (
-                              e.status === 'approved' ? (
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-500/20 text-emerald-300 border border-emerald-500/30">
-                                  Terverifikasi
-                                </span>
-                              ) : e.status === 'rejected' ? (
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-red-500/20 text-red-300 border border-red-500/30">
-                                  Ditolak
-                                </span>
-                              ) : (
-                                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-500/20 text-amber-300 border border-amber-500/30">
-                                  Pending
-                                </span>
-                              )
+                            {entry.status === 'approved' ? (
+                              <span className="px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 font-bold text-[10px] border border-emerald-200 flex items-center gap-1">
+                                <CheckCircle2 className="w-3 h-3" />
+                                Terverifikasi (Masuk Kas)
+                              </span>
+                            ) : entry.status === 'rejected' ? (
+                              <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-bold text-[10px] border border-rose-200 flex items-center gap-1">
+                                <XCircle className="w-3 h-3" />
+                                Ditolak
+                              </span>
                             ) : (
-                              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-500/20 text-sky-300 border border-sky-500/30">
-                                Tersalurkan
+                              <span className="px-2 py-0.5 rounded-full bg-amber-50 text-amber-800 font-bold text-[10px] border border-amber-200 flex items-center gap-1">
+                                <Clock className="w-3 h-3" />
+                                Pending Konfirmasi Admin
                               </span>
                             )}
-                          </td>
-                          <td
-                            className={`py-2.5 px-3 text-right font-mono font-bold text-xs whitespace-nowrap ${
-                              e.tipe === 'penerimaan' ? 'text-emerald-400' : 'text-rose-400'
-                            }`}
+                          </div>
+
+                          <div className="text-[11px] text-slate-600 flex items-center gap-2 flex-wrap">
+                            <span className="font-mono text-[#07261e]">{entry.tanggal} {entry.jam}</span>
+                            <span>•</span>
+                            <span>Metode: <b className="text-[#07261e]">{entry.sumberDana === 'tabungan_umum' ? 'Tabungan Umum (TFTU)' : 'QRIS Resmi'}</b></span>
+                          </div>
+
+                          {entry.keterangan && (
+                            <div className="text-[11px] text-slate-700 italic bg-emerald-950/5 p-1.5 rounded-lg border border-[#082d23]/10">
+                              "{entry.keterangan}"
+                            </div>
+                          )}
+
+                          {entry.catatanAdmin && (
+                            <div className="text-[11px] text-amber-800 bg-amber-50 p-1.5 rounded-lg border border-amber-200">
+                              Catatan Pengurus: {entry.catatanAdmin}
+                            </div>
+                          )}
+                        </div>
+
+                        <div className="sm:text-right flex sm:flex-col items-center sm:items-end justify-between gap-1.5 shrink-0 border-t sm:border-t-0 pt-2 sm:pt-0 border-[#082d23]/10">
+                          <div className="font-mono font-black text-emerald-700 text-sm sm:text-base">
+                            {formatRupiah(entry.nominal)}
+                          </div>
+                          {entry.buktiTransferUrl ? (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewBukti(entry.buktiTransferUrl!)}
+                              className="py-1 px-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-[10px] font-bold border border-sky-200 flex items-center gap-1 cursor-pointer transition-colors"
+                            >
+                              <Eye className="w-3 h-3" />
+                              <span>Lihat Bukti</span>
+                            </button>
+                          ) : (
+                            <span className="text-[10px] text-slate-400 italic">Tanpa lampiran foto</span>
+                          )}
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ================= TAB 2: KONFIRMASI BERBAGI (ADMIN ONLY) ================= */}
+            {activeTab === 'konfirmasi' && isAdmin && (
+              <div className="space-y-3">
+                <div className="p-3 bg-purple-50/90 rounded-2xl border border-purple-200 text-purple-900 text-xs flex items-center justify-between gap-2">
+                  <div className="flex items-center gap-2">
+                    <CheckSquare className="w-5 h-5 text-purple-700 shrink-0" />
+                    <div>
+                      <div className="font-black text-[#07261e] text-xs">
+                        Antrean Konfirmasi Donasi Berbagi ({pendingSedekahList.length})
+                      </div>
+                      <div className="text-[10px] text-purple-800">
+                        Periksa bukti scan QRIS anggota, konfirmasi donasi untuk dicatat resmi pada Buku Kas Koperasi.
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-[10px] px-2 py-0.5 rounded-full bg-purple-100 text-purple-800 font-bold border border-purple-200 shrink-0">
+                    Otoritas Admin
+                  </span>
+                </div>
+
+                {pendingSedekahList.length === 0 ? (
+                  <div className="p-8 text-center text-slate-500 hws-glass-subcard rounded-2xl text-xs">
+                    Tidak ada antrean donasi berbagi yang menunggu konfirmasi saat ini.
+                  </div>
+                ) : (
+                  <div className="space-y-2.5">
+                    {pendingSedekahList.map((entry) => (
+                      <div
+                        key={entry.id}
+                        className="p-3.5 hws-glass-subcard hover:border-[#082d23]/25 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs"
+                      >
+                        <div className="space-y-1">
+                          <div className="flex items-center gap-2 flex-wrap">
+                            <span className="font-black text-[#07261e] text-sm">
+                              {entry.donaturNama || 'Hamba Allah'}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-emerald-950/5 text-slate-700 font-mono text-[10px] border border-[#082d23]/10">
+                              Wilayah {entry.donaturWilayah || '-'}
+                            </span>
+                            <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-extrabold text-[10px] border border-rose-200">
+                              {entry.namaBerbagiKustom || getJenisLabel(entry.jenis)}
+                            </span>
+                          </div>
+                          <div className="text-[11px] text-slate-600">
+                            {entry.tanggal} {entry.jam} • Metode: <b className="text-[#07261e]">{entry.sumberDana === 'tabungan_umum' ? 'Tabungan Umum (TFTU)' : 'QRIS Resmi'}</b>
+                          </div>
+                          {entry.keterangan && (
+                            <div className="text-[11px] text-slate-700 italic bg-emerald-950/5 p-1.5 rounded-lg border border-[#082d23]/10">
+                              "{entry.keterangan}"
+                            </div>
+                          )}
+                          {entry.buktiTransferUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setPreviewBukti(entry.buktiTransferUrl!)}
+                              className="text-[11px] text-sky-700 hover:underline flex items-center gap-1 font-bold pt-0.5 cursor-pointer"
+                            >
+                              <Eye className="w-3.5 h-3.5" />
+                              <span>Lihat Foto Bukti Resi QRIS</span>
+                            </button>
+                          )}
+                        </div>
+
+                        <div className="flex items-center gap-2 sm:self-center shrink-0">
+                          <div className="text-right sm:mr-2">
+                            <div className="text-[10px] text-slate-500 font-bold uppercase">Nominal</div>
+                            <div className="text-sm font-mono font-black text-emerald-700">
+                              {formatRupiah(entry.nominal)}
+                            </div>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => handleApproveDonasi(entry)}
+                            className="py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-xl text-xs flex items-center gap-1 shadow-md transition-all cursor-pointer"
                           >
-                            {e.tipe === 'penerimaan' ? '+' : '-'} {formatRupiah(e.nominal)}
+                            <Check className="w-3.5 h-3.5" />
+                            <span>Setujui</span>
+                          </button>
+                          <button
+                            type="button"
+                            onClick={() => handleRejectDonasi(entry)}
+                            className="py-2 px-2.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                          >
+                            ✕ Tolak
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                )}
+              </div>
+            )}
+
+            {/* ================= TAB 3: SALURKAN DANA BERBAGI (ADMIN ONLY) ================= */}
+            {activeTab === 'salurkan' && isAdmin && (
+              <div className="space-y-4">
+                {pendingSalurList.length > 0 && (
+                  <div className="p-3.5 bg-amber-50/90 border border-amber-200 rounded-2xl space-y-2.5">
+                    <div className="text-xs font-black text-amber-800 flex items-center justify-between">
+                      <span>Antrean Persetujuan Penyaluran Sedekah ({pendingSalurList.length})</span>
+                      <span className="text-[10px] font-bold text-amber-700">Hierarki Approval</span>
+                    </div>
+                    <div className="space-y-2">
+                      {pendingSalurList.map((entry) => {
+                        const canAct = canApproveByRole(entry.requestedByRole || 'admin_write', currentAdmin?.role);
+                        return (
+                          <div key={entry.id} className="p-3 bg-white/95 rounded-xl border border-[#082d23]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs shadow-sm">
+                            <div className="space-y-0.5">
+                              <div className="font-bold text-[#07261e]">
+                                {entry.namaBerbagiKustom || getJenisLabel(entry.jenis)} • {formatRupiah(entry.nominal)}
+                              </div>
+                              <div className="text-[11px] text-slate-600">
+                                Penerima: <b className="text-[#07261e]">{entry.penerimaManfaat || '-'}</b> • {entry.tanggal}
+                              </div>
+                              <div className="text-[10px] text-slate-500">
+                                Diajukan oleh: <b className="text-amber-700">{entry.inputBy || 'Admin'}</b> ({entry.requestedByRole || 'admin_write'})
+                              </div>
+                            </div>
+                            <div className="flex items-center gap-2 shrink-0">
+                              {canAct ? (
+                                <>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleRejectPenyaluran(entry)}
+                                    className="px-2.5 py-1.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 font-bold rounded-lg text-[11px] cursor-pointer transition-colors"
+                                  >
+                                    Tolak
+                                  </button>
+                                  <button
+                                    type="button"
+                                    onClick={() => handleApprovePenyaluran(entry)}
+                                    className="px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-lg text-[11px] cursor-pointer"
+                                  >
+                                    Setujui & Catat Kas
+                                  </button>
+                                </>
+                              ) : (
+                                <span className="px-2.5 py-1 bg-amber-100 text-amber-800 rounded-lg text-[10px] font-bold border border-amber-300">
+                                  Menunggu {getRequiredApproverLabel(entry.requestedByRole)}
+                                </span>
+                              )}
+                            </div>
+                          </div>
+                        );
+                      })}
+                    </div>
+                  </div>
+                )}
+
+                <form onSubmit={handleKirimPenyaluran} className="space-y-4">
+                  <div className="p-3 bg-amber-50/90 border border-amber-200 rounded-2xl flex items-center gap-2.5 text-xs text-amber-800">
+                    <ShieldCheck className="w-5 h-5 text-amber-700 shrink-0" />
+                    <span>
+                      {currentAdmin?.role === 'super_admin'
+                        ? 'Otorisasi Super Admin: Penyaluran dana sedekah langsung disahkan dan dicatat pada Buku Kas Koperasi.'
+                        : `Otorisasi Berjenjang: Pengajuan penyaluran Anda akan diteruskan untuk persetujuan ${getRequiredApproverLabel(currentAdmin?.role)}.`}
+                    </span>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-xs font-bold text-[#07261e] mb-1">
+                        Pilih Program Sedekah yang Disalurkan:
+                      </label>
+                      <select
+                        value={salurJenis}
+                        onChange={(e) => setSalurJenis(e.target.value as JenisSedekahBerbagi)}
+                        className="w-full p-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs font-bold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 cursor-pointer"
+                      >
+                        <option value="sedekah_subuh">{namaSubuh} (Tersedia: {formatRupiah(subuhSaldo)})</option>
+                        <option value="sedekah_jumat">{namaJumat} (Tersedia: {formatRupiah(jumatSaldo)})</option>
+                        <option value="sedekah_umum">{namaUmum} (Tersedia: {formatRupiah(umumSaldo)})</option>
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-xs font-bold text-[#07261e] mb-1">
+                        Tanggal Penyaluran:
+                      </label>
+                      <input
+                        type="date"
+                        required
+                        value={salurTanggal}
+                        onChange={(e) => setSalurTanggal(e.target.value)}
+                        className="w-full p-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#07261e] mb-1">
+                      Nominal Dana yang Disalurkan:
+                    </label>
+                    <div className="relative">
+                      <span className="absolute inset-y-0 left-0 pl-3.5 flex items-center text-xs text-slate-600 font-bold">
+                        Rp
+                      </span>
+                      <input
+                        type="number"
+                        min="1000"
+                        step="1000"
+                        required
+                        value={salurNominal}
+                        onChange={(e) => setSalurNominal(e.target.value)}
+                        placeholder="Masukkan nominal penyaluran..."
+                        className="w-full pl-9 pr-3 py-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-sm font-bold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 font-mono placeholder:text-slate-400"
+                      />
+                    </div>
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#07261e] mb-1">
+                      Nama Penerima Manfaat / Lembaga / Sasaran *:
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={salurPenerima}
+                      onChange={(e) => setSalurPenerima(e.target.value)}
+                      placeholder="Contoh: Panti Asuhan Yatim Piatu Al-Barokah / 25 Kaum Dhuafa Kembangan"
+                      className="w-full p-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 placeholder:text-slate-400"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block text-xs font-bold text-[#07261e] mb-1">
+                      Keterangan Penyaluran / Dokumentasi:
+                    </label>
+                    <textarea
+                      rows={2}
+                      value={salurKeterangan}
+                      onChange={(e) => setSalurKeterangan(e.target.value)}
+                      placeholder="Rincian paket sembako, santunan tunai, atau kebutuhan yang dibagikan..."
+                      className="w-full p-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 placeholder:text-slate-400"
+                    />
+                  </div>
+
+                  <div className="pt-2">
+                    <button
+                      type="submit"
+                      disabled={isSubmittingSalur}
+                      className="w-full py-3 hws-navy-pattern-header hover:brightness-110 text-white font-black text-sm rounded-2xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer disabled:opacity-50"
+                    >
+                      <Send className="w-4 h-4" />
+                      <span>
+                        {isSubmittingSalur
+                          ? 'Memproses Penyaluran...'
+                          : currentAdmin?.role === 'super_admin'
+                          ? 'Sahkan & Catat Penyaluran ke Kas Koperasi'
+                          : `Ajukan Penyaluran (Persetujuan ${getRequiredApproverLabel(currentAdmin?.role)})`}
+                      </span>
+                    </button>
+                  </div>
+                </form>
+              </div>
+            )}
+
+            {/* ================= TAB 4: RIWAYAT & UNDUH LAPORAN BERBAGI (ADMIN ONLY) ================= */}
+            {activeTab === 'laporan' && isAdmin && (
+              <div className="space-y-4">
+                {/* Filter Wilayah / Per Anggota / Periode (Harian, Bulanan, Tahunan) */}
+                <div className="p-3.5 hws-glass-subcard rounded-2xl space-y-3">
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-b border-[#082d23]/10 pb-2.5">
+                    <div className="flex items-center gap-2 text-xs font-extrabold text-[#07261e]">
+                      <Filter className="w-4 h-4 text-[#0a3b2e]" />
+                      <span>Filter Laporan Berbagi (Wilayah, Anggota, Periode):</span>
+                    </div>
+
+                    {/* Periode Selector Buttons */}
+                    <div className="flex items-center gap-1.5">
+                      <button
+                        type="button"
+                        onClick={() => setLaporanPeriodeTipe('harian')}
+                        className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                          laporanPeriodeTipe === 'harian'
+                            ? 'hws-navy-pattern-header text-white font-black shadow'
+                            : 'bg-white/90 border border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
+                        }`}
+                      >
+                        Harian
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLaporanPeriodeTipe('bulanan')}
+                        className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                          laporanPeriodeTipe === 'bulanan'
+                            ? 'hws-navy-pattern-header text-white font-black shadow'
+                            : 'bg-white/90 border border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
+                        }`}
+                      >
+                        Bulanan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLaporanPeriodeTipe('tahunan')}
+                        className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                          laporanPeriodeTipe === 'tahunan'
+                            ? 'hws-navy-pattern-header text-white font-black shadow'
+                            : 'bg-white/90 border border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
+                        }`}
+                      >
+                        Tahunan
+                      </button>
+                      <button
+                        type="button"
+                        onClick={() => setLaporanPeriodeTipe('semua')}
+                        className={`px-2.5 py-1 rounded-xl text-xs font-bold cursor-pointer transition-colors ${
+                          laporanPeriodeTipe === 'semua'
+                            ? 'hws-navy-pattern-header text-white font-black shadow'
+                            : 'bg-white/90 border border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
+                        }`}
+                      >
+                        Semua
+                      </button>
+                    </div>
+                  </div>
+
+                  <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5">
+                    {/* Filter Wilayah */}
+                    <div>
+                      <label className="block text-[11px] text-slate-600 font-bold mb-1 flex items-center gap-1">
+                        <MapPin className="w-3 h-3 text-amber-600" />
+                        <span>Wilayah:</span>
+                      </label>
+                      <select
+                        value={laporanWilayah}
+                        onChange={(e) => setLaporanWilayah(e.target.value as any)}
+                        className="w-full p-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] font-bold cursor-pointer"
+                      >
+                        <option value="semua">Keseluruhan Wilayah</option>
+                        <option value="Cengkareng">Cengkareng</option>
+                        <option value="Kalideres">Kalideres</option>
+                        <option value="Kembangan">Kembangan</option>
+                        <option value="Kebon Jeruk">Kebon Jeruk</option>
+                      </select>
+                    </div>
+
+                    {/* Filter Per Anggota */}
+                    <div>
+                      <label className="block text-[11px] text-slate-600 font-bold mb-1 flex items-center gap-1">
+                        <Users className="w-3 h-3 text-sky-700" />
+                        <span>Per Anggota:</span>
+                      </label>
+                      <select
+                        value={laporanMemberId}
+                        onChange={(e) => setLaporanMemberId(e.target.value)}
+                        className="w-full p-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] font-bold cursor-pointer"
+                      >
+                        <option value="semua">Keseluruhan Anggota</option>
+                        {sortMembersDesc(state.members)
+                          .filter((m) => (laporanWilayah === 'semua' ? true : m.wilayah === laporanWilayah))
+                          .map((m) => (
+                            <option key={m.id} value={m.id}>
+                              {m.nama} ({m.wilayah})
+                            </option>
+                          ))}
+                      </select>
+                    </div>
+
+                    {/* Filter Kategori Program Berbagi */}
+                    <div>
+                      <label className="block text-[11px] text-slate-600 font-bold mb-1 flex items-center gap-1">
+                        <Heart className="w-3 h-3 text-rose-600" />
+                        <span>Kategori Berbagi:</span>
+                      </label>
+                      <select
+                        value={laporanKategori}
+                        onChange={(e) => setLaporanKategori(e.target.value)}
+                        className="w-full p-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] font-bold cursor-pointer"
+                      >
+                        <option value="semua">Semua Program Berbagi</option>
+                        <option value="sedekah_subuh">{namaSubuh}</option>
+                        <option value="sedekah_jumat">{namaJumat}</option>
+                        <option value="sedekah_umum">{namaUmum}</option>
+                      </select>
+                    </div>
+                  </div>
+
+                  {/* Date Inputs based on selected period */}
+                  <div className="pt-1">
+                    {laporanPeriodeTipe === 'harian' && (
+                      <div className="max-w-xs">
+                        <label className="block text-[11px] text-slate-600 mb-1 font-semibold">Pilih Tanggal:</label>
+                        <input
+                          type="date"
+                          value={laporanHarianDate}
+                          onChange={(e) => setLaporanHarianDate(e.target.value)}
+                          className="w-full p-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e]"
+                        />
+                      </div>
+                    )}
+
+                    {laporanPeriodeTipe === 'bulanan' && (
+                      <div className="max-w-xs">
+                        <label className="block text-[11px] text-slate-600 mb-1 font-semibold">Pilih Bulan & Tahun:</label>
+                        <input
+                          type="month"
+                          value={laporanBulan}
+                          onChange={(e) => setLaporanBulan(e.target.value)}
+                          className="w-full p-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e]"
+                        />
+                      </div>
+                    )}
+
+                    {laporanPeriodeTipe === 'tahunan' && (
+                      <div className="max-w-xs">
+                        <label className="block text-[11px] text-slate-600 mb-1 font-semibold">Pilih Tahun:</label>
+                        <select
+                          value={laporanTahun}
+                          onChange={(e) => setLaporanTahun(e.target.value)}
+                          className="w-full p-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] font-bold cursor-pointer"
+                        >
+                          {[2024, 2025, 2026, 2027, 2028].map((y) => (
+                            <option key={y} value={y.toString()}>
+                              Tahun {y}
+                            </option>
+                          ))}
+                        </select>
+                      </div>
+                    )}
+                  </div>
+
+                  {/* Action Buttons: Cetak PDF & Unduh Excel */}
+                  <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-[#082d23]/10">
+                    <span className="text-[11px] text-slate-600">
+                      Ditemukan: <b className="text-[#07261e]">{filteredSedekah.length} Transaksi</b> ({getPeriodeLabel()} • {getWilayahLabel()})
+                    </span>
+
+                    <div className="flex items-center gap-2">
+                      <button
+                        type="button"
+                        onClick={handleExportPdf}
+                        className="py-1.5 px-3 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <Printer className="w-3.5 h-3.5 text-amber-700" />
+                        <span>Unduh PDF</span>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={handleExportExcel}
+                        className="py-1.5 px-3 bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-colors cursor-pointer"
+                      >
+                        <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-700" />
+                        <span>Unduh Excel</span>
+                      </button>
+                    </div>
+                  </div>
+                </div>
+
+                {/* Tabel Mutasi Sedekah / Berbagi */}
+                <div className="hws-glass-card rounded-2xl overflow-hidden max-h-72 overflow-y-auto custom-scrollbar">
+                  <table className="w-full text-left text-xs border-collapse">
+                    <thead>
+                      <tr className="bg-[#072a21] text-white font-extrabold text-[10px] uppercase border-b border-white/15">
+                        <th className="py-2.5 px-3">NO</th>
+                        <th className="py-2.5 px-3">TGL & JAM</th>
+                        <th className="py-2.5 px-3">NAMA</th>
+                        <th className="py-2.5 px-3">WILAYAH</th>
+                        <th className="py-2.5 px-3">NAMA BERBAGI</th>
+                        <th className="py-2.5 px-3">STATUS</th>
+                        <th className="py-2.5 px-3 text-right">JUMLAH (RP)</th>
+                      </tr>
+                    </thead>
+                    <tbody className="divide-y divide-slate-200/80">
+                      {filteredSedekah.length === 0 ? (
+                        <tr>
+                          <td colSpan={7} className="py-6 text-center text-slate-500 italic text-xs">
+                            Belum ada riwayat mutasi sedekah pada kriteria filter ini.
                           </td>
                         </tr>
-                      ))
+                      ) : (
+                        filteredSedekah.map((e, idx) => (
+                          <tr key={e.id} className="hover:bg-emerald-950/[0.03]">
+                            <td className="py-2.5 px-3 font-mono text-slate-500 text-center">{idx + 1}</td>
+                            <td className="py-2.5 px-3 font-mono text-slate-700 text-[11px] whitespace-nowrap">
+                              {e.tanggal} <span className="text-[10px] text-slate-400">{e.jam}</span>
+                            </td>
+                            <td className="py-2.5 px-3 font-semibold text-[#07261e]">
+                              {e.tipe === 'penerimaan' ? (
+                                <span className="text-emerald-700">{e.donaturNama || 'Hamba Allah'}</span>
+                              ) : (
+                                <span className="text-rose-700">{e.penerimaManfaat || 'Penerima'}</span>
+                              )}
+                            </td>
+                            <td className="py-2.5 px-3 text-slate-600 text-[11px]">
+                              {e.tipe === 'penerimaan' ? e.donaturWilayah || '-' : 'Penyaluran'}
+                            </td>
+                            <td className="py-2.5 px-3">
+                              <span className="px-2 py-0.5 rounded-full text-[9px] font-bold uppercase bg-emerald-950/5 text-[#07261e] border border-[#082d23]/12">
+                                {e.namaBerbagiKustom || getJenisLabel(e.jenis)}
+                              </span>
+                            </td>
+                            <td className="py-2.5 px-3">
+                              {e.tipe === 'penerimaan' ? (
+                                e.status === 'approved' ? (
+                                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-emerald-50 text-emerald-700 border border-emerald-200">
+                                    Terverifikasi
+                                  </span>
+                                ) : e.status === 'rejected' ? (
+                                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-rose-50 text-rose-700 border border-rose-200">
+                                    Ditolak
+                                  </span>
+                                ) : (
+                                  <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-amber-50 text-amber-800 border border-amber-200">
+                                    Pending
+                                  </span>
+                                )
+                              ) : (
+                                <span className="px-2 py-0.5 rounded-full text-[9px] font-bold bg-sky-50 text-sky-700 border border-sky-200">
+                                  Tersalurkan
+                                </span>
+                              )}
+                            </td>
+                            <td
+                              className={`py-2.5 px-3 text-right font-mono font-bold text-xs whitespace-nowrap ${
+                                e.tipe === 'penerimaan' ? 'text-emerald-700' : 'text-rose-700'
+                              }`}
+                            >
+                              {e.tipe === 'penerimaan' ? '+' : '-'} {formatRupiah(e.nominal)}
+                            </td>
+                          </tr>
+                        ))
+                      )}
+                    </tbody>
+                    {filteredSedekah.length > 0 && (
+                      <tfoot>
+                        <tr className="bg-emerald-950/[0.04] border-t border-[#082d23]/15 text-xs font-bold">
+                          <td colSpan={6} className="py-2.5 px-3 text-right uppercase text-[#07261e]">
+                            Jumlah Keseluruhan (Penerimaan):
+                          </td>
+                          <td className="py-2.5 px-3 text-right font-mono font-black text-emerald-700 text-sm">
+                            {formatRupiah(
+                              filteredSedekah
+                                .filter((e) => e.tipe === 'penerimaan' && e.status === 'approved')
+                                .reduce((s, e) => s + e.nominal, 0)
+                            )}
+                          </td>
+                        </tr>
+                      </tfoot>
                     )}
-                  </tbody>
-                  {filteredSedekah.length > 0 && (
-                    <tfoot>
-                      <tr className="bg-slate-900 border-t border-slate-700 text-xs font-bold">
-                        <td colSpan={6} className="py-2.5 px-3 text-right uppercase text-slate-300">
-                          Jumlah Keseluruhan (Penerimaan):
-                        </td>
-                        <td className="py-2.5 px-3 text-right font-mono font-black text-emerald-400 text-sm">
-                          {formatRupiah(
-                            filteredSedekah
-                              .filter((e) => e.tipe === 'penerimaan' && e.status === 'approved')
-                              .reduce((s, e) => s + e.nominal, 0)
-                          )}
-                        </td>
-                      </tr>
-                    </tfoot>
-                  )}
-                </table>
+                  </table>
+                </div>
               </div>
-            </div>
-          )}
+            )}
+          </div>
         </div>
 
         {/* Modal Pratinjau Foto Bukti Resi QRIS */}
         {previewBukti && (
-          <div className="fixed inset-0 z-60 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-            <div className="bg-[#0f172a] border border-slate-700 max-w-lg w-full rounded-2xl overflow-hidden shadow-2xl">
-              <div className="p-3 bg-[#162035] border-b border-slate-700 flex justify-between items-center">
+          <div className="fixed inset-0 z-60 bg-[#041d17]/65 backdrop-blur-md flex items-center justify-center p-4">
+            <div className="bg-white/95 backdrop-blur-2xl border border-white max-w-lg w-full rounded-2xl overflow-hidden shadow-2xl">
+              <div className="p-3 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white">
                 <span className="text-xs font-bold text-white">Foto Bukti Resi QRIS Sedekah</span>
                 <button
                   type="button"
                   onClick={() => setPreviewBukti(null)}
-                  className="text-slate-400 hover:text-white cursor-pointer"
+                  className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
-              <div className="p-4 flex items-center justify-center max-h-[75vh] overflow-auto">
+              <div className="p-4 flex items-center justify-center max-h-[75vh] overflow-auto bg-[#f4f8f6]">
                 <img
                   src={previewBukti}
                   alt="Bukti Resi QRIS Sedekah"
@@ -2804,8 +2806,8 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
         )}
 
         {/* Footer Info */}
-        <div className="pt-2 border-t border-slate-800 text-[10px] text-slate-400 text-center flex items-center justify-center gap-1.5 shrink-0">
-          <Heart className="w-3.5 h-3.5 text-rose-400" />
+        <div className="px-4 py-3 bg-[#f4f8f6]/90 border-t border-[#082d23]/10 text-[10px] text-slate-600 text-center flex items-center justify-center gap-1.5 shrink-0">
+          <Heart className="w-3.5 h-3.5 text-rose-600 shrink-0" />
           <span>
             Setiap donasi berbagi dicatat transparan di Buku Kas Koperasi & dapat diunduh per wilayah, anggota, dan periode.
           </span>

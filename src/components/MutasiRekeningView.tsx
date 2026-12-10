@@ -317,14 +317,14 @@ export const MutasiRekeningView: React.FC<MutasiRekeningViewProps> = ({ state, m
   return (
     <div className="space-y-6">
       {/* Filter Card */}
-      <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-700/60">
+      <div className="hws-glass-card rounded-3xl p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
           <div>
-            <h3 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-              <FileText className="w-5 h-5 text-amber-500" />
+            <h3 className="text-base sm:text-lg font-extrabold text-[#07261e] flex items-center gap-2">
+              <FileText className="w-5 h-5 text-[#0a3b2e]" />
               Mutasi Rekening & Rekening Koran Digital
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               Pilih tabungan dan rentang periode cetak laporan resmi berformat PDF
             </p>
           </div>
@@ -332,14 +332,14 @@ export const MutasiRekeningView: React.FC<MutasiRekeningViewProps> = ({ state, m
           <div className="flex items-center gap-2">
             <button
               onClick={handlePrintPdf}
-              className="py-2 px-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black rounded-xl shadow-lg shadow-amber-500/20 flex items-center gap-1.5 transition-all"
+              className="py-2 px-3.5 hws-navy-pattern-header hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               Cetak / Unduh PDF
             </button>
             <button
               onClick={handleExportCsv}
-              className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all"
+              className="py-2 px-3 bg-white/90 hover:bg-white text-emerald-700 border border-emerald-600/30 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
             >
               <Download className="w-4 h-4" />
               Unduh CSV/Excel
@@ -350,13 +350,13 @@ export const MutasiRekeningView: React.FC<MutasiRekeningViewProps> = ({ state, m
         {/* Filter Selection Controls */}
         <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-4">
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1">
+            <label className="block text-xs font-bold text-slate-700 mb-1">
               Pilihan Rekening Tabungan
             </label>
             <select
               value={kategoriTabungan}
               onChange={(e) => setKategoriTabungan(e.target.value as any)}
-              className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+              className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] font-semibold"
             >
               <option value="semua">Semua Tabungan & Sedekah (Konsolidasi)</option>
               <option value="pokok">Tabungan Pokok / Kewajiban (Rp1.000/hr)</option>
@@ -368,13 +368,13 @@ export const MutasiRekeningView: React.FC<MutasiRekeningViewProps> = ({ state, m
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-slate-300 mb-1">
+            <label className="block text-xs font-bold text-slate-700 mb-1">
               Mode Periode Laporan
             </label>
             <select
               value={periodeTipe}
               onChange={(e) => setPeriodeTipe(e.target.value as any)}
-              className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+              className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] font-semibold"
             >
               <option value="bulanan">Bulanan</option>
               <option value="custom">Harian / Rentang Tanggal</option>
@@ -385,22 +385,22 @@ export const MutasiRekeningView: React.FC<MutasiRekeningViewProps> = ({ state, m
           <div>
             {periodeTipe === 'bulanan' ? (
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Pilih Bulan</label>
+                <label className="block text-xs font-bold text-slate-700 mb-1">Pilih Bulan</label>
                 <input
                   type="month"
                   value={selectedBulan}
                   onChange={(e) => setSelectedBulan(e.target.value)}
-                  className="w-full px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                  className="w-full px-3 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e]"
                 />
-                <div className="text-[10px] text-slate-400 mt-1">
-                  Saldo awal: <span className="text-amber-400 font-medium">{prevDay ? formatIndonesianDate(prevDay) : '-'}</span> (1 hari sebelumnya)
+                <div className="text-[10px] text-slate-600 mt-1">
+                  Saldo awal: <span className="text-amber-700 font-semibold">{prevDay ? formatIndonesianDate(prevDay) : '-'}</span> (1 hari sebelumnya)
                 </div>
               </div>
             ) : periodeTipe === 'custom' ? (
               <div>
                 <div className="flex items-center justify-between mb-1">
-                  <label className="block text-xs font-bold text-slate-300">Dari & Sampai Tanggal</label>
-                  <span className="text-[10px] text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded border border-amber-500/30">
+                  <label className="block text-xs font-bold text-slate-700">Dari & Sampai Tanggal</label>
+                  <span className="text-[10px] text-amber-800 font-bold bg-amber-50 px-2 py-0.5 rounded border border-amber-300">
                     Maks. 30 Hari
                   </span>
                 </div>
@@ -410,11 +410,11 @@ export const MutasiRekeningView: React.FC<MutasiRekeningViewProps> = ({ state, m
                       type="date"
                       value={startDate}
                       onChange={(e) => handleStartDateChange(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-[11px] text-white"
+                      className="w-full px-2 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-[11px] text-[#07261e]"
                       title="Tanggal Awal"
                     />
                   </div>
-                  <span className="text-xs text-slate-400 font-bold">s/d</span>
+                  <span className="text-xs text-slate-500 font-bold">s/d</span>
                   <div className="flex-1">
                     <input
                       type="date"
@@ -422,65 +422,65 @@ export const MutasiRekeningView: React.FC<MutasiRekeningViewProps> = ({ state, m
                       min={startDate}
                       max={startDate ? addDaysToDate(startDate, 29) : undefined}
                       onChange={(e) => handleEndDateChange(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-[11px] text-white"
+                      className="w-full px-2 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-[11px] text-[#07261e]"
                       title="Tanggal Akhir (Maksimal 30 hari dari tanggal awal)"
                     />
                   </div>
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1 flex items-center justify-between">
+                <div className="text-[10px] text-slate-600 mt-1 flex items-center justify-between">
                   <span>{startDate && endDate ? `Durasi: ${getDaysDifference(startDate, endDate)} hari (Maks. 30 hari)` : 'Maksimal 30 hari'}</span>
                   {prevDay && (
-                    <span className="text-amber-400 font-medium">Saldo awal: {formatIndonesianDate(prevDay)}</span>
+                    <span className="text-amber-700 font-semibold">Saldo awal: {formatIndonesianDate(prevDay)}</span>
                   )}
                 </div>
               </div>
             ) : (
               <div>
-                <label className="block text-xs font-bold text-slate-400 mb-1">Status</label>
-                <div className="text-xs text-slate-400 py-2">Menampilkan semua riwayat transaksi</div>
+                <label className="block text-xs font-bold text-slate-600 mb-1">Status</label>
+                <div className="text-xs text-slate-600 py-2">Menampilkan semua riwayat transaksi</div>
               </div>
             )}
           </div>
         </div>
 
         {dateNotice && (
-          <div className="mt-3 p-2.5 bg-amber-500/15 border border-amber-500/40 rounded-xl text-xs text-amber-300 flex items-center gap-2">
-            <Info className="w-4 h-4 shrink-0 text-amber-400" />
+          <div className="mt-3 p-2.5 bg-amber-50 border border-amber-300 rounded-xl text-xs text-amber-800 flex items-center gap-2 font-medium">
+            <Info className="w-4 h-4 shrink-0 text-amber-600" />
             <span>{dateNotice}</span>
           </div>
         )}
 
         {/* Total Summary Pills */}
-        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-700/60">
-          <div className="bg-slate-800/60 p-3 rounded-2xl border border-slate-700">
-            <span className="text-[10px] text-amber-300 font-bold">1. Saldo Awal (1 Hari Sebelumnya)</span>
-            <div className="text-sm font-extrabold text-amber-400 mt-0.5">{formatRupiah(saldoAwal)}</div>
-            <span className="text-[9px] text-slate-300 block truncate" title={prevDay ? `Posisi per ${formatIndonesianDate(prevDay)}` : 'Awal Periode'}>
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 mt-4 pt-4 border-t border-slate-200/80">
+          <div className="hws-glass-subcard p-3 rounded-2xl">
+            <span className="text-[10px] text-amber-700 font-bold">1. Saldo Awal (1 Hari Sebelumnya)</span>
+            <div className="text-sm font-extrabold text-amber-800 mt-0.5">{formatRupiah(saldoAwal)}</div>
+            <span className="text-[9px] text-slate-500 block truncate" title={prevDay ? `Posisi per ${formatIndonesianDate(prevDay)}` : 'Awal Periode'}>
               {prevDay ? `Per ${formatIndonesianDate(prevDay)}` : 'Awal Periode'}
             </span>
           </div>
-          <div className="bg-slate-800/60 p-3 rounded-2xl border border-slate-700">
-            <span className="text-[10px] text-emerald-400 font-bold">2. Total Masuk / Kredit (+)</span>
-            <div className="text-sm font-extrabold text-emerald-400 mt-0.5">{formatRupiah(totalMasuk)}</div>
-            <span className="text-[9px] text-slate-400">Pemasukan periode ini</span>
+          <div className="hws-glass-subcard p-3 rounded-2xl">
+            <span className="text-[10px] text-emerald-700 font-bold">2. Total Masuk / Kredit (+)</span>
+            <div className="text-sm font-extrabold text-emerald-700 mt-0.5">{formatRupiah(totalMasuk)}</div>
+            <span className="text-[9px] text-slate-500">Pemasukan periode ini</span>
           </div>
-          <div className="bg-slate-800/60 p-3 rounded-2xl border border-slate-700">
-            <span className="text-[10px] text-red-400 font-bold">3. Total Keluar / Debit (-)</span>
-            <div className="text-sm font-extrabold text-red-400 mt-0.5">{formatRupiah(totalKeluar)}</div>
-            <span className="text-[9px] text-slate-400">Pengurangan / penarikan</span>
+          <div className="hws-glass-subcard p-3 rounded-2xl">
+            <span className="text-[10px] text-rose-700 font-bold">3. Total Keluar / Debit (-)</span>
+            <div className="text-sm font-extrabold text-rose-700 mt-0.5">{formatRupiah(totalKeluar)}</div>
+            <span className="text-[9px] text-slate-500">Pengurangan / penarikan</span>
           </div>
-          <div className="bg-slate-800/60 p-3 rounded-2xl border border-amber-500/30">
-            <span className="text-[10px] text-sky-400 font-bold">4. Saldo Akhir Periode</span>
-            <div className="text-sm font-extrabold text-sky-300 mt-0.5">
+          <div className="hws-glass-subcard p-3 rounded-2xl border-emerald-700/25">
+            <span className="text-[10px] text-[#0a3b2e] font-bold">4. Saldo Akhir Periode</span>
+            <div className="text-sm font-extrabold text-[#07261e] mt-0.5">
               {formatRupiah(saldoAkhir)}
             </div>
-            <span className="text-[9px] text-emerald-400">Awal + Masuk - Keluar</span>
+            <span className="text-[9px] text-emerald-700 font-semibold">Awal + Masuk - Keluar</span>
           </div>
         </div>
       </div>
 
       {/* Screen Preview Container: Styled clean matching the PDF layout */}
-      <div className="bg-white text-slate-900 border border-slate-300 rounded-3xl p-5 sm:p-7 shadow-xl">
+      <div className="bg-white/95 backdrop-blur-xl text-slate-900 border border-white rounded-3xl p-5 sm:p-7 shadow-xl">
         {/* Header Preview */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b-2 border-slate-900 gap-3">
           <div className="flex items-center gap-3">

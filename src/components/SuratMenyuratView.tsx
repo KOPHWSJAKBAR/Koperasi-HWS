@@ -599,19 +599,19 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
 
   return (
     <div className="space-y-6">
-      <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-700/60">
+      <div className="hws-glass-card rounded-3xl p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-200/80">
           <div>
-            <h3 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2 flex-wrap">
-              <Mail className="w-5 h-5 text-amber-500" />
+            <h3 className="text-base sm:text-lg font-extrabold text-[#07261e] flex items-center gap-2 flex-wrap">
+              <Mail className="w-5 h-5 text-[#0a3b2e]" />
               <span>Surat Menyurat & Edaran Resmi Koperasi</span>
               {unreadCount > 0 && (
-                <span className="px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/30 text-xs font-black animate-pulse">
+                <span className="px-2.5 py-0.5 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-xs font-black animate-pulse">
                   {unreadCount} Belum Dibaca
                 </span>
               )}
             </h3>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               {isMember
                 ? 'Surat resmi diterbitkan oleh Pengurus Koperasi (Super Admin, Admin Approval, Admin Write) kepada Anggota'
                 : canManageSurat
@@ -625,10 +625,10 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
               <button
                 type="button"
                 onClick={handleMarkAllRead}
-                className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl border border-slate-650 flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                className="py-2 px-3 bg-white/90 hover:bg-white text-slate-700 text-xs font-bold rounded-xl border border-[#082d23]/15 flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
                 title="Tandai semua surat sebagai sudah dibaca"
               >
-                <CheckCheck className="w-3.5 h-3.5 text-amber-400" />
+                <CheckCheck className="w-3.5 h-3.5 text-emerald-700" />
                 <span>Tandai Semua Dibaca</span>
               </button>
             )}
@@ -638,7 +638,7 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setConfirmModal({ type: 'reset_all' })}
-                  className="py-2 px-3 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 border border-rose-500/30 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
                   title="Hapus semua surat & reset penomoran surat dari 0"
                 >
                   <RotateCcw className="w-3.5 h-3.5" />
@@ -648,7 +648,7 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowComposeModal(true)}
-                  className="py-2 px-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-black rounded-xl shadow-lg flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="py-2 px-3.5 hws-navy-pattern-header hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
                 >
                   <PlusCircle className="w-4 h-4" />
                   <span>Terbitkan Surat Baru</span>
@@ -663,22 +663,22 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
           <div
             className={`mt-4 px-4 py-3 rounded-2xl border text-xs font-semibold flex items-center justify-between gap-3 ${
               statusBanner.type === 'success'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                : 'bg-rose-50 border-rose-200 text-rose-800'
             }`}
           >
             <div className="flex items-center gap-2">
               {statusBanner.type === 'success' ? (
-                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-400" />
+                <CheckCircle2 className="w-4 h-4 shrink-0 text-emerald-600" />
               ) : (
-                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-400" />
+                <AlertTriangle className="w-4 h-4 shrink-0 text-rose-600" />
               )}
               <span>{statusBanner.message}</span>
             </div>
             <button
               type="button"
               onClick={() => setStatusBanner(null)}
-              className="text-slate-400 hover:text-white cursor-pointer"
+              className="text-slate-500 hover:text-[#07261e] cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -698,33 +698,33 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                 }}
                 className={`p-4 rounded-2xl border transition-all flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer group ${
                   !isRead
-                    ? 'bg-gradient-to-r from-amber-500/10 via-slate-800/80 to-slate-800/80 border-amber-500/50 hover:border-amber-400 shadow-md ring-1 ring-amber-500/30'
-                    : 'bg-slate-800/60 hover:bg-slate-800/90 border-slate-700/60'
+                    ? 'bg-amber-50/85 border-amber-400/70 hover:border-amber-500 shadow-md ring-1 ring-amber-400/30'
+                    : 'hws-glass-subcard hover:bg-white/95'
                 }`}
               >
                 <div className="space-y-1 flex-1">
                   <div className="flex flex-wrap items-center gap-2">
                     {!isRead ? (
-                      <span className="text-[10px] bg-red-500 text-white font-black px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse shadow-sm">
+                      <span className="text-[10px] bg-rose-600 text-white font-black px-2 py-0.5 rounded-full uppercase tracking-wider animate-pulse shadow-sm">
                         BARU
                       </span>
                     ) : (
-                      <span className="text-[10px] bg-slate-700 text-slate-400 font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
-                        <CheckCheck className="w-3 h-3 text-emerald-400" /> Sudah Dibaca
+                      <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold px-2 py-0.5 rounded-full flex items-center gap-1">
+                        <CheckCheck className="w-3 h-3 text-emerald-600" /> Sudah Dibaca
                       </span>
                     )}
-                    <span className="font-mono text-amber-400 text-xs font-bold">
+                    <span className="font-mono text-[#0a3b2e] text-xs font-bold">
                       {surat.nomorSurat}
                     </span>
-                    <span className="text-[10px] text-slate-400">• {surat.tanggal}</span>
-                    <span className="text-[10px] bg-sky-500/10 text-sky-400 px-2 py-0.5 rounded-full border border-sky-500/20 font-bold">
+                    <span className="text-[10px] text-slate-500">• {surat.tanggal}</span>
+                    <span className="text-[10px] bg-sky-50 text-sky-700 px-2 py-0.5 rounded-full border border-sky-200 font-bold">
                       Kepada: {surat.targetMemberNama}
                     </span>
                   </div>
-                  <h4 className="text-sm font-extrabold text-white group-hover:text-amber-400 transition-colors">
+                  <h4 className="text-sm font-extrabold text-[#07261e] group-hover:text-[#0a3b2e] transition-colors">
                     {surat.perihal}
                   </h4>
-                  <p className="text-xs text-slate-300 line-clamp-2">{surat.isiSurat}</p>
+                  <p className="text-xs text-slate-600 line-clamp-2">{surat.isiSurat}</p>
                 </div>
 
                 <div
@@ -737,10 +737,10 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                       markSuratAsRead(surat);
                       setPreviewSurat(surat);
                     }}
-                    className="py-1.5 px-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-650 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    className="py-1.5 px-2.5 bg-white/90 hover:bg-white text-[#07261e] border border-[#082d23]/15 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer shadow-sm"
                     title="Buka & Baca Surat"
                   >
-                    <Eye className="w-3.5 h-3.5 text-sky-400" />
+                    <Eye className="w-3.5 h-3.5 text-sky-600" />
                     <span>Baca</span>
                   </button>
 
@@ -750,9 +750,9 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                       markSuratAsRead(surat);
                       handlePrintSurat(surat);
                     }}
-                    className="py-1.5 px-3 bg-slate-700 hover:bg-slate-600 text-slate-200 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
+                    className="py-1.5 px-3 bg-white/90 hover:bg-white text-[#07261e] border border-[#082d23]/15 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer shadow-sm"
                   >
-                    <Printer className="w-3.5 h-3.5 text-amber-400" />
+                    <Printer className="w-3.5 h-3.5 text-amber-600" />
                     <span>Cetak Kop</span>
                   </button>
 
@@ -768,7 +768,7 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                               : ''
                           )
                         }
-                        className="py-1.5 px-2.5 bg-emerald-600/20 hover:bg-emerald-600/30 text-emerald-400 border border-emerald-500/30 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        className="py-1.5 px-2.5 bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border border-emerald-200 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
                         title="Kirim via WhatsApp"
                       >
                         <MessageSquare className="w-3.5 h-3.5" />
@@ -784,7 +784,7 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                               : ''
                           )
                         }
-                        className="py-1.5 px-2.5 bg-sky-600/20 hover:bg-sky-600/30 text-sky-400 border border-sky-500/30 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        className="py-1.5 px-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
                         title="Kirim via Email"
                       >
                         <Mail className="w-3.5 h-3.5" />
@@ -793,7 +793,7 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                       <button
                         type="button"
                         onClick={() => setConfirmModal({ type: 'delete_single', surat })}
-                        className="py-1.5 px-2.5 bg-rose-500/15 hover:bg-rose-500/30 text-rose-400 border border-rose-500/30 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
+                        className="py-1.5 px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold flex items-center gap-1 cursor-pointer"
                         title="Hapus surat ini"
                       >
                         <Trash2 className="w-3.5 h-3.5" />
@@ -807,9 +807,9 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
           })}
 
           {displaySuratList.length === 0 && (
-            <div className="text-center py-10 text-slate-400 text-xs space-y-2 border border-dashed border-slate-700/70 rounded-2xl bg-slate-900/30">
-              <Mail className="w-8 h-8 mx-auto text-slate-600" />
-              <div className="font-bold text-slate-300">
+            <div className="text-center py-10 text-slate-600 text-xs space-y-2 border border-dashed border-[#082d23]/20 rounded-2xl bg-white/50">
+              <Mail className="w-8 h-8 mx-auto text-slate-400" />
+              <div className="font-bold text-[#07261e]">
                 Belum ada surat resmi atau edaran yang diterbitkan.
               </div>
               <div className="text-[11px] text-slate-500">
@@ -824,18 +824,18 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
 
       {/* Modal Baca Surat Lengkap */}
       {previewSurat && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-[#0f172a] text-slate-100 border border-slate-700/80 w-full max-w-2xl rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-6">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-700">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden my-6">
+            <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 flex items-center justify-center text-lg shrink-0 font-bold border border-amber-500/30">
+                <div className="w-10 h-10 rounded-2xl bg-white/15 text-amber-300 flex items-center justify-center text-lg shrink-0 font-bold border border-white/25">
                   📬
                 </div>
                 <div>
                   <h3 className="text-sm sm:text-base font-extrabold text-white">
                     {previewSurat.perihal}
                   </h3>
-                  <p className="text-[11px] text-slate-400 font-mono">
+                  <p className="text-[11px] text-emerald-100/80 font-mono">
                     {previewSurat.nomorSurat} • {previewSurat.tanggal}
                   </p>
                 </div>
@@ -843,56 +843,58 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
               <button
                 type="button"
                 onClick={() => setPreviewSurat(null)}
-                className="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="p-4 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-3 text-xs">
-              <div className="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-800 text-[11px] text-slate-400">
-                <span>
-                  Penerima: <strong className="text-amber-300">{previewSurat.targetMemberNama}</strong>
-                </span>
-                <span>
-                  Diterbitkan Oleh: <strong className="text-white">{previewSurat.diterbitkanOleh}</strong>
-                </span>
+            <div className="p-5 sm:p-6 space-y-4">
+              <div className="p-4 hws-glass-subcard rounded-2xl space-y-3 text-xs">
+                <div className="flex flex-wrap justify-between items-center gap-2 pb-2 border-b border-slate-200/80 text-[11px] text-slate-600">
+                  <span>
+                    Penerima: <strong className="text-[#0a3b2e]">{previewSurat.targetMemberNama}</strong>
+                  </span>
+                  <span>
+                    Diterbitkan Oleh: <strong className="text-[#07261e]">{previewSurat.diterbitkanOleh}</strong>
+                  </span>
+                </div>
+                <div className="text-[#07261e] leading-relaxed whitespace-pre-wrap font-sans text-xs sm:text-sm">
+                  {previewSurat.isiSurat}
+                </div>
               </div>
-              <div className="text-slate-200 leading-relaxed whitespace-pre-wrap font-sans text-xs sm:text-sm">
-                {previewSurat.isiSurat}
-              </div>
-            </div>
 
-            <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
-              <div className="flex items-center gap-2">
-                <button
-                  type="button"
-                  onClick={() => handlePrintSurat(previewSurat)}
-                  className="py-2 px-4 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center gap-1.5 shadow cursor-pointer"
-                >
-                  <Printer className="w-4 h-4" />
-                  <span>Cetak Lembar Resmi</span>
-                </button>
-
-                {canManageSurat && (
+              <div className="flex flex-wrap items-center justify-between gap-2 pt-2">
+                <div className="flex items-center gap-2">
                   <button
                     type="button"
-                    onClick={() => setConfirmModal({ type: 'delete_single', surat: previewSurat })}
-                    className="py-2 px-3 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/30 font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
+                    onClick={() => handlePrintSurat(previewSurat)}
+                    className="py-2 px-4 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl text-xs flex items-center gap-1.5 shadow cursor-pointer"
                   >
-                    <Trash2 className="w-4 h-4" />
-                    <span>Hapus Surat</span>
+                    <Printer className="w-4 h-4" />
+                    <span>Cetak Lembar Resmi</span>
                   </button>
-                )}
-              </div>
 
-              <button
-                type="button"
-                onClick={() => setPreviewSurat(null)}
-                className="py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs cursor-pointer"
-              >
-                Tutup
-              </button>
+                  {canManageSurat && (
+                    <button
+                      type="button"
+                      onClick={() => setConfirmModal({ type: 'delete_single', surat: previewSurat })}
+                      className="py-2 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 font-bold rounded-xl text-xs flex items-center gap-1.5 cursor-pointer"
+                    >
+                      <Trash2 className="w-4 h-4" />
+                      <span>Hapus Surat</span>
+                    </button>
+                  )}
+                </div>
+
+                <button
+                  type="button"
+                  onClick={() => setPreviewSurat(null)}
+                  className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl text-xs cursor-pointer"
+                >
+                  Tutup
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -900,37 +902,37 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
 
       {/* Modal Terbitkan Surat Resmi (Hanya Admin Pengurus: Super Admin, Admin Approval, Admin Write) */}
       {showComposeModal && canManageSurat && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-lg rounded-3xl p-5 shadow-2xl">
-            <div className="flex items-center justify-between mb-3 pb-2 border-b border-slate-700">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-lg rounded-3xl overflow-hidden shadow-2xl">
+            <div className="p-4 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white">
               <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                <ShieldCheck className="w-4 h-4 text-amber-400" />
+                <ShieldCheck className="w-4 h-4 text-amber-300" />
                 <span>Penerbitan Surat Resmi Admin ke Anggota</span>
               </h3>
               <button
                 type="button"
                 onClick={() => setShowComposeModal(false)}
-                className="text-slate-400 hover:text-white cursor-pointer"
+                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleCreateSurat} className="space-y-3 text-xs">
+            <form onSubmit={handleCreateSurat} className="p-5 space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Perihal Surat *</label>
+                <label className="block font-bold text-slate-700 mb-1">Perihal Surat *</label>
                 <input
                   type="text"
                   required
                   placeholder="Contoh: Undangan Rapat Anggota Tahunan / Pemberitahuan Resmi"
                   value={perihal}
                   onChange={(e) => setPerihal(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e]"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Target Anggota Penerima</label>
+                <label className="block font-bold text-slate-700 mb-1">Target Anggota Penerima</label>
                 <div className="grid grid-cols-2 gap-2 mb-2">
                   <button
                     type="button"
@@ -940,8 +942,8 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                     }}
                     className={`py-2 rounded-xl border font-bold cursor-pointer ${
                       tujuanTipe === 'semua'
-                        ? 'bg-amber-500/20 border-amber-500 text-amber-300'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
+                        ? 'hws-navy-pattern-header border-[#0a3b2e] text-white'
+                        : 'bg-white/90 border-slate-200 text-slate-600'
                     }`}
                   >
                     Broadcast Seluruh Anggota
@@ -951,8 +953,8 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                     onClick={() => setTujuanTipe('perorangan')}
                     className={`py-2 rounded-xl border font-bold cursor-pointer ${
                       tujuanTipe === 'perorangan'
-                        ? 'bg-sky-500/20 border-sky-500 text-sky-300'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
+                        ? 'hws-navy-pattern-header border-[#0a3b2e] text-white'
+                        : 'bg-white/90 border-slate-200 text-slate-600'
                     }`}
                   >
                     Anggota Perorangan
@@ -964,7 +966,7 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                     required
                     value={targetMemberId}
                     onChange={(e) => setTargetMemberId(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e]"
                   >
                     <option value="">-- Pilih Anggota Penerima --</option>
                     {sortMembersDesc(state.members).map((m) => (
@@ -977,14 +979,14 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Isi Lengkap Surat *</label>
+                <label className="block font-bold text-slate-700 mb-1">Isi Lengkap Surat *</label>
                 <textarea
                   required
                   rows={5}
                   value={isiSurat}
                   onChange={(e) => setIsiSurat(e.target.value)}
                   placeholder="Tuliskan isi surat resmi kepada anggota secara terperinci..."
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e]"
                 />
               </div>
 
@@ -993,14 +995,14 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                   type="button"
                   disabled={isSubmitting}
                   onClick={() => setShowComposeModal(false)}
-                  className="flex-1 py-2 bg-slate-800 text-slate-300 font-bold rounded-xl cursor-pointer"
+                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isSubmitting}
-                  className="flex-1 py-2 font-black rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 cursor-pointer"
+                  className="flex-1 py-2.5 font-black rounded-xl hws-navy-pattern-header hover:brightness-110 disabled:opacity-60 text-white cursor-pointer"
                 >
                   {isSubmitting ? 'Menerbitkan...' : 'Terbitkan & Kirim Notifikasi'}
                 </button>
@@ -1012,19 +1014,19 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
 
       {/* Modal Konfirmasi Hapus / Reset Surat */}
       {confirmModal && canManageSurat && (
-        <div className="fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-rose-500/40 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
+        <div className="fixed inset-0 z-[60] bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-rose-200 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+              <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
                 <AlertTriangle className="w-5 h-5" />
               </div>
               <div className="space-y-1">
-                <h4 className="text-sm font-extrabold text-white">
+                <h4 className="text-sm font-extrabold text-[#07261e]">
                   {confirmModal.type === 'reset_all'
                     ? 'Reset Surat Menyurat dari 0?'
                     : 'Hapus Surat Menyurat?'}
                 </h4>
-                <p className="text-xs text-slate-300 leading-relaxed">
+                <p className="text-xs text-slate-600 leading-relaxed">
                   {confirmModal.type === 'reset_all'
                     ? `Seluruh surat (${displaySuratList.length} surat) akan dihapus permanen dari server, Cloud Firestore, dan semua perangkat anggota. Penomoran surat akan dimulai ulang dari 001.`
                     : `Surat "${confirmModal.surat.perihal}" (${confirmModal.surat.nomorSurat}) akan dihapus permanen di semua perangkat.`}
@@ -1037,7 +1039,7 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
                 type="button"
                 disabled={isProcessingAction}
                 onClick={() => setConfirmModal(null)}
-                className="py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl cursor-pointer"
+                className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer"
               >
                 Batal
               </button>

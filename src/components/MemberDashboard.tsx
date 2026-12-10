@@ -911,20 +911,19 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       : 'Dashboard Utama';
 
   return (
-    <div className="min-h-screen bg-[#04150f] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950 via-[#04150f] to-[#010a06] text-slate-100 flex flex-col font-sans relative overflow-x-hidden selection:bg-amber-500 selection:text-black">
-      {/* Professional Luxury Gold Watermark Pattern & Motifs */}
-      <div className="absolute inset-0 opacity-[0.10] pointer-events-none bg-[radial-gradient(#f59e0b_1.5px,transparent_1.5px)] [background-size:32px_32px] fixed"></div>
-      <div className="absolute inset-0 opacity-[0.05] pointer-events-none bg-[linear-gradient(45deg,transparent_48%,rgba(245,158,11,0.6)_50%,transparent_52%)] [background-size:48px_48px] fixed"></div>
-      <div className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full border-[40px] border-amber-400/10 pointer-events-none blur-3xl fixed"></div>
-      <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] rounded-full border-[40px] border-amber-400/10 pointer-events-none blur-3xl fixed"></div>
+    <div className="min-h-screen hws-glass-canvas text-[#07261e] flex flex-col font-sans relative overflow-x-hidden selection:bg-[#082d23] selection:text-white">
+      {/* Hijau Navy Bercorak Pattern & Soft Glass Orbs */}
+      <div className="fixed inset-0 hws-navy-pattern-overlay opacity-75 pointer-events-none"></div>
+      <div className="fixed -top-28 -left-24 w-[440px] h-[440px] rounded-full bg-[#0a3b2e]/15 pointer-events-none blur-3xl"></div>
+      <div className="fixed -bottom-28 -right-24 w-[460px] h-[460px] rounded-full bg-[#072e24]/15 pointer-events-none blur-3xl"></div>
 
-      {/* ================= HEADER (Fixed Sticky Top, Non-moving on scroll) ================= */}
-      <header className="sticky top-0 z-50 bg-[#061d15]/95 backdrop-blur-md border-b border-amber-500/30 px-3 sm:px-6 py-2.5 sm:py-3 shadow-xl">
+      {/* ================= HEADER (Fixed Sticky Top, Hijau Navy Bercorak Glass) ================= */}
+      <header className="sticky top-0 z-50 hws-navy-pattern-header border-b border-white/25 px-3 sm:px-6 py-2.5 sm:py-3 shadow-xl text-white">
         <div className={`${activeMenu === 'dashboard' ? 'max-w-md md:max-w-4xl lg:max-w-6xl xl:max-w-7xl' : 'max-w-md md:max-w-4xl lg:max-w-[1440px]'} mx-auto flex flex-col sm:flex-row sm:items-center justify-between gap-2 sm:gap-4`}>
           {/* Top Row: Logo & Member Info */}
           <div className="flex items-center justify-between sm:justify-start gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-10 h-10 rounded-full bg-white p-0.5 shadow flex items-center justify-center shrink-0">
+              <div className="w-10 h-10 rounded-full bg-white p-0.5 shadow-md ring-2 ring-white/40 flex items-center justify-center shrink-0">
                 <LogoHws className="w-full h-full" />
               </div>
               <div>
@@ -932,11 +931,11 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                   <span className="font-black text-sm sm:text-base tracking-wide text-white">
                     KOPERASI HWS
                   </span>
-                  <span className="bg-[#f59e0b] text-slate-950 font-black text-[9px] sm:text-[10px] px-2 py-0.5 rounded-md uppercase">
+                  <span className="bg-amber-400 text-[#07261e] font-black text-[9px] sm:text-[10px] px-2 py-0.5 rounded-md uppercase shadow-sm">
                     ANGGOTA
                   </span>
                 </div>
-                <div className="text-[11px] sm:text-xs text-slate-400 font-medium truncate max-w-[210px] sm:max-w-none">
+                <div className="text-[11px] sm:text-xs text-emerald-100/85 font-medium truncate max-w-[210px] sm:max-w-none">
                   {currentMember.nama} • KCP {currentMember.wilayah}
                 </div>
               </div>
@@ -947,12 +946,12 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveMenu('chat')}
-                className="relative p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition-all cursor-pointer"
+                className="relative p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition-all cursor-pointer"
                 title="Chat Online Pengurus"
               >
                 <MessageSquare className="w-4 h-4" />
                 {unreadChatCount > 0 && (
-                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-black text-[9px] flex items-center justify-center">
+                  <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-emerald-400 text-[#07261e] font-black text-[9px] flex items-center justify-center">
                     {unreadChatCount}
                   </span>
                 )}
@@ -961,10 +960,10 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveMenu('surat')}
-                className="relative p-2 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700/60 transition-all cursor-pointer"
+                className="relative p-2 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md transition-all cursor-pointer"
                 title="Surat Menyurat & Edaran Resmi"
               >
-                <Mail className="w-4 h-4 text-sky-400" />
+                <Mail className="w-4 h-4 text-sky-200" />
                 {unreadSuratCount > 0 && (
                   <span className="absolute -top-1 -right-1 w-4 h-4 rounded-full bg-red-500 text-white font-black text-[9px] flex items-center justify-center animate-pulse">
                     {unreadSuratCount}
@@ -975,19 +974,19 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowNotifPanel((prev) => !prev)}
-                className={`relative py-1.5 px-2.5 rounded-xl bg-[#162035] hover:bg-slate-800 text-slate-200 border transition-all flex items-center gap-1.5 cursor-pointer ${
+                className={`relative py-1.5 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border transition-all flex items-center gap-1.5 cursor-pointer ${
                   isBellShaking
-                    ? 'border-amber-400 ring-2 ring-amber-400/40 shadow-lg shadow-amber-500/25'
+                    ? 'border-amber-300 ring-2 ring-amber-300/50 shadow-lg shadow-amber-500/25'
                     : showNotifPanel
-                    ? 'border-amber-400/70'
-                    : 'border-slate-700/80'
+                    ? 'border-amber-300'
+                    : 'border-white/25'
                 }`}
                 title="Pusat & Preferensi Notifikasi Anggota"
               >
                 <Bell
                   key={`desk-${bellShakeKey}`}
                   className={`w-4 h-4 ${
-                    isBellShaking ? 'text-amber-300 animate-bell-shake' : 'text-amber-400'
+                    isBellShaking ? 'text-amber-300 animate-bell-shake' : 'text-amber-300'
                   }`}
                 />
                 {totalMemberBadgeCount > 0 && (
@@ -1000,26 +999,25 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowSettings(true)}
-                className="py-1.5 px-3 rounded-xl bg-[#162035] hover:bg-slate-800 text-amber-400 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                className="py-1.5 px-3 rounded-xl bg-white/90 hover:bg-white text-[#07261e] border border-white text-xs font-extrabold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
               >
-                <Settings className="w-4 h-4 text-amber-500" />
+                <Settings className="w-4 h-4 text-[#0b4233]" />
                 <span>Pengaturan</span>
               </button>
             </div>
           </div>
 
-          {/* Requirement A.1 & A.2: Tampilan tombol setting dan chat di mobile pindahkan ke bawah logo koperasi dan nama anggota */}
-          {/* Tombol setting pada dashboard anggota JANGAN dibuat melebar kesamping pada mobile, tempatkan di bawah chat atau hanya logo icon */}
-          <div className="flex sm:hidden items-center gap-2 pt-1 border-t border-slate-800/60">
+          {/* Mobile Action Bar inside sticky header */}
+          <div className="flex sm:hidden items-center gap-2 pt-1.5 border-t border-white/15">
             <button
               type="button"
               onClick={() => setActiveMenu('chat')}
-              className="py-1.5 px-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-750 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
+              className="py-1.5 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
             >
-              <MessageSquare className="w-3.5 h-3.5 text-amber-400" />
+              <MessageSquare className="w-3.5 h-3.5 text-amber-300" />
               <span>Chat</span>
               {unreadChatCount > 0 && (
-                <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-black text-[9px] flex items-center justify-center ml-0.5">
+                <span className="w-4 h-4 rounded-full bg-emerald-400 text-[#07261e] font-black text-[9px] flex items-center justify-center ml-0.5">
                   {unreadChatCount}
                 </span>
               )}
@@ -1028,9 +1026,9 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
             <button
               type="button"
               onClick={() => setActiveMenu('surat')}
-              className="py-1.5 px-2.5 rounded-xl bg-slate-800/90 hover:bg-slate-750 text-slate-200 border border-slate-700 text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
+              className="py-1.5 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border border-white/25 backdrop-blur-md text-xs font-bold flex items-center gap-1.5 transition-all shadow-sm"
             >
-              <Mail className="w-3.5 h-3.5 text-sky-400" />
+              <Mail className="w-3.5 h-3.5 text-sky-200" />
               <span>Surat</span>
               {unreadSuratCount > 0 && (
                 <span className="w-4 h-4 rounded-full bg-red-500 text-white font-black text-[9px] flex items-center justify-center ml-0.5 animate-pulse">
@@ -1042,17 +1040,17 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
             <button
               type="button"
               onClick={() => setShowNotifPanel((prev) => !prev)}
-              className={`relative ml-auto py-1.5 px-2.5 rounded-xl bg-[#162035] hover:bg-slate-800 text-slate-200 border flex items-center gap-1.5 transition-all shadow-sm shrink-0 ${
+              className={`relative ml-auto py-1.5 px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white border backdrop-blur-md flex items-center gap-1.5 transition-all shadow-sm shrink-0 ${
                 isBellShaking
-                  ? 'border-amber-400 ring-2 ring-amber-400/40'
-                  : 'border-slate-700'
+                  ? 'border-amber-300 ring-2 ring-amber-300/50'
+                  : 'border-white/25'
               }`}
               title="Pusat & Preferensi Notifikasi Anggota"
             >
               <Bell
                 key={`mob-${bellShakeKey}`}
                 className={`w-4 h-4 ${
-                  isBellShaking ? 'text-amber-300 animate-bell-shake' : 'text-amber-400'
+                  isBellShaking ? 'text-amber-300 animate-bell-shake' : 'text-amber-300'
                 }`}
               />
               {totalMemberBadgeCount > 0 && (
@@ -1065,10 +1063,10 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
             <button
               type="button"
               onClick={() => setShowSettings(true)}
-              className="w-8 h-8 rounded-xl bg-[#162035] hover:bg-slate-800 text-amber-400 border border-amber-500/40 flex items-center justify-center transition-all shadow-sm shrink-0"
+              className="w-8 h-8 rounded-xl bg-white/90 hover:bg-white text-[#07261e] border border-white flex items-center justify-center transition-all shadow-sm shrink-0"
               title="Pengaturan Koperasi"
             >
-              <Settings className="w-4 h-4 text-amber-500" />
+              <Settings className="w-4 h-4 text-[#0b4233]" />
             </button>
           </div>
         </div>
@@ -1076,17 +1074,17 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
       {/* ================= BACK BUTTON ON SUBMENUS (MOBILE & TABLET ONLY) ================= */}
       {activeMenu !== 'dashboard' && (
-        <div className="lg:hidden bg-[#111c33] border-b border-slate-800 px-3 sm:px-4 py-2.5">
+        <div className="lg:hidden bg-white/80 backdrop-blur-xl border-b border-[#082d23]/15 px-3 sm:px-4 py-2.5 relative z-20">
           <div className="max-w-md md:max-w-4xl mx-auto flex items-center justify-between">
             <button
               type="button"
               onClick={handleSubmenuBack}
-              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-bold text-amber-400 hover:text-amber-300 transition-colors"
+              className="inline-flex items-center gap-1.5 text-xs sm:text-sm font-extrabold text-[#082d23] hover:text-[#0d4d3c] transition-colors cursor-pointer"
             >
               <ChevronLeft className="w-4 h-4" />
               <span>Kembali ke Dashboard Utama</span>
             </button>
-            <span className="text-xs text-slate-400 font-semibold uppercase">
+            <span className="text-xs text-slate-600 font-bold uppercase">
               {activeMemberMenuTitle}
             </span>
           </div>
@@ -1094,22 +1092,22 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       )}
 
       {/* ================= DESKTOP SUBMENU WORKSPACE (SIDEBAR + BREADCRUMB + MAIN BODY) ================= */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0">
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 relative z-10">
         {activeMenu !== 'dashboard' && (
           <aside
             aria-label="Sidebar Navigasi Anggota PC"
-            className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 flex-col bg-[#0d1424] border-r border-slate-800/80"
+            className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 flex-col bg-white/80 backdrop-blur-2xl text-[#07261e] border-r border-white/90 shadow-lg"
           >
-            <div className="p-3.5 border-b border-slate-800/80 space-y-2">
+            <div className="p-3.5 border-b border-[#082d23]/10 space-y-2">
               <button
                 type="button"
                 onClick={handleSubmenuBack}
-                className="w-full py-2 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/40 text-amber-400 text-xs font-extrabold flex items-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-2 px-3 rounded-xl bg-white/85 hover:bg-white border border-[#082d23]/15 text-[#082d23] text-xs font-extrabold flex items-center gap-2 transition-colors shadow-sm cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 shrink-0" />
                 <span className="truncate">Kembali ke Dashboard</span>
               </button>
-              <div className="px-1 pt-1 text-[10px] font-black uppercase tracking-wider text-slate-400">
+              <div className="px-1 pt-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
                 Menu Layanan Anggota
               </div>
             </div>
@@ -1118,9 +1116,9 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setActiveMenu('dashboard')}
-                className="w-full px-3 py-2 rounded-xl border border-transparent text-slate-300 hover:bg-slate-900/90 hover:border-slate-800 hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl border border-transparent text-slate-700 hover:bg-white/90 hover:border-[#082d23]/15 hover:text-[#07261e] flex items-center gap-2.5 transition-colors cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 text-amber-400 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-[#082d23]/10 border border-[#082d23]/15 text-[#082d23] flex items-center justify-center shrink-0">
                   <Home className="w-3.5 h-3.5" />
                 </div>
                 <span className="truncate">Dashboard Utama</span>
@@ -1131,15 +1129,15 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 onClick={() => setActiveMenu('setoran')}
                 className={`w-full px-3 py-2 rounded-xl border flex items-center gap-2.5 transition-colors cursor-pointer ${
                   activeMenu === 'setoran'
-                    ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
-                    : 'border-transparent text-slate-300 hover:bg-slate-900/90 hover:border-slate-800 hover:text-white'
+                    ? 'hws-navy-pattern-header border-white/30 text-white font-extrabold shadow-md'
+                    : 'border-transparent text-slate-700 hover:bg-white/90 hover:border-[#082d23]/15 hover:text-[#07261e]'
                 }`}
               >
                 <div
                   className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                     activeMenu === 'setoran'
-                      ? 'bg-amber-500 text-slate-950'
-                      : 'bg-slate-900 border border-slate-800 text-sky-400'
+                      ? 'bg-white/20 text-amber-300'
+                      : 'bg-sky-50 border border-sky-200 text-sky-700'
                   }`}
                 >
                   <ArrowUpRight className="w-3.5 h-3.5" />
@@ -1150,9 +1148,9 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowKtaModal(true)}
-                className="w-full px-3 py-2 rounded-xl border border-transparent text-slate-300 hover:bg-slate-900/90 hover:border-slate-800 hover:text-white flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl border border-transparent text-slate-700 hover:bg-white/90 hover:border-[#082d23]/15 hover:text-[#07261e] flex items-center gap-2.5 transition-colors cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-slate-900 border border-slate-800 text-emerald-400 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-emerald-50 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
                   <User className="w-3.5 h-3.5" />
                 </div>
                 <span className="truncate">KTA Digital Anggota</span>
@@ -1163,15 +1161,15 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 onClick={() => setActiveMenu('mutasi')}
                 className={`w-full px-3 py-2 rounded-xl border flex items-center gap-2.5 transition-colors cursor-pointer ${
                   activeMenu === 'mutasi'
-                    ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
-                    : 'border-transparent text-slate-300 hover:bg-slate-900/90 hover:border-slate-800 hover:text-white'
+                    ? 'hws-navy-pattern-header border-white/30 text-white font-extrabold shadow-md'
+                    : 'border-transparent text-slate-700 hover:bg-white/90 hover:border-[#082d23]/15 hover:text-[#07261e]'
                 }`}
               >
                 <div
                   className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                     activeMenu === 'mutasi'
-                      ? 'bg-amber-500 text-slate-950'
-                      : 'bg-slate-900 border border-slate-800 text-amber-400'
+                      ? 'bg-white/20 text-amber-300'
+                      : 'bg-amber-50 border border-amber-200 text-amber-700'
                   }`}
                 >
                   <FileText className="w-3.5 h-3.5" />
@@ -1184,15 +1182,15 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 onClick={() => setActiveMenu('zakat')}
                 className={`w-full px-3 py-2 rounded-xl border flex items-center gap-2.5 transition-colors cursor-pointer ${
                   activeMenu === 'zakat'
-                    ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
-                    : 'border-transparent text-slate-300 hover:bg-slate-900/90 hover:border-slate-800 hover:text-white'
+                    ? 'hws-navy-pattern-header border-white/30 text-white font-extrabold shadow-md'
+                    : 'border-transparent text-slate-700 hover:bg-white/90 hover:border-[#082d23]/15 hover:text-[#07261e]'
                 }`}
               >
                 <div
                   className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                     activeMenu === 'zakat'
-                      ? 'bg-amber-500 text-slate-950'
-                      : 'bg-slate-900 border border-slate-800 text-emerald-400'
+                      ? 'bg-white/20 text-amber-300'
+                      : 'bg-emerald-50 border border-emerald-200 text-emerald-700'
                   }`}
                 >
                   <HeartHandshake className="w-3.5 h-3.5" />
@@ -1205,16 +1203,16 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 onClick={() => setActiveMenu('surat')}
                 className={`w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                   activeMenu === 'surat'
-                    ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
-                    : 'border-transparent text-slate-300 hover:bg-slate-900/90 hover:border-slate-800 hover:text-white'
+                    ? 'hws-navy-pattern-header border-white/30 text-white font-extrabold shadow-md'
+                    : 'border-transparent text-slate-700 hover:bg-white/90 hover:border-[#082d23]/15 hover:text-[#07261e]'
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div
                     className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                       activeMenu === 'surat'
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'bg-slate-900 border border-slate-800 text-sky-400'
+                        ? 'bg-white/20 text-amber-300'
+                        : 'bg-sky-50 border border-sky-200 text-sky-700'
                     }`}
                   >
                     <Mail className="w-3.5 h-3.5" />
@@ -1233,16 +1231,16 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 onClick={() => setActiveMenu('chat')}
                 className={`w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 transition-colors cursor-pointer ${
                   activeMenu === 'chat'
-                    ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
-                    : 'border-transparent text-slate-300 hover:bg-slate-900/90 hover:border-slate-800 hover:text-white'
+                    ? 'hws-navy-pattern-header border-white/30 text-white font-extrabold shadow-md'
+                    : 'border-transparent text-slate-700 hover:bg-white/90 hover:border-[#082d23]/15 hover:text-[#07261e]'
                 }`}
               >
                 <div className="flex items-center gap-2.5 min-w-0">
                   <div
                     className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
                       activeMenu === 'chat'
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'bg-slate-900 border border-slate-800 text-amber-400'
+                        ? 'bg-white/20 text-amber-300'
+                        : 'bg-amber-50 border border-amber-200 text-amber-700'
                     }`}
                   >
                     <MessageSquare className="w-3.5 h-3.5" />
@@ -1250,7 +1248,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                   <span className="truncate">Chat Online</span>
                 </div>
                 {unreadChatCount > 0 && (
-                  <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-slate-950 text-[10px] font-black flex items-center justify-center font-mono tabular-nums shrink-0">
+                  <span className="min-w-[20px] h-5 px-1.5 rounded-full bg-emerald-500 text-white text-[10px] font-black flex items-center justify-center font-mono tabular-nums shrink-0">
                     {unreadChatCount}
                   </span>
                 )}
@@ -1259,31 +1257,31 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowBerbagiModal(true)}
-                className="w-full px-3 py-2 rounded-xl border border-transparent text-rose-300 hover:bg-rose-950/30 hover:border-rose-500/40 flex items-center gap-2.5 transition-colors cursor-pointer"
+                className="w-full px-3 py-2 rounded-xl border border-transparent text-rose-700 hover:bg-rose-50/90 hover:border-rose-200 flex items-center gap-2.5 transition-colors cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+                <div className="w-7 h-7 rounded-lg bg-rose-50 border border-rose-200 text-rose-600 flex items-center justify-center shrink-0">
                   <Heart className="w-3.5 h-3.5" />
                 </div>
                 <span className="truncate">Menu Berbagi</span>
               </button>
             </nav>
 
-            <div className="p-3 border-t border-slate-800/80 space-y-2 bg-[#0b1120]/60">
+            <div className="p-3 border-t border-[#082d23]/10 space-y-2 bg-white/60">
               <button
                 type="button"
                 onClick={() => setShowSettings(true)}
-                className="w-full py-2 px-3 rounded-xl bg-[#111c33] hover:bg-slate-800 border border-amber-500/35 text-amber-300 text-xs font-extrabold flex items-center justify-between transition-colors cursor-pointer"
+                className="w-full py-2 px-3 rounded-xl bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] text-xs font-extrabold flex items-center justify-between transition-colors shadow-sm cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <Settings className="w-3.5 h-3.5 text-amber-400" />
+                  <Settings className="w-3.5 h-3.5 text-[#0b4233]" />
                   <span>Pengaturan Web</span>
                 </span>
-                <ChevronRight className="w-3.5 h-3.5 text-amber-400/70" />
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
               </button>
               <button
                 type="button"
                 onClick={() => onLogout()}
-                className="w-full py-2 px-3 rounded-xl bg-rose-950/35 hover:bg-rose-900/50 border border-rose-500/35 text-rose-300 hover:text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-2 px-3 rounded-xl bg-rose-50/90 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Keluar Akun</span>
@@ -1294,26 +1292,26 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
         <div className="flex-1 min-w-0 flex flex-col">
           {activeMenu !== 'dashboard' && (
-            <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-[#0f172a]/75 border-b border-slate-800/80 shrink-0">
+            <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-white/70 backdrop-blur-xl border-b border-white/80 shrink-0">
               <div className="flex items-center gap-2 text-xs">
                 <button
                   type="button"
                   onClick={() => setActiveMenu('dashboard')}
-                  className="text-slate-400 hover:text-amber-400 font-semibold transition-colors cursor-pointer"
+                  className="text-slate-600 hover:text-[#082d23] font-semibold transition-colors cursor-pointer"
                 >
                   Dashboard Anggota
                 </button>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-                <span className="text-white font-extrabold tracking-wide">
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                <span className="text-[#07261e] font-extrabold tracking-wide">
                   {activeMemberMenuTitle}
                 </span>
               </div>
               <button
                 type="button"
                 onClick={handleSubmenuBack}
-                className="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                className="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-[#082d23]/15 text-[#07261e] text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
               >
-                <ChevronLeft className="w-3.5 h-3.5 text-amber-400" />
+                <ChevronLeft className="w-3.5 h-3.5 text-[#0b4233]" />
                 <span>Dashboard Utama</span>
               </button>
             </div>
@@ -1334,12 +1332,12 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
         {activeMenu === 'dashboard' ? (
           <>
             {isMemberBiodataIncomplete(currentMember) && (
-              <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-500/15 border border-amber-500/60 text-amber-100 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
+              <div className="p-3.5 sm:p-4 rounded-2xl bg-amber-50/90 backdrop-blur-xl border border-amber-300 text-amber-950 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-lg">
                 <div className="flex items-start gap-2.5">
-                  <AlertCircle className="w-5 h-5 text-amber-400 shrink-0 mt-0.5" />
+                  <AlertCircle className="w-5 h-5 text-amber-600 shrink-0 mt-0.5" />
                   <div className="text-xs">
-                    <div className="font-black text-amber-300">Biodata Wajib Belum Lengkap</div>
-                    <div className="text-amber-100/90 mt-0.5">
+                    <div className="font-black text-amber-900">Biodata Wajib Belum Lengkap</div>
+                    <div className="text-amber-800 mt-0.5">
                       Mohon lengkapi <b>Nama, NIK, Email, No. HP, Nomor Rekening, dan Pemilik Rekening Bank Pribadi</b> Anda yang unik dan aktif.
                     </div>
                   </div>
@@ -1350,28 +1348,29 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     setSettingsInitialSubModal('edit_profile');
                     setShowSettings(true);
                   }}
-                  className="shrink-0 py-2 px-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs transition-all cursor-pointer"
+                  className="shrink-0 py-2 px-3.5 hws-navy-pattern-header text-white font-black rounded-xl text-xs transition-all cursor-pointer shadow-md"
                 >
                   Lengkapi Biodata
                 </button>
               </div>
             )}
 
-            {/* Top Balance Card (Matching Anggota PC Dashboard.png & Mobile) */}
-            <div className="w-full bg-[#0d1424] border border-slate-700/80 rounded-3xl p-5 sm:p-7 shadow-2xl relative overflow-hidden">
-              {/* Subtle Logo Watermark on right corner */}
-              <div className="absolute -right-6 -bottom-6 opacity-10 pointer-events-none hidden sm:block">
+            {/* Top Balance Card (Frosted White Glassmorphism with Hijau Navy Pattern Accent) */}
+            <div className="w-full hws-glass-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
+              {/* Subtle Navy Pattern Accent Ribbon & Logo Watermark */}
+              <div className="absolute top-0 inset-x-0 h-1.5 hws-navy-pattern-header opacity-90 pointer-events-none" />
+              <div className="absolute -right-6 -bottom-6 opacity-[0.06] pointer-events-none hidden sm:block">
                 <LogoHws className="w-64 h-64" />
               </div>
 
               {/* Title & Copyable Account Number */}
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 relative z-10 min-w-0">
                 <div className="min-w-0">
-                  <span className="text-[10px] sm:text-xs font-bold text-slate-400 tracking-wider uppercase block break-words">
+                  <span className="text-[10px] sm:text-xs font-extrabold text-[#0b4233] tracking-wider uppercase block break-words">
                     TOTAL SIMPANAN KESELURUHAN
                   </span>
                   <div
-                    className="text-2xl sm:text-3xl lg:text-4xl font-black text-white mt-1 tracking-tight break-all font-mono"
+                    className="text-2xl sm:text-3xl lg:text-4xl font-black text-[#07261e] mt-1 tracking-tight break-all font-mono"
                     title={formatRupiah(totalSimpanan)}
                   >
                     {formatRupiah(totalSimpanan)}
@@ -1382,178 +1381,177 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 <button
                   type="button"
                   onClick={handleCopyRekening}
-                  className="self-start sm:self-auto py-1.5 px-3 bg-slate-800/80 hover:bg-slate-700 border border-slate-700 text-xs font-mono font-bold text-amber-300 rounded-xl flex items-center gap-2 transition-all shadow-sm shrink-0"
+                  className="self-start sm:self-auto py-1.5 px-3 bg-white/85 hover:bg-white border border-[#082d23]/20 text-xs font-mono font-bold text-[#07261e] rounded-xl flex items-center gap-2 transition-all shadow-sm shrink-0 cursor-pointer"
                   title="Klik untuk menyalin nomor rekening koperasi"
                 >
-                  <Copy className="w-3.5 h-3.5 text-amber-400" />
+                  <Copy className="w-3.5 h-3.5 text-[#0b4233]" />
                   <span>{currentMember.nomorRekening}</span>
-                  {copiedRekening && <span className="text-[10px] text-emerald-400">✓ Tersalin</span>}
+                  {copiedRekening && <span className="text-[10px] text-emerald-700 font-extrabold">✓ Tersalin</span>}
                 </button>
               </div>
 
-              {/* 5 Sub-Cards Grid: Pokok, Fitrah, Qurban, Umum, Saldo Sedekah (Req 3C) */}
+              {/* 5 Sub-Cards Grid: Pokok, Fitrah, Qurban, Umum, Saldo Sedekah */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mt-5 relative z-10">
                 {/* 1. Tabungan Pokok */}
-                <div className="bg-[#141d33] border border-slate-700/60 rounded-2xl p-3 sm:p-4 min-w-0 overflow-hidden flex flex-col justify-between">
-                  <span className="text-[10px] sm:text-xs text-slate-400 font-semibold block break-words leading-tight">
+                <div className="hws-glass-subcard rounded-2xl p-3 sm:p-4 min-w-0 overflow-hidden flex flex-col justify-between">
+                  <span className="text-[10px] sm:text-xs text-slate-700 font-bold block break-words leading-tight">
                     Tabungan Pokok (Rp1rb/hr)
                   </span>
                   <div
-                    className="text-sm sm:text-base font-black text-[#f59e0b] mt-1 break-all font-mono tracking-tight"
+                    className="text-sm sm:text-base font-black text-amber-700 mt-1 break-all font-mono tracking-tight"
                     title={formatRupiah(currentMember.saldoPokok)}
                   >
                     {formatRupiah(currentMember.saldoPokok)}
                   </div>
-                  <div className="text-[10px] text-slate-400 flex items-center gap-1 mt-1 min-w-0">
-                    <Lock className="w-3 h-3 text-amber-500 shrink-0" />
+                  <div className="text-[10px] text-slate-600 flex items-center gap-1 mt-1 min-w-0">
+                    <Lock className="w-3 h-3 text-amber-600 shrink-0" />
                     <span className="break-words leading-tight text-[9px] sm:text-[10px]">Terkunci Sistem</span>
                   </div>
                 </div>
 
                 {/* 2. Zakat Fitrah */}
-                <div className="bg-[#141d33] border border-slate-700/60 rounded-2xl p-3 sm:p-4 min-w-0 overflow-hidden flex flex-col justify-between">
-                  <span className="text-[10px] sm:text-xs text-slate-400 font-semibold block break-words leading-tight">
+                <div className="hws-glass-subcard rounded-2xl p-3 sm:p-4 min-w-0 overflow-hidden flex flex-col justify-between">
+                  <span className="text-[10px] sm:text-xs text-slate-700 font-bold block break-words leading-tight">
                     Zakat Fitrah (Rp500/hr)
                   </span>
                   <div
-                    className="text-sm sm:text-base font-black text-emerald-400 mt-1 break-all font-mono tracking-tight"
+                    className="text-sm sm:text-base font-black text-emerald-700 mt-1 break-all font-mono tracking-tight"
                     title={formatRupiah(currentMember.saldoZakatFitrah)}
                   >
                     {formatRupiah(currentMember.saldoZakatFitrah)}
                   </div>
-                  <div className="text-[9px] sm:text-[10px] text-slate-400 mt-1 break-words leading-tight">
+                  <div className="text-[9px] sm:text-[10px] text-slate-600 mt-1 break-words leading-tight">
                     Dikelola Pengurus
                   </div>
                 </div>
 
                 {/* 3. Tabungan Qurban */}
-                <div className="bg-[#141d33] border border-slate-700/60 rounded-2xl p-3 sm:p-4 min-w-0 overflow-hidden flex flex-col justify-between">
-                  <span className="text-[10px] sm:text-xs text-slate-400 font-semibold block break-words leading-tight">
+                <div className="hws-glass-subcard rounded-2xl p-3 sm:p-4 min-w-0 overflow-hidden flex flex-col justify-between">
+                  <span className="text-[10px] sm:text-xs text-slate-700 font-bold block break-words leading-tight">
                     Tabungan Qurban (Rp500/hr)
                   </span>
                   <div
-                    className="text-sm sm:text-base font-black text-emerald-400 mt-1 break-all font-mono tracking-tight"
+                    className="text-sm sm:text-base font-black text-emerald-700 mt-1 break-all font-mono tracking-tight"
                     title={formatRupiah(currentMember.saldoQurban)}
                   >
                     {formatRupiah(currentMember.saldoQurban)}
                   </div>
-                  <div className="text-[9px] sm:text-[10px] text-slate-400 mt-1 break-words leading-tight">
+                  <div className="text-[9px] sm:text-[10px] text-slate-600 mt-1 break-words leading-tight">
                     Dikelola Pengurus
                   </div>
                 </div>
 
                 {/* 4. Tabungan Umum Bebas */}
-                <div className="bg-[#141d33] border border-slate-700/60 rounded-2xl p-3 sm:p-4 min-w-0 overflow-hidden flex flex-col justify-between">
-                  <span className="text-[10px] sm:text-xs text-slate-400 font-semibold block break-words leading-tight">
+                <div className="hws-glass-subcard rounded-2xl p-3 sm:p-4 min-w-0 overflow-hidden flex flex-col justify-between">
+                  <span className="text-[10px] sm:text-xs text-slate-700 font-bold block break-words leading-tight">
                     Tabungan Umum Bebas
                   </span>
                   <div
-                    className="text-sm sm:text-base font-black text-sky-400 mt-1 break-all font-mono tracking-tight"
+                    className="text-sm sm:text-base font-black text-sky-700 mt-1 break-all font-mono tracking-tight"
                     title={formatRupiah(currentMember.saldoUmum)}
                   >
                     {formatRupiah(currentMember.saldoUmum)}
                   </div>
-                  <div className="text-[9px] sm:text-[10px] text-sky-400 font-bold mt-1 break-words leading-tight">
+                  <div className="text-[9px] sm:text-[10px] text-sky-700 font-bold mt-1 break-words leading-tight">
                     Bebas Setor & Tarik
                   </div>
                 </div>
 
-                {/* 5. Saldo Sedekah Anggota & Kas Sedekah Koperasi (Req 3C) */}
+                {/* 5. Saldo Sedekah Anggota & Kas Sedekah Koperasi */}
                 <div
                   onClick={() => setShowBerbagiModal(true)}
-                  className="bg-gradient-to-br from-[#141d33] via-[#1a1c38] to-[#25152b] border border-rose-500/50 hover:border-rose-400 rounded-2xl p-3 sm:p-4 cursor-pointer transition-all hover:scale-[1.02] shadow-md group col-span-2 sm:col-span-1 min-w-0 overflow-hidden flex flex-col justify-between"
+                  className="hws-glass-subcard !border-rose-300/80 hover:!border-rose-400 rounded-2xl p-3 sm:p-4 cursor-pointer transition-all hover:scale-[1.02] group col-span-2 sm:col-span-1 min-w-0 overflow-hidden flex flex-col justify-between"
                   title="Klik untuk membuka Menu Sedekah (QRIS atau Tabungan Umum / TFTU)"
                 >
                   <div className="flex items-center justify-between gap-1">
-                    <span className="text-[10px] sm:text-xs text-rose-300 font-semibold block break-words leading-tight">
+                    <span className="text-[10px] sm:text-xs text-rose-700 font-bold block break-words leading-tight">
                       Saldo Sedekah Saya
                     </span>
-                    <Heart className="w-3.5 h-3.5 text-rose-400 fill-rose-400/30 group-hover:scale-110 transition-transform shrink-0" />
+                    <Heart className="w-3.5 h-3.5 text-rose-600 fill-rose-600/20 group-hover:scale-110 transition-transform shrink-0" />
                   </div>
                   <div
-                    className="text-sm sm:text-base font-black text-rose-300 mt-1 break-all font-mono tracking-tight"
+                    className="text-sm sm:text-base font-black text-rose-700 mt-1 break-all font-mono tracking-tight"
                     title={formatRupiah(memberSaldoSedekah)}
                   >
                     {formatRupiah(memberSaldoSedekah)}
                   </div>
-                  <div className="text-[9px] sm:text-[10px] text-rose-400/90 mt-1 flex items-center justify-between gap-1 min-w-0">
+                  <div className="text-[9px] sm:text-[10px] text-slate-600 mt-1 flex items-center justify-between gap-1 min-w-0">
                     <span className="break-words min-w-0 leading-tight">Kas: {formatRupiah(totalKasSedekahTersedia)}</span>
-                    <span className="font-bold underline text-[9px] group-hover:text-rose-200 shrink-0 whitespace-nowrap">Donasi ›</span>
+                    <span className="font-bold underline text-[9px] text-rose-700 group-hover:text-rose-800 shrink-0 whitespace-nowrap">Donasi ›</span>
                   </div>
                 </div>
               </div>
 
               {/* ================= 3 TOMBOL UTAMA: SETOR, TARIK & TRANSFER SESAMA ANGGOTA ================= */}
-              {/* User Req 1: Pada menu dashboard anggota tampilkan tombol setor atau tarik dan transfer sesama anggota yg menggunakan tabungan umum */}
-              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-5 pt-4 border-t border-slate-700/60 relative z-10">
+              <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-5 pt-4 border-t border-[#082d23]/10 relative z-10">
                 <button
                   type="button"
                   onClick={() => setActiveMenu('setoran')}
-                  className="py-3 px-4 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-amber-500/20 active:scale-[0.98] transition-all text-xs sm:text-sm"
+                  className="py-3 px-4 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-2xl flex items-center justify-center gap-2 shadow-lg shadow-[#072e24]/25 active:scale-[0.98] transition-all text-xs sm:text-sm border border-white/25 cursor-pointer"
                 >
-                  <ArrowUpRight className="w-4 h-4" />
+                  <ArrowUpRight className="w-4 h-4 text-amber-300" />
                   <span>Setor Tabungan</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setShowTarikModal(true)}
-                  className="py-3 px-4 bg-[#162035] hover:bg-slate-800 text-sky-400 border border-sky-500/30 font-bold rounded-2xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all text-xs sm:text-sm cursor-pointer"
+                  className="py-3 px-4 bg-white/85 hover:bg-white text-sky-800 border border-sky-200 font-extrabold rounded-2xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all text-xs sm:text-sm cursor-pointer"
                 >
-                  <ArrowDownLeft className="w-4 h-4 text-sky-400" />
+                  <ArrowDownLeft className="w-4 h-4 text-sky-600" />
                   <span>Tarik Tabungan (Umum / Pokok)</span>
                 </button>
 
                 <button
                   type="button"
                   onClick={() => setShowTransferModal(true)}
-                  className="py-3 px-4 bg-[#162035] hover:bg-slate-800 text-emerald-400 border border-emerald-500/30 font-bold rounded-2xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all text-xs sm:text-sm cursor-pointer"
+                  className="py-3 px-4 bg-white/85 hover:bg-white text-emerald-800 border border-emerald-200 font-extrabold rounded-2xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all text-xs sm:text-sm cursor-pointer"
                 >
-                  <ArrowLeftRight className="w-4 h-4 text-emerald-400" />
+                  <ArrowLeftRight className="w-4 h-4 text-emerald-600" />
                   <span>Transfer Sesama Anggota</span>
                 </button>
               </div>
 
-              {/* User Req 2: Tombol Menu Berbagi (Sedekah Subuh, Sedekah Jumat, Sedekah Umum) */}
+              {/* Tombol Menu Berbagi (Sedekah Subuh, Sedekah Jumat, Sedekah Umum) */}
               <button
                 type="button"
                 onClick={() => setShowBerbagiModal(true)}
-                className="w-full mt-3 py-3 px-4 bg-gradient-to-r from-rose-500/20 via-amber-500/20 to-rose-500/20 hover:from-rose-500/30 hover:to-amber-500/30 border border-rose-500/40 rounded-2xl flex items-center justify-between text-xs sm:text-sm font-black text-rose-300 shadow-md active:scale-[0.99] transition-all cursor-pointer group"
+                className="w-full mt-3 py-3 px-4 bg-white/80 hover:bg-white border border-rose-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs sm:text-sm font-black text-rose-800 shadow-sm active:scale-[0.99] transition-all cursor-pointer group"
               >
                 <div className="flex items-center gap-2.5">
-                  <span className="p-1.5 rounded-xl bg-rose-500 text-slate-950 group-hover:scale-110 transition-transform">
-                    <Heart className="w-4 h-4 fill-slate-950" />
+                  <span className="p-1.5 rounded-xl bg-rose-600 text-white group-hover:scale-110 transition-transform shadow-sm">
+                    <Heart className="w-4 h-4 fill-white" />
                   </span>
                   <div className="text-left">
-                    <div className="text-white font-extrabold text-xs sm:text-sm flex items-center gap-2">
+                    <div className="text-[#07261e] font-extrabold text-xs sm:text-sm flex flex-wrap items-center gap-2">
                       <span>Menu Berbagi (Sedekah Subuh, Jumat & Umum)</span>
-                      <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">
+                      <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">
                         Buku Kas Koperasi
                       </span>
                     </div>
-                    <div className="text-[10px] text-rose-300/80 font-normal mt-0.5">
+                    <div className="text-[10px] text-slate-600 font-normal mt-0.5">
                       Via QRIS atau Tabungan Umum (TFTU) • Tercatat di Buku Kas Koperasi & Mutasi Anggota
                     </div>
                   </div>
                 </div>
-                <span className="text-xs font-bold text-amber-400 bg-amber-500/10 border border-amber-500/30 px-3 py-1 rounded-xl group-hover:bg-amber-500/20 transition-colors">
+                <span className="self-end sm:self-auto text-xs font-bold text-rose-700 bg-rose-50 border border-rose-200 px-3 py-1 rounded-xl group-hover:bg-rose-100 transition-colors shrink-0">
                   Salurkan Berkah →
                 </span>
               </button>
             </div>
 
             {/* ================= RECHARTS: GRAFIK RINGKASAN MUTASI SALDO & TRANSAKSI 30 HARI TERAKHIR ================= */}
-            <div className="bg-[#0f172a] border border-slate-700/80 rounded-3xl p-4 sm:p-5 shadow-xl space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-slate-800 pb-3">
+            <div className="hws-glass-card rounded-3xl p-4 sm:p-5 space-y-3">
+              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2 border-b border-[#082d23]/10 pb-3">
                 <div className="flex items-center gap-2.5">
-                  <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center border border-amber-500/30">
-                    <TrendingUp className="w-4 h-4 text-amber-400" />
+                  <div className="w-8 h-8 rounded-xl bg-[#082d23]/10 text-[#082d23] flex items-center justify-center border border-[#082d23]/15">
+                    <TrendingUp className="w-4 h-4 text-[#082d23]" />
                   </div>
                   <div>
-                    <h4 className="text-xs sm:text-sm font-extrabold text-white">
+                    <h4 className="text-xs sm:text-sm font-extrabold text-[#07261e]">
                       Grafik Ringkasan Mutasi Saldo Tabungan (30 Hari Terakhir)
                     </h4>
-                    <p className="text-[10px] sm:text-[11px] text-slate-400">
+                    <p className="text-[10px] sm:text-[11px] text-slate-600">
                       Visualisasi perkembangan saldo Tabungan Pokok, Tabungan Umum, & Total Simpanan
                     </p>
                   </div>
@@ -1562,16 +1560,15 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 <div className="flex items-center gap-3">
                   <div className="hidden sm:flex items-center gap-3 text-[10px] font-bold">
                     <div className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-amber-400" />
-                      <span className="text-amber-300">Total Simpanan</span>
+                      <span className="w-2.5 h-2.5 rounded-full bg-amber-500" />
+                      <span className="text-amber-700">Total Simpanan</span>
                     </div>
                     <div className="flex items-center gap-1.5">
-                      <span className="w-2.5 h-2.5 rounded-full bg-sky-400" />
-                      <span className="text-sky-300">Tabungan Umum</span>
+                      <span className="w-2.5 h-2.5 rounded-full bg-sky-500" />
+                      <span className="text-sky-700">Tabungan Umum</span>
                     </div>
                   </div>
 
-                  {/* Req 6: Tombol Sembunyikan / Lihat Grafik */}
                   <button
                     type="button"
                     onClick={() => {
@@ -1583,10 +1580,10 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                         return next;
                       });
                     }}
-                    className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-200 text-xs font-bold rounded-xl border border-slate-700 flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
+                    className="px-3 py-1.5 bg-white/85 hover:bg-white text-[#07261e] text-xs font-bold rounded-xl border border-[#082d23]/15 flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm active:scale-95"
                     title={showGrafik ? 'Sembunyikan grafik mutasi' : 'Tampilkan grafik mutasi'}
                   >
-                    {showGrafik ? <EyeOff className="w-3.5 h-3.5 text-amber-400" /> : <Eye className="w-3.5 h-3.5 text-emerald-400" />}
+                    {showGrafik ? <EyeOff className="w-3.5 h-3.5 text-amber-600" /> : <Eye className="w-3.5 h-3.5 text-emerald-700" />}
                     <span>{showGrafik ? 'Sembunyikan Grafik' : 'Lihat Grafik'}</span>
                   </button>
                 </div>
@@ -1598,24 +1595,24 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     <AreaChart data={chartData30Days} margin={{ top: 10, right: 10, left: 0, bottom: 0 }}>
                       <defs>
                         <linearGradient id="colorTotal" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#f59e0b" stopOpacity={0.35}/>
-                          <stop offset="95%" stopColor="#f59e0b" stopOpacity={0}/>
+                          <stop offset="5%" stopColor="#d97706" stopOpacity={0.35}/>
+                          <stop offset="95%" stopColor="#d97706" stopOpacity={0}/>
                         </linearGradient>
                         <linearGradient id="colorUmum" x1="0" y1="0" x2="0" y2="1">
-                          <stop offset="5%" stopColor="#38bdf8" stopOpacity={0.35}/>
-                          <stop offset="95%" stopColor="#38bdf8" stopOpacity={0}/>
+                          <stop offset="5%" stopColor="#0284c7" stopOpacity={0.35}/>
+                          <stop offset="95%" stopColor="#0284c7" stopOpacity={0}/>
                         </linearGradient>
                       </defs>
-                      <CartesianGrid strokeDasharray="3 3" stroke="#334155" opacity={0.5} />
+                      <CartesianGrid strokeDasharray="3 3" stroke="#cbd5e1" opacity={0.7} />
                       <XAxis
                         dataKey="label"
-                        stroke="#94a3b8"
+                        stroke="#475569"
                         fontSize={10}
                         tickLine={false}
                         interval={4}
                       />
                       <YAxis
-                        stroke="#94a3b8"
+                        stroke="#475569"
                         fontSize={10}
                         tickLine={false}
                         tickFormatter={(val) => val >= 1000000 ? `${(val/1000000).toFixed(1)}jt` : val >= 1000 ? `${(val/1000).toFixed(0)}rb` : String(val)}
@@ -1624,13 +1621,13 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                         content={({ active, payload, label }) => {
                           if (active && payload && payload.length) {
                             return (
-                              <div className="bg-slate-900 border border-slate-700 p-2.5 rounded-xl shadow-xl text-xs space-y-1">
-                                <p className="font-bold text-slate-200 border-b border-slate-800 pb-1">{label}</p>
-                                <p className="text-amber-400 font-bold">
+                              <div className="bg-white/95 backdrop-blur-md border border-[#082d23]/20 p-2.5 rounded-xl shadow-xl text-xs space-y-1">
+                                <p className="font-bold text-[#07261e] border-b border-slate-200 pb-1">{label}</p>
+                                <p className="text-amber-700 font-bold">
                                   Total: {formatRupiah(Number(payload[0]?.value || 0))}
                                 </p>
                                 {payload[1] && (
-                                  <p className="text-sky-400 font-semibold text-[11px]">
+                                  <p className="text-sky-700 font-semibold text-[11px]">
                                     Tabungan Umum: {formatRupiah(Number(payload[1]?.value || 0))}
                                   </p>
                                 )}
@@ -1643,7 +1640,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       <Area
                         type="monotone"
                         dataKey="total"
-                        stroke="#f59e0b"
+                        stroke="#d97706"
                         strokeWidth={2.5}
                         fillOpacity={1}
                         fill="url(#colorTotal)"
@@ -1652,7 +1649,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       <Area
                         type="monotone"
                         dataKey="umum"
-                        stroke="#38bdf8"
+                        stroke="#0284c7"
                         strokeWidth={2}
                         fillOpacity={1}
                         fill="url(#colorUmum)"
@@ -1662,7 +1659,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                   </ResponsiveContainer>
                 </div>
               ) : (
-                <div className="py-7 text-center text-slate-400 text-xs italic bg-slate-900/60 rounded-2xl border border-slate-800 flex flex-col items-center justify-center gap-1.5">
+                <div className="py-7 text-center text-slate-600 text-xs italic bg-white/60 rounded-2xl border border-[#082d23]/10 flex flex-col items-center justify-center gap-1.5">
                   <span className="text-xl">📊</span>
                   <span>Grafik mutasi tabungan sedang disembunyikan. Klik tombol "Lihat Grafik" untuk menampilkan.</span>
                 </div>
@@ -1673,49 +1670,49 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
             <div className="space-y-3">
               <div className="flex justify-between items-center px-1">
                 <div className="flex items-center gap-2">
-                  <span className="text-amber-500 font-bold">📚</span>
-                  <h3 className="text-sm sm:text-base font-extrabold text-white">
+                  <span className="text-[#0b4233] font-bold">📚</span>
+                  <h3 className="text-sm sm:text-base font-extrabold text-[#07261e]">
                     Menu Pilihan Anggota
                   </h3>
                 </div>
-                <span className="text-xs text-slate-400">Pilih menu di bawah</span>
+                <span className="text-xs text-slate-600 font-medium">Pilih menu di bawah</span>
               </div>
 
-              {/* 7 Menu Buttons (Vertical on mobile, grid on MD/PC. Logout is removed per prompt!) */}
+              {/* Menu Buttons */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5 sm:gap-3">
                 {/* 1. Dashboard */}
                 <button
                   type="button"
                   onClick={() => setActiveMenu('dashboard')}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-[#f59e0b] text-slate-950 font-extrabold flex items-center justify-between shadow-lg shadow-amber-500/20 text-left transition-all"
+                  className="p-3.5 sm:p-4 rounded-2xl hws-navy-pattern-header text-white font-extrabold flex items-center justify-between shadow-lg shadow-[#072e24]/25 border border-white/25 text-left transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-950 text-white flex items-center justify-center shrink-0">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-white/15 border border-white/25 text-amber-300 flex items-center justify-center shrink-0">
                       <CreditCard className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
                       <div className="text-xs sm:text-sm font-black">1. Dashboard</div>
-                      <div className="text-[11px] sm:text-xs font-medium text-slate-900 mt-0.5">
+                      <div className="text-[11px] sm:text-xs font-medium text-emerald-100/85 mt-0.5">
                         Ringkasan 4 simpanan & saldo
                       </div>
                     </div>
                   </div>
-                  <span className="text-lg font-bold">›</span>
+                  <span className="text-lg font-bold text-amber-300">›</span>
                 </button>
 
                 {/* 2. Verifikasi Setoran */}
                 <button
                   type="button"
                   onClick={() => setActiveMenu('setoran')}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-[#111c33] hover:bg-[#162544] border border-slate-700/80 text-white flex items-center justify-between text-left transition-all"
+                  className="p-3.5 sm:p-4 rounded-2xl hws-glass-card hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 text-sky-400 flex items-center justify-center shrink-0 border border-slate-700">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0 border border-sky-200">
                       <ArrowUpRight className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
-                      <div className="text-xs sm:text-sm font-extrabold">2. Verifikasi Setoran</div>
-                      <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                      <div className="text-xs sm:text-sm font-extrabold text-[#07261e]">2. Verifikasi Setoran</div>
+                      <div className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                         Setor via QRIS & upload bukti resi
                       </div>
                     </div>
@@ -1727,15 +1724,15 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowKtaModal(true)}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-[#111c33] hover:bg-[#162544] border border-slate-700/80 text-white flex items-center justify-between text-left transition-all"
+                  className="p-3.5 sm:p-4 rounded-2xl hws-glass-card hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center shrink-0 border border-slate-700">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
                       <User className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
-                      <div className="text-xs sm:text-sm font-extrabold">3. Data Anggota</div>
-                      <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                      <div className="text-xs sm:text-sm font-extrabold text-[#07261e]">3. Data Anggota</div>
+                      <div className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                         Profil & KTA digital resmi
                       </div>
                     </div>
@@ -1747,15 +1744,15 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveMenu('mutasi')}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-[#111c33] hover:bg-[#162544] border border-slate-700/80 text-white flex items-center justify-between text-left transition-all"
+                  className="p-3.5 sm:p-4 rounded-2xl hws-glass-card hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 text-amber-400 flex items-center justify-center shrink-0 border border-slate-700">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200">
                       <FileText className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
-                      <div className="text-xs sm:text-sm font-extrabold">4. Mutasi Rekening</div>
-                      <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                      <div className="text-xs sm:text-sm font-extrabold text-[#07261e]">4. Mutasi Rekening</div>
+                      <div className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                         Mutasi tabungan wajib & umum (Unduh PDF)
                       </div>
                     </div>
@@ -1767,15 +1764,15 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveMenu('zakat')}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-[#111c33] hover:bg-[#162544] border border-slate-700/80 text-white flex items-center justify-between text-left transition-all"
+                  className="p-3.5 sm:p-4 rounded-2xl hws-glass-card hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 text-emerald-400 flex items-center justify-center shrink-0 border border-slate-700">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-emerald-50 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
                       <HeartHandshake className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
-                      <div className="text-xs sm:text-sm font-extrabold">5. Zakat & Qurban</div>
-                      <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                      <div className="text-xs sm:text-sm font-extrabold text-[#07261e]">5. Zakat & Qurban</div>
+                      <div className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                         Rincian tabungan syariah
                       </div>
                     </div>
@@ -1787,14 +1784,14 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveMenu('surat')}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-[#111c33] hover:bg-[#162544] border border-slate-700/80 text-white flex items-center justify-between text-left transition-all"
+                  className="p-3.5 sm:p-4 rounded-2xl hws-glass-card hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 text-sky-400 flex items-center justify-center shrink-0 border border-slate-700">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-sky-50 text-sky-700 flex items-center justify-center shrink-0 border border-sky-200">
                       <Mail className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
-                      <div className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                      <div className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-[#07261e]">
                         <span>6. Surat Menyurat</span>
                         {unreadSuratCount > 0 && (
                           <span className="px-2 py-0.5 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center animate-pulse shadow-md">
@@ -1802,7 +1799,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                           </span>
                         )}
                       </div>
-                      <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                      <div className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                         Edaran resmi koperasi
                       </div>
                     </div>
@@ -1814,20 +1811,20 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveMenu('chat')}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-[#111c33] hover:bg-[#162544] border border-slate-700/80 text-white flex items-center justify-between text-left transition-all"
+                  className="p-3.5 sm:p-4 rounded-2xl hws-glass-card hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-slate-800 text-amber-400 flex items-center justify-center shrink-0 border border-slate-700">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-50 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200">
                       <MessageSquare className="w-4 h-4 sm:w-5 sm:h-5" />
                     </div>
                     <div>
-                      <div className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5">
+                      <div className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-[#07261e]">
                         <span>7. Chat Online</span>
                         {unreadChatCount > 0 && (
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
                         )}
                       </div>
-                      <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                      <div className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                         Obrolan langsung realtime dengan pengurus
                       </div>
                     </div>
@@ -1839,50 +1836,50 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowBerbagiModal(true)}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-gradient-to-r from-rose-950/40 to-slate-900 border border-rose-500/40 text-white flex items-center justify-between text-left transition-all hover:border-rose-400 cursor-pointer"
+                  className="p-3.5 sm:p-4 rounded-2xl hws-glass-card !border-rose-200 hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/30">
-                      <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-rose-400 fill-rose-400/20" />
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-rose-50 text-rose-600 flex items-center justify-center shrink-0 border border-rose-200">
+                      <Heart className="w-4 h-4 sm:w-5 sm:h-5 text-rose-600 fill-rose-600/20" />
                     </div>
                     <div>
-                      <div className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-rose-300">
+                      <div className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-rose-800">
                         <span>8. Menu Berbagi (Sedekah)</span>
-                        <span className="px-1.5 py-0.5 rounded bg-rose-500/20 text-rose-300 text-[10px] font-bold">
+                        <span className="px-1.5 py-0.5 rounded bg-rose-100 text-rose-700 text-[10px] font-bold">
                           Sosial Syariah
                         </span>
                       </div>
-                      <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                      <div className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                         Sedekah Subuh, Sedekah Jumat & Sedekah Umum
                       </div>
                     </div>
                   </div>
-                  <span className="text-rose-400 text-lg">›</span>
+                  <span className="text-rose-500 text-lg">›</span>
                 </button>
 
                 {/* 9. Pengaturan Keamanan (Security Settings - Biometrik) */}
                 <button
                   type="button"
                   onClick={() => setShowSettings(true)}
-                  className="p-3.5 sm:p-4 rounded-2xl bg-[#111c33] hover:bg-[#162544] border border-amber-500/40 text-white flex items-center justify-between text-left transition-all group col-span-1 md:col-span-2"
+                  className="p-3.5 sm:p-4 rounded-2xl hws-glass-card hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all group col-span-1 md:col-span-2 cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
-                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-500/20 text-amber-400 flex items-center justify-center shrink-0 border border-amber-500/40 group-hover:scale-105 transition-transform">
-                      <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-amber-400" />
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#082d23]/10 text-[#082d23] flex items-center justify-center shrink-0 border border-[#082d23]/20 group-hover:scale-105 transition-transform">
+                      <Lock className="w-4 h-4 sm:w-5 sm:h-5 text-[#082d23]" />
                     </div>
                     <div>
-                      <div className="text-xs sm:text-sm font-extrabold flex items-center gap-1.5 text-amber-300">
+                      <div className="text-xs sm:text-sm font-extrabold flex flex-wrap items-center gap-1.5 text-[#07261e]">
                         <span>9. Pengaturan Keamanan (Biometrik Device)</span>
-                        <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-400 text-[10px] font-bold">
+                        <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
                           Fingerprint / Face ID
                         </span>
                       </div>
-                      <div className="text-[11px] sm:text-xs text-slate-400 mt-0.5">
+                      <div className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
                         Aktifkan / nonaktifkan masuk via sensor sidik jari & wajah pada perangkat ini
                       </div>
                     </div>
                   </div>
-                  <span className="text-amber-400 text-lg">›</span>
+                  <span className="text-slate-400 text-lg">›</span>
                 </button>
               </div>
             </div>
@@ -1921,11 +1918,11 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
       {/* ================= MODAL: TRANSFER SESAMA ANGGOTA ================= */}
       {showTransferModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
-          <div className="bg-[#0f172a] text-slate-100 border border-slate-700/80 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden my-4">
-            <div className="p-4 border-b border-slate-700/80 flex items-center justify-between bg-[#162035]">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+          <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden my-4">
+            <div className="p-4 hws-navy-pattern-header border-b border-white/20 flex items-center justify-between text-white">
               <div className="flex items-center gap-2">
-                <ArrowLeftRight className="w-5 h-5 text-emerald-400" />
+                <ArrowLeftRight className="w-5 h-5 text-emerald-300" />
                 <h3 className="text-sm font-extrabold text-white">
                   Transfer Sesama Anggota Koperasi
                 </h3>
@@ -1937,7 +1934,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                   setTfError('');
                   setTfSuccess('');
                 }}
-                className="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+                className="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1945,23 +1942,23 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
             <div className="p-4 space-y-3.5 text-xs">
               {/* Sender Saldo Info */}
-              <div className="p-3 bg-slate-800/80 rounded-2xl border border-slate-700 flex justify-between items-center">
-                <span className="text-slate-400">Saldo Tabungan Umum Anda:</span>
-                <span className="font-mono font-black text-sky-400 text-sm">
+              <div className="p-3 hws-glass-subcard rounded-2xl flex justify-between items-center">
+                <span className="text-slate-600 font-semibold">Saldo Tabungan Umum Anda:</span>
+                <span className="font-mono font-black text-sky-700 text-sm">
                   {formatRupiah(currentMember.saldoUmum)}
                 </span>
               </div>
 
               {tfError && (
-                <div className="p-2.5 bg-red-950/80 border border-red-500/40 text-red-200 rounded-xl flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <div className="p-2.5 bg-red-50 border border-red-300 text-red-800 rounded-xl flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
                   <span>{tfError}</span>
                 </div>
               )}
 
               {tfSuccess && (
-                <div className="p-2.5 bg-emerald-950/80 border border-emerald-500/40 text-emerald-200 rounded-xl flex items-center gap-2">
-                  <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
+                <div className="p-2.5 bg-emerald-50 border border-emerald-300 text-emerald-800 rounded-xl flex items-center gap-2">
+                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
                   <span>{tfSuccess}</span>
                 </div>
               )}
@@ -1969,9 +1966,8 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               {/* TAHAP 1: INPUT TUJUAN & NOMINAL */}
               {tfStep === 'input' && (
                 <form onSubmit={handleProceedToConfirm} className="space-y-3.5">
-                  {/* Target Member Input */}
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">
+                    <label className="block font-bold text-[#07261e] mb-1">
                       No. Rekening / Anggota / HP Penerima *
                     </label>
                     <input
@@ -1980,38 +1976,36 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       value={tfTargetRek}
                       onChange={(e) => setTfTargetRek(e.target.value)}
                       placeholder="Masukkan No. Rekening / Anggota"
-                      className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono text-xs focus:ring-2 focus:ring-amber-500"
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono text-xs focus:outline-none focus:ring-2 focus:ring-[#082d23]/30"
                     />
 
-                    {/* Recipient Preview: Hanya muncul setelah nomor rekening benar per Req A.6 */}
                     {targetMemberRecipient ? (
-                      <div className="mt-2.5 p-3 bg-emerald-950/60 border border-emerald-500/50 rounded-2xl flex items-center gap-3 shadow-md">
-                        <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center font-bold text-base shrink-0 border border-emerald-500/30">
+                      <div className="mt-2.5 p-3 bg-emerald-50/90 border border-emerald-300 rounded-2xl flex items-center gap-3 shadow-sm">
+                        <div className="w-9 h-9 rounded-xl bg-emerald-600 text-white flex items-center justify-center font-bold text-base shrink-0">
                           ✓
                         </div>
                         <div className="flex-1 min-w-0">
-                          <div className="text-[10px] text-emerald-400 font-extrabold uppercase tracking-wider">
+                          <div className="text-[10px] text-emerald-700 font-extrabold uppercase tracking-wider">
                             Penerima Ditemukan:
                           </div>
-                          <div className="font-extrabold text-white text-xs sm:text-sm truncate">
+                          <div className="font-extrabold text-[#07261e] text-xs sm:text-sm truncate">
                             {targetMemberRecipient.nama}
                           </div>
-                          <div className="text-[11px] text-slate-300 font-mono">
+                          <div className="text-[11px] text-slate-600 font-mono">
                             Rek: {targetMemberRecipient.nomorRekening} • KCP {targetMemberRecipient.wilayah}
                           </div>
                         </div>
                       </div>
                     ) : tfTargetRek.trim().length >= 4 ? (
-                      <div className="mt-2 text-[11px] text-amber-400/90 flex items-center gap-1.5">
-                        <span className="w-2 h-2 rounded-full bg-amber-400 animate-pulse" />
+                      <div className="mt-2 text-[11px] text-amber-700 flex items-center gap-1.5 font-semibold">
+                        <span className="w-2 h-2 rounded-full bg-amber-500 animate-pulse" />
                         <span>Memeriksa kecocokan nomor rekening penerima...</span>
                       </div>
                     ) : null}
                   </div>
 
-                  {/* Transfer Amount */}
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">
+                    <label className="block font-bold text-[#07261e] mb-1">
                       Nominal Transfer (Rp) *
                     </label>
                     <input
@@ -2022,13 +2016,12 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       value={tfNominal}
                       onChange={(e) => setTfNominal(e.target.value)}
                       placeholder="Contoh: 50000"
-                      className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono text-sm focus:ring-2 focus:ring-amber-500"
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono text-sm focus:outline-none focus:ring-2 focus:ring-[#082d23]/30"
                     />
                   </div>
 
-                  {/* Catatan / Berita */}
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">
+                    <label className="block font-bold text-[#07261e] mb-1">
                       Catatan / Berita Transfer (Opsional)
                     </label>
                     <input
@@ -2036,7 +2029,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       value={tfCatatan}
                       onChange={(e) => setTfCatatan(e.target.value)}
                       placeholder="Keterangan pembayaran / kebutuhan"
-                      className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs"
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs focus:outline-none focus:ring-2 focus:ring-[#082d23]/30"
                     />
                   </div>
 
@@ -2044,14 +2037,14 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setShowTransferModal(false)}
-                      className="flex-1 py-2.5 bg-slate-800 text-slate-300 rounded-xl font-bold"
+                      className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold cursor-pointer"
                     >
                       Batal
                     </button>
                     <button
                       type="submit"
                       disabled={!targetMemberRecipient || !tfNominal}
-                      className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 text-slate-950 font-black rounded-xl shadow-lg transition-all flex items-center justify-center gap-1.5"
+                      className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 disabled:opacity-50 text-white font-black rounded-xl shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       Lanjut ke Konfirmasi
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -2060,59 +2053,59 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 </form>
               )}
 
-              {/* TAHAP 2: KONFIRMASI RINCIAN TRANSFER SEBELUM PIN (REQ 3) */}
+              {/* TAHAP 2: KONFIRMASI RINCIAN TRANSFER SEBELUM PIN */}
               {tfStep === 'confirm' && targetMemberRecipient && (
                 <div className="space-y-3.5">
-                  <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl space-y-1 text-center">
-                    <div className="font-extrabold text-amber-300 text-xs flex items-center justify-center gap-1.5">
-                      <ShieldCheck className="w-4 h-4 text-amber-400" />
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-2xl space-y-1 text-center">
+                    <div className="font-extrabold text-amber-800 text-xs flex items-center justify-center gap-1.5">
+                      <ShieldCheck className="w-4 h-4 text-amber-600" />
                       Konfirmasi Transfer Dana
                     </div>
-                    <p className="text-[11px] text-slate-300">
+                    <p className="text-[11px] text-slate-600">
                       Periksa rincian transfer dengan teliti sebelum memasukkan PIN persetujuan.
                     </p>
                   </div>
 
-                  <div className="bg-slate-800/90 border border-slate-700 rounded-2xl p-3.5 space-y-2 text-xs">
-                    <div className="flex justify-between py-1 border-b border-slate-700/60">
-                      <span className="text-slate-400">Pengirim:</span>
-                      <span className="font-bold text-white text-right">
+                  <div className="hws-glass-subcard rounded-2xl p-3.5 space-y-2 text-xs">
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-600">Pengirim:</span>
+                      <span className="font-bold text-[#07261e] text-right">
                         {currentMember.nama} ({currentMember.nomorRekening})
                       </span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-slate-700/60">
-                      <span className="text-slate-400">Penerima Tujuan:</span>
-                      <span className="font-extrabold text-amber-400 text-right">
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-600">Penerima Tujuan:</span>
+                      <span className="font-extrabold text-[#082d23] text-right">
                         {targetMemberRecipient.nama}
                       </span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-slate-700/60">
-                      <span className="text-slate-400">No. Rekening Tujuan:</span>
-                      <span className="font-mono font-bold text-sky-300">
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-600">No. Rekening Tujuan:</span>
+                      <span className="font-mono font-bold text-sky-700">
                         {targetMemberRecipient.nomorRekening} (KCP {targetMemberRecipient.wilayah})
                       </span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-slate-700/60">
-                      <span className="text-slate-400">Nominal Transfer:</span>
-                      <span className="font-mono font-black text-white text-sm">
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-600">Nominal Transfer:</span>
+                      <span className="font-mono font-black text-[#07261e] text-sm">
                         {formatRupiah(Number(tfNominal))}
                       </span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-slate-700/60">
-                      <span className="text-slate-400">Biaya Administrasi:</span>
-                      <span className="font-bold text-emerald-400">
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-600">Biaya Administrasi:</span>
+                      <span className="font-bold text-emerald-700">
                         Rp 0 (Gratis Sesama Anggota)
                       </span>
                     </div>
-                    <div className="flex justify-between py-1 border-b border-slate-700/60">
-                      <span className="text-slate-400">Catatan / Berita:</span>
-                      <span className="text-slate-200 text-right">
+                    <div className="flex justify-between py-1 border-b border-slate-200">
+                      <span className="text-slate-600">Catatan / Berita:</span>
+                      <span className="text-[#07261e] text-right">
                         {tfCatatan || '-'}
                       </span>
                     </div>
                     <div className="flex justify-between pt-1">
-                      <span className="font-bold text-slate-300">Total Pengurangan Saldo:</span>
-                      <span className="font-mono font-black text-amber-400 text-sm">
+                      <span className="font-bold text-[#07261e]">Total Pengurangan Saldo:</span>
+                      <span className="font-mono font-black text-amber-700 text-sm">
                         {formatRupiah(Number(tfNominal))}
                       </span>
                     </div>
@@ -2122,14 +2115,14 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setTfStep('input')}
-                      className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition-all"
+                      className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-all cursor-pointer"
                     >
                       Ubah Rincian
                     </button>
                     <button
                       type="button"
                       onClick={() => setTfStep('pin')}
-                      className="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl shadow-lg transition-all flex items-center justify-center gap-1.5"
+                      className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                     >
                       Setuju & Masukkan PIN
                       <ArrowRight className="w-3.5 h-3.5" />
@@ -2138,22 +2131,21 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 </div>
               )}
 
-              {/* TAHAP 3: MASUKKAN PIN UNTUK PERSETUJUAN KIRIM (REQ 3) */}
+              {/* TAHAP 3: MASUKKAN PIN UNTUK PERSETUJUAN KIRIM */}
               {tfStep === 'pin' && targetMemberRecipient && (
                 <form onSubmit={handleTransferSubmit} className="space-y-3.5">
-                  <div className="p-3 bg-slate-800/80 rounded-2xl border border-slate-700 text-center space-y-1">
-                    <div className="text-[11px] text-slate-400">Mengirimkan sejumlah:</div>
-                    <div className="text-lg font-black font-mono text-amber-400">
+                  <div className="p-3 hws-glass-subcard rounded-2xl text-center space-y-1">
+                    <div className="text-[11px] text-slate-600">Mengirimkan sejumlah:</div>
+                    <div className="text-lg font-black font-mono text-[#082d23]">
                       {formatRupiah(Number(tfNominal))}
                     </div>
-                    <div className="text-[11px] text-slate-300">
-                      Kepada: <b className="text-white">{targetMemberRecipient.nama}</b> ({targetMemberRecipient.nomorRekening})
+                    <div className="text-[11px] text-slate-700">
+                      Kepada: <b className="text-[#07261e]">{targetMemberRecipient.nama}</b> ({targetMemberRecipient.nomorRekening})
                     </div>
                   </div>
 
-                  {/* PIN Transaksi Input */}
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1 text-center">
+                    <label className="block font-bold text-[#07261e] mb-1 text-center">
                       Masukkan PIN Transaksi Anda (6 Digit) *
                     </label>
                     <input
@@ -2164,68 +2156,67 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       value={tfPin}
                       onChange={(e) => setTfPin(e.target.value.replace(/\D/g, ''))}
                       placeholder="••••••"
-                      className="w-full px-3 py-3 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono text-center tracking-[0.5em] text-lg focus:ring-2 focus:ring-amber-500"
+                      className="w-full px-3 py-3 bg-white border border-[#082d23]/25 rounded-xl text-[#07261e] font-mono text-center tracking-[0.5em] text-lg focus:outline-none focus:ring-2 focus:ring-[#082d23]/30"
                     />
-                    <div className="flex justify-between items-center text-[10px] text-slate-400 mt-2 px-1">
+                    <div className="flex justify-between items-center text-[10px] text-slate-600 mt-2 px-1">
                       <span>PIN default awal: 123456</span>
                       <button
                         type="button"
                         onClick={() => setShowChangePinInTransfer(!showChangePinInTransfer)}
-                        className="text-amber-400 hover:text-amber-300 font-bold underline"
+                        className="text-[#082d23] hover:underline font-bold cursor-pointer"
                       >
                         {showChangePinInTransfer ? 'Tutup Ganti PIN' : 'Ganti PIN 6-Digit?'}
                       </button>
                     </div>
 
-                    {/* Inline Form Ganti PIN 6-Digit saat Transfer (Req A.8) */}
                     {showChangePinInTransfer && (
-                      <div className="mt-3 p-3 bg-slate-900 rounded-2xl border border-amber-500/40 space-y-2 text-left">
-                        <div className="text-xs font-extrabold text-amber-400">
+                      <div className="mt-3 p-3 bg-amber-50/70 rounded-2xl border border-amber-300 space-y-2 text-left">
+                        <div className="text-xs font-extrabold text-amber-900">
                           Ganti PIN Transaksi (6-Digit)
                         </div>
                         {pinChangeMsg && (
-                          <div className={`p-1.5 rounded-lg text-[10px] font-bold ${pinChangeMsg.startsWith('✓') ? 'bg-emerald-500/20 text-emerald-300' : 'bg-red-500/20 text-red-300'}`}>
+                          <div className={`p-1.5 rounded-lg text-[10px] font-bold ${pinChangeMsg.startsWith('✓') ? 'bg-emerald-100 text-emerald-800' : 'bg-red-100 text-red-800'}`}>
                             {pinChangeMsg}
                           </div>
                         )}
                         <div>
-                          <label className="block text-[10px] text-slate-400">Password Login Anda</label>
+                          <label className="block text-[10px] text-slate-700 font-semibold">Password Login Anda</label>
                           <input
                             type="password"
                             value={pinChangePassword}
                             onChange={(e) => setPinChangePassword(e.target.value)}
                             placeholder="Konfirmasi password akun"
-                            className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-xs"
+                            className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-[#07261e] text-xs"
                           />
                         </div>
                         <div className="grid grid-cols-2 gap-2">
                           <div>
-                            <label className="block text-[10px] text-slate-400">PIN 6-Digit Baru</label>
+                            <label className="block text-[10px] text-slate-700 font-semibold">PIN 6-Digit Baru</label>
                             <input
                               type="password"
                               maxLength={6}
                               value={pinChangeNewPin}
                               onChange={(e) => setPinChangeNewPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                               placeholder="6 digit baru"
-                              className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white font-mono text-center text-xs tracking-widest"
+                              className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-[#07261e] font-mono text-center text-xs tracking-widest"
                             />
                           </div>
                           <div>
-                            <label className="block text-[10px] text-slate-400">Ulangi PIN Baru</label>
+                            <label className="block text-[10px] text-slate-700 font-semibold">Ulangi PIN Baru</label>
                             <input
                               type="password"
                               maxLength={6}
                               value={pinChangeConfirmPin}
                               onChange={(e) => setPinChangeConfirmPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                               placeholder="Ulangi 6 digit"
-                              className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white font-mono text-center text-xs tracking-widest"
+                              className="w-full px-2.5 py-1.5 bg-white border border-slate-300 rounded-lg text-[#07261e] font-mono text-center text-xs tracking-widest"
                             />
                           </div>
                         </div>
                         <button
                           type="button"
                           onClick={handleChangePinInTransfer}
-                          className="w-full py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-lg transition-all"
+                          className="w-full py-1.5 hws-navy-pattern-header text-white font-bold text-xs rounded-lg transition-all cursor-pointer"
                         >
                           Simpan PIN Baru & Lanjutkan
                         </button>
@@ -2237,14 +2228,14 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     <button
                       type="button"
                       onClick={() => setTfStep('confirm')}
-                      className="flex-1 py-2.5 bg-slate-800 text-slate-300 rounded-xl font-bold"
+                      className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold cursor-pointer"
                     >
                       Kembali
                     </button>
                     <button
                       type="submit"
                       disabled={tfPin.length !== 6}
-                      className="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-45 disabled:cursor-not-allowed text-slate-950 font-black rounded-xl shadow-lg transition-all"
+                      className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 disabled:opacity-45 disabled:cursor-not-allowed text-white font-black rounded-xl shadow-lg transition-all cursor-pointer"
                     >
                       Kirim Transfer Sekarang
                     </button>
@@ -2258,11 +2249,11 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
       {/* ================= MODAL: TARIK TABUNGAN UMUM ================= */}
       {showTarikModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
-          <div className="bg-[#0f172a] text-slate-100 border border-slate-700/80 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden my-4">
-            <div className="p-4 border-b border-slate-700/80 flex items-center justify-between bg-[#162035]">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+          <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden my-4">
+            <div className="p-4 hws-navy-pattern-header border-b border-white/20 flex items-center justify-between text-white">
               <div className="flex items-center gap-2">
-                <ArrowDownLeft className="w-5 h-5 text-sky-400" />
+                <ArrowDownLeft className="w-5 h-5 text-sky-300" />
                 <h3 className="text-sm font-extrabold text-white">
                   Penarikan Saldo Tabungan (Umum / Pokok)
                 </h3>
@@ -2270,16 +2261,15 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowTarikModal(false)}
-                className="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer"
+                className="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
             <form onSubmit={handleTarikSubmit} className="p-4 space-y-3.5 text-xs">
-              {/* Pilihan Sumber Tabungan: Tabungan Umum vs Tabungan Pokok */}
               <div>
-                <label className="block font-bold text-slate-300 mb-1.5">
+                <label className="block font-bold text-[#07261e] mb-1.5">
                   Pilih Sumber Tabungan yang Ditarik:
                 </label>
                 <div className="grid grid-cols-2 gap-2">
@@ -2291,12 +2281,12 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     }}
                     className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                       tarikJenisTabungan === 'umum'
-                        ? 'bg-sky-500/20 border-sky-400 text-sky-200 shadow-md shadow-sky-500/20'
-                        : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-white'
+                        ? 'bg-sky-50 border-sky-400 text-sky-900 shadow-sm ring-1 ring-sky-300'
+                        : 'bg-white/80 border-slate-200 text-slate-600 hover:bg-white'
                     }`}
                   >
                     <div className="font-extrabold text-xs">Tabungan Umum</div>
-                    <div className="text-[11px] font-mono font-bold text-sky-300 mt-0.5">
+                    <div className="text-[11px] font-mono font-bold text-sky-700 mt-0.5">
                       {formatRupiah(currentMember.saldoUmum)}
                     </div>
                   </button>
@@ -2309,47 +2299,46 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     }}
                     className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer relative overflow-hidden ${
                       tarikJenisTabungan === 'pokok'
-                        ? 'bg-amber-500/20 border-amber-400 text-amber-200 shadow-md shadow-amber-500/20'
-                        : 'bg-slate-800/80 border-slate-700 text-slate-400 hover:text-white'
+                        ? 'bg-amber-50 border-amber-400 text-amber-900 shadow-sm ring-1 ring-amber-300'
+                        : 'bg-white/80 border-slate-200 text-slate-600 hover:bg-white'
                     }`}
                   >
-                    <div className="flex items-center justify-between">
+                    <div className="flex items-center justify-between gap-1">
                       <div className="font-extrabold text-xs">Tabungan Pokok</div>
                       {currentMember.isPokokLocked ? (
-                        <span className="text-[10px] bg-red-500/20 text-red-300 border border-red-500/40 px-1.5 py-0.5 rounded-md font-bold flex items-center gap-1">
+                        <span className="text-[10px] bg-red-100 text-red-700 border border-red-200 px-1.5 py-0.5 rounded-md font-bold flex items-center gap-1">
                           <Lock className="w-2.5 h-2.5" /> Terkunci
                         </span>
                       ) : (
-                        <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 px-1.5 py-0.5 rounded-md font-bold flex items-center gap-1">
+                        <span className="text-[10px] bg-emerald-100 text-emerald-700 border border-emerald-200 px-1.5 py-0.5 rounded-md font-bold flex items-center gap-1">
                           <Unlock className="w-2.5 h-2.5" /> Terbuka
                         </span>
                       )}
                     </div>
-                    <div className="text-[11px] font-mono font-bold text-amber-300 mt-0.5">
+                    <div className="text-[11px] font-mono font-bold text-amber-700 mt-0.5">
                       {formatRupiah(currentMember.saldoPokok)}
                     </div>
                   </button>
                 </div>
               </div>
 
-              {/* Status Tabungan Pokok Banner */}
               {tarikJenisTabungan === 'pokok' && (
                 <div
                   className={`p-3 rounded-2xl border text-xs space-y-1 ${
                     currentMember.isPokokLocked
-                      ? 'bg-red-950/40 border-red-500/40 text-red-200'
-                      : 'bg-emerald-950/40 border-emerald-500/40 text-emerald-200'
+                      ? 'bg-red-50 border-red-200 text-red-800'
+                      : 'bg-emerald-50 border-emerald-200 text-emerald-800'
                   }`}
                 >
                   <div className="font-extrabold flex items-center gap-1.5">
                     {currentMember.isPokokLocked ? (
                       <>
-                        <Lock className="w-4 h-4 text-red-400" />
+                        <Lock className="w-4 h-4 text-red-600" />
                         <span>Tabungan Pokok Sedang Dikunci (Locked)</span>
                       </>
                     ) : (
                       <>
-                        <Unlock className="w-4 h-4 text-emerald-400" />
+                        <Unlock className="w-4 h-4 text-emerald-600" />
                         <span>Tabungan Pokok Terbuka (Unlocked)</span>
                       </>
                     )}
@@ -2362,23 +2351,23 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 </div>
               )}
 
-              <div className="p-3 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-1">
-                <div className="text-slate-400 text-[11px]">Rekening Bank Pribadi Tujuan:</div>
-                <div className="font-extrabold text-white text-xs">
+              <div className="p-3 hws-glass-subcard rounded-2xl space-y-1">
+                <div className="text-slate-600 text-[11px] font-medium">Rekening Bank Pribadi Tujuan:</div>
+                <div className="font-extrabold text-[#07261e] text-xs">
                   {currentMember.bankPribadi.namaBank} ({currentMember.bankPribadi.nomorRekening})
                 </div>
-                <div className="text-[10px] text-slate-400">a/n {currentMember.bankPribadi.atasNama}</div>
+                <div className="text-[10px] text-slate-600">a/n {currentMember.bankPribadi.atasNama}</div>
               </div>
 
               {tarikError && (
-                <div className="p-2.5 bg-red-950/80 border border-red-500/40 text-red-200 rounded-xl flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <div className="p-2.5 bg-red-50 border border-red-300 text-red-800 rounded-xl flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-red-600 shrink-0" />
                   <span>{tarikError}</span>
                 </div>
               )}
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">
+                <label className="block font-bold text-[#07261e] mb-1">
                   Nominal Penarikan (Rp) *
                 </label>
                 <input
@@ -2390,15 +2379,15 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                   value={tarikNominal}
                   onChange={(e) => setTarikNominal(e.target.value)}
                   placeholder={tarikJenisTabungan === 'pokok' && currentMember.isPokokLocked ? 'Penarikan dikunci oleh admin' : 'Ketik nominal rupiah'}
-                  className="w-full px-3 py-2 bg-slate-800 disabled:bg-slate-900 disabled:text-slate-500 disabled:cursor-not-allowed border border-slate-700 rounded-xl text-white font-mono text-sm focus:ring-2 focus:ring-sky-500"
+                  className="w-full px-3 py-2 bg-white/90 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono text-sm focus:outline-none focus:ring-2 focus:ring-[#082d23]/30"
                 />
-                <div className="text-[10px] text-slate-400 mt-1 flex justify-between">
+                <div className="text-[10px] text-slate-600 mt-1 flex justify-between">
                   <span>Maksimal Saldo: {formatRupiah(tarikJenisTabungan === 'pokok' ? currentMember.saldoPokok : currentMember.saldoUmum)}</span>
                   {!(tarikJenisTabungan === 'pokok' && currentMember.isPokokLocked) && (
                     <button
                       type="button"
                       onClick={() => setTarikNominal(String(tarikJenisTabungan === 'pokok' ? currentMember.saldoPokok : currentMember.saldoUmum))}
-                      className="text-amber-400 hover:underline font-bold cursor-pointer"
+                      className="text-[#082d23] hover:underline font-bold cursor-pointer"
                     >
                       Tarik Semua
                     </button>
@@ -2407,7 +2396,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">
+                <label className="block font-bold text-[#07261e] mb-1">
                   Keperluan / Catatan (Opsional)
                 </label>
                 <input
@@ -2415,21 +2404,20 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                   disabled={tarikJenisTabungan === 'pokok' && currentMember.isPokokLocked}
                   value={tarikCatatan}
                   onChange={(e) => setTarikCatatan(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 disabled:bg-slate-900 disabled:text-slate-500 disabled:cursor-not-allowed border border-slate-700 rounded-xl text-white text-xs"
+                  className="w-full px-3 py-2 bg-white/90 disabled:bg-slate-100 disabled:text-slate-400 disabled:cursor-not-allowed border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs"
                 />
               </div>
 
-              {/* Pemisahan Wewenang: PIN Transaksi 6 Digit Wajib untuk Penarikan Dana (Two-Factor Protection) */}
-              <div className="p-3 rounded-2xl bg-slate-900/90 border border-amber-500/40 space-y-2">
+              <div className="p-3 rounded-2xl bg-amber-50/80 border border-amber-200 space-y-2">
                 <div className="flex items-center justify-between">
-                  <label className="block font-bold text-amber-300 text-xs flex items-center gap-1.5">
-                    <ShieldCheck className="w-3.5 h-3.5 text-amber-400" />
+                  <label className="block font-bold text-amber-900 text-xs flex items-center gap-1.5">
+                    <ShieldCheck className="w-3.5 h-3.5 text-amber-600" />
                     <span>PIN Transaksi (6 Digit) *</span>
                   </label>
                   <button
                     type="button"
                     onClick={() => setShowBiometricPolicyModal(true)}
-                    className="text-[10px] text-amber-400 hover:underline flex items-center gap-1 cursor-pointer"
+                    className="text-[10px] text-amber-800 hover:underline flex items-center gap-1 cursor-pointer font-bold"
                   >
                     <Fingerprint className="w-3 h-3" />
                     <span>Aturan Biometrik & PIN</span>
@@ -2443,9 +2431,9 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                   value={tarikPin}
                   onChange={(e) => setTarikPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
                   placeholder="••••••"
-                  className="w-full px-3 py-2 bg-slate-800 disabled:bg-slate-900 border border-slate-700 rounded-xl text-white font-mono text-center tracking-widest text-base focus:ring-2 focus:ring-amber-500"
+                  className="w-full px-3 py-2 bg-white disabled:bg-slate-100 border border-amber-300 rounded-xl text-[#07261e] font-mono text-center tracking-widest text-base focus:outline-none focus:ring-2 focus:ring-amber-500"
                 />
-                <div className="text-[10px] text-slate-400 leading-snug">
+                <div className="text-[10px] text-slate-600 leading-snug">
                   *Sesuai standar keamanan perbankan, biometrik sidik jari hanya untuk Login Cepat. Penarikan dana wajib otentikasi PIN Transaksi 6 digit.
                 </div>
               </div>
@@ -2457,14 +2445,14 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     setShowTarikModal(false);
                     setTarikPin('');
                   }}
-                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition-colors cursor-pointer"
+                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl font-bold transition-colors cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={!tarikNominal || !tarikPin || tarikPin.length !== 6 || (tarikJenisTabungan === 'pokok' && currentMember.isPokokLocked)}
-                  className="flex-1 py-2.5 bg-sky-500 hover:bg-sky-400 disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-black rounded-xl shadow-lg transition-all cursor-pointer"
+                  className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black rounded-xl shadow-lg transition-all cursor-pointer"
                 >
                   {tarikJenisTabungan === 'pokok' && currentMember.isPokokLocked ? '🔒 Tabungan Pokok Terkunci' : 'Tarik Dana Sekarang'}
                 </button>
@@ -2503,10 +2491,10 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
         />
       )}
 
-      {/* ================= FLOATING BACK / LOGOUT TOAST (REQ 7) ================= */}
+      {/* ================= FLOATING BACK / LOGOUT TOAST ================= */}
       {backToast && (
-        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 bg-slate-900/95 border border-amber-500/60 text-amber-300 text-xs sm:text-sm font-bold rounded-2xl shadow-2xl backdrop-blur-md animate-bounce flex items-center gap-2">
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+        <div className="fixed bottom-6 left-1/2 -translate-x-1/2 z-[100] px-4 py-2.5 hws-navy-pattern-header border border-white/30 text-white text-xs sm:text-sm font-bold rounded-2xl shadow-2xl animate-bounce flex items-center gap-2">
+          <span className="w-2 h-2 rounded-full bg-amber-300 animate-ping" />
           <span>{backToast}</span>
         </div>
       )}
@@ -2514,24 +2502,24 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       {/* ================= MODAL PUSAT & PREFERENSI NOTIFIKASI ANGGOTA ================= */}
       {showNotifPanel && (
         <div
-          className="fixed inset-0 z-[120] bg-slate-950/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4"
+          className="fixed inset-0 z-[120] bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4"
           onClick={() => setShowNotifPanel(false)}
         >
           <div
-            className="w-full max-w-md bg-[#0f172a] border border-slate-700 rounded-3xl shadow-2xl overflow-hidden text-slate-100"
+            className="w-full max-w-md bg-white/92 backdrop-blur-2xl border border-white rounded-3xl shadow-2xl overflow-hidden text-[#07261e]"
             onClick={(e) => e.stopPropagation()}
           >
             {/* Header */}
-            <div className="p-4 bg-[#162035] border-b border-slate-800 flex items-center justify-between gap-2">
+            <div className="p-4 hws-navy-pattern-header border-b border-white/20 flex items-center justify-between gap-2 text-white">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/40 flex items-center justify-center text-amber-400">
+                <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center text-amber-300">
                   <BellRing className={`w-4 h-4 ${isBellShaking ? 'animate-bell-shake' : ''}`} />
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-white leading-tight">
                     Preferensi & Pusat Notifikasi
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-emerald-100/80">
                     Pilih kategori notifikasi yang ingin Anda terima
                   </p>
                 </div>
@@ -2539,7 +2527,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowNotifPanel(false)}
-                className="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
                 aria-label="Tutup panel notifikasi"
               >
                 <X className="w-4 h-4" />
@@ -2548,11 +2536,11 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
             <div className="p-4 space-y-4 max-h-[80vh] overflow-y-auto">
               {/* Bar Status & Tes Lonceng */}
-              <div className="flex flex-wrap items-center justify-between gap-2 bg-slate-900/90 border border-slate-800 rounded-2xl p-2.5">
+              <div className="flex flex-wrap items-center justify-between gap-2 hws-glass-subcard rounded-2xl p-2.5">
                 <button
                   type="button"
                   onClick={handleTestMemberBellAndNotif}
-                  className="px-2.5 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 border border-amber-500/40 text-amber-300 text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 text-amber-800 text-[11px] font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
                 >
                   <Sparkles className="w-3.5 h-3.5" />
                   Tes Lonceng & Suara
@@ -2568,14 +2556,14 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     );
                     setTimeout(() => setPrefsSavedBanner(null), 3500);
                   }}
-                  className="px-2.5 py-1.5 rounded-xl bg-sky-500/15 hover:bg-sky-500/25 border border-sky-500/35 text-sky-300 text-[11px] font-bold transition-colors cursor-pointer"
+                  className="px-2.5 py-1.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 text-sky-800 text-[11px] font-bold transition-colors cursor-pointer"
                 >
                   Izin Push Device
                 </button>
               </div>
 
               {prefsSavedBanner && (
-                <div className="px-3 py-2 rounded-xl bg-emerald-500/15 border border-emerald-500/40 text-emerald-300 text-xs font-bold flex items-center gap-2">
+                <div className="px-3 py-2 rounded-xl bg-emerald-50 border border-emerald-300 text-emerald-800 text-xs font-bold flex items-center gap-2">
                   <CheckCircle className="w-4 h-4 shrink-0" />
                   <span>{prefsSavedBanner}</span>
                 </div>
@@ -2583,8 +2571,8 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
               {/* Preset Cepat */}
               <div className="space-y-1.5">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400 flex items-center gap-1.5">
-                  <SlidersHorizontal className="w-3.5 h-3.5 text-amber-400" />
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600 flex items-center gap-1.5">
+                  <SlidersHorizontal className="w-3.5 h-3.5 text-[#082d23]" />
                   <span>Mode Cepat</span>
                 </div>
                 <div className="grid grid-cols-3 gap-1.5">
@@ -2601,8 +2589,8 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       notifPrefs.chatAdmin &&
                       notifPrefs.suratMasuk &&
                       notifPrefs.infoUmum
-                        ? 'bg-amber-500 text-slate-950 border-amber-400'
-                        : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300 border-slate-700'
+                        ? 'hws-navy-pattern-header text-white border-white/30'
+                        : 'bg-white/80 hover:bg-white text-slate-700 border-slate-200'
                     }`}
                   >
                     Semua Aktif
@@ -2625,8 +2613,8 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       notifPrefs.chatAdmin &&
                       !notifPrefs.suratMasuk &&
                       !notifPrefs.infoUmum
-                        ? 'bg-amber-500 text-slate-950 border-amber-400'
-                        : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300 border-slate-700'
+                        ? 'hws-navy-pattern-header text-white border-white/30'
+                        : 'bg-white/80 hover:bg-white text-slate-700 border-slate-200'
                     }`}
                   >
                     Transaksi & Chat
@@ -2649,8 +2637,8 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       !notifPrefs.chatAdmin &&
                       !notifPrefs.suratMasuk &&
                       !notifPrefs.infoUmum
-                        ? 'bg-amber-500 text-slate-950 border-amber-400'
-                        : 'bg-slate-800/80 hover:bg-slate-800 text-slate-300 border-slate-700'
+                        ? 'hws-navy-pattern-header text-white border-white/30'
+                        : 'bg-white/80 hover:bg-white text-slate-700 border-slate-200'
                     }`}
                   >
                     Hanya Transaksi
@@ -2660,7 +2648,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
               {/* Pengaturan Per Kategori */}
               <div className="space-y-2">
-                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                   Pilih Kategori Notifikasi
                 </div>
 
@@ -2669,25 +2657,25 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     key: 'transaksiPenting' as NotificationCategoryKey,
                     title: 'Transaksi Penting & Approval',
                     desc: 'Verifikasi setoran disetujui/ditolak & mutasi saldo tabungan',
-                    icon: <Wallet className="w-4 h-4 text-emerald-400" />,
+                    icon: <Wallet className="w-4 h-4 text-emerald-700" />,
                   },
                   {
                     key: 'chatAdmin' as NotificationCategoryKey,
                     title: 'Chat Online Admin',
                     desc: 'Pesan balasan & informasi langsung dari pengurus koperasi',
-                    icon: <MessageSquare className="w-4 h-4 text-sky-400" />,
+                    icon: <MessageSquare className="w-4 h-4 text-sky-700" />,
                   },
                   {
                     key: 'suratMasuk' as NotificationCategoryKey,
                     title: 'Surat Resmi & Edaran',
                     desc: 'Surat resmi dan pemberitahuan penting untuk anggota',
-                    icon: <Mail className="w-4 h-4 text-indigo-400" />,
+                    icon: <Mail className="w-4 h-4 text-indigo-700" />,
                   },
                   {
                     key: 'infoUmum' as NotificationCategoryKey,
                     title: 'Informasi & Pembaruan Umum',
                     desc: 'Pengumuman sistem & info kegiatan koperasi lainnya',
-                    icon: <Bell className="w-4 h-4 text-amber-400" />,
+                    icon: <Bell className="w-4 h-4 text-amber-700" />,
                   },
                 ].map((cat) => {
                   const enabled = notifPrefs[cat.key];
@@ -2698,22 +2686,22 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       onClick={() => handleToggleNotifCategory(cat.key)}
                       className={`w-full text-left p-3 rounded-2xl border transition-all flex items-center justify-between gap-3 cursor-pointer ${
                         enabled
-                          ? 'bg-slate-900/90 border-slate-700 hover:border-amber-500/40'
-                          : 'bg-slate-950/60 border-slate-800/70 opacity-75 hover:opacity-100'
+                          ? 'bg-white border-[#082d23]/20 shadow-sm hover:border-[#082d23]/40'
+                          : 'bg-slate-50/80 border-slate-200 opacity-75 hover:opacity-100'
                       }`}
                     >
                       <div className="flex items-start gap-2.5 min-w-0">
-                        <div className="w-8 h-8 rounded-xl bg-slate-800 border border-slate-700 flex items-center justify-center shrink-0 mt-0.5">
+                        <div className="w-8 h-8 rounded-xl bg-slate-100 border border-slate-200 flex items-center justify-center shrink-0 mt-0.5">
                           {cat.icon}
                         </div>
                         <div className="min-w-0">
-                          <div className="text-xs font-extrabold text-white">{cat.title}</div>
-                          <div className="text-[11px] text-slate-400 leading-snug">{cat.desc}</div>
+                          <div className="text-xs font-extrabold text-[#07261e]">{cat.title}</div>
+                          <div className="text-[11px] text-slate-600 leading-snug">{cat.desc}</div>
                         </div>
                       </div>
                       <span
                         className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full transition-colors ${
-                          enabled ? 'bg-emerald-500' : 'bg-slate-700'
+                          enabled ? 'bg-[#0b4233]' : 'bg-slate-300'
                         }`}
                       >
                         <span
@@ -2729,9 +2717,9 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
               {/* Ringkasan Aktivitas Belum Dibaca */}
               {(unreadChatCount > 0 || unreadSuratCount > 0 || unreadMemberNotificationsCount > 0) && (
-                <div className="pt-2 border-t border-slate-800 space-y-2">
+                <div className="pt-2 border-t border-slate-200 space-y-2">
                   <div className="flex items-center justify-between">
-                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+                    <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
                       Menunggu Dibaca
                     </span>
                     {unreadMemberNotificationsCount > 0 && (
@@ -2741,7 +2729,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                           setUnreadSystemAlerts(0);
                           markMemberNotificationsRead().catch(() => {});
                         }}
-                        className="text-[10px] font-bold text-amber-400 hover:text-amber-300 underline cursor-pointer"
+                        className="text-[10px] font-bold text-[#082d23] hover:underline cursor-pointer"
                       >
                         Tandai Dibaca
                       </button>
@@ -2757,7 +2745,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                         markMemberNotificationsRead().catch(() => {});
                         setActiveMenu('mutasi');
                       }}
-                      className="w-full p-2.5 rounded-xl bg-emerald-500/10 hover:bg-emerald-500/20 border border-emerald-500/30 flex items-center justify-between gap-2 text-left text-xs font-bold text-emerald-300 cursor-pointer"
+                      className="w-full p-2.5 rounded-xl bg-emerald-50 hover:bg-emerald-100 border border-emerald-200 flex items-center justify-between gap-2 text-left text-xs font-bold text-emerald-800 cursor-pointer"
                     >
                       <span className="truncate">
                         {notifItem.title}: {notifItem.body}
@@ -2772,7 +2760,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                         setShowNotifPanel(false);
                         setActiveMenu('chat');
                       }}
-                      className="w-full p-2.5 rounded-xl bg-sky-500/10 hover:bg-sky-500/20 border border-sky-500/30 flex items-center justify-between text-xs font-bold text-sky-300 cursor-pointer"
+                      className="w-full p-2.5 rounded-xl bg-sky-50 hover:bg-sky-100 border border-sky-200 flex items-center justify-between text-xs font-bold text-sky-800 cursor-pointer"
                     >
                       <span>💬 {unreadChatCount} Pesan Chat Admin belum dibaca</span>
                       <span className="text-[11px] underline">Buka Chat ›</span>
@@ -2785,7 +2773,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                         setShowNotifPanel(false);
                         setActiveMenu('surat');
                       }}
-                      className="w-full p-2.5 rounded-xl bg-indigo-500/10 hover:bg-indigo-500/20 border border-indigo-500/30 flex items-center justify-between text-xs font-bold text-indigo-300 cursor-pointer"
+                      className="w-full p-2.5 rounded-xl bg-indigo-50 hover:bg-indigo-100 border border-indigo-200 flex items-center justify-between text-xs font-bold text-indigo-800 cursor-pointer"
                     >
                       <span>📬 {unreadSuratCount} Surat Resmi belum dibaca</span>
                       <span className="text-[11px] underline">Buka Surat ›</span>

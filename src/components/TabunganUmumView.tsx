@@ -219,16 +219,16 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
   return (
     <div className="space-y-5">
       {/* Header & Export Actions */}
-      <div className="bg-[#0d1424] border border-slate-800 rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+      <div className="hws-glass-card rounded-2xl p-4 sm:p-5 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
         <div className="flex items-center gap-3">
-          <div className="w-11 h-11 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+          <div className="w-11 h-11 rounded-xl hws-navy-pattern-header text-amber-300 flex items-center justify-center shrink-0 shadow-md">
             <Wallet className="w-5 h-5" />
           </div>
           <div>
-            <h2 className="text-base sm:text-lg font-extrabold text-white tracking-tight">
+            <h2 className="text-base sm:text-lg font-extrabold text-[#07261e] tracking-tight">
               Simpanan Tabungan Umum Anggota
             </h2>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Daftar anggota pemilik simpanan tabungan umum beserta rincian mutasi rekening
             </p>
           </div>
@@ -238,7 +238,7 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
           <button
             type="button"
             onClick={handleExportPdf}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white text-amber-700 border border-amber-300 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
           >
             <Printer className="w-3.5 h-3.5" />
             <span>Cetak / PDF</span>
@@ -246,7 +246,7 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
           <button
             type="button"
             onClick={handleExportExcel}
-            className="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+            className="px-3.5 py-2 rounded-xl bg-white/90 hover:bg-white text-emerald-700 border border-emerald-300 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shadow-sm"
           >
             <FileDown className="w-3.5 h-3.5" />
             <span>Unduh Excel</span>
@@ -256,70 +256,70 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
 
       {/* 4 KPI Summary Cards */}
       <div className="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
-        <div className="bg-[#0d1424] border border-slate-800 rounded-2xl p-4">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="hws-glass-card rounded-2xl p-4">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
             Pemilik Tabungan Umum
           </div>
-          <div className="text-xl sm:text-2xl font-black text-white mt-1.5 font-mono tabular-nums">
+          <div className="text-xl sm:text-2xl font-black text-[#07261e] mt-1.5 font-mono tabular-nums">
             {summary.countHolders}{' '}
-            <span className="text-xs font-semibold text-slate-400 font-sans">
+            <span className="text-xs font-semibold text-slate-600 font-sans">
               / {summary.totalMembers} anggota
             </span>
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Saldo &gt; Rp 0</div>
+          <div className="text-[11px] text-slate-500 mt-1">Saldo &gt; Rp 0</div>
         </div>
 
-        <div className="bg-[#0d1424] border border-sky-500/30 rounded-2xl p-4">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-sky-400">
+        <div className="hws-glass-card border-sky-300/80 rounded-2xl p-4">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-sky-700">
             Total Dana Tabungan Umum
           </div>
-          <div className="text-xl sm:text-2xl font-black text-sky-400 mt-1.5 font-mono tabular-nums break-all">
+          <div className="text-xl sm:text-2xl font-black text-sky-700 mt-1.5 font-mono tabular-nums break-all">
             {formatRupiah(summary.totalDana)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Akumulasi seluruh pemilik</div>
+          <div className="text-[11px] text-slate-500 mt-1">Akumulasi seluruh pemilik</div>
         </div>
 
-        <div className="bg-[#0d1424] border border-slate-800 rounded-2xl p-4">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="hws-glass-card rounded-2xl p-4">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
             Rata-Rata Saldo
           </div>
-          <div className="text-xl sm:text-2xl font-black text-emerald-400 mt-1.5 font-mono tabular-nums break-all">
+          <div className="text-xl sm:text-2xl font-black text-emerald-700 mt-1.5 font-mono tabular-nums break-all">
             {formatRupiah(summary.avgSaldo)}
           </div>
-          <div className="text-[11px] text-slate-400 mt-1">Per pemilik tabungan umum</div>
+          <div className="text-[11px] text-slate-500 mt-1">Per pemilik tabungan umum</div>
         </div>
 
-        <div className="bg-[#0d1424] border border-slate-800 rounded-2xl p-4">
-          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-400">
+        <div className="hws-glass-card rounded-2xl p-4">
+          <div className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
             Saldo Tertinggi
           </div>
-          <div className="text-xl sm:text-2xl font-black text-amber-400 mt-1.5 font-mono tabular-nums break-all">
+          <div className="text-xl sm:text-2xl font-black text-amber-700 mt-1.5 font-mono tabular-nums break-all">
             {formatRupiah(summary.topHolder?.saldoUmum || 0)}
           </div>
-          <div className="text-[11px] text-slate-300 mt-1 truncate">
+          <div className="text-[11px] text-slate-700 font-semibold mt-1 truncate">
             {summary.topHolder ? summary.topHolder.member.nama : 'Belum ada pemilik saldo'}
           </div>
         </div>
       </div>
 
       {/* Filter & Search Toolbar */}
-      <div className="bg-[#0d1424] border border-slate-800 rounded-2xl p-3.5 sm:p-4 space-y-3">
+      <div className="hws-glass-card rounded-2xl p-3.5 sm:p-4 space-y-3">
         <div className="flex flex-col lg:flex-row lg:items-center gap-3">
           {/* Search Input */}
           <div className="relative flex-1">
-            <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
+            <Search className="w-4 h-4 text-slate-500 absolute left-3 top-1/2 -translate-y-1/2 pointer-events-none" />
             <input
               type="text"
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
               placeholder="Cari nama anggota, nomor rekening, wilayah, atau HP..."
-              className="w-full pl-9 pr-8 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-xs sm:text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-500"
+              className="w-full pl-9 pr-8 py-2 rounded-xl bg-white/90 border border-[#082d23]/20 text-xs sm:text-sm text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
             />
             {searchQuery && (
               <button
                 type="button"
                 onClick={() => setSearchQuery('')}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#07261e] cursor-pointer"
                 title="Hapus pencarian"
               >
                 <X className="w-3.5 h-3.5" />
@@ -330,14 +330,14 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
           {/* Toggles & Dropdowns */}
           <div className="flex flex-wrap items-center gap-2">
             {/* Segmented Filter: Saldo > 0 vs Semua */}
-            <div className="inline-flex rounded-xl bg-slate-900 border border-slate-700/80 p-0.5">
+            <div className="inline-flex rounded-xl bg-white/80 border border-[#082d23]/15 p-0.5 shadow-sm">
               <button
                 type="button"
                 onClick={() => setOnlyPositive(true)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   onlyPositive
-                    ? 'bg-sky-500 text-slate-950 font-extrabold'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'hws-navy-pattern-header text-white font-extrabold shadow-sm'
+                    : 'text-slate-600 hover:text-[#07261e]'
                 }`}
               >
                 Punya Saldo ({summary.countHolders})
@@ -345,10 +345,10 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
               <button
                 type="button"
                 onClick={() => setOnlyPositive(false)}
-                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-colors cursor-pointer ${
+                className={`px-3 py-1.5 rounded-lg text-xs font-bold transition-all cursor-pointer ${
                   !onlyPositive
-                    ? 'bg-amber-500 text-slate-950 font-extrabold'
-                    : 'text-slate-400 hover:text-white'
+                    ? 'hws-navy-pattern-header text-white font-extrabold shadow-sm'
+                    : 'text-slate-600 hover:text-[#07261e]'
                 }`}
               >
                 Semua ({summary.totalMembers})
@@ -357,11 +357,11 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
 
             {/* Wilayah Filter */}
             <div className="relative flex items-center">
-              <MapPin className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
+              <MapPin className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 pointer-events-none" />
               <select
                 value={wilayahFilter}
                 onChange={(e) => setWilayahFilter(e.target.value as any)}
-                className="pl-8 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-semibold text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+                className="pl-8 pr-3 py-2 rounded-xl bg-white/90 border border-[#082d23]/20 text-xs font-semibold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 cursor-pointer"
               >
                 <option value="semua">Semua Wilayah</option>
                 {wilayahList.map((w) => (
@@ -374,11 +374,11 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
 
             {/* Sort Filter */}
             <div className="relative flex items-center">
-              <ArrowUpDown className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 pointer-events-none" />
+              <ArrowUpDown className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 pointer-events-none" />
               <select
                 value={sortMode}
                 onChange={(e) => setSortMode(e.target.value as SortMode)}
-                className="pl-8 pr-3 py-2 rounded-xl bg-slate-900 border border-slate-700/80 text-xs font-semibold text-slate-200 focus:outline-none focus:border-sky-500 cursor-pointer"
+                className="pl-8 pr-3 py-2 rounded-xl bg-white/90 border border-[#082d23]/20 text-xs font-semibold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 cursor-pointer"
               >
                 <option value="saldo_desc">Saldo Tertinggi</option>
                 <option value="saldo_asc">Saldo Terendah</option>
@@ -390,27 +390,27 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
         </div>
 
         {/* Active Result Strip */}
-        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-800/80 text-xs text-slate-400">
+        <div className="flex flex-wrap items-center justify-between gap-2 pt-2 border-t border-slate-200/80 text-xs text-slate-600">
           <span className="flex items-center gap-1.5">
-            <Filter className="w-3.5 h-3.5 text-sky-400" />
+            <Filter className="w-3.5 h-3.5 text-[#0a3b2e]" />
             <span>
-              Menampilkan <b className="text-white font-mono tabular-nums">{filteredList.length}</b> anggota
+              Menampilkan <b className="text-[#07261e] font-mono tabular-nums">{filteredList.length}</b> anggota
               {wilayahFilter !== 'semua' ? ` di wilayah ${wilayahFilter}` : ''}
             </span>
           </span>
           <span>
             Subtotal Tabungan Umum:{' '}
-            <b className="text-sky-400 font-mono tabular-nums">{formatRupiah(filteredTotalSaldo)}</b>
+            <b className="text-sky-700 font-mono tabular-nums">{formatRupiah(filteredTotalSaldo)}</b>
           </span>
         </div>
       </div>
 
       {/* Member Table (Desktop) */}
-      <div className="hidden md:block bg-[#0d1424] border border-slate-800 rounded-2xl overflow-hidden">
+      <div className="hidden md:block hws-glass-card rounded-2xl overflow-hidden">
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="bg-slate-900/90 border-b border-slate-800 text-[11px] uppercase tracking-wider text-slate-400 font-bold">
+              <tr className="bg-emerald-950/5 border-b border-slate-200 text-[11px] uppercase tracking-wider text-slate-700 font-bold">
                 <th className="py-3 px-4 w-12 text-center">No</th>
                 <th className="py-3 px-4">Anggota</th>
                 <th className="py-3 px-4">No. Rekening / Anggota</th>
@@ -420,12 +420,12 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
                 <th className="py-3 px-4 text-center w-36">Aksi</th>
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800/70 text-xs">
+            <tbody className="divide-y divide-slate-200/80 text-xs">
               {filteredList.length === 0 ? (
                 <tr>
-                  <td colSpan={7} className="py-12 text-center text-slate-400">
-                    <Users className="w-8 h-8 text-slate-600 mx-auto mb-2" />
-                    <div className="font-bold text-slate-300">
+                  <td colSpan={7} className="py-12 text-center text-slate-500">
+                    <Users className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+                    <div className="font-bold text-[#07261e]">
                       Tidak ada anggota yang sesuai filter
                     </div>
                     <div className="text-[11px] text-slate-500 mt-1">
@@ -435,34 +435,34 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
                 </tr>
               ) : (
                 filteredList.map((item, idx) => (
-                  <tr key={item.member.id} className="hover:bg-slate-900/50 transition-colors">
-                    <td className="py-3 px-4 text-center font-mono tabular-nums text-slate-400">
+                  <tr key={item.member.id} className="hover:bg-emerald-950/5 transition-colors">
+                    <td className="py-3 px-4 text-center font-mono tabular-nums text-slate-500">
                       {idx + 1}
                     </td>
                     <td className="py-3 px-4">
-                      <div className="font-bold text-white">{item.member.nama}</div>
-                      <div className="text-[11px] text-slate-400 font-mono">{item.member.whatsapp}</div>
+                      <div className="font-bold text-[#07261e]">{item.member.nama}</div>
+                      <div className="text-[11px] text-slate-500 font-mono">{item.member.whatsapp}</div>
                     </td>
-                    <td className="py-3 px-4 font-mono tabular-nums text-slate-300">
+                    <td className="py-3 px-4 font-mono tabular-nums text-slate-700">
                       {item.member.nomorRekening}
                     </td>
-                    <td className="py-3 px-4 text-slate-300">{item.member.wilayah}</td>
+                    <td className="py-3 px-4 text-slate-700">{item.member.wilayah}</td>
                     <td className="py-3 px-4 text-center">
-                      <div className="font-mono tabular-nums font-bold text-slate-200">
+                      <div className="font-mono tabular-nums font-bold text-[#07261e]">
                         {item.umumTxCount} transaksi
                       </div>
                       <div className="text-[10px] text-slate-500">
                         {item.lastTxDate ? `Terakhir ${formatWibDateShort(item.lastTxDate)}` : 'Belum ada mutasi'}
                       </div>
                     </td>
-                    <td className="py-3 px-4 text-right font-mono tabular-nums font-extrabold text-sky-400 text-sm">
+                    <td className="py-3 px-4 text-right font-mono tabular-nums font-extrabold text-sky-700 text-sm">
                       {formatRupiah(item.saldoUmum)}
                     </td>
                     <td className="py-3 px-4 text-center">
                       <button
                         type="button"
                         onClick={() => setSelectedMemberForMutasi(item.member)}
-                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-800 hover:bg-sky-500/20 text-sky-300 border border-sky-500/30 text-[11px] font-bold transition-colors cursor-pointer"
+                        className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 text-[11px] font-bold transition-colors cursor-pointer"
                       >
                         <Eye className="w-3.5 h-3.5" />
                         <span>Lihat Mutasi</span>
@@ -479,40 +479,40 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
       {/* Member Card List (Mobile) */}
       <div className="md:hidden space-y-2.5">
         {filteredList.length === 0 ? (
-          <div className="bg-[#0d1424] border border-slate-800 rounded-2xl p-8 text-center text-slate-400">
-            <Users className="w-8 h-8 text-slate-600 mx-auto mb-2" />
-            <div className="text-xs font-bold text-slate-300">Tidak ada anggota yang sesuai filter</div>
+          <div className="hws-glass-card rounded-2xl p-8 text-center text-slate-500">
+            <Users className="w-8 h-8 text-slate-400 mx-auto mb-2" />
+            <div className="text-xs font-bold text-[#07261e]">Tidak ada anggota yang sesuai filter</div>
           </div>
         ) : (
           filteredList.map((item, idx) => (
             <div
               key={item.member.id}
-              className="bg-[#0d1424] border border-slate-800 rounded-2xl p-3.5 space-y-2.5"
+              className="hws-glass-card rounded-2xl p-3.5 space-y-2.5"
             >
               <div className="flex items-start justify-between gap-2">
                 <div className="min-w-0">
                   <div className="flex items-center gap-1.5">
                     <span className="text-[10px] font-mono tabular-nums text-slate-500">#{idx + 1}</span>
-                    <span className="text-sm font-extrabold text-white truncate">{item.member.nama}</span>
+                    <span className="text-sm font-extrabold text-[#07261e] truncate">{item.member.nama}</span>
                   </div>
-                  <div className="text-[11px] text-slate-400 font-mono tabular-nums mt-0.5">
+                  <div className="text-[11px] text-slate-600 font-mono tabular-nums mt-0.5">
                     {item.member.nomorRekening} • {item.member.wilayah}
                   </div>
                 </div>
-                <span className="text-sm font-black font-mono tabular-nums text-sky-400 shrink-0">
+                <span className="text-sm font-black font-mono tabular-nums text-sky-700 shrink-0">
                   {formatRupiah(item.saldoUmum)}
                 </span>
               </div>
 
-              <div className="flex items-center justify-between pt-2 border-t border-slate-800/80 text-[11px]">
-                <span className="text-slate-400">
+              <div className="flex items-center justify-between pt-2 border-t border-slate-200/80 text-[11px]">
+                <span className="text-slate-600">
                   {item.umumTxCount} mutasi •{' '}
                   {item.lastTxDate ? formatWibDateShort(item.lastTxDate) : 'Belum ada transaksi'}
                 </span>
                 <button
                   type="button"
                   onClick={() => setSelectedMemberForMutasi(item.member)}
-                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-slate-800 text-sky-300 border border-sky-500/30 font-bold cursor-pointer"
+                  className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 font-bold cursor-pointer"
                 >
                   <Eye className="w-3 h-3" />
                   <span>Mutasi</span>
@@ -526,20 +526,20 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
       {/* Modal Mutasi Rekening Anggota */}
       {selectedMemberForMutasi && (
         <div
-          className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
+          className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-2 sm:p-4 overflow-y-auto"
           onClick={(e) => {
             if (e.target === e.currentTarget) setSelectedMemberForMutasi(null);
           }}
         >
-          <div className="bg-[#0b1120] border border-slate-700 rounded-2xl w-full max-w-4xl max-h-[92vh] overflow-y-auto p-4 sm:p-6 space-y-4 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-800 sticky top-0 bg-[#0b1120] z-10">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] rounded-3xl w-full max-w-4xl max-h-[92vh] overflow-y-auto shadow-2xl">
+            <div className="flex items-center justify-between p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 sticky top-0 z-10 text-white">
               <div>
                 <h3 className="text-sm sm:text-base font-extrabold text-white">
                   Mutasi Rekening • {selectedMemberForMutasi.nama}
                 </h3>
-                <p className="text-[11px] text-slate-400 font-mono">
+                <p className="text-[11px] text-emerald-100/90 font-mono">
                   No. Rekening: {selectedMemberForMutasi.nomorRekening} • Saldo Tabungan Umum:{' '}
-                  <span className="text-sky-400 font-bold">
+                  <span className="text-amber-300 font-bold">
                     {formatRupiah(selectedMemberForMutasi.saldoUmum)}
                   </span>
                 </p>
@@ -547,12 +547,14 @@ export const TabunganUmumView: React.FC<TabunganUmumViewProps> = ({ state, curre
               <button
                 type="button"
                 onClick={() => setSelectedMemberForMutasi(null)}
-                className="w-9 h-9 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white flex items-center justify-center cursor-pointer"
+                className="w-9 h-9 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <MutasiRekeningView state={state} member={selectedMemberForMutasi} />
+            <div className="p-4 sm:p-6">
+              <MutasiRekeningView state={state} member={selectedMemberForMutasi} />
+            </div>
           </div>
         </div>
       )}

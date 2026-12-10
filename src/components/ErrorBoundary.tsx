@@ -32,24 +32,24 @@ export class ErrorBoundary extends Component<Props, State> {
   public render() {
     if (this.state.hasError) {
       return (
-        <div className="p-6 bg-slate-900 border border-amber-500/40 rounded-3xl text-center space-y-4 my-4 max-w-lg mx-auto shadow-2xl">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center mx-auto">
+        <div className="p-6 hws-glass-card border border-amber-300/80 rounded-3xl text-center space-y-4 my-4 max-w-lg mx-auto shadow-2xl text-[#07261e]">
+          <div className="w-12 h-12 rounded-2xl bg-amber-50 text-amber-700 border border-amber-200 flex items-center justify-center mx-auto">
             <AlertTriangle className="w-6 h-6 animate-pulse" />
           </div>
           <div>
-            <h3 className="text-base font-black text-white">
+            <h3 className="text-base font-black text-[#07261e]">
               {this.props.fallbackTitle || 'Terjadi Gangguan Pada Komponen'}
             </h3>
-            <p className="text-xs text-slate-400 mt-1">
+            <p className="text-xs text-slate-600 mt-1">
               {this.state.error?.message || 'Komponen mengalami galat sementara. Silakan coba muat ulang.'}
             </p>
           </div>
           <button
             type="button"
             onClick={this.handleReset}
-            className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl shadow-md transition-all inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 hws-navy-pattern-header hover:brightness-110 text-white font-bold text-xs rounded-xl shadow-md transition-all inline-flex items-center gap-1.5 cursor-pointer border border-[#0a3b2e]"
           >
-            <RefreshCw className="w-3.5 h-3.5" />
+            <RefreshCw className="w-3.5 h-3.5 text-amber-300" />
             <span>Muat Ulang Tampilan</span>
           </button>
         </div>

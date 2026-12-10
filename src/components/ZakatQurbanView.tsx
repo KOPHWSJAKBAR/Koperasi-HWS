@@ -305,37 +305,37 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
       {/* Overview Cards */}
       <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
         {/* Zakat Fitrah Card */}
-        <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 shadow-xl flex items-center justify-between">
+        <div className="hws-glass-card rounded-3xl p-5 flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold text-slate-400">
+            <span className="text-xs font-bold text-slate-600">
               {isMember ? 'Saldo Zakat Fitrah Saya' : 'Total Saldo Zakat Fitrah (Seluruh Anggota)'}
             </span>
-            <div className="text-2xl font-black text-emerald-400 mt-1">
+            <div className="text-2xl font-black text-emerald-700 mt-1">
               {formatRupiah(isMember ? currentMember.saldoZakatFitrah : totalZakatFitrah)}
             </div>
-            <div className="text-[11px] text-slate-400 mt-1">
+            <div className="text-[11px] text-slate-500 mt-1">
               Iuran Rp 500 / hari • Dikelola & disalurkan oleh Pengurus Koperasi HWS
             </div>
           </div>
-          <div className="w-12 h-12 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl flex items-center justify-center text-emerald-400">
+          <div className="w-12 h-12 bg-emerald-50 border border-emerald-200 rounded-2xl flex items-center justify-center text-emerald-700">
             <HeartHandshake className="w-6 h-6" />
           </div>
         </div>
 
         {/* Tabungan Qurban Card */}
-        <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 shadow-xl flex items-center justify-between">
+        <div className="hws-glass-card rounded-3xl p-5 flex items-center justify-between">
           <div>
-            <span className="text-xs font-bold text-slate-400">
+            <span className="text-xs font-bold text-slate-600">
               {isMember ? 'Saldo Tabungan Qurban Saya' : 'Total Saldo Tabungan Qurban (Seluruh Anggota)'}
             </span>
-            <div className="text-2xl font-black text-sky-400 mt-1">
+            <div className="text-2xl font-black text-sky-700 mt-1">
               {formatRupiah(isMember ? currentMember.saldoQurban : totalQurban)}
             </div>
-            <div className="text-[11px] text-slate-400 mt-1">
+            <div className="text-[11px] text-slate-500 mt-1">
               Iuran Rp 500 / hari • Untuk pembelian hewan qurban bersama
             </div>
           </div>
-          <div className="w-12 h-12 bg-sky-500/10 border border-sky-500/30 rounded-2xl flex items-center justify-center text-sky-400">
+          <div className="w-12 h-12 bg-sky-50 border border-sky-200 rounded-2xl flex items-center justify-center text-sky-700">
             <ShieldCheck className="w-6 h-6" />
           </div>
         </div>
@@ -343,12 +343,12 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
 
       {/* Admin Action Bar */}
       {!isMember && (
-        <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 shadow-xl flex flex-wrap items-center justify-between gap-3">
+        <div className="hws-glass-card rounded-3xl p-5 flex flex-wrap items-center justify-between gap-3">
           <div>
-            <h3 className="text-sm font-extrabold text-white">
+            <h3 className="text-sm font-extrabold text-[#07261e]">
               Penyaluran & Penarikan Zakat Fitrah / Qurban
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               Pencairan disalurkan serentak atau per wilayah dengan persetujuan Super Admin
             </p>
           </div>
@@ -356,21 +356,21 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
           <div className="flex items-center gap-2">
             <button
               onClick={() => setShowPenyaluranModal(true)}
-              className="py-2 px-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black rounded-xl shadow-lg flex items-center gap-1.5"
+              className="py-2 px-3.5 hws-navy-pattern-header hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 cursor-pointer"
             >
               <Send className="w-4 h-4" />
               Salurkan Zakat / Qurban
             </button>
             <button
               onClick={() => handleExportSyariah('pdf')}
-              className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-xs text-amber-400 border border-amber-500/30 rounded-xl font-bold flex items-center gap-1.5"
+              className="py-2 px-3 bg-white/90 hover:bg-white text-xs text-amber-700 border border-amber-400/50 rounded-xl font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
             >
               <Printer className="w-4 h-4" />
               Cetak PDF
             </button>
             <button
               onClick={() => handleExportSyariah('excel')}
-              className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-xs text-emerald-400 border border-emerald-500/30 rounded-xl font-bold flex items-center gap-1.5"
+              className="py-2 px-3 bg-white/90 hover:bg-white text-xs text-emerald-700 border border-emerald-500/35 rounded-xl font-bold flex items-center gap-1.5 shadow-sm cursor-pointer"
             >
               <FileDown className="w-4 h-4" />
               Excel
@@ -380,15 +380,15 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
       )}
 
       {/* History Table of Distributions */}
-      <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-xl space-y-4">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-700">
-          <h4 className="text-sm font-extrabold text-white">
+      <div className="hws-glass-card rounded-3xl p-5 sm:p-6 space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-2 border-b border-slate-200/80">
+          <h4 className="text-sm font-extrabold text-[#07261e]">
             Riwayat Penyaluran Zakat Fitrah & Tabungan Qurban
           </h4>
 
           {/* Quick Period Buttons per User Req */}
           <div className="flex flex-wrap items-center gap-1.5 text-xs">
-            <span className="text-slate-400 font-bold mr-1">Filter Periode:</span>
+            <span className="text-slate-600 font-bold mr-1">Filter Periode:</span>
             <button
               type="button"
               onClick={() => {
@@ -396,7 +396,7 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
                 setFilterStartDate(today);
                 setFilterEndDate(today);
               }}
-              className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-lg font-bold border border-slate-700 text-[11px]"
+              className="px-2.5 py-1 bg-white/90 hover:bg-white text-[#07261e] rounded-lg font-bold border border-[#082d23]/15 text-[11px] cursor-pointer"
             >
               Hari Ini
             </button>
@@ -409,7 +409,7 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
                 setFilterStartDate(`${y}-${m}-01`);
                 setFilterEndDate(now.toISOString().split('T')[0]);
               }}
-              className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-lg font-bold border border-slate-700 text-[11px]"
+              className="px-2.5 py-1 bg-white/90 hover:bg-white text-[#07261e] rounded-lg font-bold border border-[#082d23]/15 text-[11px] cursor-pointer"
             >
               Bulan Ini
             </button>
@@ -421,7 +421,7 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
                 setFilterStartDate(`${y}-01-01`);
                 setFilterEndDate(now.toISOString().split('T')[0]);
               }}
-              className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-lg font-bold border border-slate-700 text-[11px]"
+              className="px-2.5 py-1 bg-white/90 hover:bg-white text-[#07261e] rounded-lg font-bold border border-[#082d23]/15 text-[11px] cursor-pointer"
             >
               Tahun Ini
             </button>
@@ -431,7 +431,7 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
                 setFilterStartDate('');
                 setFilterEndDate('');
               }}
-              className="px-2 py-0.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-bold border border-slate-700 text-[11px]"
+              className="px-2.5 py-1 bg-white/90 hover:bg-white text-slate-600 rounded-lg font-bold border border-[#082d23]/15 text-[11px] cursor-pointer"
             >
               Semua
             </button>
@@ -439,23 +439,23 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
         </div>
 
         {/* Date Range Inputs */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-900/60 rounded-2xl border border-slate-800 text-xs">
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 hws-glass-subcard rounded-2xl text-xs">
           <div>
-            <label className="block text-slate-400 font-bold mb-1">Dari Tanggal:</label>
+            <label className="block text-slate-700 font-bold mb-1">Dari Tanggal:</label>
             <input
               type="date"
               value={filterStartDate}
               onChange={(e) => setFilterStartDate(e.target.value)}
-              className="w-full px-2.5 py-1 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs"
+              className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs"
             />
           </div>
           <div>
-            <label className="block text-slate-400 font-bold mb-1">Sampai Tanggal:</label>
+            <label className="block text-slate-700 font-bold mb-1">Sampai Tanggal:</label>
             <input
               type="date"
               value={filterEndDate}
               onChange={(e) => setFilterEndDate(e.target.value)}
-              className="w-full px-2.5 py-1 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs"
+              className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs"
             />
           </div>
         </div>
@@ -463,7 +463,7 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
         <div className="overflow-x-auto">
           <table className="w-full text-left border-collapse text-xs">
             <thead>
-              <tr className="border-b border-slate-700 bg-slate-800/40 text-slate-400 font-bold uppercase text-[10px]">
+              <tr className="border-b border-slate-200 bg-emerald-950/5 text-slate-700 font-bold uppercase text-[10px]">
                 <th className="py-2.5 px-3">Tanggal</th>
                 <th className="py-2.5 px-3">Jenis Dana</th>
                 <th className="py-2.5 px-3">Wilayah Penerima</th>
@@ -473,31 +473,31 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
                 {!isMember && <th className="py-2.5 px-3 text-right">Aksi</th>}
               </tr>
             </thead>
-            <tbody className="divide-y divide-slate-800">
+            <tbody className="divide-y divide-slate-200/80">
               {filteredPenyaluranList.map((item) => {
                 const canApproveItem = canApproveByRole(item.diajukanOlehRole || 'admin_write', currentAdmin?.role);
                 return (
-                <tr key={item.id} className="hover:bg-slate-800/30">
-                  <td className="py-3 px-3 font-mono text-slate-300">{item.tanggal}</td>
-                  <td className="py-3 px-3 font-bold text-white">
+                <tr key={item.id} className="hover:bg-emerald-950/5">
+                  <td className="py-3 px-3 font-mono text-slate-600">{item.tanggal}</td>
+                  <td className="py-3 px-3 font-bold text-[#07261e]">
                     {item.jenis === 'zakat_fitrah' ? 'Zakat Fitrah' : 'Tabungan Qurban'}
                   </td>
-                  <td className="py-3 px-3 text-slate-300">{item.wilayah || 'Semua'}</td>
-                  <td className="py-3 px-3 text-slate-300">
+                  <td className="py-3 px-3 text-slate-700">{item.wilayah || 'Semua'}</td>
+                  <td className="py-3 px-3 text-slate-700">
                     <div>{item.keterangan}</div>
                     <div className="text-[10px] text-slate-500">
                       {item.jumlahPenerima} anggota @ {formatRupiah(item.nominalPerAnggota)}
                     </div>
                   </td>
-                  <td className="py-3 px-3 text-right font-mono font-bold text-emerald-400">
+                  <td className="py-3 px-3 text-right font-mono font-bold text-emerald-700">
                     {formatRupiah(item.totalPenyaluran)}
                   </td>
                   <td className="py-3 px-3">
                     <span
                       className={`py-0.5 px-2 rounded-full text-[10px] font-bold border ${
                         item.status === 'disetujui'
-                          ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-400'
-                          : 'bg-amber-500/10 border-amber-500/30 text-amber-400'
+                          ? 'bg-emerald-50 border-emerald-200 text-emerald-700'
+                          : 'bg-amber-50 border-amber-200 text-amber-700'
                       }`}
                     >
                       {item.status.toUpperCase()}
@@ -509,12 +509,12 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
                         canApproveItem ? (
                           <button
                             onClick={() => executeDistribution(item)}
-                            className="py-1 px-2.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-lg text-[10px] font-bold cursor-pointer"
+                            className="py-1 px-2.5 hws-navy-pattern-header hover:brightness-110 text-white rounded-lg text-[10px] font-bold cursor-pointer"
                           >
                             Setujui Penyaluran
                           </button>
                         ) : (
-                          <span className="text-[10px] text-amber-300 font-semibold">
+                          <span className="text-[10px] text-amber-700 font-semibold">
                             Menunggu {getRequiredApproverLabel(item.diajukanOlehRole)}
                           </span>
                         )
@@ -536,23 +536,25 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
 
       {/* Modal Penyaluran */}
       {showPenyaluranModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-md rounded-3xl p-5 shadow-2xl">
-            <h3 className="text-sm font-extrabold text-white mb-3 pb-2 border-b border-slate-700">
-              Formulir Penyaluran Zakat & Qurban
-            </h3>
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-md rounded-3xl overflow-hidden shadow-2xl">
+            <div className="p-4 hws-navy-pattern-header border-b border-white/15 text-white">
+              <h3 className="text-sm font-extrabold text-white">
+                Formulir Penyaluran Zakat & Qurban
+              </h3>
+            </div>
 
-            <form onSubmit={handleProposePenyaluran} className="space-y-4 text-xs">
+            <form onSubmit={handleProposePenyaluran} className="p-5 space-y-4 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Jenis Dana Syariah</label>
+                <label className="block font-bold text-slate-700 mb-1">Jenis Dana Syariah</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setJenisPenyaluran('zakat_fitrah')}
-                    className={`py-2 rounded-xl font-bold border ${
+                    className={`py-2 rounded-xl font-bold border cursor-pointer ${
                       jenisPenyaluran === 'zakat_fitrah'
-                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
+                        ? 'bg-emerald-50 border-emerald-500 text-emerald-700'
+                        : 'bg-white/90 border-slate-200 text-slate-600'
                     }`}
                   >
                     Zakat Fitrah
@@ -560,10 +562,10 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setJenisPenyaluran('qurban')}
-                    className={`py-2 rounded-xl font-bold border ${
+                    className={`py-2 rounded-xl font-bold border cursor-pointer ${
                       jenisPenyaluran === 'qurban'
-                        ? 'bg-sky-500/20 border-sky-500 text-sky-300'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
+                        ? 'bg-sky-50 border-sky-500 text-sky-700'
+                        : 'bg-white/90 border-slate-200 text-slate-600'
                     }`}
                   >
                     Tabungan Qurban
@@ -572,11 +574,11 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Pilih Target Wilayah</label>
+                <label className="block font-bold text-slate-700 mb-1">Pilih Target Wilayah</label>
                 <select
                   value={wilayahTarget}
                   onChange={(e) => setWilayahTarget(e.target.value as any)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e]"
                 >
                   <option value="Semua Wilayah">Semua Wilayah</option>
                   <option value="Cengkareng">Wilayah Cengkareng</option>
@@ -584,13 +586,13 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
                   <option value="Kembangan">Wilayah Kembangan</option>
                   <option value="Kebon Jeruk">Wilayah Kebon Jeruk</option>
                 </select>
-                <p className="text-[10px] text-slate-400 mt-1">
+                <p className="text-[10px] text-slate-500 mt-1">
                   Anggota eligible di wilayah ini: <b>{eligibleMembers.length} orang</b>
                 </p>
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">
+                <label className="block font-bold text-slate-700 mb-1">
                   Nominal Penarikan Saldo per Anggota (Rp)
                 </label>
                 <input
@@ -600,18 +602,18 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
                   step={500}
                   value={nominalPerAnggota}
                   onChange={(e) => setNominalPerAnggota(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono"
                 />
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Keterangan Penyaluran</label>
+                <label className="block font-bold text-slate-700 mb-1">Keterangan Penyaluran</label>
                 <input
                   type="text"
                   required
                   value={keterangan}
                   onChange={(e) => setKeterangan(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e]"
                 />
               </div>
 
@@ -619,13 +621,13 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowPenyaluranModal(false)}
-                  className="flex-1 py-2 bg-slate-800 text-slate-300 font-bold rounded-xl"
+                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold rounded-xl cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl shadow"
+                  className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl shadow cursor-pointer"
                 >
                   {isSuperAdmin ? 'Proses Penyaluran Sekarang' : 'Ajukan Penyaluran'}
                 </button>

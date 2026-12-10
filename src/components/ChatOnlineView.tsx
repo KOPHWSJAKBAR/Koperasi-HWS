@@ -648,27 +648,27 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
   };
 
   return (
-    <div className="bg-[#111c33] border border-slate-700/80 rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row h-[calc(100dvh-130px)] sm:h-[calc(100dvh-150px)] md:h-[680px] lg:h-[720px] max-h-[calc(100dvh-100px)] min-h-[420px]">
+    <div className="hws-glass-card rounded-2xl sm:rounded-3xl overflow-hidden shadow-2xl flex flex-col md:flex-row h-[calc(100dvh-130px)] sm:h-[calc(100dvh-150px)] md:h-[680px] lg:h-[720px] max-h-[calc(100dvh-100px)] min-h-[420px]">
       {/* ================= LEFT / TOP: CONVERSATION LIST (ADMIN ONLY) ================= */}
       {!isMember && (
         <div
-          className={`w-full md:w-80 border-b md:border-b-0 md:border-r border-slate-700/80 bg-[#0d1424] flex flex-col shrink-0 min-h-0 ${
+          className={`w-full md:w-80 border-b md:border-b-0 md:border-r border-[#082d23]/12 bg-white/65 flex flex-col shrink-0 min-h-0 ${
             mobileChatOpen ? 'hidden md:flex' : 'flex'
           }`}
         >
           {/* Header */}
-          <div className="p-3.5 border-b border-slate-700/80 space-y-2.5">
+          <div className="p-3.5 border-b border-[#082d23]/12 space-y-2.5">
             <div className="flex justify-between items-center">
-              <span className="text-xs font-black text-white uppercase tracking-wider flex items-center gap-1.5">
-                <Clock className="w-3.5 h-3.5 text-amber-400" />
+              <span className="text-xs font-black text-[#07261e] uppercase tracking-wider flex items-center gap-1.5">
+                <Clock className="w-3.5 h-3.5 text-[#0a3b2e]" />
                 Chat Anggota (10 Hari)
               </span>
               <div className="flex items-center gap-1.5">
-                <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/10 border border-emerald-500/30 px-2 py-0.5 rounded-full flex items-center gap-1">
-                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-full flex items-center gap-1">
+                  <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                   {memberListWithLastMsg.filter((m) => m.isOnline).length} Online
                 </span>
-                <span className="text-[10px] text-amber-400 font-bold bg-amber-500/10 px-2 py-0.5 rounded-full">
+                <span className="text-[10px] text-amber-800 font-bold bg-amber-50 border border-amber-200 px-2 py-0.5 rounded-full">
                   {state.members.length} Kontak
                 </span>
               </div>
@@ -682,13 +682,13 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                 value={searchMemberQuery}
                 onChange={(e) => setSearchMemberQuery(e.target.value)}
                 placeholder="Cari anggota / rekening / WA..."
-                className="w-full pl-8 pr-3 py-1.5 bg-slate-900/90 border border-slate-700/70 rounded-xl text-[11px] text-slate-200 placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                className="w-full pl-8 pr-3 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[11px] text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
               />
               {searchMemberQuery && (
                 <button
                   type="button"
                   onClick={() => setSearchMemberQuery('')}
-                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white cursor-pointer"
+                  className="absolute right-2 top-1/2 -translate-y-1/2 text-slate-400 hover:text-[#07261e] cursor-pointer"
                 >
                   <X className="w-3 h-3" />
                 </button>
@@ -697,7 +697,7 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
           </div>
 
           {/* Member List */}
-          <div className="overflow-y-auto flex-1 divide-y divide-slate-800/60">
+          <div className="overflow-y-auto flex-1 divide-y divide-slate-200/70">
             {memberListWithLastMsg.map(({ member, lastMsg, unreadCount, isOnline }) => (
               <button
                 key={member.id}
@@ -708,25 +708,25 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                 }}
                 className={`w-full p-3 text-left flex items-center gap-3 transition-colors cursor-pointer ${
                   selectedMemberId === member.id
-                    ? 'bg-slate-800/90 border-l-4 border-amber-500'
-                    : 'hover:bg-slate-800/40'
+                    ? 'bg-emerald-50/90 border-l-4 border-[#0a3b2e]'
+                    : 'hover:bg-white/80'
                 }`}
               >
                 <div className="relative shrink-0">
-                  <div className="w-10 h-10 rounded-xl bg-amber-500/20 border border-amber-500/30 flex items-center justify-center text-amber-400 font-bold text-sm">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 border border-emerald-200 flex items-center justify-center text-[#0a3b2e] font-bold text-sm">
                     {member.nama.charAt(0).toUpperCase()}
                   </div>
                   {isOnline && (
-                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-[#0d1424]" />
+                    <span className="absolute -bottom-0.5 -right-0.5 w-3 h-3 rounded-full bg-emerald-500 border-2 border-white" />
                   )}
                 </div>
                 <div className="flex-1 min-w-0">
                   <div className="flex justify-between items-baseline gap-1">
                     <div className="flex items-center gap-1.5 min-w-0">
-                      <span className="text-xs font-bold text-white truncate">{member.nama}</span>
+                      <span className="text-xs font-bold text-[#07261e] truncate">{member.nama}</span>
                       {isOnline && (
-                        <span className="px-1.5 py-0.2 rounded-full bg-emerald-500/20 text-emerald-300 text-[9px] font-black border border-emerald-500/30 flex items-center gap-1 shrink-0">
-                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" />
+                        <span className="px-1.5 py-0.2 rounded-full bg-emerald-50 text-emerald-700 text-[9px] font-black border border-emerald-200 flex items-center gap-1 shrink-0">
+                          <span className="w-1.5 h-1.5 rounded-full bg-emerald-600 animate-pulse" />
                           Online
                         </span>
                       )}
@@ -738,11 +738,11 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                     )}
                   </div>
                   <div className="flex justify-between items-center mt-0.5">
-                    <p className="text-[11px] text-slate-400 truncate pr-2">
+                    <p className="text-[11px] text-slate-600 truncate pr-2">
                       {lastMsg ? lastMsg.pesan : 'Belum ada pesan'}
                     </p>
                     {unreadCount > 0 && (
-                      <span className="w-4 h-4 rounded-full bg-emerald-500 text-slate-950 font-black text-[9px] flex items-center justify-center shrink-0">
+                      <span className="w-4 h-4 rounded-full bg-emerald-600 text-white font-black text-[9px] flex items-center justify-center shrink-0">
                         {unreadCount}
                       </span>
                     )}
@@ -762,18 +762,18 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
 
       {/* ================= RIGHT / MAIN: CHAT CONVERSATION WINDOW ================= */}
       <div
-        className={`flex-1 flex flex-col min-h-0 bg-[#0b1120] relative ${
+        className={`flex-1 flex flex-col min-h-0 bg-white/45 relative ${
           !isMember && !mobileChatOpen ? 'hidden md:flex' : 'flex'
         }`}
       >
         {/* Chat Header */}
-        <div className="p-3.5 bg-[#162035] border-b border-slate-700/80 flex items-center justify-between gap-2">
+        <div className="p-3.5 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between gap-2 text-white">
           <div className="flex items-center gap-3 min-w-0">
             {!isMember && (
               <button
                 type="button"
                 onClick={() => setMobileChatOpen(false)}
-                className="md:hidden py-1 px-2.5 bg-slate-800 hover:bg-slate-700 text-amber-400 rounded-xl text-xs font-bold flex items-center gap-1 border border-slate-700 shrink-0 shadow-sm cursor-pointer"
+                className="md:hidden py-1 px-2.5 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-bold flex items-center gap-1 border border-white/25 shrink-0 shadow-sm cursor-pointer"
                 title="Kembali ke Daftar Anggota"
               >
                 <ArrowLeft className="w-3.5 h-3.5" />
@@ -782,7 +782,7 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
             )}
 
             <div className="w-9 h-9 rounded-xl bg-gradient-to-tr from-amber-500 to-amber-300 p-0.5 shrink-0">
-              <div className="w-full h-full bg-slate-900 rounded-[10px] flex items-center justify-center font-bold text-amber-400 text-xs">
+              <div className="w-full h-full bg-[#072a21] rounded-[10px] flex items-center justify-center font-bold text-amber-300 text-xs">
                 {isMember ? 'HWS' : activeMember?.nama.charAt(0).toUpperCase() || 'A'}
               </div>
             </div>
@@ -794,12 +794,12 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                 <span
                   className={`w-2 h-2 rounded-full shrink-0 ${
                     !isMember && activeMember && !onlineUserIds.has(activeMember.id)
-                      ? 'bg-slate-500'
+                      ? 'bg-slate-400'
                       : 'bg-emerald-400 animate-pulse'
                   }`}
                 />
               </div>
-              <div className="text-[10px] text-slate-400 truncate">
+              <div className="text-[10px] text-emerald-100/80 truncate">
                 {isMember ? (
                   <span>Realtime Online • Siap Membantu Transaksi & Verifikasi</span>
                 ) : (
@@ -815,10 +815,10 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
             <button
               type="button"
               onClick={handleMarkAllChatRead}
-              className="py-1.5 px-2.5 bg-slate-800 hover:bg-slate-700 text-sky-300 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-slate-700 transition-all shadow-sm cursor-pointer"
+              className="py-1.5 px-2.5 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 border border-white/25 transition-all shadow-sm cursor-pointer"
               title="Tandai semua pesan chat sudah dibaca (hilangkan notifikasi)"
             >
-              <CheckCheck className="w-3.5 h-3.5 text-sky-400" />
+              <CheckCheck className="w-3.5 h-3.5 text-emerald-300" />
               <span className="hidden sm:inline">Tandai Dibaca</span>
             </button>
 
@@ -831,7 +831,7 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                     setShowClearMenu(!showClearMenu);
                     setShowDownloadMenu(false);
                   }}
-                  className="py-1.5 px-2.5 bg-rose-500/15 hover:bg-rose-500/25 text-rose-300 rounded-xl text-xs font-bold flex items-center gap-1 border border-rose-500/30 transition-all shadow-sm cursor-pointer"
+                  className="py-1.5 px-2.5 bg-rose-500/25 hover:bg-rose-500/35 text-rose-100 rounded-xl text-xs font-bold flex items-center gap-1 border border-rose-300/35 transition-all shadow-sm cursor-pointer"
                   title="Hapus atau bersihkan riwayat chat"
                 >
                   <Eraser className="w-3.5 h-3.5" />
@@ -840,9 +840,9 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                 </button>
 
                 {showClearMenu && (
-                  <div className="absolute right-0 top-full mt-2 w-64 bg-[#0f172a] border border-slate-700 rounded-2xl shadow-2xl p-2 z-30 space-y-1">
-                    <div className="px-2.5 py-1.5 border-b border-slate-800">
-                      <span className="text-[10px] uppercase font-black text-rose-400">
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white/95 backdrop-blur-2xl text-[#07261e] border border-white rounded-2xl shadow-2xl p-2 z-30 space-y-1">
+                    <div className="px-2.5 py-1.5 border-b border-slate-200">
+                      <span className="text-[10px] uppercase font-black text-rose-600">
                         Opsi Clear Chat Admin
                       </span>
                     </div>
@@ -856,12 +856,12 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                         }
                         setShowClearMenu(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-200 hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40"
+                      className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40"
                     >
-                      <Eraser className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <Eraser className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                       <div>
-                        <div className="font-semibold text-white">Clear Chat Anggota Ini</div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="font-semibold text-[#07261e]">Clear Chat Anggota Ini</div>
+                        <div className="text-[10px] text-slate-500">
                           {activeMember?.nama || '-'} ({activeMessages.length} pesan)
                         </div>
                       </div>
@@ -874,12 +874,12 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                         setConfirmClearModal({ mode: 'all' });
                         setShowClearMenu(false);
                       }}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs text-rose-300 hover:bg-rose-500/15 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40"
+                      className="w-full text-left px-3 py-2 rounded-xl text-xs text-rose-700 hover:bg-rose-50 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-40"
                     >
-                      <Trash2 className="w-3.5 h-3.5 text-rose-400 shrink-0" />
+                      <Trash2 className="w-3.5 h-3.5 text-rose-600 shrink-0" />
                       <div>
-                        <div className="font-semibold text-rose-200">Clear Semua Chat</div>
-                        <div className="text-[10px] text-rose-400/80">
+                        <div className="font-semibold text-rose-700">Clear Semua Chat</div>
+                        <div className="text-[10px] text-rose-500">
                           Semua anggota ({visibleAllMessages.length} pesan)
                         </div>
                       </div>
@@ -898,18 +898,18 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                     setShowDownloadMenu(!showDownloadMenu);
                     setShowClearMenu(false);
                   }}
-                  className="py-1.5 px-3 bg-slate-800 hover:bg-slate-700 text-emerald-400 rounded-xl text-xs font-bold flex items-center gap-1.5 border border-emerald-500/30 transition-all shadow-sm cursor-pointer active:scale-95"
+                  className="py-1.5 px-3 bg-white/15 hover:bg-white/25 text-white rounded-xl text-xs font-bold flex items-center gap-1.5 border border-white/25 transition-all shadow-sm cursor-pointer active:scale-95"
                   title="Unduh Riwayat Chat"
                 >
-                  <Download className="w-3.5 h-3.5" />
+                  <Download className="w-3.5 h-3.5 text-amber-300" />
                   <span className="hidden sm:inline">Unduh Chat</span>
-                  <ChevronDown className="w-3 h-3 text-slate-400" />
+                  <ChevronDown className="w-3 h-3 text-emerald-100" />
                 </button>
 
                 {showDownloadMenu && (
-                  <div className="absolute right-0 top-full mt-2 w-64 bg-[#0f172a] border border-slate-700 rounded-2xl shadow-2xl p-2 z-30 space-y-1">
-                    <div className="px-2.5 py-1.5 border-b border-slate-800">
-                      <span className="text-[10px] uppercase font-black text-amber-400">
+                  <div className="absolute right-0 top-full mt-2 w-64 bg-white/95 backdrop-blur-2xl text-[#07261e] border border-white rounded-2xl shadow-2xl p-2 z-30 space-y-1">
+                    <div className="px-2.5 py-1.5 border-b border-slate-200">
+                      <span className="text-[10px] uppercase font-black text-[#0a3b2e]">
                         Opsi Unduh Riwayat Chat (10 Hari)
                       </span>
                     </div>
@@ -918,12 +918,12 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                       type="button"
                       onClick={handleDownloadCurrentTranscript}
                       disabled={!activeMember}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-200 hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
+                      className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 flex items-center gap-2 transition-colors cursor-pointer disabled:opacity-50"
                     >
-                      <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                      <FileSpreadsheet className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
                       <div>
-                        <div className="font-semibold text-white">Chat Anggota Terpilih</div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="font-semibold text-[#07261e]">Chat Anggota Terpilih</div>
+                        <div className="text-[10px] text-slate-500">
                           {activeMember?.nama || '-'} (Excel / CSV)
                         </div>
                       </div>
@@ -932,12 +932,12 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                     <button
                       type="button"
                       onClick={handleDownloadAllChatHistory}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-200 hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 flex items-center gap-2 transition-colors cursor-pointer"
                     >
-                      <Download className="w-3.5 h-3.5 text-sky-400 shrink-0" />
+                      <Download className="w-3.5 h-3.5 text-sky-600 shrink-0" />
                       <div>
-                        <div className="font-semibold text-white">Seluruh Percakapan (10 Hari)</div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="font-semibold text-[#07261e]">Seluruh Percakapan (10 Hari)</div>
+                        <div className="text-[10px] text-slate-500">
                           Semua anggota koperasi (Excel / CSV)
                         </div>
                       </div>
@@ -946,12 +946,12 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                     <button
                       type="button"
                       onClick={handleDownloadJsonArchive}
-                      className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-200 hover:bg-slate-800 flex items-center gap-2 transition-colors cursor-pointer"
+                      className="w-full text-left px-3 py-2 rounded-xl text-xs text-slate-700 hover:bg-slate-100 flex items-center gap-2 transition-colors cursor-pointer"
                     >
-                      <FileText className="w-3.5 h-3.5 text-amber-400 shrink-0" />
+                      <FileText className="w-3.5 h-3.5 text-amber-600 shrink-0" />
                       <div>
-                        <div className="font-semibold text-white">Cadangan Arsip JSON</div>
-                        <div className="text-[10px] text-slate-400">
+                        <div className="font-semibold text-[#07261e]">Cadangan Arsip JSON</div>
+                        <div className="text-[10px] text-slate-500">
                           Penyimpanan audit & arsip 10 hari
                         </div>
                       </div>
@@ -968,22 +968,22 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
           <div
             className={`mx-3 mt-2 px-3 py-2 rounded-xl border text-[11px] font-semibold flex items-center justify-between gap-2 ${
               statusBanner.type === 'success'
-                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
-                : 'bg-rose-500/10 border-rose-500/30 text-rose-300'
+                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                : 'bg-rose-50 border-rose-200 text-rose-800'
             }`}
           >
             <div className="flex items-center gap-2">
               {statusBanner.type === 'success' ? (
-                <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-400" />
+                <CheckCircle2 className="w-3.5 h-3.5 shrink-0 text-emerald-600" />
               ) : (
-                <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-rose-400" />
+                <AlertTriangle className="w-3.5 h-3.5 shrink-0 text-rose-600" />
               )}
               <span>{statusBanner.message}</span>
             </div>
             <button
               type="button"
               onClick={() => setStatusBanner(null)}
-              className="text-slate-400 hover:text-white cursor-pointer"
+              className="text-slate-500 hover:text-[#07261e] cursor-pointer"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -994,8 +994,8 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
         <div className="flex-1 min-h-0 overflow-y-auto p-3 sm:p-4 space-y-3 overscroll-contain">
           {/* 10-Day Retention Notice */}
           <div className="text-center my-1.5">
-            <span className="text-[10px] bg-slate-800/80 text-slate-300 px-3.5 py-1.5 rounded-full border border-slate-700/80 inline-flex items-center gap-1.5 shadow-sm">
-              <Clock className="w-3 h-3 text-amber-400" />
+            <span className="text-[10px] bg-white/85 text-slate-600 px-3.5 py-1.5 rounded-full border border-[#082d23]/12 inline-flex items-center gap-1.5 shadow-sm">
+              <Clock className="w-3 h-3 text-amber-600" />
               <span>
                 Riwayat chat tersimpan <strong>10 hari</strong> & tersinkronisasi realtime ke semua
                 perangkat.
@@ -1013,14 +1013,14 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                 <div
                   className={`max-w-[82%] sm:max-w-[70%] rounded-2xl px-3.5 py-2.5 text-xs shadow-md group relative ${
                     isMe
-                      ? 'bg-amber-500 text-slate-950 font-medium rounded-tr-none'
-                      : 'bg-[#1c273e] text-slate-100 rounded-tl-none border border-slate-700/60'
+                      ? 'hws-navy-pattern-header text-white font-medium rounded-tr-none border border-white/15'
+                      : 'bg-white/92 backdrop-blur-md text-[#07261e] rounded-tl-none border border-[#082d23]/12'
                   }`}
                 >
                   <div className="flex items-center justify-between gap-3 mb-0.5">
                     <span
                       className={`text-[9px] font-extrabold ${
-                        isMe ? 'text-slate-900' : 'text-amber-400'
+                        isMe ? 'text-amber-300' : 'text-[#0a3b2e]'
                       }`}
                     >
                       {msg.senderNama}
@@ -1031,8 +1031,8 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                         onClick={() => setConfirmClearModal({ mode: 'single_msg', msg })}
                         className={`p-0.5 rounded transition-opacity cursor-pointer ${
                           isMe
-                            ? 'text-slate-800/70 hover:text-rose-700'
-                            : 'text-slate-400 hover:text-rose-400'
+                            ? 'text-white/70 hover:text-rose-200'
+                            : 'text-slate-400 hover:text-rose-600'
                         }`}
                         title="Hapus pesan ini"
                       >
@@ -1043,7 +1043,7 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                   <p className="whitespace-pre-line leading-relaxed">{msg.pesan}</p>
                   {msg.lampiranUrl && (
                     <div
-                      className="mt-1.5 mb-1 max-w-[200px] rounded-xl overflow-hidden cursor-pointer border border-slate-700/60 shadow hover:opacity-90 transition-opacity"
+                      className="mt-1.5 mb-1 max-w-[200px] rounded-xl overflow-hidden cursor-pointer border border-slate-200 shadow hover:opacity-90 transition-opacity"
                       onClick={() => setPreviewImage(msg.lampiranUrl!)}
                     >
                       <img
@@ -1055,7 +1055,7 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                   )}
                   <div
                     className={`text-[9px] mt-1 text-right flex items-center justify-end gap-1 ${
-                      isMe ? 'text-slate-800' : 'text-slate-400'
+                      isMe ? 'text-emerald-100/80' : 'text-slate-500'
                     }`}
                   >
                     <span>{msg.timestamp.slice(11, 16)}</span>
@@ -1068,7 +1068,7 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
 
           {activeMessages.length === 0 && (
             <div className="h-full min-h-[160px] flex flex-col items-center justify-center text-slate-500 text-xs">
-              <MessageSquare className="w-8 h-8 mb-2 opacity-40 text-amber-500" />
+              <MessageSquare className="w-8 h-8 mb-2 opacity-50 text-[#0a3b2e]" />
               <p>Belum ada percakapan. Mulai kirim pesan pertanyaan atau bantuan.</p>
             </div>
           )}
@@ -1078,16 +1078,16 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
 
         {/* Quick Suggestion Chips for Member */}
         {isMember && (
-          <div className="px-3 py-1.5 bg-[#0f172a] border-t border-slate-800/80 flex items-center gap-1.5 overflow-x-auto text-[11px] scrollbar-none">
-            <span className="text-[10px] text-amber-400 font-bold shrink-0 flex items-center gap-1">
-              <Sparkles className="w-3 h-3" /> Cepat:
+          <div className="px-3 py-1.5 bg-white/75 border-t border-[#082d23]/12 flex items-center gap-1.5 overflow-x-auto text-[11px] scrollbar-none">
+            <span className="text-[10px] text-[#0a3b2e] font-bold shrink-0 flex items-center gap-1">
+              <Sparkles className="w-3 h-3 text-amber-600" /> Cepat:
             </span>
             {QUICK_PROMPTS.map((prompt, idx) => (
               <button
                 key={idx}
                 type="button"
                 onClick={() => handleSendMessage(prompt)}
-                className="px-2.5 py-1 rounded-full bg-slate-800 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 shrink-0 whitespace-nowrap transition-colors cursor-pointer text-[10px]"
+                className="px-2.5 py-1 rounded-full bg-white/90 hover:bg-white text-[#07261e] border border-[#082d23]/15 shrink-0 whitespace-nowrap transition-colors cursor-pointer text-[10px] font-medium shadow-sm"
               >
                 {prompt}
               </button>
@@ -1097,19 +1097,19 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
 
         {/* Attachment preview banner */}
         {lampiranUrl && (
-          <div className="px-3 py-1.5 bg-[#141d30] border-t border-slate-700 flex items-center justify-between text-xs">
+          <div className="px-3 py-1.5 bg-white/85 border-t border-[#082d23]/12 flex items-center justify-between text-xs">
             <div className="flex items-center gap-2">
               <img
                 src={lampiranUrl}
                 alt="Pratinjau"
-                className="w-9 h-9 object-cover rounded-lg border border-amber-500/40"
+                className="w-9 h-9 object-cover rounded-lg border border-[#0a3b2e]/30"
               />
-              <span className="text-[11px] text-amber-300 font-bold">1 Lampiran Foto Terpilih</span>
+              <span className="text-[11px] text-[#0a3b2e] font-bold">1 Lampiran Foto Terpilih</span>
             </div>
             <button
               type="button"
               onClick={() => setLampiranUrl('')}
-              className="text-slate-400 hover:text-white text-xs cursor-pointer"
+              className="text-slate-500 hover:text-[#07261e] text-xs cursor-pointer"
             >
               <X className="w-4 h-4" />
             </button>
@@ -1122,13 +1122,13 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
             e.preventDefault();
             handleSendMessage();
           }}
-          className="p-2 sm:p-3 bg-[#162035] border-t border-slate-700/80 flex items-center gap-2 shrink-0 sticky bottom-0 z-20 pb-[max(0.6rem,env(safe-area-inset-bottom))]"
+          className="p-2 sm:p-3 bg-white/85 backdrop-blur-md border-t border-[#082d23]/12 flex items-center gap-2 shrink-0 sticky bottom-0 z-20 pb-[max(0.6rem,env(safe-area-inset-bottom))]"
         >
           <label
-            className="p-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl cursor-pointer transition-colors flex items-center justify-center shrink-0 border border-slate-700"
+            className="p-2.5 bg-white hover:bg-slate-50 text-[#0a3b2e] rounded-xl cursor-pointer transition-colors flex items-center justify-center shrink-0 border border-[#082d23]/20 shadow-sm"
             title="Kirim Foto / Lampiran"
           >
-            <Paperclip className="w-4 h-4 text-amber-400" />
+            <Paperclip className="w-4 h-4 text-[#0a3b2e]" />
             <input
               type="file"
               accept="image/*"
@@ -1153,11 +1153,11 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                 ? 'Ketik pertanyaan untuk pengurus koperasi...'
                 : `Ketik balasan untuk ${activeMember?.nama || 'anggota'}...`
             }
-            className="flex-1 px-3.5 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-base sm:text-xs text-white placeholder:text-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-500 min-w-0"
+            className="flex-1 px-3.5 py-2.5 bg-white border border-[#082d23]/20 rounded-xl text-base sm:text-xs text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 min-w-0"
           />
           <button
             type="submit"
-            className="py-2.5 px-4 bg-amber-500 hover:bg-amber-400 active:scale-95 text-slate-950 rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-md shadow-amber-500/20 shrink-0 cursor-pointer transition-transform"
+            className="py-2.5 px-4 hws-navy-pattern-header hover:brightness-110 active:scale-95 text-white rounded-xl font-bold text-xs flex items-center gap-1.5 shadow-md shrink-0 cursor-pointer transition-all"
           >
             <Send className="w-3.5 h-3.5" />
             <span className="hidden xs:inline">Kirim</span>
@@ -1167,14 +1167,14 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
         {/* Image Preview Modal */}
         {previewImage && (
           <div
-            className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4"
+            className="fixed inset-0 z-50 bg-[#041d17]/65 backdrop-blur-md flex items-center justify-center p-4"
             onClick={() => setPreviewImage(null)}
           >
-            <div className="relative max-w-2xl max-h-[85vh] bg-[#0f172a] rounded-2xl overflow-hidden border border-slate-700 p-2 shadow-2xl">
+            <div className="relative max-w-2xl max-h-[85vh] bg-white/95 rounded-2xl overflow-hidden border border-white p-2 shadow-2xl">
               <button
                 type="button"
                 onClick={() => setPreviewImage(null)}
-                className="absolute top-3 right-3 p-1.5 bg-black/70 hover:bg-black rounded-full text-white cursor-pointer z-10"
+                className="absolute top-3 right-3 p-1.5 bg-[#072a21]/85 hover:bg-[#072a21] rounded-full text-white cursor-pointer z-10"
               >
                 <X className="w-5 h-5" />
               </button>
@@ -1189,21 +1189,21 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
 
         {/* Confirmation Modal for Delete Single Message / Clear Chat */}
         {confirmClearModal && canManageChat && (
-          <div className="fixed inset-0 z-[60] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-            <div className="bg-[#0f172a] border border-rose-500/40 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
+          <div className="fixed inset-0 z-[60] bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+            <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-rose-200 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
               <div className="flex items-start gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-rose-500/20 border border-rose-500/30 flex items-center justify-center text-rose-400 shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-rose-50 border border-rose-200 flex items-center justify-center text-rose-600 shrink-0">
                   <AlertTriangle className="w-5 h-5" />
                 </div>
                 <div className="space-y-1">
-                  <h4 className="text-sm font-extrabold text-white">
+                  <h4 className="text-sm font-extrabold text-[#07261e]">
                     {confirmClearModal.mode === 'single_msg'
                       ? 'Hapus Pesan Chat Ini?'
                       : confirmClearModal.mode === 'member'
                       ? `Clear Chat ${confirmClearModal.member.nama}?`
                       : 'Clear Semua Riwayat Chat Online?'}
                   </h4>
-                  <p className="text-xs text-slate-300 leading-relaxed">
+                  <p className="text-xs text-slate-600 leading-relaxed">
                     {confirmClearModal.mode === 'single_msg'
                       ? `Pesan "${confirmClearModal.msg.pesan.slice(0, 80)}${
                           confirmClearModal.msg.pesan.length > 80 ? '...' : ''
@@ -1220,7 +1220,7 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
                   type="button"
                   disabled={isProcessingAction}
                   onClick={() => setConfirmClearModal(null)}
-                  className="py-2 px-4 bg-slate-800 hover:bg-slate-700 text-slate-300 text-xs font-bold rounded-xl cursor-pointer"
+                  className="py-2 px-4 bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-bold rounded-xl cursor-pointer"
                 >
                   Batal
                 </button>

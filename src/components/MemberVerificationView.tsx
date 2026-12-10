@@ -1460,13 +1460,13 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
       {isMember && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Left Column: Form Setoran */}
-          <div className="lg:col-span-7 bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-xl">
-            <div className="flex items-center justify-between pb-4 border-b border-slate-700/60 mb-5">
+          <div className="lg:col-span-7 hws-glass-card rounded-3xl p-5 sm:p-6 shadow-xl">
+            <div className="flex items-center justify-between pb-4 border-b border-slate-200/80 mb-5">
               <div>
-                <h3 className="text-base sm:text-lg font-extrabold text-white">
+                <h3 className="text-base sm:text-lg font-extrabold text-[#07261e]">
                   Formulir Setoran Simpanan
                 </h3>
-                <p className="text-xs text-slate-400">
+                <p className="text-xs text-slate-600">
                   Setor tabungan pokok harian atau tabungan umum bebas
                 </p>
               </div>
@@ -1475,7 +1475,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                 onClick={() => {
                   setIsTarikModalOpen(true);
                 }}
-                className="py-2 px-3.5 bg-sky-600/20 hover:bg-sky-600/30 text-sky-400 border border-sky-500/30 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5"
+                className="py-2 px-3.5 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-xl text-xs font-bold transition-all flex items-center gap-1.5 cursor-pointer shadow-sm"
               >
                 <CreditCard className="w-4 h-4" />
                 Tarik Saldo
@@ -1484,41 +1484,41 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
             {msg && (
               <div
-                className={`p-3 rounded-xl mb-4 text-xs flex items-center gap-2 ${
+                className={`p-3 rounded-xl mb-4 text-xs flex items-center gap-2 border ${
                   msg.type === 'success'
-                    ? 'bg-emerald-950/80 border border-emerald-500/40 text-emerald-200'
-                    : 'bg-red-950/80 border border-red-500/40 text-red-200'
+                    ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                    : 'bg-rose-50 border-rose-200 text-rose-800'
                 }`}
               >
                 {msg.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
                 ) : (
-                  <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
                 )}
-                <span>{msg.text}</span>
+                <span className="font-semibold">{msg.text}</span>
               </div>
             )}
 
             <form onSubmit={handleDepositSubmit} className="space-y-4">
               {/* Pilihan Jenis Setoran */}
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1.5">
+                <label className="block text-xs font-bold text-[#07261e] mb-1.5">
                   Pilih Jenis Setoran
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setJenisSetoran('kewajiban')}
-                    className={`py-3 px-3 rounded-2xl text-left border transition-all ${
+                    className={`py-3 px-3 rounded-2xl text-left border transition-all cursor-pointer ${
                       jenisSetoran === 'kewajiban'
-                        ? 'bg-amber-500/10 border-amber-500 text-amber-300 ring-1 ring-amber-500'
-                        : 'bg-slate-800/60 border-slate-700 text-slate-400 hover:text-slate-200'
+                        ? 'hws-navy-pattern-header border-[#07261e] text-white shadow-md'
+                        : 'bg-white/85 border-[#082d23]/15 text-slate-700 hover:bg-white'
                     }`}
                   >
                     <div className="text-xs font-extrabold flex items-center gap-1.5">
                       <span>1. Tabungan Kewajiban</span>
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
+                    <div className={`text-[10px] mt-0.5 ${jenisSetoran === 'kewajiban' ? 'text-emerald-100/90' : 'text-slate-500'}`}>
                       Rp 2.000 / hari (Pokok + Zakat + Qurban)
                     </div>
                   </button>
@@ -1526,16 +1526,16 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setJenisSetoran('umum')}
-                    className={`py-3 px-3 rounded-2xl text-left border transition-all ${
+                    className={`py-3 px-3 rounded-2xl text-left border transition-all cursor-pointer ${
                       jenisSetoran === 'umum'
-                        ? 'bg-sky-500/10 border-sky-500 text-sky-300 ring-1 ring-sky-500'
-                        : 'bg-slate-800/60 border-slate-700 text-slate-400 hover:text-slate-200'
+                        ? 'hws-navy-pattern-header border-[#07261e] text-white shadow-md'
+                        : 'bg-white/85 border-[#082d23]/15 text-slate-700 hover:bg-white'
                     }`}
                   >
                     <div className="text-xs font-extrabold flex items-center gap-1.5">
                       <span>2. Tabungan Umum Bebas</span>
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
+                    <div className={`text-[10px] mt-0.5 ${jenisSetoran === 'umum' ? 'text-emerald-100/90' : 'text-slate-500'}`}>
                       Bebas setor & ditarik kapan saja
                     </div>
                   </button>
@@ -1544,9 +1544,9 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
               {/* Rincian Input Nominal */}
               {jenisSetoran === 'kewajiban' ? (
-                <div className="bg-[#162544] p-4 rounded-2xl border border-amber-500/30 space-y-3">
+                <div className="hws-glass-subcard p-4 rounded-2xl border border-amber-300/80 space-y-3">
                   <div>
-                    <label className="block text-xs font-bold text-amber-300 mb-1">
+                    <label className="block text-xs font-bold text-amber-800 mb-1">
                       Jumlah Hari Disetor *
                     </label>
                     <div className="flex items-center gap-2">
@@ -1557,47 +1557,47 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                         placeholder="Ketik hari (misal: 30)"
                         value={jumlahHari}
                         onChange={(e) => setJumlahHari(e.target.value)}
-                        className="w-48 px-3 py-2 bg-slate-900 border border-amber-500/50 rounded-xl text-center text-sm font-bold text-white placeholder-slate-500 focus:outline-none focus:ring-2 focus:ring-amber-500"
+                        className="w-48 px-3 py-2 bg-white/95 border border-amber-400 rounded-xl text-center text-sm font-bold text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                       />
-                      <span className="text-xs text-slate-300">Hari (x Rp 2.000 / hari)</span>
+                      <span className="text-xs text-slate-700 font-medium">Hari (x Rp 2.000 / hari)</span>
                     </div>
                   </div>
 
-                  <div className="pt-2 border-t border-slate-700/60 grid grid-cols-3 gap-2 text-center text-[10px]">
-                    <div className="bg-slate-900/60 p-2 rounded-xl">
-                      <div className="text-slate-400">Tab. Pokok (Rp1rb)</div>
-                      <div className="font-bold text-amber-400 text-xs mt-0.5">
+                  <div className="pt-2 border-t border-slate-200/80 grid grid-cols-3 gap-2 text-center text-[10px]">
+                    <div className="bg-white/90 border border-slate-200 p-2 rounded-xl">
+                      <div className="text-slate-500">Tab. Pokok (Rp1rb)</div>
+                      <div className="font-bold text-amber-700 text-xs mt-0.5 font-mono">
                         {formatRupiah(porsiPokok)}
                       </div>
                     </div>
-                    <div className="bg-slate-900/60 p-2 rounded-xl">
-                      <div className="text-slate-400">Zakat Fitrah (Rp500)</div>
-                      <div className="font-bold text-emerald-400 text-xs mt-0.5">
+                    <div className="bg-white/90 border border-slate-200 p-2 rounded-xl">
+                      <div className="text-slate-500">Zakat Fitrah (Rp500)</div>
+                      <div className="font-bold text-emerald-700 text-xs mt-0.5 font-mono">
                         {formatRupiah(porsiZakat)}
                       </div>
                     </div>
-                    <div className="bg-slate-900/60 p-2 rounded-xl">
-                      <div className="text-slate-400">Qurban (Rp500)</div>
-                      <div className="font-bold text-emerald-400 text-xs mt-0.5">
+                    <div className="bg-white/90 border border-slate-200 p-2 rounded-xl">
+                      <div className="text-slate-500">Qurban (Rp500)</div>
+                      <div className="font-bold text-emerald-700 text-xs mt-0.5 font-mono">
                         {formatRupiah(porsiQurban)}
                       </div>
                     </div>
                   </div>
 
                   <div className="flex justify-between items-center pt-1 font-bold">
-                    <span className="text-xs text-slate-300">Total Pembayaran QRIS:</span>
-                    <span className="text-base text-amber-400 font-extrabold">
+                    <span className="text-xs text-slate-700">Total Pembayaran QRIS:</span>
+                    <span className="text-base text-amber-700 font-extrabold font-mono">
                       {formatRupiah(nominalKewajiban)}
                     </span>
                   </div>
                 </div>
               ) : (
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-[#07261e] mb-1">
                     Nominal Setoran Tabungan Umum
                   </label>
                   <div className="relative">
-                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-bold text-xs">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 font-bold text-xs">
                       Rp
                     </span>
                     <input
@@ -1607,16 +1607,16 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       required
                       value={nominalUmum}
                       onChange={(e) => setNominalUmum(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-sm font-bold text-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                      className="w-full pl-9 pr-3 py-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-sm font-bold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                     />
                   </div>
-                  <div className="flex gap-2 mt-2">
+                  <div className="flex gap-2 mt-2 flex-wrap">
                     {[50000, 100000, 200000, 500000].map((quick) => (
                       <button
                         key={quick}
                         type="button"
                         onClick={() => setNominalUmum(String(quick))}
-                        className="py-1 px-2.5 bg-slate-800 hover:bg-slate-700 text-[10px] text-slate-300 rounded-lg font-semibold"
+                        className="py-1 px-2.5 bg-white/90 hover:bg-emerald-50 border border-[#082d23]/15 text-[10px] text-[#07261e] rounded-lg font-semibold cursor-pointer"
                       >
                         {formatRupiah(quick).replace(',00', '')}
                       </button>
@@ -1625,27 +1625,27 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                 </div>
               )}
 
-              {/* PILIHAN METODE SETORAN: KHUSUS SCAN QRIS RESMI (User Req: Setoran tabungan pokok & umum hanya menggunakan QRIS) */}
-              <div className="p-3.5 bg-gradient-to-r from-emerald-950/60 to-[#0e241e] border-2 border-emerald-500/50 rounded-2xl space-y-2">
-                <div className="flex items-center justify-between">
+              {/* PILIHAN METODE SETORAN: KHUSUS SCAN QRIS RESMI */}
+              <div className="p-3.5 hws-navy-pattern-header border border-white/20 rounded-2xl space-y-2 text-white shadow-md">
+                <div className="flex items-center justify-between gap-2">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/20 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/30">
-                      <QrCode className="w-5 h-5 text-emerald-400" />
+                    <div className="w-9 h-9 rounded-xl bg-white/15 text-amber-300 flex items-center justify-center shrink-0 border border-white/20">
+                      <QrCode className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-xs font-black text-white flex items-center gap-1.5">
+                      <div className="text-xs font-black text-white flex items-center gap-1.5 flex-wrap">
                         <span>Metode Pembayaran: QRIS Resmi Koperasi</span>
-                        <span className="text-[9px] px-2 py-0.5 bg-emerald-500/25 text-emerald-300 font-extrabold rounded-full">
+                        <span className="text-[9px] px-2 py-0.5 bg-amber-400 text-[#07261e] font-extrabold rounded-full">
                           Khusus QRIS
                         </span>
                       </div>
-                      <div className="text-[10px] text-emerald-300/80">
+                      <div className="text-[10px] text-emerald-100/85">
                         Scan via BCA Mobile, Livin Mandiri, BRImo, BNI, Dana, OVO, Gopay, ShopeePay
                       </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-[9px] text-slate-400">Total Setoran</div>
+                    <div className="text-[9px] text-emerald-100/80">Total Setoran</div>
                     <div className="text-xs font-mono font-black text-amber-300">
                       {formatRupiah(nominalFinal)}
                     </div>
@@ -1654,12 +1654,12 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               </div>
 
               {/* Tampilkan Barcode QRIS & Tombol Unduh */}
-              <div className="bg-emerald-950/30 p-3.5 rounded-2xl border border-emerald-500/40 space-y-2 text-center">
-                <div className="font-extrabold text-emerald-300 text-xs flex items-center justify-center gap-1.5">
-                  <QrCode className="w-4 h-4 text-emerald-400" />
+              <div className="hws-glass-subcard p-3.5 rounded-2xl border border-emerald-300/80 space-y-2 text-center">
+                <div className="font-extrabold text-[#07261e] text-xs flex items-center justify-center gap-1.5">
+                  <QrCode className="w-4 h-4 text-emerald-700" />
                   <span>Scan QRIS Resmi Koperasi HWS</span>
                 </div>
-                <div className="w-36 h-36 mx-auto bg-white p-2 rounded-2xl shadow-md border border-slate-300 flex items-center justify-center">
+                <div className="w-36 h-36 mx-auto bg-white p-2 rounded-2xl shadow-md border border-slate-200 flex items-center justify-center">
                   {state.profile.qrisImageUrl ? (
                     <img
                       src={state.profile.qrisImageUrl}
@@ -1673,10 +1673,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                     </div>
                   )}
                 </div>
-                <div className="text-[10px] text-emerald-200">
+                <div className="text-[10px] text-slate-700">
                   Scan via <b>BCA Mobile, Livin Mandiri, BRImo, BNI, GoPay, OVO, DANA, ShopeePay</b>
                 </div>
-                <div className="font-mono text-xs font-black text-amber-300">
+                <div className="font-mono text-xs font-black text-amber-700">
                   Nominal QRIS: {formatRupiah(nominalFinal)}
                 </div>
                 <div className="pt-1">
@@ -1692,13 +1692,13 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               </div>
 
               {/* Upload Bukti Pembayaran QRIS */}
-              <div className="bg-slate-800/60 p-3.5 rounded-2xl border border-dashed border-slate-600 space-y-2.5">
+              <div className="bg-white/75 p-3.5 rounded-2xl border border-dashed border-[#082d23]/25 space-y-2.5">
                 <div className="flex justify-between items-center gap-2">
-                  <label className="block text-xs font-bold text-slate-200 flex items-center gap-1.5">
+                  <label className="block text-xs font-bold text-[#07261e] flex items-center gap-1.5">
                     <span>Upload Bukti Transaksi / Resi QRIS</span>
-                    <span className="text-[10px] text-rose-400 font-extrabold">* Wajib Di-upload</span>
+                    <span className="text-[10px] text-rose-700 font-extrabold">* Wajib Di-upload</span>
                   </label>
-                  <span className="text-[10px] text-amber-400 font-semibold shrink-0">
+                  <span className="text-[10px] text-amber-700 font-semibold shrink-0">
                     {isUploadingProof
                       ? 'Memproses...'
                       : buktiUrl
@@ -1710,10 +1710,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   <label
                     className={`flex-1 py-2.5 px-3.5 rounded-xl text-xs font-bold flex items-center justify-center gap-2 border cursor-pointer transition-all ${
                       isUploadingProof
-                        ? 'bg-slate-800 border-amber-500/50 text-amber-300'
+                        ? 'bg-amber-50 border-amber-400 text-amber-800'
                         : buktiUrl
-                        ? 'bg-slate-900/90 border-emerald-500/60 text-emerald-300 hover:bg-slate-800'
-                        : 'bg-amber-500 hover:bg-amber-400 border-amber-400 text-slate-950 shadow-sm'
+                        ? 'bg-emerald-50 border-emerald-400 text-emerald-800 hover:bg-emerald-100'
+                        : 'hws-navy-pattern-header border-[#07261e] text-white shadow-sm'
                     }`}
                   >
                     <Upload className="w-4 h-4 shrink-0" />
@@ -1736,14 +1736,14 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                     <div className="flex items-center gap-2 shrink-0">
                       <div className="relative w-24 h-16 rounded-xl overflow-hidden border border-emerald-500 shadow-md shrink-0">
                         <img src={buktiUrl} alt="Preview Bukti" className="w-full h-full object-cover" />
-                        <span className="absolute bottom-0 inset-x-0 bg-black/75 text-[9px] text-center text-emerald-400 py-0.5 font-bold">
+                        <span className="absolute bottom-0 inset-x-0 bg-[#07261e]/85 text-[9px] text-center text-emerald-300 py-0.5 font-bold">
                           ✓ Terlampir
                         </span>
                       </div>
                       <button
                         type="button"
                         onClick={() => setPreviewBukti(buktiUrl)}
-                        className="py-2 px-2.5 bg-slate-900 hover:bg-slate-700 text-sky-400 rounded-xl text-[11px] font-bold border border-sky-500/30 flex items-center gap-1 cursor-pointer"
+                        className="py-2 px-2.5 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-xl text-[11px] font-bold border border-sky-200 flex items-center gap-1 cursor-pointer"
                         title="Lihat ukuran penuh"
                       >
                         <Eye className="w-3.5 h-3.5" />
@@ -1755,14 +1755,14 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                           setBuktiUrl('');
                           if (proofInputRef.current) proofInputRef.current.value = '';
                         }}
-                        className="py-2 px-2.5 bg-rose-950/70 hover:bg-rose-600 text-rose-300 hover:text-white rounded-xl text-[11px] font-bold border border-rose-500/40 flex items-center gap-1 cursor-pointer"
+                        className="py-2 px-2.5 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white rounded-xl text-[11px] font-bold border border-rose-200 flex items-center gap-1 cursor-pointer transition-colors"
                         title="Hapus & ganti foto bukti"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
                   ) : (
-                    <div className="p-2 rounded-xl bg-rose-950/40 border border-rose-500/40 text-[10px] text-rose-300 text-left">
+                    <div className="p-2 rounded-xl bg-rose-50 border border-rose-200 text-[10px] text-rose-700 font-semibold text-left">
                       Wajib melampirkan foto resi / struk scan QRIS
                     </div>
                   )}
@@ -1770,30 +1770,30 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-[#07261e] mb-1">
                   Catatan Tambahan (Opsional)
                 </label>
                 <input
                   type="text"
                   value={catatan}
                   onChange={(e) => setCatatan(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                 />
               </div>
 
               {msg && msg.type === 'error' && (
-                <div className="p-3 rounded-xl text-xs flex items-center gap-2 bg-red-950/80 border border-red-500/40 text-red-200">
-                  <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
-                  <span>{msg.text}</span>
+                <div className="p-3 rounded-xl text-xs flex items-center gap-2 bg-rose-50 border border-rose-200 text-rose-800">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span className="font-semibold">{msg.text}</span>
                 </div>
               )}
 
               <button
                 type="submit"
                 disabled={isSubmitting || isUploadingProof || !buktiUrl}
-                className="w-full py-3 bg-[#f59e0b] hover:bg-[#d97706] active:scale-[0.99] disabled:opacity-40 disabled:cursor-not-allowed text-slate-950 font-extrabold text-sm rounded-xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-3 hws-navy-pattern-header hover:brightness-110 active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
-                <Send className="w-4 h-4" />
+                <Send className="w-4 h-4 text-amber-300" />
                 {isUploadingProof
                   ? 'Memproses Foto Bukti...'
                   : isSubmitting
@@ -1808,19 +1808,19 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
           {/* Right Column: QRIS Resmi Koperasi Preview */}
           <div className="lg:col-span-5 space-y-4">
             {/* Dynamic QRIS Card */}
-            <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 shadow-xl text-center">
+            <div className="hws-glass-card rounded-3xl p-5 shadow-xl text-center">
               <div className="flex items-center justify-center gap-2 mb-2">
-                <QrCode className="w-5 h-5 text-amber-400" />
-                <h4 className="text-sm font-extrabold text-white">
+                <QrCode className="w-5 h-5 text-amber-600" />
+                <h4 className="text-sm font-extrabold text-[#07261e]">
                   QRIS Resmi Koperasi HWS
                 </h4>
               </div>
-              <p className="text-[11px] text-slate-400 mb-3">
+              <p className="text-[11px] text-slate-600 mb-3">
                 Scan menggunakan BCA Mobile, Livin, BRImo, Dana, OVO, Gopay
               </p>
 
               {/* QR Code Container with Logo Center */}
-              <div className="w-48 h-48 mx-auto bg-white p-3 rounded-2xl shadow-inner flex flex-col items-center justify-center relative border-4 border-amber-500/30">
+              <div className="w-48 h-48 mx-auto bg-white p-3 rounded-2xl shadow-md flex flex-col items-center justify-center relative border-4 border-emerald-900/15">
                 {state.profile.qrisImageUrl ? (
                   <img
                     src={state.profile.qrisImageUrl}
@@ -1862,18 +1862,18 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               </div>
 
               <div className="mt-3 flex flex-col items-center gap-2">
-                <div className="py-1.5 px-3 bg-amber-500/10 border border-amber-500/30 rounded-xl inline-block">
-                  <span className="text-xs font-mono font-black text-amber-400">
+                <div className="py-1.5 px-3 bg-amber-50 border border-amber-300 rounded-xl inline-block">
+                  <span className="text-xs font-mono font-black text-amber-800">
                     Nominal: {formatRupiah(nominalFinal)}
                   </span>
                 </div>
                 <button
                   type="button"
                   onClick={handleDownloadQrisJpg}
-                  className="w-full py-2 px-3 bg-slate-800 hover:bg-slate-700 text-amber-300 hover:text-white border border-amber-500/40 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow transition-all"
+                  className="w-full py-2 px-3 bg-white/90 hover:bg-white text-amber-800 border border-amber-300 rounded-xl text-xs font-bold flex items-center justify-center gap-1.5 shadow-sm transition-all cursor-pointer"
                   title="Unduh Gambar QRIS Format JPG"
                 >
-                  <Download className="w-3.5 h-3.5 text-amber-400" />
+                  <Download className="w-3.5 h-3.5 text-amber-600" />
                   <span>Unduh QRIS (JPG)</span>
                 </button>
               </div>
@@ -1885,9 +1885,9 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
       {/* ================= MODAL PENARIKAN ANGGOTA ================= */}
       {isTarikModalOpen && currentMember && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-md rounded-3xl p-5 shadow-2xl">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-700">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl">
+            <div className="flex justify-between items-center p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 text-white">
               <h3 className="text-sm font-extrabold text-white">Formulir Penarikan Saldo Simpanan</h3>
               <button
                 type="button"
@@ -1895,33 +1895,33 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   setIsTarikModalOpen(false);
                   setTarikError('');
                 }}
-                className="text-slate-400 hover:text-white"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleTarikSubmit} className="pt-4 space-y-4">
+            <form onSubmit={handleTarikSubmit} className="p-5 space-y-4">
               {tarikError && (
-                <div className="p-2.5 bg-red-950/80 border border-red-500/40 text-red-200 rounded-xl text-xs flex items-center gap-2">
-                  <AlertTriangle className="w-4 h-4 text-red-400 shrink-0" />
-                  <span>{tarikError}</span>
+                <div className="p-2.5 bg-rose-50 border border-rose-200 text-rose-800 rounded-xl text-xs flex items-center gap-2">
+                  <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span className="font-semibold">{tarikError}</span>
                 </div>
               )}
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Pilih Tabungan</label>
+                <label className="block text-xs font-bold text-[#07261e] mb-1">Pilih Tabungan</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setTipeTarik('umum')}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold ${
+                    className={`p-2.5 rounded-xl text-left border text-xs font-bold cursor-pointer transition-all ${
                       tipeTarik === 'umum'
-                        ? 'bg-sky-500/20 border-sky-500 text-sky-300'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
+                        ? 'bg-sky-50 border-sky-500 text-sky-900 ring-1 ring-sky-500'
+                        : 'bg-white/90 border-[#082d23]/15 text-slate-600'
                     }`}
                   >
                     <div>Tabungan Umum</div>
-                    <div className="text-[10px] font-normal text-slate-400 mt-0.5">
+                    <div className="text-[10px] font-normal text-slate-500 mt-0.5">
                       Tersedia: {formatRupiah(currentMember.saldoUmum)}
                     </div>
                   </button>
@@ -1929,14 +1929,14 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setTipeTarik('pokok')}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold ${
+                    className={`p-2.5 rounded-xl text-left border text-xs font-bold cursor-pointer transition-all ${
                       tipeTarik === 'pokok'
-                        ? 'bg-amber-500/20 border-amber-500 text-amber-300'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
+                        ? 'bg-amber-50 border-amber-500 text-amber-900 ring-1 ring-amber-500'
+                        : 'bg-white/90 border-[#082d23]/15 text-slate-600'
                     }`}
                   >
                     <div>Tabungan Pokok</div>
-                    <div className="text-[10px] font-normal text-slate-400 mt-0.5">
+                    <div className="text-[10px] font-normal text-slate-500 mt-0.5">
                       {currentMember.isPokokLocked ? '🔒 Terkunci Admin' : `Tersedia: ${formatRupiah(currentMember.saldoPokok)}`}
                     </div>
                   </button>
@@ -1944,7 +1944,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Nominal Penarikan</label>
+                <label className="block text-xs font-bold text-[#07261e] mb-1">Nominal Penarikan</label>
                 <input
                   type="number"
                   required
@@ -1952,27 +1952,27 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   step={1000}
                   value={nominalTarik}
                   onChange={(e) => setNominalTarik(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Rekening Tujuan Penarikan</label>
+                <label className="block text-xs font-bold text-[#07261e] mb-1">Rekening Tujuan Penarikan</label>
                 <input
                   type="text"
                   required
                   value={bankTujuanTarik}
                   onChange={(e) => setBankTujuanTarik(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                 />
-                <p className="text-[10px] text-slate-400 mt-1">
+                <p className="text-[10px] text-slate-500 mt-1">
                   * Otomatis ditransfer ke rekening bank pribadi Anda ({currentMember.bankPribadi.namaBank})
                 </p>
               </div>
 
               <button
                 type="submit"
-                className="w-full py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-extrabold text-xs rounded-xl shadow-lg"
+                className="w-full py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-extrabold text-xs rounded-xl shadow-lg cursor-pointer transition-all"
               >
                 Proses Penarikan Dana
               </button>
@@ -1982,19 +1982,19 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
       )}
 
       {/* ================= ADMIN / HISTORY TABLE ================= */}
-      <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-700/60">
+      <div className="hws-glass-card rounded-3xl p-5 sm:p-6 shadow-xl">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 pb-4 border-b border-slate-200/80">
           <div>
-            <div className="flex items-center gap-2.5">
-              <h3 className="text-base sm:text-lg font-extrabold text-white">
+            <div className="flex items-center gap-2.5 flex-wrap">
+              <h3 className="text-base sm:text-lg font-extrabold text-[#07261e]">
                 {isMember ? 'Riwayat Pengajuan Setoran Saya' : 'Antrean Verifikasi Setoran Anggota'}
               </h3>
-              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 flex items-center gap-1.5" title="Sistem tersinkronisasi online secara realtime">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+              <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-emerald-50 text-emerald-700 border border-emerald-200 flex items-center gap-1.5" title="Sistem tersinkronisasi online secara realtime">
+                <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></span>
                 ONLINE REALTIME
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               {isMember
                 ? 'Status verifikasi setoran QRIS simpanan oleh pengurus koperasi realtime'
                 : 'Periksa foto bukti resi QRIS dan konfirmasi penambahan saldo anggota secara online'}
@@ -2006,7 +2006,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               type="button"
               onClick={handleManualSync}
               disabled={isSyncing}
-              className="px-2.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-sky-400 border border-sky-500/30 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all"
+              className="px-2.5 py-1.5 bg-white/90 hover:bg-white text-sky-700 border border-sky-300 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
               title="Sinkronkan data verifikasi setoran terbaru dari server"
             >
               <RefreshCw className={`w-3.5 h-3.5 ${isSyncing ? 'animate-spin' : ''}`} />
@@ -2017,7 +2017,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
             <select
               value={sortBy}
               onChange={(e) => setSortBy(e.target.value as any)}
-              className="px-3 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-slate-200 font-semibold cursor-pointer"
+              className="px-3 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] font-semibold cursor-pointer"
             >
               <option value="pending_first">Urutkan: Status Pending Verifikasi Dahulu</option>
               <option value="approved_first">Urutkan: Status Terverifikasi Setoran Dahulu</option>
@@ -2030,16 +2030,16 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
             <button
               onClick={() => handleExportDeposits('pdf')}
-              className="py-1.5 px-3 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
+              className="py-1.5 px-3 bg-white/90 hover:bg-white border border-amber-300 text-xs text-amber-800 font-bold rounded-xl flex items-center gap-1.5 cursor-pointer shadow-sm"
             >
-              <FileDown className="w-3.5 h-3.5 text-amber-400" />
+              <FileDown className="w-3.5 h-3.5 text-amber-600" />
               Unduh PDF
             </button>
             <button
               onClick={() => handleExportDeposits('excel')}
-              className="py-1.5 px-3 bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-bold rounded-xl flex items-center gap-1.5 cursor-pointer"
+              className="py-1.5 px-3 bg-white/90 hover:bg-white border border-emerald-300 text-xs text-emerald-800 font-bold rounded-xl flex items-center gap-1.5 cursor-pointer shadow-sm"
             >
-              <FileDown className="w-3.5 h-3.5 text-emerald-400" />
+              <FileDown className="w-3.5 h-3.5 text-emerald-600" />
               Excel
             </button>
           </div>
@@ -2049,15 +2049,15 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
           <div
             className={`mt-3 px-4 py-2.5 rounded-2xl text-xs font-bold flex items-center justify-between gap-2 border ${
               actionBanner.type === 'success'
-                ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/40'
-                : 'bg-rose-500/15 text-rose-300 border-rose-500/40'
+                ? 'bg-emerald-50 text-emerald-800 border-emerald-200'
+                : 'bg-rose-50 text-rose-800 border-rose-200'
             }`}
           >
             <span>{actionBanner.text}</span>
             <button
               type="button"
               onClick={() => setActionBanner(null)}
-              className="text-slate-300 hover:text-white shrink-0"
+              className="text-slate-500 hover:text-[#07261e] shrink-0"
             >
               <X className="w-3.5 h-3.5" />
             </button>
@@ -2107,16 +2107,16 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
           return (
             <>
-              <div className="space-y-2 mt-3 pt-3 border-t border-slate-800">
+              <div className="space-y-2 mt-3 pt-3 border-t border-slate-200/80">
                 <div className="flex flex-wrap items-center gap-2">
-                  <span className="text-[11px] font-bold text-slate-400 mr-1">Filter Status Setoran:</span>
+                  <span className="text-[11px] font-bold text-slate-600 mr-1">Filter Status Setoran:</span>
                   <button
                     type="button"
                     onClick={() => setFilterStatus('semua')}
-                    className={`py-1 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer ${
+                    className={`py-1 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer border ${
                       filterStatus === 'semua'
-                        ? 'bg-slate-700 text-white shadow'
-                        : 'bg-slate-800/80 text-slate-400 hover:text-white'
+                        ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                        : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
                     Semua ({baseList.length})
@@ -2124,10 +2124,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setFilterStatus('pending')}
-                    className={`py-1 px-3 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`py-1 px-3 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 border ${
                       filterStatus === 'pending'
-                        ? 'bg-amber-500 text-slate-950 shadow-md ring-2 ring-amber-500/50'
-                        : 'bg-amber-500/15 text-amber-300 hover:bg-amber-500/25 border border-amber-500/30'
+                        ? 'bg-amber-600 text-white border-amber-700 shadow-md ring-2 ring-amber-400/50'
+                        : 'bg-amber-50 text-amber-800 hover:bg-amber-100 border-amber-200'
                     }`}
                   >
                     <Clock className="w-3.5 h-3.5" />
@@ -2136,10 +2136,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setFilterStatus('disetujui')}
-                    className={`py-1 px-3 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`py-1 px-3 rounded-xl text-xs font-black transition-all cursor-pointer flex items-center gap-1.5 border ${
                       filterStatus === 'disetujui'
-                        ? 'bg-emerald-500 text-slate-950 shadow-md ring-2 ring-emerald-500/50'
-                        : 'bg-emerald-500/15 text-emerald-300 hover:bg-emerald-500/25 border border-emerald-500/30'
+                        ? 'bg-emerald-600 text-white border-emerald-700 shadow-md ring-2 ring-emerald-400/50'
+                        : 'bg-emerald-50 text-emerald-800 hover:bg-emerald-100 border-emerald-200'
                     }`}
                   >
                     <CheckCircle2 className="w-3.5 h-3.5" />
@@ -2148,10 +2148,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setFilterStatus('ditolak')}
-                    className={`py-1 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 ${
+                    className={`py-1 px-3 rounded-xl text-xs font-bold transition-all cursor-pointer flex items-center gap-1.5 border ${
                       filterStatus === 'ditolak'
-                        ? 'bg-red-500 text-white shadow-md ring-2 ring-red-500/50'
-                        : 'bg-red-500/15 text-red-300 hover:bg-red-500/25 border border-red-500/30'
+                        ? 'bg-rose-600 text-white border-rose-700 shadow-md ring-2 ring-rose-400/50'
+                        : 'bg-rose-50 text-rose-700 hover:bg-rose-100 border-rose-200'
                     }`}
                   >
                     <XCircle className="w-3.5 h-3.5" />
@@ -2160,14 +2160,14 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                 </div>
 
                 <div className="flex flex-wrap items-center gap-2 pt-1">
-                  <span className="text-[11px] font-bold text-slate-400 mr-1">Filter Jenis Setoran:</span>
+                  <span className="text-[11px] font-bold text-slate-600 mr-1">Filter Jenis Setoran:</span>
                   <button
                     type="button"
                     onClick={() => setFilterJenis('semua')}
-                    className={`py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                    className={`py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer border ${
                       filterJenis === 'semua'
-                        ? 'bg-sky-500 text-slate-950 shadow'
-                        : 'bg-slate-800/80 text-slate-400 hover:text-white'
+                        ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                        : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
                     Semua Jenis
@@ -2175,10 +2175,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setFilterJenis('kewajiban')}
-                    className={`py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                    className={`py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer border ${
                       filterJenis === 'kewajiban'
-                        ? 'bg-amber-500 text-slate-950 shadow'
-                        : 'bg-slate-800/80 text-slate-400 hover:text-white'
+                        ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                        : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
                     Kewajiban Pokok
@@ -2186,10 +2186,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setFilterJenis('umum')}
-                    className={`py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer ${
+                    className={`py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer border ${
                       filterJenis === 'umum'
-                        ? 'bg-teal-500 text-slate-950 shadow'
-                        : 'bg-slate-800/80 text-slate-400 hover:text-white'
+                        ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                        : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
                     Tabungan Umum
@@ -2197,15 +2197,15 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setFilterJenis('sedekah')}
-                    className={`py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 ${
+                    className={`py-1 px-2.5 rounded-xl text-[11px] font-bold transition-all cursor-pointer flex items-center gap-1 border ${
                       filterJenis === 'sedekah'
-                        ? 'bg-rose-500 text-white shadow'
-                        : 'bg-rose-500/15 text-rose-300 border border-rose-500/30 hover:bg-rose-500/25'
+                        ? 'bg-rose-600 text-white border-rose-700 shadow'
+                        : 'bg-rose-50 text-rose-700 border-rose-200 hover:bg-rose-100'
                     }`}
                   >
                     <span>Sedekah / Berbagi ({sedekahCount})</span>
                     {pendingSedekahCount > 0 && (
-                      <span className="px-1.5 py-0.2 bg-amber-400 text-slate-950 rounded-full text-[10px] font-black">
+                      <span className="px-1.5 py-0.2 bg-amber-400 text-[#07261e] rounded-full text-[10px] font-black">
                         {pendingSedekahCount} Baru
                       </span>
                     )}
@@ -2217,7 +2217,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               <div className="mt-4 overflow-x-auto">
                 <table className="w-full text-left border-collapse text-xs">
                   <thead>
-                    <tr className="border-b border-slate-700 bg-slate-800/40 text-slate-400 font-bold uppercase text-[10px]">
+                    <tr className="border-b border-slate-200 bg-emerald-950/5 text-slate-700 font-bold uppercase text-[10px]">
                       <th className="py-2.5 px-3">Tanggal & Ref</th>
                       <th className="py-2.5 px-3">Anggota</th>
                       <th className="py-2.5 px-3">Jenis Setoran</th>
@@ -2227,45 +2227,45 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       {!isMember && <th className="py-2.5 px-3 text-right">Aksi</th>}
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-slate-800">
+                  <tbody className="divide-y divide-slate-200/80">
                     {filteredDeposits.map((dep) => (
-                      <tr key={dep.id} className="hover:bg-slate-800/30 transition-colors">
+                      <tr key={dep.id} className="hover:bg-emerald-950/5 transition-colors">
                         <td className="py-3 px-3 whitespace-nowrap">
-                          <div className="font-mono font-bold text-slate-200">
+                          <div className="font-mono font-bold text-[#07261e]">
                             {dep.createdAt ? formatWibDateShort(dep.createdAt) : '-'}
                           </div>
-                          <div className="text-[10px] text-amber-300 font-mono font-bold mt-0.5">
+                          <div className="text-[10px] text-amber-700 font-mono font-bold mt-0.5">
                             Jam: {dep.createdAt ? `${getWibTimeStr(new Date(dep.createdAt), false)} WIB` : '-'}
                           </div>
                           <div className="text-[10px] text-slate-500 font-mono mt-0.5">{dep.nomorReferensi}</div>
                         </td>
                         <td className="py-3 px-3">
-                          <div className="font-bold text-white flex items-center gap-1.5 flex-wrap">
+                          <div className="font-bold text-[#07261e] flex items-center gap-1.5 flex-wrap">
                             <span>{dep.memberNama}</span>
                           </div>
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="text-[10px] text-slate-500 font-mono">
                             {dep.memberRekening} {dep.memberWilayah ? `• ${dep.memberWilayah}` : ''}
                           </div>
                         </td>
                         <td className="py-3 px-3">
                           {dep.jenis === 'sedekah' ? (
                             <div>
-                              <span className="py-0.5 px-2 bg-rose-500/20 text-rose-300 border border-rose-500/30 rounded-lg text-[10px] font-extrabold inline-block">
+                              <span className="py-0.5 px-2 bg-rose-50 text-rose-700 border border-rose-200 rounded-lg text-[10px] font-extrabold inline-block">
                                 Sedekah / Berbagi
                               </span>
                               {dep.catatanAnggota && (
-                                <div className="text-[10px] text-slate-400 mt-0.5">{dep.catatanAnggota}</div>
+                                <div className="text-[10px] text-slate-600 mt-0.5">{dep.catatanAnggota}</div>
                               )}
                             </div>
                           ) : (
-                            <span className="font-semibold text-slate-200">
+                            <span className="font-semibold text-[#07261e]">
                               {dep.jenis === 'kewajiban'
                                 ? `Tabungan Kewajiban (${dep.jumlahHari || Math.max(1, Math.round(dep.nominal / 2000))} hari)`
                                 : 'Tabungan Umum'}
                             </span>
                           )}
                         </td>
-                        <td className="py-3 px-3 font-mono font-bold text-amber-400">
+                        <td className="py-3 px-3 font-mono font-bold text-amber-700">
                           {formatRupiah(dep.nominal)}
                         </td>
                         <td className="py-3 px-3">
@@ -2274,7 +2274,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => setPreviewBukti(dep.buktiTransferUrl || null)}
-                                className="py-1 px-2 bg-slate-800 hover:bg-slate-700 text-sky-400 rounded-lg text-[10px] font-bold flex items-center gap-1 border border-sky-500/30 cursor-pointer"
+                                className="py-1 px-2 bg-sky-50 hover:bg-sky-100 text-sky-700 rounded-lg text-[10px] font-bold flex items-center gap-1 border border-sky-200 cursor-pointer"
                                 title="Lihat foto bukti resi QRIS anggota"
                               >
                                 <Eye className="w-3 h-3" />
@@ -2284,32 +2284,32 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                             <button
                               type="button"
                               onClick={() => handleDownloadBuktiSetorJpg(dep)}
-                              className="py-1 px-2 bg-amber-500/10 hover:bg-amber-500/20 text-amber-300 rounded-lg text-[10px] font-extrabold flex items-center gap-1 border border-amber-500/30 cursor-pointer"
+                              className="py-1 px-2 bg-amber-50 hover:bg-amber-100 text-amber-800 rounded-lg text-[10px] font-extrabold flex items-center gap-1 border border-amber-200 cursor-pointer"
                               title="Unduh slip tanda terima bukti setor resmi format .JPG sesuai status transaksi"
                             >
-                              <FileDown className="w-3 h-3 text-amber-400" />
+                              <FileDown className="w-3 h-3 text-amber-700" />
                               <span>Format .JPG</span>
                             </button>
                           </div>
                         </td>
                         <td className="py-3 px-3">
                           {dep.status === 'pending' && (
-                            <span className="py-1 px-2.5 bg-amber-500/15 text-amber-400 border border-amber-500/30 rounded-full text-[10px] font-black inline-flex items-center gap-1.5 shadow-sm">
+                            <span className="py-1 px-2.5 bg-amber-50 text-amber-800 border border-amber-300 rounded-full text-[10px] font-black inline-flex items-center gap-1.5 shadow-sm">
                               <Clock className="w-3.5 h-3.5 shrink-0" />
                               <span>Pending Verifikasi</span>
                             </span>
                           )}
                           {dep.status === 'disetujui' && (
                             <div className="space-y-1">
-                              <span className="py-1 px-2.5 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 rounded-full text-[10px] font-black inline-flex items-center gap-1.5 shadow-sm">
+                              <span className="py-1 px-2.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-black inline-flex items-center gap-1.5 shadow-sm">
                                 <CheckCircle2 className="w-3.5 h-3.5 shrink-0" />
                                 <span>Terverifikasi Setoran</span>
                               </span>
-                              <div className="text-[10px] text-emerald-300 font-bold leading-tight">
-                                Admin: <span className="text-white">{dep.verifiedBy || 'Admin Koperasi'}</span>
+                              <div className="text-[10px] text-emerald-700 font-bold leading-tight">
+                                Admin: <span className="text-[#07261e]">{dep.verifiedBy || 'Admin Koperasi'}</span>
                               </div>
                               {dep.verifiedAt && (
-                                <div className="text-[10px] text-slate-400 font-mono">
+                                <div className="text-[10px] text-slate-500 font-mono">
                                   {formatWibDateTime(dep.verifiedAt)}
                                 </div>
                               )}
@@ -2317,20 +2317,20 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                           )}
                           {dep.status === 'ditolak' && (
                             <div className="space-y-1">
-                              <span className="py-1 px-2.5 bg-red-500/15 text-red-400 border border-red-500/30 rounded-full text-[10px] font-black inline-flex items-center gap-1.5 shadow-sm">
+                              <span className="py-1 px-2.5 bg-rose-50 text-rose-700 border border-rose-200 rounded-full text-[10px] font-black inline-flex items-center gap-1.5 shadow-sm">
                                 <XCircle className="w-3.5 h-3.5 shrink-0" />
                                 <span>Setoran Ditolak</span>
                               </span>
-                              <div className="text-[10px] text-rose-300 font-bold leading-tight">
-                                Admin: <span className="text-white">{dep.verifiedBy || 'Admin Koperasi'}</span>
+                              <div className="text-[10px] text-rose-700 font-bold leading-tight">
+                                Admin: <span className="text-[#07261e]">{dep.verifiedBy || 'Admin Koperasi'}</span>
                               </div>
                               {dep.verifiedAt && (
-                                <div className="text-[10px] text-slate-400 font-mono">
+                                <div className="text-[10px] text-slate-500 font-mono">
                                   {formatWibDateTime(dep.verifiedAt)}
                                 </div>
                               )}
                               {(dep.alasanTolak || dep.catatanAdmin) && (
-                                <div className="text-[9px] text-rose-300/80 max-w-[180px] leading-snug">
+                                <div className="text-[9px] text-rose-700 max-w-[180px] leading-snug">
                                   Alasan: {dep.alasanTolak || dep.catatanAdmin}
                                 </div>
                               )}
@@ -2353,7 +2353,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleRejectDeposit(dep)}
-                                    className="py-1 px-2 bg-red-900/60 hover:bg-red-800 text-red-300 rounded-lg text-[11px] font-bold cursor-pointer"
+                                    className="py-1 px-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-bold cursor-pointer"
                                   >
                                     ✕ Tolak
                                   </button>
@@ -2363,10 +2363,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteDeposit(dep)}
-                                  className="py-1 px-2 bg-rose-950/50 hover:bg-rose-900/80 text-rose-300 border border-rose-500/50 rounded-lg text-[11px] font-bold cursor-pointer flex items-center gap-1 transition-all"
+                                  className="py-1 px-2 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[11px] font-bold cursor-pointer flex items-center gap-1 transition-all"
                                   title="Super Admin: Hapus Pengajuan Setoran"
                                 >
-                                  <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                                  <Trash2 className="w-3.5 h-3.5 text-rose-600" />
                                   <span className="hidden sm:inline">Hapus</span>
                                 </button>
                               )}
@@ -2393,16 +2393,20 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
       {/* ================= MODAL PREVIEW BUKTI TRANSFER ================= */}
       {previewBukti && (
-        <div className="fixed inset-0 z-50 bg-black/90 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-slate-700 max-w-lg w-full rounded-2xl overflow-hidden shadow-2xl">
-            <div className="p-3 bg-[#162035] border-b border-slate-700 flex justify-between items-center">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/60 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white max-w-lg w-full rounded-3xl overflow-hidden shadow-2xl">
+            <div className="p-4 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white">
               <span className="text-xs font-bold text-white">Foto Bukti Transaksi / Resi QRIS</span>
-              <button onClick={() => setPreviewBukti(null)} className="text-slate-400 hover:text-white">
+              <button
+                type="button"
+                onClick={() => setPreviewBukti(null)}
+                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-4 flex items-center justify-center max-h-[75vh] overflow-auto">
-              <img src={previewBukti} alt="Bukti Resi QRIS" className="max-w-full rounded-lg object-contain shadow-lg" />
+              <img src={previewBukti} alt="Bukti Resi QRIS" className="max-w-full rounded-xl object-contain shadow-lg" />
             </div>
           </div>
         </div>
@@ -2410,11 +2414,11 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
       {/* ================= MODAL BUKTI SETORAN ANGGOTA (Req A.7) ================= */}
       {buktiSetorSuccess && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-[#0f172a] border border-slate-700 text-slate-100 max-w-md w-full rounded-3xl shadow-2xl overflow-hidden my-4">
-            <div className="p-4 bg-[#162035] border-b border-slate-700 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] max-w-md w-full rounded-3xl shadow-2xl overflow-hidden my-4">
+            <div className="p-4 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white">
               <div className="flex items-center gap-2">
-                <CheckCircle2 className="w-5 h-5 text-emerald-400" />
+                <CheckCircle2 className="w-5 h-5 text-emerald-300" />
                 <h3 className="text-sm font-extrabold text-white">
                   Bukti Tanda Terima Setoran Anggota
                 </h3>
@@ -2422,7 +2426,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               <button
                 type="button"
                 onClick={() => setBuktiSetorSuccess(null)}
-                className="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -2431,7 +2435,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
             {/* Slip Container */}
             <div className="p-4 space-y-3.5 text-xs">
               {/* Slip Card Preview */}
-              <div className="bg-white text-slate-900 rounded-2xl p-4 shadow-inner border border-slate-300 space-y-2.5">
+              <div className="bg-white text-slate-900 rounded-2xl p-4 shadow-inner border border-slate-200 space-y-2.5">
                 <div className="text-center pb-2 border-b border-slate-200">
                   <div className="font-black text-sm text-slate-900 uppercase tracking-wide">
                     KOPERASI HWS SYARIAH
@@ -2491,14 +2495,14 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                 </div>
               </div>
 
-              {/* Action Buttons: Unduh JPG & Kembali ke Dashboard (Req A.7) */}
+              {/* Action Buttons: Unduh JPG & Kembali ke Dashboard */}
               <div className="space-y-2 pt-1">
                 <button
                   type="button"
                   onClick={() => handleDownloadBuktiSetorJpg(buktiSetorSuccess)}
-                  className="w-full py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs transition-all"
+                  className="w-full py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl shadow-lg flex items-center justify-center gap-2 text-xs transition-all cursor-pointer"
                 >
-                  <Download className="w-4 h-4" />
+                  <Download className="w-4 h-4 text-amber-300" />
                   <span>Unduh Bukti Setor (JPG)</span>
                 </button>
                 <button
@@ -2509,7 +2513,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       onBackToDashboard();
                     }
                   }}
-                  className="w-full py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl border border-slate-700 flex items-center justify-center gap-1.5 text-xs transition-all"
+                  className="w-full py-2.5 bg-white/90 hover:bg-white text-[#07261e] font-bold rounded-xl border border-[#082d23]/15 flex items-center justify-center gap-1.5 text-xs transition-all cursor-pointer"
                 >
                   <ArrowRight className="w-4 h-4 rotate-180" />
                   <span>Kembali ke Dashboard Anggota</span>
@@ -2522,30 +2526,30 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
       {/* ================= MODAL TOLAK SETORAN (NON-BLOCKING) ================= */}
       {rejectingDeposit && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
-            <div className="p-4 bg-[#162035] border-b border-slate-700 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl">
+            <div className="p-4 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white">
               <div className="flex items-center gap-2">
-                <XCircle className="w-4 h-4 text-rose-400" />
+                <XCircle className="w-4 h-4 text-rose-300" />
                 <h4 className="text-sm font-extrabold text-white">Tolak Pengajuan Setoran</h4>
               </div>
               <button
                 type="button"
                 onClick={() => setRejectingDeposit(null)}
-                className="text-slate-400 hover:text-white"
+                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <form onSubmit={confirmRejectDeposit} className="p-4 space-y-3 text-xs">
-              <div className="p-3 bg-slate-900 rounded-xl border border-slate-800 space-y-1">
-                <div className="font-bold text-white">{rejectingDeposit.memberNama}</div>
-                <div className="text-slate-400 font-mono">
+              <div className="p-3 hws-glass-subcard rounded-xl space-y-1">
+                <div className="font-bold text-[#07261e]">{rejectingDeposit.memberNama}</div>
+                <div className="text-slate-600 font-mono">
                   {rejectingDeposit.nomorReferensi} • {formatRupiah(rejectingDeposit.nominal)}
                 </div>
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                <label className="block text-[11px] font-bold text-[#07261e] mb-1">
                   Alasan Penolakan Setoran
                 </label>
                 <textarea
@@ -2553,20 +2557,20 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   value={rejectReasonInput}
                   onChange={(e) => setRejectReasonInput(e.target.value)}
                   placeholder="Contoh: Bukti pembayaran QRIS tidak valid / dana belum masuk"
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs focus:outline-none focus:border-rose-500"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs focus:outline-none focus:ring-2 focus:ring-rose-500/30"
                 />
               </div>
               <div className="flex items-center justify-end gap-2 pt-1">
                 <button
                   type="button"
                   onClick={() => setRejectingDeposit(null)}
-                  className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold"
+                  className="px-3 py-2 bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] rounded-xl font-bold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-extrabold"
+                  className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-extrabold cursor-pointer shadow"
                 >
                   Konfirmasi Tolak Setoran
                 </button>
@@ -2578,42 +2582,42 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
       {/* ================= MODAL HAPUS SETORAN (SUPER ADMIN) ================= */}
       {deletingDeposit && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-rose-500/40 w-full max-w-md rounded-2xl overflow-hidden shadow-2xl">
-            <div className="p-4 bg-[#162035] border-b border-slate-700 flex items-center justify-between">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-md rounded-3xl overflow-hidden shadow-2xl">
+            <div className="p-4 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white">
               <div className="flex items-center gap-2">
-                <Trash2 className="w-4 h-4 text-rose-400" />
+                <Trash2 className="w-4 h-4 text-rose-300" />
                 <h4 className="text-sm font-extrabold text-white">Hapus Riwayat Setoran</h4>
               </div>
               <button
                 type="button"
                 onClick={() => setDeletingDeposit(null)}
-                className="text-slate-400 hover:text-white"
+                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
             <div className="p-4 space-y-4 text-xs">
-              <p className="text-slate-300 leading-relaxed">
+              <p className="text-slate-700 leading-relaxed">
                 Anda akan menghapus pengajuan setoran berikut secara permanen dari server dan database realtime:
               </p>
-              <div className="p-3 bg-slate-900 rounded-xl border border-slate-800 space-y-1">
-                <div className="font-bold text-white">{deletingDeposit.memberNama}</div>
-                <div className="text-amber-400 font-mono font-bold">{formatRupiah(deletingDeposit.nominal)}</div>
-                <div className="text-slate-400 font-mono text-[11px]">{deletingDeposit.nomorReferensi}</div>
+              <div className="p-3 hws-glass-subcard rounded-xl space-y-1">
+                <div className="font-bold text-[#07261e]">{deletingDeposit.memberNama}</div>
+                <div className="text-amber-700 font-mono font-bold">{formatRupiah(deletingDeposit.nominal)}</div>
+                <div className="text-slate-500 font-mono text-[11px]">{deletingDeposit.nomorReferensi}</div>
               </div>
               <div className="flex items-center justify-end gap-2">
                 <button
                   type="button"
                   onClick={() => setDeletingDeposit(null)}
-                  className="px-3 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold"
+                  className="px-3 py-2 bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] rounded-xl font-bold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="button"
                   onClick={confirmDeleteDeposit}
-                  className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-extrabold"
+                  className="px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-extrabold cursor-pointer shadow"
                 >
                   Ya, Hapus Permanen
                 </button>

@@ -708,19 +708,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       id: 'verifikasi',
       label: 'Verifikasi Setoran',
       icon: CheckCircle2,
-      iconClass: 'text-sky-400',
-      badgeBgClass: 'bg-sky-500/15 border-sky-500/25',
+      iconClass: 'text-sky-700',
+      badgeBgClass: 'bg-sky-50 border-sky-200',
       active: activeTab === 'verifikasi',
       badge: pendingDepositsCount > 0 ? pendingDepositsCount : null,
-      badgeColor: 'bg-amber-500 text-slate-950',
+      badgeColor: 'bg-amber-500 text-[#07261e]',
       onClick: () => setActiveTab('verifikasi'),
     },
     {
       id: 'anggota',
       label: 'Data Anggota',
       icon: Users,
-      iconClass: 'text-emerald-400',
-      badgeBgClass: 'bg-emerald-500/15 border-emerald-500/25',
+      iconClass: 'text-emerald-700',
+      badgeBgClass: 'bg-emerald-50 border-emerald-200',
       active: activeTab === 'anggota',
       badge:
         pendingLockPokokCount + pendingMutasiCount > 0 && (isSuperAdmin || isApproval)
@@ -728,27 +728,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           : state.members.length,
       badgeColor:
         pendingLockPokokCount + pendingMutasiCount > 0 && (isSuperAdmin || isApproval)
-          ? 'bg-sky-500 text-slate-950'
-          : 'bg-slate-800 text-slate-300 border border-slate-700',
+          ? 'bg-sky-600 text-white'
+          : 'bg-[#082d23]/10 text-[#07261e] border border-[#082d23]/20',
       onClick: () => setActiveTab('anggota'),
     },
     {
       id: 'kas',
       label: 'Buku Kas Neraca',
       icon: BookOpen,
-      iconClass: 'text-amber-400',
-      badgeBgClass: 'bg-amber-500/15 border-amber-500/25',
+      iconClass: 'text-amber-700',
+      badgeBgClass: 'bg-amber-50 border-amber-200',
       active: activeTab === 'kas',
       badge: pendingKasCount > 0 && (isSuperAdmin || isApproval) ? pendingKasCount : null,
-      badgeColor: 'bg-amber-500 text-slate-950',
+      badgeColor: 'bg-amber-500 text-[#07261e]',
       onClick: () => setActiveTab('kas'),
     },
     !isLaporan && {
       id: 'penyesuaian_saldo',
       label: 'Penyesuaian Saldo',
       icon: SlidersHorizontal,
-      iconClass: 'text-amber-300',
-      badgeBgClass: 'bg-amber-500/15 border-amber-500/25',
+      iconClass: 'text-amber-700',
+      badgeBgClass: 'bg-amber-50 border-amber-200',
       active: activeTab === 'penyesuaian_saldo',
       badge: null,
       badgeColor: '',
@@ -758,8 +758,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       id: 'zakat',
       label: 'Zakat & Qurban',
       icon: HeartHandshake,
-      iconClass: 'text-emerald-400',
-      badgeBgClass: 'bg-emerald-500/15 border-emerald-500/25',
+      iconClass: 'text-emerald-700',
+      badgeBgClass: 'bg-emerald-50 border-emerald-200',
       active: activeTab === 'zakat',
       badge: null,
       badgeColor: '',
@@ -769,11 +769,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       id: 'penyaluran',
       label: 'Penyaluran',
       icon: Send,
-      iconClass: 'text-amber-400',
-      badgeBgClass: 'bg-amber-500/15 border-amber-500/25',
+      iconClass: 'text-amber-700',
+      badgeBgClass: 'bg-amber-50 border-amber-200',
       active: false,
       badge: pendingSalurCount > 0 ? pendingSalurCount : null,
-      badgeColor: 'bg-rose-500 text-white',
+      badgeColor: 'bg-rose-600 text-white',
       onClick: () => {
         setBerbagiInitialTab('salurkan');
         setShowBerbagiModal(true);
@@ -783,8 +783,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       id: 'sedekah',
       label: 'Sedekah',
       icon: Heart,
-      iconClass: 'text-rose-400',
-      badgeBgClass: 'bg-rose-500/15 border-rose-500/25',
+      iconClass: 'text-rose-600',
+      badgeBgClass: 'bg-rose-50 border-rose-200',
       active: false,
       badge: null,
       badgeColor: '',
@@ -797,30 +797,30 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       id: 'surat',
       label: 'Surat Menyurat',
       icon: Mail,
-      iconClass: 'text-sky-400',
-      badgeBgClass: 'bg-sky-500/15 border-sky-500/25',
+      iconClass: 'text-sky-700',
+      badgeBgClass: 'bg-sky-50 border-sky-200',
       active: activeTab === 'surat',
       badge: unreadSuratAdminCount > 0 ? unreadSuratAdminCount : null,
-      badgeColor: 'bg-rose-500 text-white',
+      badgeColor: 'bg-rose-600 text-white',
       onClick: () => setActiveTab('surat'),
     },
     !isLaporan && {
       id: 'chat',
       label: 'Chat Online',
       icon: MessageSquare,
-      iconClass: 'text-amber-400',
-      badgeBgClass: 'bg-amber-500/15 border-amber-500/25',
+      iconClass: 'text-amber-700',
+      badgeBgClass: 'bg-amber-50 border-amber-200',
       active: activeTab === 'chat',
       badge: unreadChatCount > 0 ? unreadChatCount : null,
-      badgeColor: 'bg-sky-500 text-slate-950',
+      badgeColor: 'bg-sky-600 text-white',
       onClick: () => setActiveTab('chat'),
     },
     isSuperAdmin && {
       id: 'log_audit',
       label: 'Log Audit',
       icon: Activity,
-      iconClass: 'text-purple-400',
-      badgeBgClass: 'bg-purple-500/15 border-purple-500/25',
+      iconClass: 'text-purple-700',
+      badgeBgClass: 'bg-purple-50 border-purple-200',
       active: false,
       badge: null,
       badgeColor: '',
@@ -833,8 +833,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       id: 'hapus_mutasi',
       label: 'Hapus Mutasi',
       icon: Trash2,
-      iconClass: 'text-rose-400',
-      badgeBgClass: 'bg-rose-500/15 border-rose-500/25',
+      iconClass: 'text-rose-600',
+      badgeBgClass: 'bg-rose-50 border-rose-200',
       active: false,
       badge: null,
       badgeColor: '',
@@ -844,11 +844,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       id: 'tabungan_umum',
       label: 'Tabungan Umum',
       icon: Wallet,
-      iconClass: 'text-sky-400',
-      badgeBgClass: 'bg-sky-500/15 border-sky-500/25',
+      iconClass: 'text-sky-700',
+      badgeBgClass: 'bg-sky-50 border-sky-200',
       active: activeTab === 'tabungan_umum',
       badge: tabunganUmumMembersCount > 0 ? tabunganUmumMembersCount : null,
-      badgeColor: 'bg-sky-500/20 text-sky-300 border border-sky-500/40',
+      badgeColor: 'bg-sky-100 text-sky-800 border border-sky-300',
       onClick: () => setActiveTab('tabungan_umum'),
     },
   ].filter(Boolean) as Array<{
@@ -864,15 +864,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   }>;
 
   return (
-    <div className="min-h-screen bg-[#04150f] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950 via-[#04150f] to-[#010a06] text-slate-100 flex flex-col font-sans relative overflow-x-hidden selection:bg-amber-500 selection:text-black">
-      {/* Professional Luxury Gold Watermark Pattern & Motifs */}
-      <div className="absolute inset-0 opacity-[0.10] pointer-events-none bg-[radial-gradient(#f59e0b_1.5px,transparent_1.5px)] [background-size:32px_32px] fixed"></div>
-      <div className="absolute inset-0 opacity-[0.05] pointer-events-none bg-[linear-gradient(45deg,transparent_48%,rgba(245,158,11,0.6)_50%,transparent_52%)] [background-size:48px_48px] fixed"></div>
-      <div className="absolute -top-32 -left-32 w-[500px] h-[500px] rounded-full border-[40px] border-amber-400/10 pointer-events-none blur-3xl fixed"></div>
-      <div className="absolute -bottom-32 -right-32 w-[500px] h-[500px] rounded-full border-[40px] border-amber-400/10 pointer-events-none blur-3xl fixed"></div>
+    <div className="min-h-screen hws-glass-canvas text-[#07261e] flex flex-col font-sans relative overflow-x-hidden selection:bg-[#082d23] selection:text-white">
+      {/* Hijau Navy Bercorak Pattern & Soft Glass Orbs */}
+      <div className="fixed inset-0 hws-navy-pattern-overlay opacity-75 pointer-events-none"></div>
+      <div className="fixed -top-28 -left-24 w-[460px] h-[460px] rounded-full bg-[#0a3b2e]/15 pointer-events-none blur-3xl"></div>
+      <div className="fixed -bottom-28 -right-24 w-[480px] h-[480px] rounded-full bg-[#072e24]/15 pointer-events-none blur-3xl"></div>
 
-      {/* ================= HEADER (Fixed Sticky Top, Non-moving on scroll) ================= */}
-      <header className="sticky top-0 z-50 bg-[#061d15]/95 backdrop-blur-md border-b border-amber-500/30 px-3 sm:px-6 py-2 sm:py-3 shadow-xl">
+      {/* ================= HEADER (Fixed Sticky Top, Hijau Navy Bercorak Glass) ================= */}
+      <header className="sticky top-0 z-50 hws-navy-pattern-header border-b border-white/25 px-3 sm:px-6 py-2 sm:py-3 shadow-xl text-white">
         <div className={`${activeTab === 'dashboard' ? 'max-w-7xl' : 'max-w-[1440px]'} mx-auto flex items-center justify-between gap-2 sm:gap-3`}>
           {/* Left Brand & Admin Badge */}
           <button
@@ -881,7 +880,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             className="flex items-center gap-2 sm:gap-3 min-w-0 text-left cursor-pointer group"
             title="Kembali ke Dashboard Admin"
           >
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white p-0.5 shadow flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white p-0.5 shadow-md ring-2 ring-white/40 flex items-center justify-center shrink-0">
               <LogoHws className="w-full h-full" />
             </div>
             <div className="min-w-0">
@@ -889,14 +888,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span className="font-black text-xs sm:text-base tracking-wide text-white truncate group-hover:text-amber-300 transition-colors">
                   KOPERASI HWS
                 </span>
-                <span className="hidden sm:inline-block bg-[#00bcd4] text-slate-950 font-black text-[8px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase shrink-0">
+                <span className="hidden sm:inline-block bg-sky-300 text-[#07261e] font-black text-[8px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase shrink-0 shadow-sm">
                   ADMIN
                 </span>
-                <span className="bg-[#f59e0b] text-slate-950 font-black text-[8px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase shrink-0">
+                <span className="bg-amber-400 text-[#07261e] font-black text-[8px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase shrink-0 shadow-sm">
                   {currentAdmin.role.replace('_', ' ')}
                 </span>
               </div>
-              <div className="text-[10px] sm:text-xs text-slate-400 font-medium truncate">
+              <div className="text-[10px] sm:text-xs text-emerald-100/85 font-medium truncate">
                 {currentAdmin.nama} • {currentAdmin.wilayahKantor}
               </div>
             </div>
@@ -910,17 +909,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowNotifCenter(!showNotifCenter)}
-                className={`relative min-w-[40px] min-h-[40px] sm:min-h-[36px] py-1.5 px-2 sm:px-2.5 rounded-xl bg-[#162035] hover:bg-slate-800 text-slate-300 hover:text-white border transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`relative min-w-[40px] min-h-[40px] sm:min-h-[36px] py-1.5 px-2 sm:px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer ${
                   isBellShaking
-                    ? 'border-amber-400 ring-2 ring-amber-400/40 shadow-amber-500/30'
-                    : 'border-slate-700/80'
+                    ? 'border-amber-300 ring-2 ring-amber-300/50 shadow-amber-500/30'
+                    : 'border-white/25'
                 }`}
                 title="Pusat Notifikasi Realtime"
               >
                 <Bell
                   key={bellShakeKey}
                   className={`w-4 h-4 ${
-                    isBellShaking ? 'text-amber-300 animate-bell-shake' : 'text-amber-400'
+                    isBellShaking ? 'text-amber-300 animate-bell-shake' : 'text-amber-300'
                   }`}
                 />
                 {totalNotifCount > 0 ? (
@@ -928,36 +927,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     {totalNotifCount}
                   </span>
                 ) : (
-                  <span className="text-[10px] text-slate-400 font-semibold hidden sm:inline">Notif</span>
+                  <span className="text-[10px] text-emerald-100 font-semibold hidden sm:inline">Notif</span>
                 )}
               </button>
 
-              {/* Notification Center Popover (Req B.1: tidak dibuat melebar pada mobile) */}
+              {/* Notification Center Popover (Frosted White Glass) */}
               {showNotifCenter && (
-                <div className="fixed top-14 inset-x-2 sm:inset-x-auto sm:right-4 sm:top-auto sm:absolute sm:mt-2 w-auto sm:w-96 max-w-[calc(100vw-16px)] bg-[#0f172a] border border-slate-700 rounded-2xl shadow-2xl z-50 overflow-hidden text-xs">
-                  <div className="p-3 bg-[#162035] border-b border-slate-700 flex items-center justify-between">
+                <div className="fixed top-14 inset-x-2 sm:inset-x-auto sm:right-4 sm:top-auto sm:absolute sm:mt-2 w-auto sm:w-96 max-w-[calc(100vw-16px)] bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] rounded-2xl shadow-2xl z-50 overflow-hidden text-xs">
+                  <div className="p-3 hws-navy-pattern-header border-b border-white/20 flex items-center justify-between text-white">
                     <div className="flex items-center gap-2">
-                      <Bell className="w-4 h-4 text-amber-400" />
+                      <Bell className="w-4 h-4 text-amber-300" />
                       <span className="font-extrabold text-white text-xs">Pusat Notifikasi Realtime</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={toggleSound}
-                        className={`p-1 rounded-lg text-xs font-bold flex items-center gap-1 px-2 border transition-all ${
+                        className={`p-1 rounded-lg text-xs font-bold flex items-center gap-1 px-2 border transition-all cursor-pointer ${
                           soundEnabled
-                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                            : 'bg-slate-800 text-slate-400 border-slate-700'
+                            ? 'bg-emerald-400/20 text-emerald-100 border-emerald-300/40'
+                            : 'bg-white/10 text-white/70 border-white/20'
                         }`}
                         title={soundEnabled ? 'Matikan Suara Notifikasi' : 'Aktifkan Suara Notifikasi'}
                       >
-                        {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-400" /> : <VolumeX className="w-3.5 h-3.5" />}
+                        {soundEnabled ? <Volume2 className="w-3.5 h-3.5 text-emerald-300" /> : <VolumeX className="w-3.5 h-3.5" />}
                         <span className="text-[10px]">{soundEnabled ? 'Suara ON' : 'MUTE'}</span>
                       </button>
                       <button
                         type="button"
                         onClick={() => setShowNotifCenter(false)}
-                        className="w-6 h-6 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+                        className="w-6 h-6 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
                       >
                         <X className="w-3.5 h-3.5" />
                       </button>
@@ -965,12 +964,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
 
                   {/* Actions & Test bar */}
-                  <div className="p-2.5 bg-slate-900/90 border-b border-slate-800 flex flex-wrap items-center justify-between gap-1.5">
+                  <div className="p-2.5 bg-slate-50/90 border-b border-slate-200 flex flex-wrap items-center justify-between gap-1.5">
                     <div className="flex items-center gap-1.5">
                       <button
                         type="button"
                         onClick={handleTestNotification}
-                        className="px-2 py-1 rounded-lg bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 font-bold text-[10px] flex items-center gap-1 transition-all"
+                        className="px-2 py-1 rounded-lg bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 font-bold text-[10px] flex items-center gap-1 transition-all cursor-pointer"
                       >
                         <Sparkles className="w-3 h-3" />
                         Tes Suara
@@ -996,7 +995,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                             })
                           );
                         }}
-                        className="px-2 py-1 rounded-lg bg-sky-500/20 hover:bg-sky-500/30 text-sky-300 border border-sky-500/40 font-bold text-[10px] flex items-center gap-1 transition-all cursor-pointer"
+                        className="px-2 py-1 rounded-lg bg-sky-50 hover:bg-sky-100 text-sky-800 border border-sky-200 font-bold text-[10px] flex items-center gap-1 transition-all cursor-pointer"
                       >
                         Izin Push
                       </button>
@@ -1005,20 +1004,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <button
                       type="button"
                       onClick={handleClearAllNotifications}
-                      className="px-2.5 py-1 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border border-emerald-500/40 font-extrabold text-[10px] flex items-center gap-1 transition-all ml-auto"
+                      className="px-2.5 py-1 rounded-lg bg-emerald-50 hover:bg-emerald-100 text-emerald-800 border border-emerald-300 font-extrabold text-[10px] flex items-center gap-1 transition-all ml-auto cursor-pointer"
                       title="Tandai semua pesan dan surat resmi sebagai sudah dibaca"
                     >
-                      <CheckCheck className="w-3 h-3 text-emerald-400" />
+                      <CheckCheck className="w-3 h-3 text-emerald-600" />
                       Tandai Semua Terbaca
                     </button>
                   </div>
 
                   {/* Notification List */}
-                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-800/80 p-2 space-y-1">
-                    {/* Pending Setoran Section */}
+                  <div className="max-h-72 overflow-y-auto divide-y divide-slate-200/80 p-2 space-y-1">
                     {pendingDepositsCount > 0 && (
-                      <div className="p-2 bg-amber-500/10 rounded-xl border border-amber-500/30 space-y-1">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-amber-300">
+                      <div className="p-2 bg-amber-50/90 rounded-xl border border-amber-200 space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-amber-900">
                           <span>🔔 {pendingDepositsCount} Setoran Menunggu Verifikasi</span>
                           <button
                             type="button"
@@ -1026,7 +1024,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               setActiveTab('verifikasi');
                               setShowNotifCenter(false);
                             }}
-                            className="text-[10px] text-amber-400 underline font-extrabold"
+                            className="text-[10px] text-amber-800 underline font-extrabold cursor-pointer"
                           >
                             Buka Semua
                           </button>
@@ -1040,17 +1038,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 setActiveTab('verifikasi');
                                 setShowNotifCenter(false);
                               }}
-                              className="p-1.5 bg-slate-900/80 hover:bg-slate-800 rounded-lg cursor-pointer transition-colors text-[10px]"
+                              className="p-1.5 bg-white hover:bg-amber-50/50 rounded-lg border border-amber-100 cursor-pointer transition-colors text-[10px]"
                             >
-                              <div className="font-bold text-white flex justify-between">
+                              <div className="font-bold text-[#07261e] flex justify-between">
                                 <span>{dep.memberNama}</span>
-                                <span className="text-emerald-400 font-black">
+                                <span className="text-emerald-700 font-black">
                                   Rp {Number(dep.nominal).toLocaleString('id-ID')}
                                 </span>
                               </div>
-                              <div className="text-slate-400 text-[9px] flex items-center justify-between gap-2">
+                              <div className="text-slate-600 text-[9px] flex items-center justify-between gap-2">
                                 <span>{dep.jenis.toUpperCase()} • {dep.metode}</span>
-                                <span className="font-mono text-amber-300/90">
+                                <span className="font-mono text-amber-700">
                                   {dep.createdAt
                                     ? new Date(dep.createdAt).toLocaleTimeString('id-ID', {
                                         timeZone: 'Asia/Jakarta',
@@ -1066,10 +1064,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </div>
                     )}
 
-                    {/* Unread Chat Section */}
                     {unreadChatCount > 0 && (
-                      <div className="p-2 bg-sky-500/10 rounded-xl border border-sky-500/30 space-y-1">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-sky-300">
+                      <div className="p-2 bg-sky-50/90 rounded-xl border border-sky-200 space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-sky-900">
                           <span>💬 {unreadChatCount} Pesan Chat Baru</span>
                           <button
                             type="button"
@@ -1077,7 +1074,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               setActiveTab('chat');
                               setShowNotifCenter(false);
                             }}
-                            className="text-[10px] text-sky-400 underline font-extrabold"
+                            className="text-[10px] text-sky-800 underline font-extrabold cursor-pointer"
                           >
                             Buka Chat
                           </button>
@@ -1092,24 +1089,23 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 setActiveTab('chat');
                                 setShowNotifCenter(false);
                               }}
-                              className="p-1.5 bg-slate-900/80 hover:bg-slate-800 rounded-lg cursor-pointer transition-colors text-[10px]"
+                              className="p-1.5 bg-white hover:bg-sky-50/50 rounded-lg border border-sky-100 cursor-pointer transition-colors text-[10px]"
                             >
-                              <div className="font-bold text-white flex justify-between">
+                              <div className="font-bold text-[#07261e] flex justify-between">
                                 <span>{msg.senderNama}</span>
-                                <span className="text-slate-400 text-[9px]">
+                                <span className="text-slate-500 text-[9px]">
                                   {new Date(msg.timestamp).toLocaleTimeString('id-ID', { hour: '2-digit', minute: '2-digit' })}
                                 </span>
                               </div>
-                              <div className="text-slate-300 text-[10px] truncate">{msg.pesan}</div>
+                              <div className="text-slate-600 text-[10px] truncate">{msg.pesan}</div>
                             </div>
                           ))}
                       </div>
                     )}
 
-                    {/* Unread Surat Resmi Section */}
                     {unreadSuratAdminCount > 0 && (
-                      <div className="p-2 bg-purple-500/10 rounded-xl border border-purple-500/30 space-y-1">
-                        <div className="flex items-center justify-between text-[11px] font-bold text-purple-300">
+                      <div className="p-2 bg-purple-50/90 rounded-xl border border-purple-200 space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-purple-900">
                           <span>📬 {unreadSuratAdminCount} Surat Edaran Baru</span>
                           <button
                             type="button"
@@ -1117,7 +1113,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                               setActiveTab('surat');
                               setShowNotifCenter(false);
                             }}
-                            className="text-[10px] text-purple-400 underline font-extrabold"
+                            className="text-[10px] text-purple-800 underline font-extrabold cursor-pointer"
                           >
                             Buka Surat
                           </button>
@@ -1132,15 +1128,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                                 setActiveTab('surat');
                                 setShowNotifCenter(false);
                               }}
-                              className="p-1.5 bg-slate-900/80 hover:bg-slate-800 rounded-lg cursor-pointer transition-colors text-[10px]"
+                              className="p-1.5 bg-white hover:bg-purple-50/50 rounded-lg border border-purple-100 cursor-pointer transition-colors text-[10px]"
                             >
-                              <div className="font-bold text-white flex justify-between">
+                              <div className="font-bold text-[#07261e] flex justify-between">
                                 <span className="truncate max-w-[200px]">{surat.perihal}</span>
-                                <span className="text-purple-400 font-mono text-[9px]">
+                                <span className="text-purple-700 font-mono text-[9px]">
                                   {surat.nomorSurat}
                                 </span>
                               </div>
-                              <div className="text-slate-400 text-[9px]">
+                              <div className="text-slate-600 text-[9px]">
                                 Tujuan: {surat.targetMemberNama || 'Seluruh Anggota'}
                               </div>
                             </div>
@@ -1149,7 +1145,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     )}
 
                     {totalNotifCount === 0 && (
-                      <div className="py-6 text-center text-slate-400 text-[11px]">
+                      <div className="py-6 text-center text-slate-600 text-[11px]">
                         ✓ Semua notifikasi telah ditinjau! Tidak ada setoran, chat, atau surat baru saat ini.
                       </div>
                     )}
@@ -1158,36 +1154,36 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               )}
             </div>
 
-            {/* Live WIB Time Badge (Waktu Indonesia Bagian Barat UTC+7) */}
-            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-800/80 border border-amber-500/30 text-[10px] font-bold text-amber-300">
-              <span className="text-slate-400">WIB:</span>
-              <span className="font-mono tabular-nums">{wibTime}</span>
+            {/* Live WIB Time Badge */}
+            <div className="hidden md:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-white/15 border border-white/25 backdrop-blur-md text-[10px] font-bold text-amber-200">
+              <span className="text-emerald-100/80">WIB:</span>
+              <span className="font-mono tabular-nums text-white">{wibTime}</span>
             </div>
 
             {/* Realtime Online Status Badge */}
-            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-500/10 border border-emerald-500/30 text-[10px] font-extrabold text-emerald-400">
+            <div className="hidden lg:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-emerald-400/20 border border-emerald-300/35 text-[10px] font-extrabold text-emerald-200">
               <span>Online Realtime</span>
             </div>
 
-            {/* Write Permission Status: Write hanya pada Super Admin */}
-            <div className="hidden lg:flex items-center gap-1 px-2 py-1 rounded-xl bg-slate-800/80 border border-slate-700 text-[10px] font-bold">
-              <span className="text-slate-400">Akses Tulis:</span>
-              <span className={isSuperAdmin ? 'text-amber-400 font-black' : 'text-slate-400'}>
+            {/* Write Permission Status */}
+            <div className="hidden lg:flex items-center gap-1 px-2 py-1 rounded-xl bg-white/15 border border-white/25 text-[10px] font-bold">
+              <span className="text-emerald-100/80">Akses Tulis:</span>
+              <span className={isSuperAdmin ? 'text-amber-300 font-black' : 'text-white/80'}>
                 {isSuperAdmin ? 'Super Admin' : 'Terbatas'}
               </span>
             </div>
 
-            {/* Menu Setting: Memuat Keamanan Biometrik, Kelola Admin, dan Profil */}
+            {/* Menu Setting */}
             <button
               type="button"
               onClick={() => {
                 setSettingSubModal(null);
                 setShowSettings(true);
               }}
-              className="min-h-[40px] sm:min-h-[36px] py-1.5 px-2.5 sm:px-3.5 rounded-xl bg-gradient-to-r from-amber-500/20 to-amber-600/20 hover:from-amber-500/30 hover:to-amber-600/30 text-amber-300 border border-amber-500/40 text-[11px] sm:text-xs font-black flex items-center gap-1.5 sm:gap-2 transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
+              className="min-h-[40px] sm:min-h-[36px] py-1.5 px-2.5 sm:px-3.5 rounded-xl bg-white/92 hover:bg-white text-[#07261e] border border-white text-[11px] sm:text-xs font-black flex items-center gap-1.5 sm:gap-2 transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
               title="Menu Pengaturan (Kelola Admin, Keamanan Biometrik, Pasang Aplikasi, Profil Koperasi)"
             >
-              <Settings className="w-4 h-4 text-amber-400 shrink-0" />
+              <Settings className="w-4 h-4 text-[#0b4233] shrink-0" />
               <span>Menu Setting</span>
             </button>
           </div>
@@ -1198,16 +1194,16 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'dashboard' && (
         <nav
           aria-label="Menu Utama Admin Desktop"
-          className="hidden lg:block bg-[#0d1424]/95 border-b border-slate-800/80 px-6 py-2.5"
+          className="hidden lg:block bg-white/70 backdrop-blur-xl border-b border-white/85 px-6 py-2.5 relative z-20 shadow-sm"
         >
           <div className="max-w-7xl mx-auto flex items-stretch [&>button]:flex-1 [&>button]:min-w-0 gap-1.5">
             <button
               type="button"
               onClick={() => setActiveTab('dashboard')}
               title="Dashboard"
-              className="group relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition-all cursor-pointer min-h-[60px] bg-amber-500/15 border-amber-500/60 text-amber-300"
+              className="group relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition-all cursor-pointer min-h-[60px] hws-navy-pattern-header border-white/30 text-white shadow-md"
             >
-              <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-amber-500 text-slate-950">
+              <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-white/15 border border-white/25 text-amber-300">
                 <Layers className="w-4 h-4" />
               </div>
               <span className="text-[10px] font-bold leading-tight text-center line-clamp-2">
@@ -1217,7 +1213,6 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             {logoMenuItems.map((item) => {
               const IconComp = item.icon;
-              const isTabunganActive = item.id === 'tabungan_umum' && item.active;
               return (
                 <button
                   key={item.id}
@@ -1225,11 +1220,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   onClick={item.onClick}
                   title={item.label}
                   className={`group relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition-all cursor-pointer min-h-[60px] ${
-                    isTabunganActive
-                      ? 'bg-sky-500/15 border-sky-500/60 text-sky-300'
-                      : item.active
-                      ? 'bg-amber-500/15 border-amber-500/60 text-amber-300'
-                      : 'bg-slate-900/60 border-slate-800/80 text-slate-300 hover:bg-slate-800/80 hover:border-slate-700 hover:text-white'
+                    item.active
+                      ? 'hws-navy-pattern-header border-white/30 text-white shadow-md'
+                      : 'bg-white/75 border-[#082d23]/12 text-[#07261e] hover:bg-white hover:border-[#082d23]/25 shadow-sm'
                   }`}
                 >
                   {item.badge !== null && (
@@ -1240,12 +1233,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </span>
                   )}
                   <div
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                      isTabunganActive
-                        ? 'bg-sky-500 text-slate-950'
-                        : item.active
-                        ? 'bg-amber-500 text-slate-950'
-                        : `bg-slate-800 ${item.iconClass}`
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center border ${
+                      item.active
+                        ? 'bg-white/20 border-white/25 text-amber-300'
+                        : `${item.badgeBgClass} ${item.iconClass}`
                     }`}
                   >
                     <IconComp className="w-4 h-4" />
@@ -1260,21 +1251,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
         </nav>
       )}
 
-      {/* ================= MOBILE DASHBOARD: 12 LOGO + LABEL MENU LAUNCHER DI BAWAH MENU SETTING ================= */}
+      {/* ================= MOBILE DASHBOARD: 12 LOGO + LABEL MENU LAUNCHER ================= */}
       {activeTab === 'dashboard' && (
         <section
           aria-label="Menu Dashboard Mobile Admin"
-          className="lg:hidden bg-[#0b1120] px-3 pt-3 pb-1"
+          className="lg:hidden px-3 pt-3 pb-1 relative z-10"
         >
-          <div className="bg-[#0d1424] border border-slate-800/90 rounded-2xl p-3 shadow-lg">
-            <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-slate-800/80">
+          <div className="hws-glass-card rounded-2xl p-3">
+            <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#082d23]/10">
               <div className="flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-amber-400" />
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-slate-200">
+                <Layers className="w-3.5 h-3.5 text-[#0b4233]" />
+                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#07261e]">
                   Menu Layanan Admin
                 </span>
               </div>
-              <span className="text-[10px] font-mono tabular-nums text-emerald-400 font-bold">
+              <span className="text-[10px] font-mono tabular-nums text-emerald-700 font-bold">
                 {wibTime} WIB
               </span>
             </div>
@@ -1288,7 +1279,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="button"
                     onClick={item.onClick}
                     title={item.label}
-                    className="relative flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-2xl border bg-[#111c33]/85 border-slate-800/90 hover:border-amber-500/40 active:scale-[0.97] transition-all cursor-pointer min-h-[84px]"
+                    className="relative flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-2xl hws-glass-subcard hover:bg-white active:scale-[0.97] transition-all cursor-pointer min-h-[84px]"
                   >
                     {item.badge !== null && (
                       <span
@@ -1302,7 +1293,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     >
                       <IconComp className="w-5 h-5" />
                     </div>
-                    <span className="text-[10.5px] font-bold leading-tight text-center text-slate-200 line-clamp-2">
+                    <span className="text-[10.5px] font-bold leading-tight text-center text-[#07261e] line-clamp-2">
                       {item.label}
                     </span>
                   </button>
@@ -1315,18 +1306,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* ================= MOBILE SUBMENU BACK BAR + QUICK LOGO STRIP (< LG ONLY) ================= */}
       {activeTab !== 'dashboard' && (
-        <div className="lg:hidden">
-          <div className="bg-[#111c33] border-b border-slate-800 px-3 sm:px-4 py-2">
+        <div className="lg:hidden relative z-20">
+          <div className="bg-white/80 backdrop-blur-xl border-b border-[#082d23]/15 px-3 sm:px-4 py-2">
             <div className="max-w-7xl mx-auto flex items-center justify-between gap-2">
               <button
                 type="button"
                 onClick={handleSubmenuBack}
-                className="inline-flex items-center gap-1.5 min-h-[36px] text-xs sm:text-sm font-bold text-amber-400 hover:text-amber-300 transition-colors cursor-pointer"
+                className="inline-flex items-center gap-1.5 min-h-[36px] text-xs sm:text-sm font-extrabold text-[#082d23] hover:text-[#0d4d3c] transition-colors cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 shrink-0" />
                 <span>Kembali ke Dashboard Admin</span>
               </button>
-              <span className="text-[10px] sm:text-xs text-slate-400 font-semibold uppercase truncate">
+              <span className="text-[10px] sm:text-xs text-slate-600 font-bold uppercase truncate">
                 {activeTabTitle}
               </span>
             </div>
@@ -1334,15 +1325,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <nav
             aria-label="Navigasi Cepat Mobile Admin"
-            className="bg-[#0d1424]/95 border-b border-slate-800/80 px-3 py-2"
+            className="bg-white/70 backdrop-blur-xl border-b border-white/80 px-3 py-2"
           >
             <div className="flex items-stretch gap-1.5 overflow-x-auto pb-0.5">
               <button
                 type="button"
                 onClick={() => setActiveTab('dashboard')}
-                className="shrink-0 w-[68px] min-h-[56px] flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border bg-slate-900/70 border-slate-800 text-slate-300 active:scale-95 transition-all cursor-pointer"
+                className="shrink-0 w-[68px] min-h-[56px] flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border bg-white/85 border-[#082d23]/15 text-[#07261e] active:scale-95 transition-all cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-slate-800 text-amber-400 flex items-center justify-center">
+                <div className="w-7 h-7 rounded-lg bg-[#082d23]/10 text-[#082d23] flex items-center justify-center">
                   <Layers className="w-4 h-4" />
                 </div>
                 <span className="text-[9.5px] font-bold leading-tight text-center line-clamp-1">
@@ -1351,18 +1342,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </button>
               {logoMenuItems.map((item) => {
                 const IconComp = item.icon;
-                const isTabunganActive = item.id === 'tabungan_umum' && item.active;
                 return (
                   <button
                     key={`mob-strip-${item.id}`}
                     type="button"
                     onClick={item.onClick}
                     className={`relative shrink-0 w-[72px] min-h-[56px] flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border active:scale-95 transition-all cursor-pointer ${
-                      isTabunganActive
-                        ? 'bg-sky-500/15 border-sky-500/60 text-sky-300'
-                        : item.active
-                        ? 'bg-amber-500/15 border-amber-500/60 text-amber-300'
-                        : 'bg-slate-900/70 border-slate-800 text-slate-300'
+                      item.active
+                        ? 'hws-navy-pattern-header border-white/30 text-white shadow-sm'
+                        : 'bg-white/85 border-[#082d23]/15 text-[#07261e]'
                     }`}
                   >
                     {item.badge !== null && (
@@ -1373,12 +1361,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </span>
                     )}
                     <div
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center ${
-                        isTabunganActive
-                          ? 'bg-sky-500 text-slate-950'
-                          : item.active
-                          ? 'bg-amber-500 text-slate-950'
-                          : `bg-slate-800 ${item.iconClass}`
+                      className={`w-7 h-7 rounded-lg flex items-center justify-center border ${
+                        item.active
+                          ? 'bg-white/20 border-white/25 text-amber-300'
+                          : `${item.badgeBgClass} ${item.iconClass}`
                       }`}
                     >
                       <IconComp className="w-4 h-4" />
@@ -1395,52 +1381,47 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       )}
 
       {/* ================= DESKTOP SUBMENU WORKSPACE (SIDEBAR + CONTEXTUAL WORKSPACE PANEL) ================= */}
-      <div className="flex-1 flex flex-col lg:flex-row min-h-0">
+      <div className="flex-1 flex flex-col lg:flex-row min-h-0 relative z-10">
         {activeTab !== 'dashboard' && (
           <aside
             aria-label="Sidebar Navigasi Menu Admin PC"
-            className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 flex-col bg-[#0d1424] border-r border-slate-800/80"
+            className="hidden lg:flex lg:w-64 xl:w-72 shrink-0 flex-col bg-white/80 backdrop-blur-2xl text-[#07261e] border-r border-white/90 shadow-lg"
           >
-            <div className="p-3.5 border-b border-slate-800/80 space-y-2">
+            <div className="p-3.5 border-b border-[#082d23]/10 space-y-2">
               <button
                 type="button"
                 onClick={handleSubmenuBack}
-                className="w-full py-2 px-3 rounded-xl bg-slate-900/90 hover:bg-slate-800 border border-slate-800 hover:border-amber-500/40 text-amber-400 text-xs font-extrabold flex items-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-2 px-3 rounded-xl bg-white/85 hover:bg-white border border-[#082d23]/15 text-[#082d23] text-xs font-extrabold flex items-center gap-2 transition-colors shadow-sm cursor-pointer"
               >
                 <ChevronLeft className="w-4 h-4 shrink-0" />
                 <span className="truncate">Kembali ke Dashboard</span>
               </button>
-              <div className="px-1 pt-1 flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-400">
+              <div className="px-1 pt-1 flex items-center justify-between text-[10px] font-black uppercase tracking-wider text-slate-500">
                 <span>Menu Layanan Admin</span>
-                <span className="font-mono tabular-nums text-emerald-400">{wibTime}</span>
+                <span className="font-mono tabular-nums text-emerald-700">{wibTime}</span>
               </div>
             </div>
 
             <nav className="flex-1 overflow-y-auto p-2.5 space-y-1">
               {logoMenuItems.map((item) => {
                 const IconComp = item.icon;
-                const isTabunganActive = item.id === 'tabungan_umum' && item.active;
                 return (
                   <button
                     key={`pc-side-${item.id}`}
                     type="button"
                     onClick={item.onClick}
                     className={`w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-xs font-bold transition-colors cursor-pointer ${
-                      isTabunganActive
-                        ? 'bg-sky-500/15 border-sky-500/50 text-sky-300'
-                        : item.active
-                        ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
-                        : 'bg-transparent border-transparent text-slate-300 hover:bg-slate-900/90 hover:border-slate-800 hover:text-white'
+                      item.active
+                        ? 'hws-navy-pattern-header border-white/30 text-white font-extrabold shadow-md'
+                        : 'bg-transparent border-transparent text-slate-700 hover:bg-white/90 hover:border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
                     <div className="flex items-center gap-2.5 min-w-0">
                       <div
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
-                          isTabunganActive
-                            ? 'bg-sky-500 text-slate-950'
-                            : item.active
-                            ? 'bg-amber-500 text-slate-950'
-                            : `bg-slate-900 border border-slate-800 ${item.iconClass}`
+                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${
+                          item.active
+                            ? 'bg-white/20 border-white/25 text-amber-300'
+                            : `${item.badgeBgClass} ${item.iconClass}`
                         }`}
                       >
                         <IconComp className="w-3.5 h-3.5" />
@@ -1459,25 +1440,25 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               })}
             </nav>
 
-            <div className="p-3 border-t border-slate-800/80 space-y-2 bg-[#0b1120]/60">
+            <div className="p-3 border-t border-[#082d23]/10 space-y-2 bg-white/60">
               <button
                 type="button"
                 onClick={() => {
                   setSettingSubModal(null);
                   setShowSettings(true);
                 }}
-                className="w-full py-2 px-3 rounded-xl bg-[#111c33] hover:bg-slate-800 border border-amber-500/35 text-amber-300 text-xs font-extrabold flex items-center justify-between transition-colors cursor-pointer"
+                className="w-full py-2 px-3 rounded-xl bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] text-xs font-extrabold flex items-center justify-between transition-colors shadow-sm cursor-pointer"
               >
                 <span className="flex items-center gap-2">
-                  <Settings className="w-3.5 h-3.5 text-amber-400" />
+                  <Settings className="w-3.5 h-3.5 text-[#0b4233]" />
                   <span>Menu Setting Web</span>
                 </span>
-                <ChevronRight className="w-3.5 h-3.5 text-amber-400/70" />
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
               </button>
               <button
                 type="button"
                 onClick={() => onLogout()}
-                className="w-full py-2 px-3 rounded-xl bg-rose-950/35 hover:bg-rose-900/50 border border-rose-500/35 text-rose-300 hover:text-white text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-2 px-3 rounded-xl bg-rose-50/90 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <LogOut className="w-3.5 h-3.5" />
                 <span>Keluar Akun</span>
@@ -1488,17 +1469,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
         <div className="flex-1 min-w-0 flex flex-col">
           {activeTab !== 'dashboard' && (
-            <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-[#0f172a]/75 border-b border-slate-800/80 shrink-0">
+            <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-white/70 backdrop-blur-xl border-b border-white/80 shrink-0">
               <div className="flex items-center gap-2 text-xs">
                 <button
                   type="button"
                   onClick={() => setActiveTab('dashboard')}
-                  className="text-slate-400 hover:text-amber-400 font-semibold transition-colors cursor-pointer"
+                  className="text-slate-600 hover:text-[#082d23] font-semibold transition-colors cursor-pointer"
                 >
                   Dashboard Admin
                 </button>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-600" />
-                <span className="text-white font-extrabold tracking-wide">
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                <span className="text-[#07261e] font-extrabold tracking-wide">
                   {activeTabTitle}
                 </span>
               </div>
@@ -1506,9 +1487,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={handleSubmenuBack}
-                  className="px-3 py-1.5 rounded-xl bg-slate-800/90 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer"
+                  className="px-3 py-1.5 rounded-xl bg-white/85 hover:bg-white border border-[#082d23]/15 text-[#07261e] text-xs font-bold flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer"
                 >
-                  <ChevronLeft className="w-3.5 h-3.5 text-amber-400" />
+                  <ChevronLeft className="w-3.5 h-3.5 text-[#0b4233]" />
                   <span>Dashboard Utama</span>
                 </button>
               </div>
@@ -1529,33 +1510,33 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           >
         {activeTab === 'dashboard' ? (
           <>
-            {/* PENDING LOCK POKOK APPROVAL ALERT BANNER (Req 7) */}
+            {/* PENDING LOCK POKOK APPROVAL ALERT BANNER */}
             {(isSuperAdmin || isApproval) && pendingLockPokokCount > 0 && (
               <div
                 onClick={() => setActiveTab('anggota')}
-                className="bg-gradient-to-r from-sky-950/80 via-indigo-950/70 to-slate-900 border border-sky-500/50 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:border-sky-400 transition-all"
+                className="bg-sky-50/90 backdrop-blur-xl border border-sky-300 rounded-3xl p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-sky-50 transition-all"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-sky-500/20 text-sky-400 border border-sky-500/30 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-sky-100 text-sky-700 border border-sky-200 flex items-center justify-center shrink-0">
                     <Lock className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-extrabold text-white">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-sm font-extrabold text-sky-950">
                         Ada {pendingLockPokokCount} Pengajuan Kunci / Buka Tabungan Pokok Menunggu Persetujuan
                       </h4>
-                      <span className="text-[10px] font-black bg-sky-500 text-slate-950 px-2 py-0.5 rounded-full animate-pulse">
+                      <span className="text-[10px] font-black bg-sky-600 text-white px-2 py-0.5 rounded-full animate-pulse">
                         Perlu Disahkan
                       </span>
                     </div>
-                    <p className="text-[11px] text-sky-300/80 mt-0.5">
+                    <p className="text-[11px] text-sky-800 mt-0.5">
                       Diajukan oleh Admin Write beserta alasan permohonan. Klik untuk membuka menu Data Anggota dan memberikan persetujuan.
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  className="px-4 py-2 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black rounded-xl text-xs shrink-0 shadow-lg shadow-sky-500/20 transition-all cursor-pointer self-end sm:self-center"
+                  className="px-4 py-2 bg-sky-600 hover:bg-sky-700 text-white font-black rounded-xl text-xs shrink-0 shadow-md transition-all cursor-pointer self-end sm:self-center"
                 >
                   Buka Pengesahan
                 </button>
@@ -1566,62 +1547,62 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {(isSuperAdmin || isApproval) && pendingMutasiCount > 0 && (
               <div
                 onClick={() => setActiveTab('anggota')}
-                className="bg-gradient-to-r from-rose-950/80 via-red-950/70 to-slate-900 border border-rose-500/50 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:border-rose-400 transition-all"
+                className="bg-rose-50/90 backdrop-blur-xl border border-rose-300 rounded-3xl p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-rose-50 transition-all"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/30 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-rose-100 text-rose-700 border border-rose-200 flex items-center justify-center shrink-0">
                     <Trash2 className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-extrabold text-white">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-sm font-extrabold text-rose-950">
                         Ada {pendingMutasiCount} Pengajuan Mutasi / Penghapusan Mutasi Anggota Menunggu Persetujuan Anda
                       </h4>
-                      <span className="text-[10px] font-black bg-rose-500 text-white px-2 py-0.5 rounded-full animate-pulse">
+                      <span className="text-[10px] font-black bg-rose-600 text-white px-2 py-0.5 rounded-full animate-pulse">
                         Approval Mutasi
                       </span>
                     </div>
-                    <p className="text-[11px] text-rose-300/80 mt-0.5">
+                    <p className="text-[11px] text-rose-800 mt-0.5">
                       Klik untuk membuka menu Data Anggota atau Penyesuaian Saldo dan meninjau pengajuan.
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  className="px-4 py-2 bg-rose-500 hover:bg-rose-400 text-white font-black rounded-xl text-xs shrink-0 shadow-lg shadow-rose-500/20 transition-all cursor-pointer self-end sm:self-center"
+                  className="px-4 py-2 bg-rose-600 hover:bg-rose-700 text-white font-black rounded-xl text-xs shrink-0 shadow-md transition-all cursor-pointer self-end sm:self-center"
                 >
                   Tinjau Mutasi →
                 </button>
               </div>
             )}
 
-            {/* PENDING BUKU KAS APPROVAL ALERT BANNER (Input, Edit, Hapus) */}
+            {/* PENDING BUKU KAS APPROVAL ALERT BANNER */}
             {(isSuperAdmin || isApproval) && pendingKasCount > 0 && (
               <div
                 onClick={() => setActiveTab('kas')}
-                className="bg-gradient-to-r from-amber-950/80 via-yellow-950/70 to-slate-900 border border-amber-500/50 rounded-3xl p-4 sm:p-5 shadow-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:border-amber-400 transition-all"
+                className="bg-amber-50/90 backdrop-blur-xl border border-amber-300 rounded-3xl p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-amber-50 transition-all"
               >
                 <div className="flex items-center gap-3">
-                  <div className="w-10 h-10 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0">
+                  <div className="w-10 h-10 rounded-2xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center shrink-0">
                     <BookOpen className="w-5 h-5" />
                   </div>
                   <div>
-                    <div className="flex items-center gap-2">
-                      <h4 className="text-sm font-extrabold text-white">
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-sm font-extrabold text-amber-950">
                         Ada {pendingKasCount} Transaksi Buku Kas Menunggu Persetujuan Anda
                       </h4>
-                      <span className="text-[10px] font-black bg-amber-500 text-slate-950 px-2 py-0.5 rounded-full animate-pulse">
+                      <span className="text-[10px] font-black bg-amber-500 text-[#07261e] px-2 py-0.5 rounded-full animate-pulse">
                         Approval Kas
                       </span>
                     </div>
-                    <p className="text-[11px] text-amber-300/80 mt-0.5">
+                    <p className="text-[11px] text-amber-800 mt-0.5">
                       Pengajuan input, edit, atau hapus Buku Kas Anggota & Koperasi. Klik untuk membuka Buku Kas dan menyetujui atau menolak.
                     </p>
                   </div>
                 </div>
                 <button
                   type="button"
-                  className="px-4 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs shrink-0 shadow-lg shadow-amber-500/20 transition-all cursor-pointer self-end sm:self-center"
+                  className="px-4 py-2 hws-navy-pattern-header text-white font-black rounded-xl text-xs shrink-0 shadow-md transition-all cursor-pointer self-end sm:self-center"
                 >
                   Buka Kas →
                 </button>
@@ -1631,17 +1612,17 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* ================= MOBILE KPI GRID (< lg) ================= */}
             <div className="grid grid-cols-2 lg:hidden gap-2.5">
               {/* 1. Total Simpanan Pokok */}
-              <div className="bg-[#0d1424] border border-slate-800 rounded-2xl p-3.5 min-w-0 overflow-hidden flex flex-col justify-between">
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block break-words">
+              <div className="hws-glass-card rounded-2xl p-3.5 min-w-0 overflow-hidden flex flex-col justify-between">
+                <span className="text-[10px] text-slate-600 font-bold uppercase tracking-wider block break-words">
                   TOTAL SIMPANAN POKOK
                 </span>
                 <div
-                  className="text-base font-black text-[#f59e0b] mt-1.5 font-mono tabular-nums tracking-tight break-all"
+                  className="text-base font-black text-amber-700 mt-1.5 font-mono tabular-nums tracking-tight break-all"
                   title={formatRupiah(totalPokok)}
                 >
                   {formatRupiah(totalPokok)}
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1 break-words leading-tight">
+                <div className="text-[10px] text-slate-600 mt-1 break-words leading-tight">
                   Rp1.000 / hari • Terkunci
                 </div>
               </div>
@@ -1649,38 +1630,38 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* 2. Total Tabungan Umum */}
               <div
                 onClick={() => setActiveTab('tabungan_umum')}
-                className="bg-[#0d1424] border border-slate-800 hover:border-sky-500/60 rounded-2xl p-3.5 min-w-0 overflow-hidden flex flex-col justify-between cursor-pointer transition-all group"
+                className="hws-glass-card hover:bg-white rounded-2xl p-3.5 min-w-0 overflow-hidden flex flex-col justify-between cursor-pointer transition-all group"
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block break-words">
+                  <span className="text-[10px] text-slate-600 font-bold uppercase tracking-wider block break-words">
                     TOTAL TABUNGAN UMUM
                   </span>
-                  <Wallet className="w-4 h-4 text-sky-400 shrink-0" />
+                  <Wallet className="w-4 h-4 text-sky-700 shrink-0" />
                 </div>
                 <div
-                  className="text-base font-black text-sky-400 mt-1.5 font-mono tabular-nums tracking-tight break-all"
+                  className="text-base font-black text-sky-700 mt-1.5 font-mono tabular-nums tracking-tight break-all"
                   title={formatRupiah(totalUmum)}
                 >
                   {formatRupiah(totalUmum)}
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1 flex items-center justify-between gap-1 leading-tight">
+                <div className="text-[10px] text-slate-600 mt-1 flex items-center justify-between gap-1 leading-tight">
                   <span className="truncate">Setor & tarik bebas</span>
-                  <span className="text-sky-400 font-bold shrink-0">Lihat ›</span>
+                  <span className="text-sky-700 font-bold shrink-0">Lihat ›</span>
                 </div>
               </div>
 
               {/* 3. Dana Zakat & Qurban */}
-              <div className="bg-[#0d1424] border border-slate-800 rounded-2xl p-3.5 min-w-0 overflow-hidden flex flex-col justify-between">
-                <span className="text-[10px] text-slate-400 font-bold uppercase tracking-wider block break-words">
+              <div className="hws-glass-card rounded-2xl p-3.5 min-w-0 overflow-hidden flex flex-col justify-between">
+                <span className="text-[10px] text-slate-600 font-bold uppercase tracking-wider block break-words">
                   DANA ZAKAT & QURBAN
                 </span>
                 <div
-                  className="text-base font-black text-emerald-400 mt-1.5 font-mono tabular-nums tracking-tight break-all"
+                  className="text-base font-black text-emerald-700 mt-1.5 font-mono tabular-nums tracking-tight break-all"
                   title={formatRupiah(totalZakat + totalQurban)}
                 >
                   {formatRupiah(totalZakat + totalQurban)}
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1 break-words leading-tight">
+                <div className="text-[10px] text-slate-600 mt-1 break-words leading-tight">
                   Fitrah: {formatRupiah(totalZakat)} • Qurban: {formatRupiah(totalQurban)}
                 </div>
               </div>
@@ -1691,40 +1672,41 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   setBerbagiInitialTab('laporan');
                   setShowBerbagiModal(true);
                 }}
-                className="bg-gradient-to-br from-[#0d1424] via-[#1a1c38] to-[#25152b] border border-rose-500/50 rounded-2xl p-3.5 cursor-pointer transition-all min-w-0 overflow-hidden flex flex-col justify-between"
+                className="hws-glass-card !border-rose-200 hover:bg-white rounded-2xl p-3.5 cursor-pointer transition-all min-w-0 overflow-hidden flex flex-col justify-between"
               >
                 <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10px] text-rose-300 font-bold uppercase tracking-wider block break-words">
+                  <span className="text-[10px] text-rose-700 font-bold uppercase tracking-wider block break-words">
                     SALDO SEDEKAH KOPERASI
                   </span>
-                  <Heart className="w-4 h-4 text-rose-400 fill-rose-400/20 shrink-0" />
+                  <Heart className="w-4 h-4 text-rose-600 fill-rose-600/20 shrink-0" />
                 </div>
                 <div
-                  className="text-base font-black text-rose-400 mt-1.5 font-mono tabular-nums tracking-tight break-all"
+                  className="text-base font-black text-rose-700 mt-1.5 font-mono tabular-nums tracking-tight break-all"
                   title={formatRupiah(saldoSedekahTersedia)}
                 >
                   {formatRupiah(saldoSedekahTersedia)}
                 </div>
-                <div className="text-[10px] text-slate-400 mt-1 flex items-center justify-between gap-1 min-w-0">
+                <div className="text-[10px] text-slate-600 mt-1 flex items-center justify-between gap-1 min-w-0">
                   <span>Saldo Tersedia</span>
-                  <span className="text-rose-400 font-bold underline shrink-0">Kelola ›</span>
+                  <span className="text-rose-700 font-bold underline shrink-0">Kelola ›</span>
                 </div>
               </div>
 
               {/* 5. Saldo Kas Berjalan */}
-              <div className="col-span-2 bg-[#0d1424] border border-emerald-500/40 rounded-2xl p-3.5 min-w-0 overflow-hidden flex flex-col justify-between">
-                <div className="flex items-center justify-between gap-1">
-                  <span className="text-[10px] text-emerald-400 font-bold uppercase tracking-wider block">
+              <div className="col-span-2 hws-glass-card rounded-2xl p-3.5 min-w-0 overflow-hidden flex flex-col justify-between relative">
+                <div className="absolute top-0 inset-x-0 h-1 hws-navy-pattern-header" />
+                <div className="flex items-center justify-between gap-1 pt-1">
+                  <span className="text-[10px] text-[#0b4233] font-extrabold uppercase tracking-wider block">
                     SALDO KAS BERJALAN
                   </span>
-                  <span className="text-[9px] bg-emerald-500/20 text-emerald-300 font-bold px-2 py-0.5 rounded border border-emerald-500/30 shrink-0">
+                  <span className="text-[9px] bg-emerald-100 text-emerald-800 font-bold px-2 py-0.5 rounded border border-emerald-200 shrink-0">
                     Konsolidasi
                   </span>
                 </div>
-                <div className="text-lg font-black text-white mt-1.5 font-mono tabular-nums tracking-tight break-all">
+                <div className="text-lg font-black text-[#07261e] mt-1.5 font-mono tabular-nums tracking-tight break-all">
                   {formatRupiah(saldoKasBerjalan)}
                 </div>
-                <div className="text-[10px] text-slate-300 mt-1 leading-tight font-medium">
+                <div className="text-[10px] text-slate-600 mt-1 leading-tight font-medium">
                   Total Saldo Anggota (Pokok + Umum + Zakat + Qurban) + Kas Koperasi
                 </div>
               </div>
@@ -1733,42 +1715,43 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* ================= PC & WEB EXECUTIVE OVERVIEW (hidden lg:grid) ================= */}
             <section aria-label="Ringkasan Keuangan Koperasi PC" className="hidden lg:grid grid-cols-12 gap-4">
               {/* Primary Anchor: Saldo Kas Berjalan */}
-              <div className="col-span-5 bg-[#0d1424] border border-emerald-500/40 rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
-                <div className="flex items-start justify-between gap-3">
+              <div className="col-span-5 hws-glass-card rounded-2xl p-5 flex flex-col justify-between relative overflow-hidden">
+                <div className="absolute top-0 inset-x-0 h-1.5 hws-navy-pattern-header pointer-events-none" />
+                <div className="flex items-start justify-between gap-3 pt-1">
                   <div>
                     <div className="flex items-center gap-2">
-                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-emerald-400">
+                      <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#0b4233]">
                         Saldo Kas Berjalan Koperasi
                       </span>
-                      <span className="px-2 py-0.5 rounded bg-emerald-500/15 border border-emerald-500/30 text-[10px] font-bold text-emerald-300">
+                      <span className="px-2 py-0.5 rounded bg-emerald-100 border border-emerald-200 text-[10px] font-bold text-emerald-800">
                         Konsolidasi Aktif
                       </span>
                     </div>
                     <div
-                      className="text-3xl xl:text-4xl font-black text-white font-mono tabular-nums tracking-tight mt-2"
+                      className="text-3xl xl:text-4xl font-black text-[#07261e] font-mono tabular-nums tracking-tight mt-2"
                       title={formatRupiah(saldoKasBerjalan)}
                     >
                       {formatRupiah(saldoKasBerjalan)}
                     </div>
-                    <p className="text-xs text-slate-400 mt-1.5 leading-relaxed">
+                    <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
                       Total Saldo Anggota ({formatRupiah(totalSaldoAnggota)}) + Saldo Buku Kas Koperasi ({formatRupiah(saldoKasKoperasi)})
                     </p>
                   </div>
-                  <div className="w-11 h-11 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                  <div className="w-11 h-11 rounded-xl bg-[#082d23]/10 border border-[#082d23]/15 text-[#082d23] flex items-center justify-center shrink-0">
                     <TrendingUp className="w-5 h-5" />
                   </div>
                 </div>
 
-                <div className="mt-4 pt-3.5 border-t border-slate-800/90 flex items-center justify-between gap-3 text-xs">
+                <div className="mt-4 pt-3.5 border-t border-[#082d23]/10 flex items-center justify-between gap-3 text-xs">
                   <div className="flex items-center gap-4">
                     <div>
-                      <span className="text-slate-400 block text-[10px] uppercase font-bold">Total Anggota</span>
-                      <span className="font-mono tabular-nums font-extrabold text-white text-sm">{state.members.length} Orang</span>
+                      <span className="text-slate-500 block text-[10px] uppercase font-bold">Total Anggota</span>
+                      <span className="font-mono tabular-nums font-extrabold text-[#07261e] text-sm">{state.members.length} Orang</span>
                     </div>
-                    <div className="h-6 w-px bg-slate-800" />
+                    <div className="h-6 w-px bg-slate-200" />
                     <div>
-                      <span className="text-slate-400 block text-[10px] uppercase font-bold">Antrean Verifikasi</span>
-                      <span className={`font-mono tabular-nums font-extrabold text-sm ${pendingDepositsCount > 0 ? 'text-amber-400' : 'text-emerald-400'}`}>
+                      <span className="text-slate-500 block text-[10px] uppercase font-bold">Antrean Verifikasi</span>
+                      <span className={`font-mono tabular-nums font-extrabold text-sm ${pendingDepositsCount > 0 ? 'text-amber-700' : 'text-emerald-700'}`}>
                         {pendingDepositsCount} Setoran
                       </span>
                     </div>
@@ -1776,9 +1759,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <button
                     type="button"
                     onClick={handlePrintSummary}
-                    className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-bold text-[11px] flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                    className="px-3 py-1.5 rounded-xl bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] font-bold text-[11px] flex items-center gap-1.5 transition-colors shadow-sm cursor-pointer shrink-0"
                   >
-                    <Printer className="w-3.5 h-3.5 text-amber-400" />
+                    <Printer className="w-3.5 h-3.5 text-[#0b4233]" />
                     Cetak Ringkasan
                   </button>
                 </div>
@@ -1787,19 +1770,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               {/* 4 Sub-Balance KPI Tiles */}
               <div className="col-span-7 grid grid-cols-2 gap-3.5">
                 {/* 1. Simpanan Pokok */}
-                <div className="bg-[#0d1424] border border-slate-800 rounded-2xl p-4 flex flex-col justify-between">
+                <div className="hws-glass-card rounded-2xl p-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+                    <span className="text-[11px] text-slate-600 font-bold uppercase tracking-wider">
                       Total Simpanan Pokok
                     </span>
-                    <span className="text-[10px] font-mono font-bold text-amber-400 bg-amber-500/10 border border-amber-500/25 px-2 py-0.5 rounded">
+                    <span className="text-[10px] font-mono font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded">
                       50%
                     </span>
                   </div>
-                  <div className="text-2xl font-black text-[#f59e0b] font-mono tabular-nums tracking-tight mt-2">
+                  <div className="text-2xl font-black text-amber-700 font-mono tabular-nums tracking-tight mt-2">
                     {formatRupiah(totalPokok)}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1">
+                  <div className="text-[11px] text-slate-600 mt-1">
                     Rp1.000 / hari • Terkunci oleh Admin
                   </div>
                 </div>
@@ -1808,20 +1791,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('tabungan_umum')}
-                  className="bg-[#0d1424] border border-slate-800 hover:border-sky-500/60 rounded-2xl p-4 flex flex-col justify-between text-left transition-colors cursor-pointer group"
+                  className="hws-glass-card hover:bg-white rounded-2xl p-4 flex flex-col justify-between text-left transition-colors cursor-pointer group"
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
-                    <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+                    <span className="text-[11px] text-slate-600 font-bold uppercase tracking-wider">
                       Total Tabungan Umum
                     </span>
-                    <Wallet className="w-4 h-4 text-sky-400 shrink-0" />
+                    <Wallet className="w-4 h-4 text-sky-700 shrink-0" />
                   </div>
-                  <div className="text-2xl font-black text-sky-400 font-mono tabular-nums tracking-tight mt-2">
+                  <div className="text-2xl font-black text-sky-700 font-mono tabular-nums tracking-tight mt-2">
                     {formatRupiah(totalUmum)}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1 flex items-center justify-between w-full">
+                  <div className="text-[11px] text-slate-600 mt-1 flex items-center justify-between w-full">
                     <span>{tabunganUmumMembersCount} anggota memiliki saldo</span>
-                    <span className="text-sky-400 font-bold group-hover:translate-x-0.5 transition-transform">Daftar ›</span>
+                    <span className="text-sky-700 font-bold group-hover:translate-x-0.5 transition-transform">Daftar ›</span>
                   </div>
                 </button>
 
@@ -1829,18 +1812,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <button
                   type="button"
                   onClick={() => setActiveTab('zakat')}
-                  className="bg-[#0d1424] border border-slate-800 hover:border-emerald-500/50 rounded-2xl p-4 flex flex-col justify-between text-left transition-colors cursor-pointer group"
+                  className="hws-glass-card hover:bg-white rounded-2xl p-4 flex flex-col justify-between text-left transition-colors cursor-pointer group"
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
-                    <span className="text-[11px] text-slate-400 font-bold uppercase tracking-wider">
+                    <span className="text-[11px] text-slate-600 font-bold uppercase tracking-wider">
                       Dana Zakat & Qurban
                     </span>
-                    <HeartHandshake className="w-4 h-4 text-emerald-400 shrink-0" />
+                    <HeartHandshake className="w-4 h-4 text-emerald-700 shrink-0" />
                   </div>
-                  <div className="text-2xl font-black text-emerald-400 font-mono tabular-nums tracking-tight mt-2">
+                  <div className="text-2xl font-black text-emerald-700 font-mono tabular-nums tracking-tight mt-2">
                     {formatRupiah(totalZakat + totalQurban)}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1 font-mono tabular-nums">
+                  <div className="text-[11px] text-slate-600 mt-1 font-mono tabular-nums">
                     Fitrah {formatRupiah(totalZakat)} • Qurban {formatRupiah(totalQurban)}
                   </div>
                 </button>
@@ -1852,89 +1835,89 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     setBerbagiInitialTab('laporan');
                     setShowBerbagiModal(true);
                   }}
-                  className="bg-[#0d1424] border border-rose-500/40 hover:border-rose-400 rounded-2xl p-4 flex flex-col justify-between text-left transition-colors cursor-pointer group"
+                  className="hws-glass-card !border-rose-200 hover:bg-white rounded-2xl p-4 flex flex-col justify-between text-left transition-colors cursor-pointer group"
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
-                    <span className="text-[11px] text-rose-300 font-bold uppercase tracking-wider">
+                    <span className="text-[11px] text-rose-700 font-bold uppercase tracking-wider">
                       Saldo Sedekah Koperasi
                     </span>
-                    <Heart className="w-4 h-4 text-rose-400 fill-rose-400/20 shrink-0" />
+                    <Heart className="w-4 h-4 text-rose-600 fill-rose-600/20 shrink-0" />
                   </div>
-                  <div className="text-2xl font-black text-rose-400 font-mono tabular-nums tracking-tight mt-2">
+                  <div className="text-2xl font-black text-rose-700 font-mono tabular-nums tracking-tight mt-2">
                     {formatRupiah(saldoSedekahTersedia)}
                   </div>
-                  <div className="text-[11px] text-slate-400 mt-1 flex items-center justify-between w-full">
+                  <div className="text-[11px] text-slate-600 mt-1 flex items-center justify-between w-full">
                     <span>Siap disalurkan</span>
-                    <span className="text-rose-400 font-bold group-hover:translate-x-0.5 transition-transform">Kelola ›</span>
+                    <span className="text-rose-700 font-bold group-hover:translate-x-0.5 transition-transform">Kelola ›</span>
                   </div>
                 </button>
               </div>
             </section>
 
-            {/* ================= 3 LEDGER PANELS (Clean Single-Elevation Accounting Tables) ================= */}
+            {/* ================= 3 LEDGER PANELS (Frosted White Glass Accounting Tables) ================= */}
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
               {/* Card 1: Buku Kas Anggota */}
-              <div className="bg-[#0d1424] border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
+              <div className="hws-glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-800 gap-2">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#082d23]/10 gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="p-2 bg-amber-500/10 rounded-xl border border-amber-500/20 shrink-0">
-                        <BookOpen className="w-5 h-5 text-amber-500 shrink-0" />
+                      <div className="p-2 bg-amber-50 rounded-xl border border-amber-200 shrink-0">
+                        <BookOpen className="w-5 h-5 text-amber-700 shrink-0" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-sm sm:text-base font-extrabold text-white break-words">Buku Kas Anggota</h4>
-                        <div className="text-[11px] text-slate-400 leading-tight">
+                        <h4 className="text-sm sm:text-base font-extrabold text-[#07261e] break-words">Buku Kas Anggota</h4>
+                        <div className="text-[11px] text-slate-600 leading-tight">
                           Rekapitulasi Simpanan & Tabungan Anggota
                         </div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-500/15 text-amber-300 border border-amber-500/30 px-2 py-0.5 rounded shrink-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-amber-100 text-amber-800 border border-amber-200 px-2 py-0.5 rounded shrink-0">
                       Anggota
                     </span>
                   </div>
 
                   {/* Highlighted Total Row */}
-                  <div className="py-2.5 px-3.5 bg-slate-900/70 border-l-4 border-amber-500 rounded-r-xl flex flex-col justify-center">
-                    <span className="text-[10px] font-bold text-amber-400 uppercase tracking-wider">
+                  <div className="py-2.5 px-3.5 hws-glass-subcard border-l-4 !border-l-amber-600 rounded-r-xl flex flex-col justify-center">
+                    <span className="text-[10px] font-bold text-amber-800 uppercase tracking-wider">
                       Saldo Buku Kas Anggota
                     </span>
                     <div
-                      className="text-2xl sm:text-3xl font-black text-emerald-400 font-mono tabular-nums tracking-tight mt-0.5 break-all"
+                      className="text-2xl sm:text-3xl font-black text-emerald-700 font-mono tabular-nums tracking-tight mt-0.5 break-all"
                       title={formatRupiah(saldoKasAnggota)}
                     >
                       {formatRupiah(saldoKasAnggota)}
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
+                    <div className="text-[10px] text-slate-600 mt-0.5">
                       Pokok + Tabungan Umum + Zakat Fitrah + Qurban
                     </div>
                   </div>
 
                   {/* Aligned Ledger Breakdown */}
-                  <div className="divide-y divide-slate-800/80 text-xs">
+                  <div className="divide-y divide-slate-200/80 text-xs">
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
-                      <span className="text-slate-300 leading-tight">Simpanan Pokok Anggota (50%)</span>
-                      <span className="font-bold text-amber-400 font-mono tabular-nums shrink-0">{formatRupiah(totalPokok)}</span>
+                      <span className="text-slate-700 font-medium leading-tight">Simpanan Pokok Anggota (50%)</span>
+                      <span className="font-bold text-amber-700 font-mono tabular-nums shrink-0">{formatRupiah(totalPokok)}</span>
                     </div>
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
-                      <span className="text-slate-300 leading-tight">Tabungan Umum Anggota</span>
-                      <span className="font-bold text-sky-400 font-mono tabular-nums shrink-0">{formatRupiah(totalUmum)}</span>
+                      <span className="text-slate-700 font-medium leading-tight">Tabungan Umum Anggota</span>
+                      <span className="font-bold text-sky-700 font-mono tabular-nums shrink-0">{formatRupiah(totalUmum)}</span>
                     </div>
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
-                      <span className="text-slate-300 leading-tight">Tabungan Zakat Fitrah (25%)</span>
-                      <span className="font-bold text-emerald-400 font-mono tabular-nums shrink-0">{formatRupiah(totalZakat)}</span>
+                      <span className="text-slate-700 font-medium leading-tight">Tabungan Zakat Fitrah (25%)</span>
+                      <span className="font-bold text-emerald-700 font-mono tabular-nums shrink-0">{formatRupiah(totalZakat)}</span>
                     </div>
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
-                      <span className="text-slate-300 leading-tight">Tabungan Qurban (25%)</span>
-                      <span className="font-bold text-teal-400 font-mono tabular-nums shrink-0">{formatRupiah(totalQurban)}</span>
+                      <span className="text-slate-700 font-medium leading-tight">Tabungan Qurban (25%)</span>
+                      <span className="font-bold text-teal-700 font-mono tabular-nums shrink-0">{formatRupiah(totalQurban)}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex gap-2 pt-2 border-t border-slate-800/70">
+                <div className="flex gap-2 pt-2 border-t border-[#082d23]/10">
                   <button
                     type="button"
                     onClick={() => setActiveTab('kas')}
-                    className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-amber-400 border border-amber-500/30 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="flex-1 py-2 bg-white/90 hover:bg-white text-amber-800 border border-amber-300 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
                     PDF Laporan
@@ -1942,7 +1925,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <button
                     type="button"
                     onClick={() => setActiveTab('kas')}
-                    className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-emerald-400 border border-emerald-500/30 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="flex-1 py-2 bg-white/90 hover:bg-white text-emerald-800 border border-emerald-300 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                   >
                     <FileDown className="w-3.5 h-3.5" />
                     Unduh Excel
@@ -1951,133 +1934,133 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Card 2: Buku Kas Koperasi */}
-              <div className="bg-[#0d1424] border border-slate-800 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
+              <div className="hws-glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-800 gap-2">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#082d23]/10 gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="p-2 bg-sky-500/10 rounded-xl border border-sky-500/20 shrink-0">
-                        <Building className="w-5 h-5 text-sky-400 shrink-0" />
+                      <div className="p-2 bg-sky-50 rounded-xl border border-sky-200 shrink-0">
+                        <Building className="w-5 h-5 text-sky-700 shrink-0" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-sm sm:text-base font-extrabold text-white break-words">Buku Kas Koperasi</h4>
-                        <div className="text-[11px] text-slate-400 leading-tight">
+                        <h4 className="text-sm sm:text-base font-extrabold text-[#07261e] break-words">Buku Kas Koperasi</h4>
+                        <div className="text-[11px] text-slate-600 leading-tight">
                           Operasional, Sedekah & Lembaga Koperasi
                         </div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-sky-500/15 text-sky-300 border border-sky-500/30 px-2 py-0.5 rounded shrink-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-sky-100 text-sky-800 border border-sky-200 px-2 py-0.5 rounded shrink-0">
                       Lembaga
                     </span>
                   </div>
 
                   {/* Highlighted Total Row */}
-                  <div className="py-2.5 px-3.5 bg-slate-900/70 border-l-4 border-sky-500 rounded-r-xl flex flex-col justify-center">
-                    <span className="text-[10px] font-bold text-sky-400 uppercase tracking-wider">
+                  <div className="py-2.5 px-3.5 hws-glass-subcard border-l-4 !border-l-sky-600 rounded-r-xl flex flex-col justify-center">
+                    <span className="text-[10px] font-bold text-sky-800 uppercase tracking-wider">
                       Total Saldo Kas Koperasi
                     </span>
                     <div
-                      className="text-2xl sm:text-3xl font-black text-sky-400 font-mono tabular-nums tracking-tight mt-0.5 break-all"
+                      className="text-2xl sm:text-3xl font-black text-sky-700 font-mono tabular-nums tracking-tight mt-0.5 break-all"
                       title={formatRupiah(saldoKasKoperasi)}
                     >
                       {formatRupiah(saldoKasKoperasi)}
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
+                    <div className="text-[10px] text-slate-600 mt-0.5">
                       Kas Induk Operasional & Lembaga
                     </div>
                   </div>
 
                   {/* Aligned Ledger Breakdown */}
-                  <div className="divide-y divide-slate-800/80 text-xs">
+                  <div className="divide-y divide-slate-200/80 text-xs">
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
-                      <span className="text-slate-300">Total Bersedekah</span>
-                      <span className="font-bold text-rose-400 font-mono tabular-nums shrink-0">{formatRupiah(saldoSedekahTersedia)}</span>
+                      <span className="text-slate-700 font-medium">Total Bersedekah</span>
+                      <span className="font-bold text-rose-700 font-mono tabular-nums shrink-0">{formatRupiah(saldoSedekahTersedia)}</span>
                     </div>
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
                       <div className="min-w-0">
-                        <div className="text-slate-300">Saldo Kas Operasional</div>
+                        <div className="text-slate-700 font-medium">Saldo Kas Operasional</div>
                         <div className="text-[10px] text-slate-500">Total Kas Koperasi - Total Bersedekah</div>
                       </div>
-                      <span className="font-bold text-emerald-400 font-mono tabular-nums shrink-0">
+                      <span className="font-bold text-emerald-700 font-mono tabular-nums shrink-0">
                         {formatRupiah(Math.max(0, saldoKasKoperasi - saldoSedekahTersedia))}
                       </span>
                     </div>
                   </div>
                 </div>
 
-                <div className="flex gap-2 pt-2 border-t border-slate-800/70">
+                <div className="flex gap-2 pt-2 border-t border-[#082d23]/10">
                   <button
                     type="button"
                     onClick={() => setActiveTab('kas')}
-                    className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-white border border-slate-700 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="flex-1 py-2 bg-white/90 hover:bg-white text-[#07261e] border border-[#082d23]/20 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                   >
-                    <PlusCircle className="w-3.5 h-3.5 text-emerald-400" />
+                    <PlusCircle className="w-3.5 h-3.5 text-emerald-700" />
                     Input Kas Koperasi
                   </button>
                   <button
                     type="button"
                     onClick={() => setActiveTab('zakat')}
-                    className="flex-1 py-2 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="flex-1 py-2 hws-navy-pattern-header hover:brightness-110 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-md cursor-pointer"
                   >
-                    <HeartHandshake className="w-3.5 h-3.5" />
+                    <HeartHandshake className="w-3.5 h-3.5 text-amber-300" />
                     Salurkan Zakat
                   </button>
                 </div>
               </div>
 
               {/* Card 3: Kas Berbagi & Sedekah Koperasi */}
-              <div className="bg-[#0d1424] border border-rose-500/40 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
+              <div className="hws-glass-card !border-rose-200 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
                 <div className="space-y-3">
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-800 gap-2">
+                  <div className="flex items-center justify-between pb-3 border-b border-rose-200/80 gap-2">
                     <div className="flex items-center gap-2.5 min-w-0">
-                      <div className="p-2 bg-rose-500/10 rounded-xl border border-rose-500/20 shrink-0">
-                        <Heart className="w-5 h-5 text-rose-400 fill-rose-400/30 shrink-0" />
+                      <div className="p-2 bg-rose-50 rounded-xl border border-rose-200 shrink-0">
+                        <Heart className="w-5 h-5 text-rose-600 fill-rose-600/20 shrink-0" />
                       </div>
                       <div className="min-w-0">
-                        <h4 className="text-sm sm:text-base font-extrabold text-white break-words">Kas Berbagi & Sedekah</h4>
-                        <div className="text-[11px] text-rose-300/80 leading-tight truncate">
+                        <h4 className="text-sm sm:text-base font-extrabold text-[#07261e] break-words">Kas Berbagi & Sedekah</h4>
+                        <div className="text-[11px] text-rose-700 leading-tight truncate">
                           {namaSubuh}, {namaJumat} & {namaUmum}
                         </div>
                       </div>
                     </div>
-                    <span className="text-[10px] font-bold uppercase tracking-wider bg-rose-500/15 text-rose-300 border border-rose-500/30 px-2 py-0.5 rounded shrink-0">
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-rose-100 text-rose-800 border border-rose-200 px-2 py-0.5 rounded shrink-0">
                       Sedekah
                     </span>
                   </div>
 
                   {/* Highlighted Total Row */}
-                  <div className="py-2.5 px-3.5 bg-slate-900/70 border-l-4 border-rose-500 rounded-r-xl flex flex-col justify-center">
-                    <span className="text-[10px] font-bold text-rose-400 uppercase tracking-wider">
+                  <div className="py-2.5 px-3.5 hws-glass-subcard border-l-4 !border-l-rose-600 rounded-r-xl flex flex-col justify-center">
+                    <span className="text-[10px] font-bold text-rose-700 uppercase tracking-wider">
                       Saldo Siap Disalurkan
                     </span>
                     <div
-                      className="text-2xl sm:text-3xl font-black text-rose-400 font-mono tabular-nums tracking-tight mt-0.5 break-all"
+                      className="text-2xl sm:text-3xl font-black text-rose-700 font-mono tabular-nums tracking-tight mt-0.5 break-all"
                       title={formatRupiah(saldoSedekahTersedia)}
                     >
                       {formatRupiah(saldoSedekahTersedia)}
                     </div>
-                    <div className="text-[10px] text-slate-400 mt-0.5">
+                    <div className="text-[10px] text-slate-600 mt-0.5">
                       Masuk {formatRupiah(totalSedekahMasuk)} • Disalurkan {formatRupiah(totalSedekahSalur)}
                     </div>
                   </div>
 
                   {/* Aligned Ledger Breakdown */}
-                  <div className="divide-y divide-slate-800/80 text-xs">
+                  <div className="divide-y divide-slate-200/80 text-xs">
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
-                      <span className="text-slate-300 truncate">{namaSubuh}</span>
-                      <span className="font-bold text-amber-300 font-mono tabular-nums shrink-0">{formatRupiah(subuhSaldo)}</span>
+                      <span className="text-slate-700 font-medium truncate">{namaSubuh}</span>
+                      <span className="font-bold text-amber-700 font-mono tabular-nums shrink-0">{formatRupiah(subuhSaldo)}</span>
                     </div>
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
-                      <span className="text-slate-300 truncate">{namaJumat}</span>
-                      <span className="font-bold text-emerald-400 font-mono tabular-nums shrink-0">{formatRupiah(jumatSaldo)}</span>
+                      <span className="text-slate-700 font-medium truncate">{namaJumat}</span>
+                      <span className="font-bold text-emerald-700 font-mono tabular-nums shrink-0">{formatRupiah(jumatSaldo)}</span>
                     </div>
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
-                      <span className="text-slate-300 truncate">{namaUmum}</span>
-                      <span className="font-bold text-sky-400 font-mono tabular-nums shrink-0">{formatRupiah(umumSaldo)}</span>
+                      <span className="text-slate-700 font-medium truncate">{namaUmum}</span>
+                      <span className="font-bold text-sky-700 font-mono tabular-nums shrink-0">{formatRupiah(umumSaldo)}</span>
                     </div>
                   </div>
                 </div>
 
-                <div className="space-y-2 pt-2 border-t border-slate-800/70">
+                <div className="space-y-2 pt-2 border-t border-rose-200/80">
                   <div className="flex gap-2">
                     <button
                       type="button"
@@ -2085,7 +2068,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         setBerbagiInitialTab('konfirmasi');
                         setShowBerbagiModal(true);
                       }}
-                      className="flex-1 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      className="flex-1 py-2 bg-rose-600 hover:bg-rose-700 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                     >
                       <Heart className="w-3.5 h-3.5 fill-current" />
                       <span>Kas Sedekah</span>
@@ -2096,7 +2079,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                         setBerbagiInitialTab('salurkan');
                         setShowBerbagiModal(true);
                       }}
-                      className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-amber-300 border border-amber-500/30 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                      className="flex-1 py-2 bg-white/90 hover:bg-white text-amber-800 border border-amber-300 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                     >
                       <Send className="w-3.5 h-3.5" />
                       <span>Salurkan</span>
@@ -2108,9 +2091,9 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       setBerbagiInitialTab('laporan');
                       setShowBerbagiModal(true);
                     }}
-                    className="w-full py-1.5 bg-slate-900 hover:bg-slate-800 text-slate-300 border border-slate-700 rounded-xl font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-all cursor-pointer"
+                    className="w-full py-1.5 bg-white/90 hover:bg-white text-[#07261e] border border-[#082d23]/15 rounded-xl font-semibold text-[11px] flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                   >
-                    <FileSpreadsheet className="w-3 h-3 text-emerald-400" />
+                    <FileSpreadsheet className="w-3 h-3 text-emerald-700" />
                     <span>Laporan Mutasi Sedekah (PDF / Excel)</span>
                   </button>
                 </div>
@@ -2120,18 +2103,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             {/* ================= PC & WEB OPERATIONAL ACTIVITY PANELS (hidden lg:grid) ================= */}
             <section aria-label="Ringkasan Operasional PC" className="hidden lg:grid grid-cols-2 gap-5">
               {/* Left: Pending Setoran Queue */}
-              <div className="bg-[#0d1424] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+              <div className="hws-glass-card rounded-2xl p-5 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#082d23]/10">
                     <div className="flex items-center gap-2">
-                      <CheckCircle2 className="w-4 h-4 text-sky-400" />
-                      <h4 className="text-sm font-extrabold text-white">Antrean Verifikasi Setoran</h4>
+                      <CheckCircle2 className="w-4 h-4 text-sky-700" />
+                      <h4 className="text-sm font-extrabold text-[#07261e]">Antrean Verifikasi Setoran</h4>
                     </div>
                     {!isLaporan && (
                       <button
                         type="button"
                         onClick={() => setActiveTab('verifikasi')}
-                        className="text-xs font-bold text-amber-400 hover:text-amber-300 cursor-pointer"
+                        className="text-xs font-bold text-[#082d23] hover:underline cursor-pointer"
                       >
                         Buka Semua ({pendingDepositsCount}) ›
                       </button>
@@ -2139,28 +2122,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </div>
 
                   {pendingDepositsCount === 0 ? (
-                    <div className="py-8 text-center text-xs text-slate-400">
+                    <div className="py-8 text-center text-xs text-slate-500">
                       Semua pengajuan setoran anggota telah diverifikasi. Tidak ada antrean menunggu.
                     </div>
                   ) : (
-                    <div className="divide-y divide-slate-800/80 mt-1">
+                    <div className="divide-y divide-slate-200/80 mt-1">
                       {pendingDeposits.slice(0, 4).map((dep) => (
                         <div
                           key={dep.id}
                           onClick={() => !isLaporan && setActiveTab('verifikasi')}
-                          className="py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-slate-800/40 px-2 rounded-lg transition-colors cursor-pointer"
+                          className="py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-white/70 px-2 rounded-lg transition-colors cursor-pointer"
                         >
                           <div className="min-w-0">
-                            <div className="font-bold text-white truncate">{dep.memberNama}</div>
-                            <div className="text-[11px] text-slate-400">
+                            <div className="font-bold text-[#07261e] truncate">{dep.memberNama}</div>
+                            <div className="text-[11px] text-slate-600">
                               {dep.jenis.toUpperCase()} • {dep.metode}
                             </div>
                           </div>
                           <div className="text-right shrink-0">
-                            <div className="font-mono tabular-nums font-extrabold text-emerald-400">
+                            <div className="font-mono tabular-nums font-extrabold text-emerald-700">
                               {formatRupiah(dep.nominal)}
                             </div>
-                            <div className="text-[10px] font-mono text-amber-300/90">
+                            <div className="text-[10px] font-mono text-amber-700">
                               {dep.createdAt
                                 ? new Date(dep.createdAt).toLocaleTimeString('id-ID', {
                                     timeZone: 'Asia/Jakarta',
@@ -2179,28 +2162,28 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               </div>
 
               {/* Right: Top Tabungan Umum & Quick Directory */}
-              <div className="bg-[#0d1424] border border-slate-800 rounded-2xl p-5 flex flex-col justify-between">
+              <div className="hws-glass-card rounded-2xl p-5 flex flex-col justify-between">
                 <div>
-                  <div className="flex items-center justify-between pb-3 border-b border-slate-800">
+                  <div className="flex items-center justify-between pb-3 border-b border-[#082d23]/10">
                     <div className="flex items-center gap-2">
-                      <Wallet className="w-4 h-4 text-sky-400" />
-                      <h4 className="text-sm font-extrabold text-white">Pemilik Simpanan Tabungan Umum</h4>
+                      <Wallet className="w-4 h-4 text-sky-700" />
+                      <h4 className="text-sm font-extrabold text-[#07261e]">Pemilik Simpanan Tabungan Umum</h4>
                     </div>
                     <button
                       type="button"
                       onClick={() => setActiveTab('tabungan_umum')}
-                      className="text-xs font-bold text-sky-400 hover:text-sky-300 cursor-pointer"
+                      className="text-xs font-bold text-sky-700 hover:underline cursor-pointer"
                     >
                       Lihat ({tabunganUmumMembersCount} Anggota) ›
                     </button>
                   </div>
 
                   {tabunganUmumMembersCount === 0 ? (
-                    <div className="py-8 text-center text-xs text-slate-400">
+                    <div className="py-8 text-center text-xs text-slate-500">
                       Belum ada anggota yang memiliki saldo Tabungan Umum saat ini.
                     </div>
                   ) : (
-                    <div className="divide-y divide-slate-800/80 mt-1">
+                    <div className="divide-y divide-slate-200/80 mt-1">
                       {state.members
                         .filter((m) => (m.saldoUmum || 0) > 0)
                         .sort((a, b) => (b.saldoUmum || 0) - (a.saldoUmum || 0))
@@ -2209,15 +2192,15 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                           <div
                             key={mem.id}
                             onClick={() => setActiveTab('tabungan_umum')}
-                            className="py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-slate-800/40 px-2 rounded-lg transition-colors cursor-pointer"
+                            className="py-2.5 flex items-center justify-between gap-3 text-xs hover:bg-white/70 px-2 rounded-lg transition-colors cursor-pointer"
                           >
                             <div className="min-w-0">
-                              <div className="font-bold text-white truncate">{mem.nama}</div>
-                              <div className="text-[11px] font-mono text-slate-400">
+                              <div className="font-bold text-[#07261e] truncate">{mem.nama}</div>
+                              <div className="text-[11px] font-mono text-slate-600">
                                 {mem.nomorRekening || mem.nomorAnggota} • {mem.wilayah}
                               </div>
                             </div>
-                            <div className="font-mono tabular-nums font-extrabold text-sky-400 shrink-0">
+                            <div className="font-mono tabular-nums font-extrabold text-sky-700 shrink-0">
                               {formatRupiah(mem.saldoUmum)}
                             </div>
                           </div>
@@ -2308,31 +2291,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
       {/* ================= ORCAS POLICY ENGINE CONFIRMATION MODAL (MOBILE & PC) ================= */}
       {orcasConfirmation?.isOpen && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-amber-500/50 w-full max-w-md rounded-3xl p-5 shadow-2xl">
-            <div className="flex items-center gap-3 pb-3 border-b border-slate-700/80 mb-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500/20 text-amber-400 border border-amber-500/40 flex items-center justify-center font-black">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-md rounded-3xl p-5 shadow-2xl">
+            <div className="flex items-center gap-3 pb-3 border-b border-[#082d23]/10 mb-3">
+              <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 border border-amber-200 flex items-center justify-center font-black">
                 <Shield className="w-5 h-5" />
               </div>
               <div>
-                <h4 className="text-xs font-black text-amber-400 uppercase tracking-wider">
+                <h4 className="text-xs font-black text-amber-800 uppercase tracking-wider">
                   Orcas Policy Engine SDK
                 </h4>
-                <div className="text-[11px] text-white font-bold">
+                <div className="text-[11px] text-[#07261e] font-bold">
                   Konfirmasi Kebijakan Keamanan Sistem
                 </div>
               </div>
             </div>
 
-            <div className="p-3 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-2 mb-4">
-              <div className="text-[11px] font-bold text-slate-200">
+            <div className="p-3 hws-glass-subcard rounded-2xl space-y-2 mb-4">
+              <div className="text-[11px] font-bold text-[#07261e]">
                 Orcas policy engine requires confirmation for this tool call, please approve or reject
               </div>
-              <div className="text-[10px] text-slate-400">
-                Aksi: <span className="text-amber-300 font-semibold">{orcasConfirmation.actionName}</span>
+              <div className="text-[10px] text-slate-600">
+                Aksi: <span className="text-[#082d23] font-semibold">{orcasConfirmation.actionName}</span>
               </div>
-              <div className="text-[10px] text-slate-400">
-                Keterangan: <span className="text-slate-300">{orcasConfirmation.details}</span>
+              <div className="text-[10px] text-slate-600">
+                Keterangan: <span className="text-slate-800">{orcasConfirmation.details}</span>
               </div>
             </div>
 
@@ -2343,7 +2326,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   orcasConfirmation.onReject?.();
                   setOrcasConfirmation(null);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs transition-all"
+                className="flex-1 py-2.5 rounded-xl bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs transition-all cursor-pointer"
               >
                 Reject (Tolak)
               </button>
@@ -2353,7 +2336,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   orcasConfirmation.onApprove?.();
                   setOrcasConfirmation(null);
                 }}
-                className="flex-1 py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs shadow-lg transition-all"
+                className="flex-1 py-2.5 rounded-xl hws-navy-pattern-header hover:brightness-110 text-white font-black text-xs shadow-lg transition-all cursor-pointer"
               >
                 Approve (Setujui)
               </button>

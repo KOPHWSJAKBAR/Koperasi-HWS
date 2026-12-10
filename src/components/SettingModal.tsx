@@ -2429,16 +2429,16 @@ export const SettingModal: React.FC<SettingModalProps> = ({
       onClick={onClick}
       className={`w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-xs font-bold transition-colors cursor-pointer text-left ${
         active
-          ? 'bg-amber-500/15 border-amber-500/50 text-amber-300'
-          : 'border-transparent text-slate-300 hover:bg-slate-900/90 hover:border-slate-800 hover:text-white'
+          ? 'hws-navy-pattern-header border-[#072a21] text-white shadow-sm'
+          : 'border-transparent text-[#07261e] hover:bg-emerald-950/5 hover:border-[#082d23]/12'
       }`}
     >
       <span className="flex items-center gap-2.5 min-w-0">
         <span
           className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
             active
-              ? 'bg-amber-500 text-slate-950'
-              : `bg-slate-900 border border-slate-800 ${iconClass}`
+              ? 'bg-white/15 text-amber-200 border border-white/25'
+              : `bg-white border border-[#082d23]/12 shadow-xs ${iconClass}`
           }`}
         >
           <IconComp className="w-3.5 h-3.5" />
@@ -2446,7 +2446,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
         <span className="truncate">{label}</span>
       </span>
       {badge !== undefined && badge !== null && (
-        <span className="px-1.5 py-0.5 rounded-full bg-slate-800 border border-slate-700 text-[10px] font-mono tabular-nums text-slate-300 shrink-0">
+        <span
+          className={`px-1.5 py-0.5 rounded-full text-[10px] font-mono tabular-nums shrink-0 ${
+            active
+              ? 'bg-white/20 border border-white/25 text-white'
+              : 'bg-emerald-950/5 border border-[#082d23]/12 text-[#07261e]'
+          }`}
+        >
           {badge}
         </span>
       )}
@@ -2454,19 +2460,19 @@ export const SettingModal: React.FC<SettingModalProps> = ({
   );
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
-      <div className="bg-[#0b1120] text-slate-100 border border-slate-800 w-full max-w-md lg:max-w-6xl xl:max-w-7xl lg:h-[88vh] rounded-3xl shadow-2xl overflow-hidden my-4 max-h-[92vh] flex flex-col">
+    <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-5 overflow-y-auto">
+      <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-md lg:max-w-6xl xl:max-w-7xl lg:h-[88vh] rounded-3xl shadow-2xl overflow-hidden my-4 max-h-[92vh] flex flex-col">
         {/* Header */}
-        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-slate-800 flex items-center justify-between bg-[#0f172a] shrink-0">
+        <div className="px-4 py-3.5 sm:px-6 sm:py-4 border-b border-white/15 flex items-center justify-between hws-navy-pattern-header text-white shrink-0">
           <div className="flex items-center gap-2.5">
-            <div className="w-8 h-8 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+            <div className="w-8 h-8 rounded-xl bg-white/15 border border-white/25 text-amber-200 flex items-center justify-center shrink-0">
               <Wrench className="w-4 h-4" />
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-extrabold text-white leading-tight">
                 {isMember ? 'Pengaturan Akun & Profil' : 'Pengaturan & Profil Pengurus'}
               </h3>
-              <p className="hidden sm:block text-[11px] text-slate-400">
+              <p className="hidden sm:block text-[11px] text-emerald-100/85">
                 {isMember
                   ? 'Kelola data diri, keamanan perangkat, kartu anggota, dan aplikasi'
                   : 'Kelola profil pengurus, keamanan perangkat, operasional koperasi, dan sistem cloud'}
@@ -2475,14 +2481,14 @@ export const SettingModal: React.FC<SettingModalProps> = ({
           </div>
           <div className="flex items-center gap-2">
             {!isMember && currentAdmin && (
-              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-amber-500/15 border border-amber-500/30 text-[10px] font-black uppercase text-amber-300">
+              <span className="hidden sm:inline-flex items-center px-2.5 py-1 rounded-lg bg-white/15 border border-white/25 text-[10px] font-black uppercase text-amber-200">
                 {currentAdmin.role.replace('_', ' ')}
               </span>
             )}
             <button
               type="button"
               onClick={onClose}
-              className="w-8 h-8 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-400 hover:text-white flex items-center justify-center transition-colors cursor-pointer"
+              className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
               title="Tutup Menu Setting"
             >
               <X className="w-4 h-4" />
@@ -2495,18 +2501,18 @@ export const SettingModal: React.FC<SettingModalProps> = ({
           {/* ================= PC & WEB LEFT SIDEBAR NAVIGATION (lg+) ================= */}
           <aside
             aria-label="Navigasi Pengaturan Web"
-            className="hidden lg:flex lg:w-72 shrink-0 flex-col bg-[#0d1424] border-r border-slate-800 min-h-0"
+            className="hidden lg:flex lg:w-72 shrink-0 flex-col bg-white/75 backdrop-blur-xl border-r border-[#082d23]/12 min-h-0"
           >
             {/* Compact Identity Strip */}
-            <div className="p-4 border-b border-slate-800/80 flex items-center gap-3">
-              <div className="w-10 h-10 rounded-xl bg-amber-500 text-slate-950 font-black flex items-center justify-center text-base shrink-0">
+            <div className="p-4 border-b border-[#082d23]/10 flex items-center gap-3">
+              <div className="w-10 h-10 rounded-xl hws-navy-pattern-header text-amber-200 font-black flex items-center justify-center text-base shrink-0 shadow-sm">
                 {(isMember ? currentMember?.nama : currentAdmin?.nama)?.charAt(0).toUpperCase() || 'U'}
               </div>
               <div className="min-w-0">
-                <div className="text-xs font-extrabold text-white truncate">
+                <div className="text-xs font-extrabold text-[#07261e] truncate">
                   {isMember ? currentMember?.nama : currentAdmin?.nama}
                 </div>
-                <div className="text-[10px] text-amber-400 font-mono truncate">
+                <div className="text-[10px] text-amber-700 font-mono font-bold truncate">
                   {isMember
                     ? currentMember?.nomorRekening || currentMember?.nomorAnggota
                     : `@${currentAdmin?.username}`}
@@ -2524,14 +2530,14 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                   !isInlineSubModal,
                   'Ikhtisar & Keamanan',
                   LayoutGrid,
-                  'text-amber-400',
+                  'text-amber-600',
                   () => setSubModal(null)
                 )}
                 {renderDesktopSidebarBtn(
                   subModal === 'edit_profile',
                   isMember ? 'Ubah Data Diri & Password' : 'Ubah Profil & Password',
                   Edit2,
-                  'text-sky-400',
+                  'text-sky-700',
                   () => setSubModal('edit_profile')
                 )}
               </div>
@@ -2541,15 +2547,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                   <div className="px-2 pb-1 text-[10px] font-black uppercase tracking-wider text-slate-500">
                     Layanan & Aplikasi
                   </div>
-                  {renderDesktopSidebarBtn(false, 'Lihat KTA Digital', CheckCircle2, 'text-emerald-400', () => {
+                  {renderDesktopSidebarBtn(false, 'Lihat KTA Digital', CheckCircle2, 'text-emerald-700', () => {
                     onClose();
                     onOpenKta?.();
                   })}
-                  {renderDesktopSidebarBtn(false, 'Cetak Rekening Koran', FileText, 'text-amber-400', () => {
+                  {renderDesktopSidebarBtn(false, 'Cetak Rekening Koran', FileText, 'text-amber-700', () => {
                     onClose();
                     onOpenMutasi?.();
                   })}
-                  {renderDesktopSidebarBtn(false, 'Bantuan Pengurus (Chat)', Server, 'text-sky-400', () => {
+                  {renderDesktopSidebarBtn(false, 'Bantuan Pengurus (Chat)', Server, 'text-sky-700', () => {
                     onClose();
                     onOpenChat?.();
                   })}
@@ -2557,7 +2563,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     subModal === 'install_pwa',
                     'Instal Aplikasi HWS',
                     Smartphone,
-                    'text-emerald-400',
+                    'text-emerald-700',
                     () => setSubModal('install_pwa')
                   )}
                 </div>
@@ -2571,14 +2577,14 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       subModal === 'tambah_admin',
                       'Tambah Admin Baru',
                       Plus,
-                      'text-amber-400',
+                      'text-amber-700',
                       handleOpenTambahAdmin
                     )}
                     {renderDesktopSidebarBtn(
                       subModal === 'daftar_admin' || subModal === 'edit_admin',
                       'Kelola Administrator',
                       Shield,
-                      'text-sky-400',
+                      'text-sky-700',
                       () => setSubModal('daftar_admin'),
                       state.admins.length
                     )}
@@ -2586,7 +2592,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       subModal === 'profil_koperasi',
                       'Biodata & QRIS Koperasi',
                       Building,
-                      'text-emerald-400',
+                      'text-emerald-700',
                       () => setSubModal('profil_koperasi')
                     )}
                     {canEditPengaturanBerbagi &&
@@ -2594,7 +2600,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         subModal === 'pengaturan_berbagi',
                         'Pengaturan Menu Berbagi',
                         Heart,
-                        'text-rose-400',
+                        'text-rose-600',
                         () => setSubModal('pengaturan_berbagi')
                       )}
                   </div>
@@ -2607,7 +2613,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       subModal === 'realtime_analytics',
                       'Realtime Analytics',
                       Activity,
-                      'text-emerald-400',
+                      'text-emerald-700',
                       () => {
                         setSyncFeedback('');
                         setSubModal('realtime_analytics');
@@ -2618,7 +2624,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       subModal === 'analisis_error',
                       'Analisis Error & Speed',
                       Activity,
-                      'text-rose-400',
+                      'text-rose-600',
                       () => {
                         setSubModal('analisis_error');
                         fetchDiagnostics();
@@ -2628,14 +2634,14 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       subModal === 'cloud_server',
                       'Server Cloud Firestore',
                       Server,
-                      'text-purple-400',
+                      'text-purple-700',
                       () => setSubModal('cloud_server')
                     )}
                     {renderDesktopSidebarBtn(
                       subModal === 'log_audit',
                       'Log Audit (60 Hari)',
                       FileText,
-                      'text-sky-400',
+                      'text-sky-700',
                       () => setSubModal('log_audit'),
                       state.auditLogs.length
                     )}
@@ -2643,14 +2649,14 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       subModal === 'google_drive',
                       'Cadangan Google Drive',
                       Cloud,
-                      'text-amber-400',
+                      'text-amber-700',
                       () => setSubModal('google_drive')
                     )}
                     {renderDesktopSidebarBtn(
                       subModal === 'install_pwa',
                       'Instal Aplikasi Multi-OS',
                       Smartphone,
-                      'text-emerald-400',
+                      'text-emerald-700',
                       () => setSubModal('install_pwa')
                     )}
                   </div>
@@ -2663,7 +2669,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       subModal === 'kelola_setoran',
                       'Kelola Verifikasi Setoran',
                       Trash2,
-                      'text-rose-400',
+                      'text-rose-600',
                       () => setSubModal('kelola_setoran'),
                       state.setoranList.length
                     )}
@@ -2671,14 +2677,14 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       false,
                       'Hapus Transaksi Anggota',
                       Trash2,
-                      'text-rose-400',
+                      'text-rose-600',
                       () => setShowHapusTxModal(true)
                     )}
                     {renderDesktopSidebarBtn(
                       false,
                       state.maintenanceLock?.isLocked ? 'Buka Kunci Maintenance' : 'Kunci Maintenance Anggota',
                       Lock,
-                      'text-rose-400',
+                      'text-rose-600',
                       () => {
                         if (state.maintenanceLock?.isLocked) {
                           setMaintenanceModeAction('unlock');
@@ -2696,7 +2702,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       false,
                       'Reset Aplikasi Dari 0',
                       AlertTriangle,
-                      'text-rose-500',
+                      'text-rose-700',
                       () => setShowResetAppModal(true)
                     )}
                   </div>
@@ -2710,7 +2716,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     subModal === 'profil_koperasi',
                     'Biodata & QRIS Koperasi',
                     Building,
-                    'text-emerald-400',
+                    'text-emerald-700',
                     () => setSubModal('profil_koperasi')
                   )}
                   {canEditPengaturanBerbagi &&
@@ -2718,7 +2724,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       subModal === 'pengaturan_berbagi',
                       'Pengaturan Menu Berbagi',
                       Heart,
-                      'text-rose-400',
+                      'text-rose-600',
                       () => setSubModal('pengaturan_berbagi')
                     )}
                   {canRequestHapusMutasi &&
@@ -2726,18 +2732,18 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       false,
                       'Ajukan Hapus Transaksi',
                       Trash2,
-                      'text-rose-400',
+                      'text-rose-600',
                       () => setShowHapusTxModal(true)
                     )}
                 </div>
               )}
             </nav>
 
-            <div className="p-3 border-t border-slate-800 bg-[#0b1120]/70 shrink-0">
+            <div className="p-3 border-t border-[#082d23]/10 bg-white/60 shrink-0">
               <button
                 type="button"
                 onClick={() => onLogout()}
-                className="w-full py-2.5 bg-red-950/40 hover:bg-red-900/60 border border-red-500/40 text-red-300 hover:text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-2.5 bg-rose-50 hover:bg-rose-600 border border-rose-200 text-rose-700 hover:text-white font-extrabold text-xs rounded-xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 <span>Keluar dari Akun</span>
@@ -2746,25 +2752,25 @@ export const SettingModal: React.FC<SettingModalProps> = ({
           </aside>
 
           {/* ================= RIGHT WORKSPACE PANE ================= */}
-          <div className="flex-1 min-w-0 flex flex-col bg-[#0b1120] min-h-0">
+          <div className="flex-1 min-w-0 flex flex-col bg-[#f4f8f6]/75 min-h-0">
             {/* Desktop Contextual Breadcrumb Bar */}
-            <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-[#0f172a]/70 border-b border-slate-800 shrink-0">
+            <div className="hidden lg:flex items-center justify-between px-6 py-3 bg-white/80 backdrop-blur-md border-b border-[#082d23]/10 shrink-0">
               <div className="flex items-center gap-2 text-xs min-w-0">
                 <button
                   type="button"
                   onClick={() => setSubModal(null)}
-                  className="text-slate-400 hover:text-amber-400 font-semibold transition-colors cursor-pointer shrink-0"
+                  className="text-slate-500 hover:text-[#07261e] font-semibold transition-colors cursor-pointer shrink-0"
                 >
                   Pengaturan Web
                 </button>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-600 shrink-0" />
-                <span className="text-white font-extrabold truncate">{activeSectionTitle}</span>
+                <ChevronRight className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                <span className="text-[#07261e] font-extrabold truncate">{activeSectionTitle}</span>
               </div>
               {isInlineSubModal && (
                 <button
                   type="button"
                   onClick={() => setSubModal(null)}
-                  className="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-amber-300 text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0"
+                  className="px-3 py-1.5 rounded-xl bg-white hover:bg-emerald-50 border border-[#082d23]/15 text-[#07261e] text-xs font-bold flex items-center gap-1.5 transition-colors cursor-pointer shrink-0 shadow-xs"
                 >
                   <ChevronLeft className="w-3.5 h-3.5" />
                   <span>Kembali ke Ikhtisar</span>
@@ -2779,79 +2785,79 @@ export const SettingModal: React.FC<SettingModalProps> = ({
             <div className="space-y-4 lg:col-start-1 lg:row-start-1">
               {/* PROFILE CARD */}
               {isMember ? (
-                <div className="bg-[#0f172a] p-4 rounded-2xl border border-slate-800 space-y-3">
+                <div className="hws-glass-card p-4 rounded-2xl space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-14 h-14 rounded-2xl bg-gradient-to-tr from-amber-500 to-amber-300 p-0.5 shrink-0">
-                      <div className="w-full h-full bg-slate-900 rounded-[14px] flex items-center justify-center font-black text-amber-400 text-xl">
+                    <div className="w-14 h-14 rounded-2xl hws-navy-pattern-header p-0.5 shrink-0 shadow-sm">
+                      <div className="w-full h-full rounded-[14px] flex items-center justify-center font-black text-amber-200 text-xl">
                         {currentMember.nama.charAt(0).toUpperCase()}
                       </div>
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-sm font-extrabold text-white truncate">{currentMember.nama}</h4>
-                      <div className="text-[11px] font-mono font-bold text-amber-400">
+                      <h4 className="text-sm font-extrabold text-[#07261e] truncate">{currentMember.nama}</h4>
+                      <div className="text-[11px] font-mono font-bold text-amber-700">
                         {currentMember.nomorRekening || currentMember.nomorAnggota}
                       </div>
-                      <div className="text-[10px] text-slate-400">Wilayah: {currentMember.wilayah}</div>
+                      <div className="text-[10px] text-slate-600">Wilayah: {currentMember.wilayah}</div>
                     </div>
                   </div>
 
-                  <div className="pt-2.5 border-t border-slate-800 space-y-1.5 text-xs">
+                  <div className="pt-2.5 border-t border-[#082d23]/10 space-y-1.5 text-xs">
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">No. Rekening:</span>
-                      <span className="font-mono font-black text-white">{currentMember.nomorRekening || currentMember.nomorAnggota}</span>
+                      <span className="text-slate-500">No. Rekening:</span>
+                      <span className="font-mono font-black text-[#07261e]">{currentMember.nomorRekening || currentMember.nomorAnggota}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Bank Pribadi:</span>
-                      <span className="font-mono text-slate-200 truncate max-w-[180px]">
+                      <span className="text-slate-500">Bank Pribadi:</span>
+                      <span className="font-mono text-slate-700 truncate max-w-[180px]">
                         {currentMember.bankPribadi.namaBank} ({currentMember.bankPribadi.nomorRekening})
                       </span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">No. WhatsApp:</span>
-                      <span className="font-mono text-slate-200">{currentMember.whatsapp}</span>
+                      <span className="text-slate-500">No. WhatsApp:</span>
+                      <span className="font-mono text-slate-700">{currentMember.whatsapp}</span>
                     </div>
                   </div>
 
                   <button
                     type="button"
                     onClick={() => setSubModal('edit_profile')}
-                    className="w-full py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-amber-400 border border-amber-500/25 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                    className="w-full py-2 hws-navy-pattern-header hover:brightness-110 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm"
                   >
                     <Edit2 className="w-3.5 h-3.5" />
                     Ubah Data Diri & Password
                   </button>
                 </div>
               ) : (
-                <div className="bg-[#0f172a] p-4 rounded-2xl border border-slate-800 space-y-3">
+                <div className="hws-glass-card p-4 rounded-2xl space-y-3">
                   <div className="flex items-center gap-3">
-                    <div className="w-14 h-14 rounded-2xl bg-amber-500 flex items-center justify-center font-black text-slate-950 text-2xl shrink-0">
+                    <div className="w-14 h-14 rounded-2xl hws-navy-pattern-header flex items-center justify-center font-black text-amber-200 text-2xl shrink-0 shadow-sm">
                       {currentAdmin?.nama.charAt(0).toUpperCase() || 'A'}
                     </div>
                     <div className="min-w-0">
-                      <h4 className="text-sm font-extrabold text-white truncate">{currentAdmin?.nama}</h4>
-                      <div className="text-[11px] text-sky-400 font-mono truncate">@{currentAdmin?.username}</div>
-                      <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-[9px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-500/30 uppercase">
+                      <h4 className="text-sm font-extrabold text-[#07261e] truncate">{currentAdmin?.nama}</h4>
+                      <div className="text-[11px] text-sky-700 font-mono truncate">@{currentAdmin?.username}</div>
+                      <span className="inline-block mt-1 px-2 py-0.5 rounded-md text-[9px] font-extrabold bg-amber-100 text-amber-800 border border-amber-300 uppercase">
                         {currentAdmin?.role.replace('_', ' ')}
                       </span>
                     </div>
                   </div>
 
-                  <div className="pt-2.5 border-t border-slate-800 space-y-1.5 text-xs">
+                  <div className="pt-2.5 border-t border-[#082d23]/10 space-y-1.5 text-xs">
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">NIK:</span>
-                      <span className="font-mono text-slate-200">{currentAdmin?.nik}</span>
+                      <span className="text-slate-500">NIK:</span>
+                      <span className="font-mono text-[#07261e]">{currentAdmin?.nik}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">No. WhatsApp:</span>
-                      <span className="font-mono text-slate-200">{currentAdmin?.whatsapp}</span>
+                      <span className="text-slate-500">No. WhatsApp:</span>
+                      <span className="font-mono text-[#07261e]">{currentAdmin?.whatsapp}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Email:</span>
-                      <span className="text-slate-200 truncate max-w-[180px]">{currentAdmin?.email}</span>
+                      <span className="text-slate-500">Email:</span>
+                      <span className="text-slate-700 truncate max-w-[180px]">{currentAdmin?.email}</span>
                     </div>
                     <div className="flex justify-between gap-2">
-                      <span className="text-slate-400">Wilayah Kantor:</span>
-                      <span className="text-slate-200 truncate">{currentAdmin?.wilayahKantor}</span>
+                      <span className="text-slate-500">Wilayah Kantor:</span>
+                      <span className="text-[#07261e] font-semibold truncate">{currentAdmin?.wilayahKantor}</span>
                     </div>
                   </div>
 
@@ -2859,7 +2865,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSubModal('edit_profile')}
-                      className="w-full py-2 bg-slate-800 hover:bg-slate-700 rounded-xl text-xs font-bold text-amber-400 border border-amber-500/25 flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
+                      className="w-full py-2 hws-navy-pattern-header hover:brightness-110 rounded-xl text-xs font-bold text-white flex items-center justify-center gap-1.5 transition-all cursor-pointer shadow-sm"
                     >
                       <Edit2 className="w-3.5 h-3.5" />
                       Ubah Profil & Password Saya
@@ -2869,28 +2875,28 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               )}
 
               {/* BIOMETRIK & NOTIFIKASI MOBILE */}
-              <div className="bg-[#0f172a] p-3.5 rounded-2xl border border-slate-800 space-y-2.5">
-                <div className="flex items-center justify-between gap-2 pb-1 border-b border-slate-800/80">
+              <div className="hws-glass-card p-3.5 rounded-2xl space-y-2.5">
+                <div className="flex items-center justify-between gap-2 pb-1 border-b border-[#082d23]/10">
                   <div className="flex items-center gap-2">
-                    <ShieldCheck className="w-4 h-4 text-amber-400 shrink-0" />
-                    <span className="font-extrabold text-white text-xs">Keamanan & Notifikasi</span>
+                    <ShieldCheck className="w-4 h-4 text-amber-600 shrink-0" />
+                    <span className="font-extrabold text-[#07261e] text-xs">Keamanan & Notifikasi</span>
                   </div>
-                  <span className="text-[10px] text-amber-400 font-mono font-bold">Device Sync</span>
+                  <span className="text-[10px] text-amber-700 font-mono font-bold">Device Sync</span>
                 </div>
 
                 {/* Toggle Biometrik */}
-                <div className="flex items-center justify-between gap-2 p-2.5 bg-slate-900/80 rounded-xl border border-slate-800">
+                <div className="flex items-center justify-between gap-2 p-2.5 hws-glass-subcard rounded-xl">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
                       className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        biometricEnabled ? 'bg-amber-500/20 text-amber-400' : 'bg-slate-800 text-slate-500'
+                        biometricEnabled ? 'bg-amber-100 text-amber-700 border border-amber-300' : 'bg-emerald-950/5 text-slate-500'
                       }`}
                     >
                       <Lock className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-white text-xs truncate">Biometrik Sidik Jari</div>
-                      <div className="text-[10px] text-slate-400 leading-tight">
+                      <div className="font-bold text-[#07261e] text-xs truncate">Biometrik Sidik Jari</div>
+                      <div className="text-[10px] text-slate-600 leading-tight">
                         {biometricEnabled ? 'Aktif pada perangkat ini' : 'Aktifkan untuk login cepat'}
                       </div>
                     </div>
@@ -2900,8 +2906,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     onClick={handleToggleBiometric}
                     className={`px-2.5 py-1.5 rounded-xl font-black text-[11px] shrink-0 transition-colors cursor-pointer ${
                       biometricEnabled
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
+                        ? 'hws-navy-pattern-header text-white'
+                        : 'bg-white hover:bg-emerald-50 text-[#07261e] border border-[#082d23]/20'
                     }`}
                   >
                     {biometricEnabled ? '✓ Aktif' : 'Aktifkan'}
@@ -2909,18 +2915,18 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                 </div>
 
                 {/* Toggle Notifikasi Mobile */}
-                <div className="flex items-center justify-between gap-2 p-2.5 bg-slate-900/80 rounded-xl border border-slate-800">
+                <div className="flex items-center justify-between gap-2 p-2.5 hws-glass-subcard rounded-xl">
                   <div className="flex items-center gap-2.5 min-w-0">
                     <div
                       className={`w-8 h-8 rounded-lg flex items-center justify-center shrink-0 ${
-                        mobileNotifEnabled ? 'bg-emerald-500/20 text-emerald-400' : 'bg-slate-800 text-slate-500'
+                        mobileNotifEnabled ? 'bg-emerald-100 text-emerald-700 border border-emerald-300' : 'bg-emerald-950/5 text-slate-500'
                       }`}
                     >
                       <Smartphone className="w-4 h-4" />
                     </div>
                     <div className="min-w-0">
-                      <div className="font-bold text-white text-xs truncate">Notifikasi Surat & Chat</div>
-                      <div className="text-[10px] text-slate-400 leading-tight">
+                      <div className="font-bold text-[#07261e] text-xs truncate">Notifikasi Surat & Chat</div>
+                      <div className="text-[10px] text-slate-600 leading-tight">
                         {mobileNotifEnabled ? 'Notifikasi langsung aktif' : 'Aktifkan notifikasi perangkat'}
                       </div>
                     </div>
@@ -2930,8 +2936,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     onClick={handleToggleMobileNotifications}
                     className={`px-2.5 py-1.5 rounded-xl font-black text-[11px] shrink-0 transition-colors cursor-pointer ${
                       mobileNotifEnabled
-                        ? 'bg-emerald-500 text-slate-950'
-                        : 'bg-slate-800 hover:bg-slate-700 text-slate-300 border border-slate-700'
+                        ? 'bg-emerald-600 text-white'
+                        : 'bg-white hover:bg-emerald-50 text-[#07261e] border border-[#082d23]/20'
                     }`}
                   >
                     {mobileNotifEnabled ? '✓ Aktif' : 'Aktifkan'}
@@ -2945,22 +2951,22 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               {isMember ? (
                 /* Member Options */
                 <div className="space-y-3">
-                  <div className="text-[11px] font-black tracking-wider text-slate-400 uppercase">
+                  <div className="text-[11px] font-black tracking-wider text-slate-500 uppercase">
                     Layanan Akun & Dokumen Anggota
                   </div>
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                     <button
                       type="button"
                       onClick={() => setSubModal('edit_profile')}
-                      className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-slate-800 hover:border-sky-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors cursor-pointer text-left"
+                      className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl hover:border-sky-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
                           <User className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-extrabold text-white">Ubah Data Diri & Password</div>
-                          <div className="text-[10px] text-slate-400 font-normal">Perbarui kontak, bank & kata sandi</div>
+                          <div className="font-extrabold text-[#07261e]">Ubah Data Diri & Password</div>
+                          <div className="text-[10px] text-slate-600 font-normal">Perbarui kontak, bank & kata sandi</div>
                         </div>
                       </div>
                       <span className="text-slate-400 shrink-0">›</span>
@@ -2972,15 +2978,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         onClose();
                         onOpenKta?.();
                       }}
-                      className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-slate-800 hover:border-emerald-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors cursor-pointer text-left"
+                      className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl hover:border-emerald-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
                           <CheckCircle2 className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-extrabold text-white">Lihat KTA Digital Anggota</div>
-                          <div className="text-[10px] text-slate-400 font-normal">Kartu Tanda Anggota resmi koperasi</div>
+                          <div className="font-extrabold text-[#07261e]">Lihat KTA Digital Anggota</div>
+                          <div className="text-[10px] text-slate-600 font-normal">Kartu Tanda Anggota resmi koperasi</div>
                         </div>
                       </div>
                       <span className="text-slate-400 shrink-0">›</span>
@@ -2992,15 +2998,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         onClose();
                         onOpenMutasi?.();
                       }}
-                      className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-slate-800 hover:border-amber-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors cursor-pointer text-left"
+                      className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl hover:border-amber-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
                           <FileText className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-extrabold text-white">Cetak Rekening Koran PDF</div>
-                          <div className="text-[10px] text-slate-400 font-normal">Unduh mutasi simpanan & buku kas</div>
+                          <div className="font-extrabold text-[#07261e]">Cetak Rekening Koran PDF</div>
+                          <div className="text-[10px] text-slate-600 font-normal">Unduh mutasi simpanan & buku kas</div>
                         </div>
                       </div>
                       <span className="text-slate-400 shrink-0">›</span>
@@ -3012,15 +3018,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         onClose();
                         onOpenChat?.();
                       }}
-                      className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-slate-800 hover:border-amber-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors cursor-pointer text-left"
+                      className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl hover:border-amber-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
                           <Server className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-extrabold text-white">Layanan Bantuan Pengurus</div>
-                          <div className="text-[10px] text-slate-400 font-normal">Hubungi admin koperasi via chat</div>
+                          <div className="font-extrabold text-[#07261e]">Layanan Bantuan Pengurus</div>
+                          <div className="text-[10px] text-slate-600 font-normal">Hubungi admin koperasi via chat</div>
                         </div>
                       </div>
                       <span className="text-slate-400 shrink-0">›</span>
@@ -3029,20 +3035,20 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSubModal('install_pwa')}
-                      className="md:col-span-2 w-full p-3.5 bg-emerald-950/35 hover:bg-emerald-950/55 rounded-2xl border border-emerald-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors cursor-pointer text-left"
+                      className="md:col-span-2 w-full p-3.5 bg-emerald-50/90 hover:bg-emerald-50 rounded-2xl border border-emerald-300 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left shadow-xs"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0">
+                        <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-700 flex items-center justify-center shrink-0">
                           <Smartphone className="w-4 h-4" />
                         </div>
                         <div className="min-w-0">
-                          <div className="text-emerald-300 font-extrabold">Instal Aplikasi Koperasi HWS</div>
-                          <div className="text-[10px] text-emerald-400/80 font-normal">
+                          <div className="text-emerald-800 font-extrabold">Instal Aplikasi Koperasi HWS</div>
+                          <div className="text-[10px] text-emerald-700 font-normal">
                             Android (.APK), iOS, dan PC Desktop langsung terpasang
                           </div>
                         </div>
                       </div>
-                      <span className="text-emerald-400 shrink-0">›</span>
+                      <span className="text-emerald-700 shrink-0">›</span>
                     </button>
                   </div>
                 </div>
@@ -3051,12 +3057,12 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                 <div className="space-y-5">
                   {/* Maintenance Status & Feedback Banner */}
                   {maintenanceFeedback && (
-                    <div className="p-3 bg-emerald-950/70 border border-emerald-500/40 rounded-xl text-xs text-emerald-200 flex items-center justify-between gap-2">
+                    <div className="p-3 bg-emerald-50 border border-emerald-300 rounded-xl text-xs text-emerald-800 font-semibold flex items-center justify-between gap-2">
                       <span>{maintenanceFeedback}</span>
                       <button
                         type="button"
                         onClick={() => setMaintenanceFeedback('')}
-                        className="text-emerald-300 hover:text-white shrink-0 cursor-pointer"
+                        className="text-emerald-700 hover:text-[#07261e] shrink-0 cursor-pointer"
                       >
                         <X className="w-4 h-4" />
                       </button>
@@ -3064,17 +3070,17 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                   )}
 
                   {state.maintenanceLock?.isLocked && (
-                    <div className="p-3.5 bg-rose-950/60 rounded-2xl border border-rose-500/70 space-y-2">
+                    <div className="p-3.5 bg-rose-50/90 rounded-2xl border border-rose-300 space-y-2">
                       <div className="flex items-center justify-between gap-3">
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <span className="p-2 bg-rose-500/20 text-rose-400 rounded-xl shrink-0">
-                            <Lock className="w-4 h-4 text-rose-400" />
+                          <span className="p-2 bg-rose-100 text-rose-700 border border-rose-200 rounded-xl shrink-0">
+                            <Lock className="w-4 h-4 text-rose-700" />
                           </span>
                           <div className="min-w-0">
-                            <div className="font-black text-rose-200 text-xs uppercase tracking-wide">
+                            <div className="font-black text-rose-800 text-xs uppercase tracking-wide">
                               Mode Lock Maintenance Aktif
                             </div>
-                            <div className="text-[11px] text-rose-300">
+                            <div className="text-[11px] text-rose-700">
                               Hanya anggota dikunci sementara (Admin tetap aktif & bebas akses)
                             </div>
                           </div>
@@ -3087,17 +3093,17 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                             setMaintenanceError('');
                             setShowMaintenanceModal(true);
                           }}
-                          className="px-3.5 py-2 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl transition-colors cursor-pointer shrink-0"
+                          className="px-3.5 py-2 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl transition-colors cursor-pointer shrink-0 shadow-sm"
                         >
                           Buka Kunci
                         </button>
                       </div>
                       {state.maintenanceLock.note && (
-                        <div className="p-2.5 bg-slate-900/80 rounded-xl text-[11px] text-slate-200 border border-rose-500/30">
-                          <span className="font-bold text-amber-400">Keterangan:</span> {state.maintenanceLock.note}
+                        <div className="p-2.5 bg-white/90 rounded-xl text-[11px] text-[#07261e] border border-rose-200">
+                          <span className="font-bold text-amber-700">Keterangan:</span> {state.maintenanceLock.note}
                         </div>
                       )}
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-slate-600">
                         Dikunci oleh: {state.maintenanceLock.lockedByName || 'Super Admin'} •{' '}
                         {state.maintenanceLock.lockedAt ? new Date(state.maintenanceLock.lockedAt).toLocaleString('id-ID') : ''}
                       </div>
@@ -3107,43 +3113,43 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                   {/* Section 1: Manajemen Pengurus & Profil Koperasi */}
                   <div className="space-y-2.5">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-black tracking-wider text-slate-400 uppercase">
+                      <span className="text-[11px] font-black tracking-wider text-slate-500 uppercase">
                         Manajemen Pengurus & Koperasi
                       </span>
-                      <span className="text-[10px] text-amber-400 font-bold">Super Admin</span>
+                      <span className="text-[10px] text-amber-700 font-bold">Super Admin</span>
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       <button
                         type="button"
                         onClick={handleOpenTambahAdmin}
-                        className="w-full p-3.5 bg-amber-500 hover:bg-amber-400 text-slate-950 rounded-2xl font-black text-xs flex items-center justify-between transition-colors cursor-pointer text-left"
+                        className="w-full p-3.5 hws-navy-pattern-header hover:brightness-110 text-white rounded-2xl font-black text-xs flex items-center justify-between transition-all cursor-pointer text-left shadow-md"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-slate-950/15 flex items-center justify-center shrink-0">
-                            <Plus className="w-4 h-4" />
+                          <div className="w-9 h-9 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                            <Plus className="w-4 h-4 text-amber-200" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-black text-slate-950">Tambah Admin / Pengurus Baru</div>
-                            <div className="text-[10px] text-slate-900/80 font-semibold">Buat akun administrator wilayah</div>
+                            <div className="font-black text-white">Tambah Admin / Pengurus Baru</div>
+                            <div className="text-[10px] text-emerald-100/85 font-semibold">Buat akun administrator wilayah</div>
                           </div>
                         </div>
-                        <span className="font-black shrink-0">›</span>
+                        <span className="font-black text-amber-200 shrink-0">›</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setSubModal('daftar_admin')}
-                        className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-slate-800 hover:border-sky-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors text-left cursor-pointer"
+                        className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl hover:border-sky-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors text-left cursor-pointer"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
                             <Shield className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white truncate">
+                            <div className="font-extrabold text-[#07261e] truncate">
                               Kelola Administrator ({state.admins.length} Admin)
                             </div>
-                            <div className="text-[10px] text-slate-400 font-normal">
+                            <div className="text-[10px] text-slate-600 font-normal">
                               Edit, atur hak akses, atau hapus pengurus
                             </div>
                           </div>
@@ -3154,15 +3160,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setSubModal('profil_koperasi')}
-                        className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-slate-800 hover:border-emerald-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors text-left cursor-pointer"
+                        className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl hover:border-emerald-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors text-left cursor-pointer"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-emerald-500/15 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
                             <Building className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white">Biodata & QRIS Resmi Koperasi</div>
-                            <div className="text-[10px] text-slate-400 font-normal">
+                            <div className="font-extrabold text-[#07261e]">Biodata & QRIS Resmi Koperasi</div>
+                            <div className="text-[10px] text-slate-600 font-normal">
                               Legalitas, pengurus, dan barcode QRIS
                             </div>
                           </div>
@@ -3173,45 +3179,45 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setSubModal('pengaturan_berbagi')}
-                        className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-rose-500/40 hover:border-rose-400 flex items-center justify-between text-xs font-bold text-white transition-colors text-left cursor-pointer group"
+                        className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl border-rose-200 hover:border-rose-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors text-left cursor-pointer group"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center border border-rose-500/30 shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center border border-rose-200 shrink-0">
                             <Heart className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white group-hover:text-rose-300 transition-colors">
+                            <div className="font-extrabold text-[#07261e] group-hover:text-rose-700 transition-colors">
                               Pengaturan Menu Berbagi
                             </div>
-                            <div className="text-[10px] text-rose-300/90 font-normal truncate">
+                            <div className="text-[10px] text-rose-700 font-normal truncate">
                               {berbagiSubuh}, {berbagiJumat}, {berbagiUmum} & QRIS
                             </div>
                           </div>
                         </div>
-                        <span className="text-rose-400 font-bold shrink-0">›</span>
+                        <span className="text-rose-600 font-bold shrink-0">›</span>
                       </button>
                     </div>
                   </div>
 
                   {/* Section 2: Pemeliharaan, Keamanan & Cadangan Data */}
                   <div className="space-y-2.5">
-                    <div className="text-[11px] font-black tracking-wider text-slate-400 uppercase">
+                    <div className="text-[11px] font-black tracking-wider text-slate-500 uppercase">
                       Pemeliharaan, Keamanan & Cadangan Data
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
                       {/* Cadangan JSON */}
-                      <div className="p-3.5 bg-[#0f172a] rounded-2xl border border-emerald-500/45 flex flex-col justify-between gap-2.5">
+                      <div className="p-3.5 hws-glass-card rounded-2xl border-emerald-200 flex flex-col justify-between gap-2.5">
                         <div className="flex items-start justify-between gap-2">
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <span className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/30 text-emerald-400 flex items-center justify-center shrink-0">
+                            <span className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-200 text-emerald-700 flex items-center justify-center shrink-0">
                               <Download className="w-4 h-4" />
                             </span>
                             <div className="min-w-0">
-                              <div className="font-extrabold text-white text-xs">Cadangan Basis Data (JSON)</div>
-                              <div className="text-[10px] text-slate-400">Ekspor snapshot Firestore untuk pemulihan</div>
+                              <div className="font-extrabold text-[#07261e] text-xs">Cadangan Basis Data (JSON)</div>
+                              <div className="text-[10px] text-slate-600">Ekspor snapshot Firestore untuk pemulihan</div>
                             </div>
                           </div>
-                          <span className="text-[9px] px-2 py-0.5 rounded bg-emerald-500/20 text-emerald-300 font-mono font-bold border border-emerald-500/30 shrink-0">
+                          <span className="text-[9px] px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 font-mono font-bold border border-emerald-200 shrink-0">
                             JSON
                           </span>
                         </div>
@@ -3219,7 +3225,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                           type="button"
                           onClick={handleExportFirestoreJson}
                           disabled={isExportingJson}
-                          className="w-full py-2 px-3 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60"
+                          className="w-full py-2 px-3 bg-emerald-600 hover:bg-emerald-500 text-white font-black text-xs rounded-xl flex items-center justify-center gap-1.5 transition-colors cursor-pointer disabled:opacity-60 shadow-sm"
                         >
                           <Download className={`w-3.5 h-3.5 ${isExportingJson ? 'animate-bounce' : ''}`} />
                           <span>{isExportingJson ? 'Mengekspor...' : 'Ekspor Basis Data (.JSON)'}</span>
@@ -3238,89 +3244,89 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                             setMaintenanceError('');
                             setShowMaintenanceModal(true);
                           }}
-                          className="w-full p-3.5 bg-rose-950/35 hover:bg-rose-900/50 rounded-2xl border border-rose-500/50 flex items-center justify-between text-xs font-bold text-rose-200 transition-colors cursor-pointer text-left"
+                          className="w-full p-3.5 bg-rose-50/90 hover:bg-rose-50 rounded-2xl border border-rose-200 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                         >
                           <div className="flex items-center gap-2.5 min-w-0">
-                            <div className="w-9 h-9 rounded-xl bg-rose-500/20 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+                            <div className="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
                               <Lock className="w-4 h-4" />
                             </div>
                             <div className="min-w-0">
-                              <div className="font-extrabold text-white">Kunci Maintenance Anggota</div>
-                              <div className="text-[10px] text-rose-300 font-normal">
+                              <div className="font-extrabold text-[#07261e]">Kunci Maintenance Anggota</div>
+                              <div className="text-[10px] text-rose-700 font-normal">
                                 Bekukan akses anggota saat pemeliharaan (Admin tetap aktif)
                               </div>
                             </div>
                           </div>
-                          <span className="text-rose-400 font-bold shrink-0">›</span>
+                          <span className="text-rose-600 font-bold shrink-0">›</span>
                         </button>
                       )}
 
                       <button
                         type="button"
                         onClick={() => setShowHapusTxModal(true)}
-                        className="w-full p-3.5 bg-rose-950/30 hover:bg-rose-900/50 rounded-2xl border border-rose-500/40 flex items-center justify-between text-xs font-bold text-rose-200 transition-colors cursor-pointer text-left"
+                        className="w-full p-3.5 bg-rose-50/85 hover:bg-rose-50 rounded-2xl border border-rose-200 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                         title="Hapus riwayat transaksi anggota berdasarkan wilayah atau nama anggota dengan otorisasi password admin"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-rose-500/15 border border-rose-500/30 text-rose-400 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
                             <Trash2 className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white">Hapus Transaksi Anggota</div>
-                            <div className="text-[10px] text-rose-300 font-normal">
+                            <div className="font-extrabold text-[#07261e]">Hapus Transaksi Anggota</div>
+                            <div className="text-[10px] text-rose-700 font-normal">
                               Filter wilayah/anggota dengan otorisasi Super Admin
                             </div>
                           </div>
                         </div>
-                        <span className="text-rose-400 font-bold shrink-0">›</span>
+                        <span className="text-rose-600 font-bold shrink-0">›</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setSubModal('kelola_setoran')}
-                        className="w-full p-3.5 bg-red-950/30 hover:bg-red-900/50 rounded-2xl border border-red-500/40 flex items-center justify-between text-xs font-bold text-red-200 transition-colors cursor-pointer text-left"
+                        className="w-full p-3.5 bg-rose-50/85 hover:bg-rose-50 rounded-2xl border border-rose-200 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                         title="Kelola dan hapus berkas riwayat verifikasi setoran anggota"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-red-500/15 border border-red-500/30 text-rose-400 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
                             <Trash2 className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white">Hapus & Kelola Verifikasi Setoran</div>
-                            <div className="text-[10px] text-rose-300 font-normal">
+                            <div className="font-extrabold text-[#07261e]">Hapus & Kelola Verifikasi Setoran</div>
+                            <div className="text-[10px] text-rose-700 font-normal">
                               Hapus pengajuan setoran salah atau ditolak secara permanen
                             </div>
                           </div>
                         </div>
-                        <span className="text-rose-400 font-bold shrink-0">›</span>
+                        <span className="text-rose-600 font-bold shrink-0">›</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setShowResetAppModal(true)}
-                        className="md:col-span-2 w-full p-3.5 bg-rose-950/40 hover:bg-rose-900/55 rounded-2xl border border-rose-500/55 flex items-center justify-between text-xs font-bold text-rose-200 transition-colors cursor-pointer text-left group"
+                        className="md:col-span-2 w-full p-3.5 bg-rose-50/90 hover:bg-rose-100/80 rounded-2xl border border-rose-300 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left group"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-rose-500/20 text-rose-400 flex items-center justify-center border border-rose-500/40 shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center border border-rose-300 shrink-0">
                             <Trash2 className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white group-hover:text-rose-300 transition-colors">
+                            <div className="font-extrabold text-[#07261e] group-hover:text-rose-700 transition-colors">
                               Reset Total Aplikasi Mulai Dari 0
                             </div>
-                            <div className="text-[10px] text-rose-300 font-normal">
+                            <div className="text-[10px] text-rose-700 font-normal">
                               Hapus seluruh riwayat transaksi mutasi anggota & sisakan hanya Super Admin
                             </div>
                           </div>
                         </div>
-                        <span className="text-rose-400 font-bold shrink-0">›</span>
+                        <span className="text-rose-600 font-bold shrink-0">›</span>
                       </button>
                     </div>
                   </div>
 
                   {/* Section 3: Cloud, Analitik Realtime & Aplikasi */}
                   <div className="space-y-2.5">
-                    <div className="text-[11px] font-black tracking-wider text-slate-400 uppercase">
+                    <div className="text-[11px] font-black tracking-wider text-slate-500 uppercase">
                       Cloud, Analitik Realtime & Aplikasi
                     </div>
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-2.5">
@@ -3330,25 +3336,25 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                           setSyncFeedback('');
                           setSubModal('realtime_analytics');
                         }}
-                        className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-emerald-500/45 flex items-center justify-between gap-2 text-xs font-bold text-white transition-colors cursor-pointer text-left"
+                        className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl border-emerald-200 flex items-center justify-between gap-2 text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center border border-emerald-500/35 shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center border border-emerald-200 shrink-0">
                             <Activity className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white flex flex-wrap items-center gap-1.5">
+                            <div className="font-extrabold text-[#07261e] flex flex-wrap items-center gap-1.5">
                               <span>Firebase Realtime Analytics</span>
-                              <span className="px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 text-[9px] font-black">
+                              <span className="px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200 text-[9px] font-black">
                                 {realtimeAnalytics.onlineCount} LIVE
                               </span>
                             </div>
-                            <div className="text-[10px] text-emerald-300/90 font-normal truncate">
+                            <div className="text-[10px] text-emerald-700 font-normal truncate">
                               Perangkat aktif & sinkronisasi lintas perangkat
                             </div>
                           </div>
                         </div>
-                        <span className="text-emerald-400 font-bold shrink-0">›</span>
+                        <span className="text-emerald-700 font-bold shrink-0">›</span>
                       </button>
 
                       <button
@@ -3357,34 +3363,34 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                           setSubModal('analisis_error');
                           fetchDiagnostics();
                         }}
-                        className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-red-500/40 flex items-center justify-between text-xs font-bold text-red-200 transition-colors cursor-pointer text-left"
+                        className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl border-rose-200 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-red-500/15 border border-red-500/30 text-red-400 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-rose-100 border border-rose-200 text-rose-700 flex items-center justify-center shrink-0">
                             <Activity className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white">Analisis Sistem & Diagnostik Error</div>
-                            <div className="text-[10px] text-red-300 font-normal truncate">
+                            <div className="font-extrabold text-[#07261e]">Analisis Sistem & Diagnostik Error</div>
+                            <div className="text-[10px] text-rose-700 font-normal truncate">
                               Storage, speed, status API & Firestore
                             </div>
                           </div>
                         </div>
-                        <span className="text-red-400 font-bold shrink-0">›</span>
+                        <span className="text-rose-600 font-bold shrink-0">›</span>
                       </button>
 
                       <button
                         type="button"
                         onClick={() => setSubModal('cloud_server')}
-                        className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-slate-800 hover:border-purple-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors cursor-pointer text-left"
+                        className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl hover:border-purple-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-purple-500/15 border border-purple-500/30 text-purple-400 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-purple-100 border border-purple-200 text-purple-700 flex items-center justify-center shrink-0">
                             <Server className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white">Server Firebase Cloud Firestore</div>
-                            <div className="text-[10px] text-slate-400 font-normal">Status koneksi & sinkronisasi cloud</div>
+                            <div className="font-extrabold text-[#07261e]">Server Firebase Cloud Firestore</div>
+                            <div className="text-[10px] text-slate-600 font-normal">Status koneksi & sinkronisasi cloud</div>
                           </div>
                         </div>
                         <span className="text-slate-400 shrink-0">›</span>
@@ -3393,15 +3399,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setSubModal('google_drive')}
-                        className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-slate-800 hover:border-amber-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors cursor-pointer text-left"
+                        className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl hover:border-amber-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-amber-500/15 border border-amber-500/30 text-amber-400 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
                             <Cloud className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white">Cadangan Google Drive</div>
-                            <div className="text-[10px] text-slate-400 font-normal">Backup laporan & arsip ke cloud</div>
+                            <div className="font-extrabold text-[#07261e]">Cadangan Google Drive</div>
+                            <div className="text-[10px] text-slate-600 font-normal">Backup laporan & arsip ke cloud</div>
                           </div>
                         </div>
                         <span className="text-slate-400 shrink-0">›</span>
@@ -3410,15 +3416,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setSubModal('log_audit')}
-                        className="w-full p-3.5 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-slate-800 hover:border-sky-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors cursor-pointer text-left"
+                        className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl hover:border-sky-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-sky-500/15 border border-sky-500/30 text-sky-400 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-sky-100 border border-sky-200 text-sky-700 flex items-center justify-center shrink-0">
                             <FileText className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white">Log Audit Aktivitas (60 Hari)</div>
-                            <div className="text-[10px] text-slate-400 font-normal">Jejak perubahan & persetujuan admin</div>
+                            <div className="font-extrabold text-[#07261e]">Log Audit Aktivitas (60 Hari)</div>
+                            <div className="text-[10px] text-slate-600 font-normal">Jejak perubahan & persetujuan admin</div>
                           </div>
                         </div>
                         <span className="text-slate-400 shrink-0">›</span>
@@ -3427,20 +3433,20 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setSubModal('install_pwa')}
-                        className="w-full p-3.5 bg-emerald-950/35 hover:bg-emerald-950/55 rounded-2xl border border-emerald-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors cursor-pointer text-left"
+                        className="w-full p-3.5 bg-emerald-50/90 hover:bg-emerald-50 rounded-2xl border border-emerald-300 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                       >
                         <div className="flex items-center gap-2.5 min-w-0">
-                          <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/35 text-emerald-400 flex items-center justify-center shrink-0">
+                          <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-700 flex items-center justify-center shrink-0">
                             <Smartphone className="w-4 h-4" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-emerald-300">Instal Aplikasi Koperasi</div>
-                            <div className="text-[10px] text-emerald-400/80 font-normal truncate">
+                            <div className="font-extrabold text-emerald-800">Instal Aplikasi Koperasi</div>
+                            <div className="text-[10px] text-emerald-700 font-normal truncate">
                               Android (.APK), iOS, dan PC (.EXE)
                             </div>
                           </div>
                         </div>
-                        <span className="text-emerald-400 shrink-0">›</span>
+                        <span className="text-emerald-700 shrink-0">›</span>
                       </button>
                     </div>
                   </div>
@@ -3448,12 +3454,12 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               ) : (
                 /* Non-Super Admin Workspace */
                 <div className="space-y-4">
-                  <div className="p-3.5 bg-emerald-950/35 rounded-2xl border border-emerald-500/35 text-emerald-300 text-xs flex items-start gap-3">
-                    <div className="w-9 h-9 rounded-xl bg-emerald-500/20 border border-emerald-500/35 text-emerald-400 flex items-center justify-center shrink-0">
+                  <div className="p-3.5 bg-emerald-50/90 rounded-2xl border border-emerald-200 text-emerald-800 text-xs flex items-start gap-3">
+                    <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-700 flex items-center justify-center shrink-0">
                       <Building className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="font-extrabold text-white">
+                      <div className="font-extrabold text-[#07261e]">
                         Hak Akses Pengaturan:{' '}
                         {currentAdmin?.role === 'admin_write'
                           ? 'Admin Write'
@@ -3463,7 +3469,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                           ? 'Admin Kelola'
                           : 'Admin Laporan'}
                       </div>
-                      <div className="text-[11px] text-emerald-400/90 mt-0.5">
+                      <div className="text-[11px] text-emerald-800 mt-0.5">
                         Sesuai wewenang sistem, Anda dapat <strong>merubah Biodata Koperasi</strong> serta{' '}
                         <strong>Nama & QRIS Menu Berbagi</strong>.
                       </div>
@@ -3474,44 +3480,44 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSubModal('profil_koperasi')}
-                      className="w-full p-4 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-emerald-500/40 flex items-center justify-between text-xs font-bold text-white transition-colors cursor-pointer group text-left"
+                      className="w-full p-4 hws-glass-card hover:bg-white rounded-2xl border-emerald-200 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer group text-left"
                     >
                       <div className="flex items-center gap-3 min-w-0">
-                        <div className="w-10 h-10 rounded-xl bg-emerald-500/15 text-emerald-400 flex items-center justify-center shrink-0 border border-emerald-500/30">
+                        <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
                           <Building className="w-5 h-5" />
                         </div>
                         <div className="min-w-0">
-                          <div className="font-extrabold text-white text-xs group-hover:text-emerald-300 transition-colors">
+                          <div className="font-extrabold text-[#07261e] text-xs group-hover:text-emerald-700 transition-colors">
                             Biodata & Legalitas Resmi Koperasi
                           </div>
-                          <div className="text-[10px] text-slate-400 font-normal mt-0.5">
+                          <div className="text-[10px] text-slate-600 font-normal mt-0.5">
                             SK Kemenkumham, NPWP, NIK, alamat kantor, pengurus & QRIS
                           </div>
                         </div>
                       </div>
-                      <span className="text-emerald-400 text-sm font-bold shrink-0">›</span>
+                      <span className="text-emerald-700 text-sm font-bold shrink-0">›</span>
                     </button>
 
                     {canEditPengaturanBerbagi && (
                       <button
                         type="button"
                         onClick={() => setSubModal('pengaturan_berbagi')}
-                        className="w-full p-4 bg-[#0f172a] hover:bg-slate-800/80 rounded-2xl border border-rose-500/45 flex items-center justify-between text-xs font-bold text-white transition-colors cursor-pointer group text-left"
+                        className="w-full p-4 hws-glass-card hover:bg-white rounded-2xl border-rose-200 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer group text-left"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/35">
-                            <Heart className="w-5 h-5 text-rose-400" />
+                          <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 border border-rose-200">
+                            <Heart className="w-5 h-5 text-rose-700" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white text-xs group-hover:text-rose-300 transition-colors">
+                            <div className="font-extrabold text-[#07261e] text-xs group-hover:text-rose-700 transition-colors">
                               Pengaturan Menu Berbagi (Nama & QRIS)
                             </div>
-                            <div className="text-[10px] text-rose-300 font-normal mt-0.5">
+                            <div className="text-[10px] text-rose-700 font-normal mt-0.5">
                               Ubah nama {berbagiSubuh}, {berbagiJumat}, {berbagiUmum} & QRIS
                             </div>
                           </div>
                         </div>
-                        <span className="text-rose-400 text-sm font-bold shrink-0">›</span>
+                        <span className="text-rose-600 text-sm font-bold shrink-0">›</span>
                       </button>
                     )}
 
@@ -3519,24 +3525,24 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       <button
                         type="button"
                         onClick={() => setShowHapusTxModal(true)}
-                        className="md:col-span-2 w-full p-4 bg-rose-950/35 hover:bg-rose-900/50 rounded-2xl border border-rose-500/45 flex items-center justify-between text-xs font-bold text-rose-200 transition-colors cursor-pointer group text-left"
+                        className="md:col-span-2 w-full p-4 bg-rose-50/90 hover:bg-rose-50 rounded-2xl border border-rose-200 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer group text-left"
                       >
                         <div className="flex items-center gap-3 min-w-0">
-                          <div className="w-10 h-10 rounded-xl bg-rose-500/15 text-rose-400 flex items-center justify-center shrink-0 border border-rose-500/35">
-                            <Trash2 className="w-5 h-5 text-rose-400" />
+                          <div className="w-10 h-10 rounded-xl bg-rose-100 text-rose-700 flex items-center justify-center shrink-0 border border-rose-200">
+                            <Trash2 className="w-5 h-5 text-rose-700" />
                           </div>
                           <div className="min-w-0">
-                            <div className="font-extrabold text-white text-xs group-hover:text-rose-300 transition-colors">
+                            <div className="font-extrabold text-[#07261e] text-xs group-hover:text-rose-700 transition-colors">
                               Ajukan Hapus Transaksi Mutasi Anggota
                             </div>
-                            <div className="text-[10px] text-rose-300 font-normal mt-0.5">
+                            <div className="text-[10px] text-rose-700 font-normal mt-0.5">
                               {currentAdmin?.role === 'admin_write'
                                 ? 'Pengajuan penghapusan mutasi anggota (memerlukan persetujuan Admin Approval / Super Admin)'
                                 : 'Pengajuan penghapusan mutasi anggota (memerlukan persetujuan Super Admin)'}
                             </div>
                           </div>
                         </div>
-                        <span className="text-rose-400 text-sm font-bold shrink-0">›</span>
+                        <span className="text-rose-600 text-sm font-bold shrink-0">›</span>
                       </button>
                     )}
                   </div>
@@ -3549,7 +3555,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               <button
                 type="button"
                 onClick={() => onLogout()}
-                className="w-full py-3 bg-red-950/40 hover:bg-red-900/60 border border-red-500/40 text-red-300 hover:text-white font-extrabold text-xs rounded-2xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-3 bg-rose-50 hover:bg-rose-600 border border-rose-200 text-rose-700 hover:text-white font-extrabold text-xs rounded-2xl flex items-center justify-center gap-2 transition-colors cursor-pointer"
               >
                 <LogOut className="w-4 h-4" />
                 Keluar dari Akun (Logout)
@@ -3559,47 +3565,48 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
       {/* ================= SUB-MODAL: EDIT PROFIL ANGGOTA ATAU ADMIN ================= */}
       {subModal === 'edit_profile' && (isMember || currentAdmin) && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[88vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-slate-800 lg:shadow-none lg:max-h-none lg:overflow-visible">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-700 mb-4">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-md rounded-3xl shadow-2xl max-h-[88vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm lg:max-h-none lg:overflow-hidden">
+            <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white">
               <h3 className="text-sm font-extrabold text-white">
                 {isMember ? 'Ubah Data Diri & Password Anggota' : 'Ubah Profil & Password Admin'}
               </h3>
-              <button onClick={() => setSubModal(null)} className="lg:hidden text-slate-400 hover:text-white">
+              <button onClick={() => setSubModal(null)} className="lg:hidden w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
+            <div className="p-5">
             {isMember ? (
               <form onSubmit={handleSaveMemberProfile} className="space-y-3 text-xs">
-                <div className="p-3 bg-slate-900/90 border border-amber-500/30 rounded-2xl">
+                <div className="p-3 bg-amber-50/85 border border-amber-200 rounded-2xl">
                   <div className="flex items-center justify-between gap-2">
-                    <span className="text-[11px] font-bold text-slate-300">No. Rekening Koperasi (= No. Anggota)</span>
-                    <span className="px-2 py-0.5 rounded bg-amber-500/15 border border-amber-500/30 text-[10px] font-bold text-amber-300">
+                    <span className="text-[11px] font-bold text-[#07261e]">No. Rekening Koperasi (= No. Anggota)</span>
+                    <span className="px-2 py-0.5 rounded bg-amber-100 border border-amber-300 text-[10px] font-bold text-amber-800">
                       Tetap / Terkunci
                     </span>
                   </div>
-                  <div className="mt-1 font-mono font-black text-sm text-amber-400 tracking-wide">
+                  <div className="mt-1 font-mono font-black text-sm text-amber-700 tracking-wide">
                     {currentMember?.nomorRekening || currentMember?.nomorAnggota}
                   </div>
-                  <p className="mt-1 text-[10px] text-slate-400 leading-relaxed">
+                  <p className="mt-1 text-[10px] text-slate-600 leading-relaxed">
                     Nomor rekening pendaftaran awal bersifat permanen dan tidak berubah meskipun wilayah koperasi atau biodata Anda diubah.
                   </p>
                 </div>
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">Nama Lengkap *</label>
+                    <label className="block font-bold text-[#07261e] mb-1">Nama Lengkap *</label>
                     <input
                       type="text"
                       required
                       value={editMemberNama}
                       onChange={(e) => setEditMemberNama(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">NIK (16 Digit KTP) *</label>
+                    <label className="block font-bold text-[#07261e] mb-1">NIK (16 Digit KTP) *</label>
                     <input
                       type="text"
                       required
@@ -3607,40 +3614,40 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       value={editMemberNik}
                       onChange={(e) => setEditMemberNik(e.target.value.replace(/\D/g, ''))}
                       placeholder="16 digit NIK"
-                      className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono"
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono placeholder:text-slate-400"
                     />
                   </div>
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">No. WhatsApp / HP *</label>
+                    <label className="block font-bold text-[#07261e] mb-1">No. WhatsApp / HP *</label>
                     <input
                       type="tel"
                       required
                       value={editMemberWa}
                       onChange={(e) => setEditMemberWa(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono"
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">Email *</label>
+                    <label className="block font-bold text-[#07261e] mb-1">Email *</label>
                     <input
                       type="email"
                       required
                       value={editMemberEmail}
                       onChange={(e) => setEditMemberEmail(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-amber-400 mb-1">Wilayah Koperasi *</label>
+                  <label className="block font-bold text-amber-700 mb-1">Wilayah Koperasi *</label>
                   <select
                     value={editMemberWilayah}
                     onChange={(e) => setEditMemberWilayah(e.target.value as WilayahKoperasi)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-amber-500/50 rounded-xl text-white font-bold"
+                    className="w-full px-3 py-2 bg-white/90 border border-amber-400 rounded-xl text-[#07261e] font-bold"
                   >
                     <option value="Cengkareng">Cengkareng</option>
                     <option value="Kalideres">Kalideres</option>
@@ -3654,54 +3661,54 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Alamat Lengkap</label>
+                  <label className="block font-bold text-[#07261e] mb-1">Alamat Lengkap</label>
                   <textarea
                     rows={2}
                     value={editMemberAlamat}
                     onChange={(e) => setEditMemberAlamat(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">RT / RW</label>
+                    <label className="block font-bold text-[#07261e] mb-1">RT / RW</label>
                     <div className="flex gap-1">
                       <input
                         type="text"
                         value={editMemberRt}
                         onChange={(e) => setEditMemberRt(e.target.value)}
                         placeholder="RT"
-                        className="w-1/2 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white font-mono text-center"
+                        className="w-1/2 px-2 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-[#07261e] font-mono text-center"
                       />
                       <input
                         type="text"
                         value={editMemberRw}
                         onChange={(e) => setEditMemberRw(e.target.value)}
                         placeholder="RW"
-                        className="w-1/2 px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white font-mono text-center"
+                        className="w-1/2 px-2 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-[#07261e] font-mono text-center"
                       />
                     </div>
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">Kelurahan</label>
+                    <label className="block font-bold text-[#07261e] mb-1">Kelurahan</label>
                     <input
                       type="text"
                       value={editMemberKelurahan}
                       onChange={(e) => setEditMemberKelurahan(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                 </div>
 
-                <div className="p-3 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-2">
-                  <div className="font-bold text-sky-400">Rekening Bank Pribadi (Untuk Penarikan)</div>
+                <div className="p-3 hws-glass-subcard rounded-2xl space-y-2">
+                  <div className="font-bold text-sky-700">Rekening Bank Pribadi (Untuk Penarikan)</div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Nama Bank</label>
+                    <label className="block text-[10px] text-slate-600">Nama Bank</label>
                     <select
                       value={editMemberBankName}
                       onChange={(e) => setEditMemberBankName(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                     >
                       <option>Bank Central Asia (BCA)</option>
                       <option>Bank Mandiri</option>
@@ -3714,23 +3721,23 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[10px] text-slate-300">Nomor Rekening *</label>
+                      <label className="block text-[10px] text-[#07261e] font-bold">Nomor Rekening *</label>
                       <input
                         type="text"
                         required
                         value={editMemberBankRek}
                         onChange={(e) => setEditMemberBankRek(e.target.value)}
-                        className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white font-mono"
+                        className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] font-mono"
                       />
                     </div>
                     <div>
-                      <label className="block text-[10px] text-slate-300">Pemilik Rekening *</label>
+                      <label className="block text-[10px] text-[#07261e] font-bold">Pemilik Rekening *</label>
                       <input
                         type="text"
                         required
                         value={editMemberBankHolder}
                         onChange={(e) => setEditMemberBankHolder(e.target.value)}
-                        className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                        className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                       />
                     </div>
                   </div>
@@ -3738,19 +3745,19 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">Ganti Password (Opsional)</label>
+                    <label className="block font-bold text-[#07261e] mb-1">Ganti Password (Opsional)</label>
                     <div className="relative">
                       <input
                         type={showEditMemberPassword ? 'text' : 'password'}
                         placeholder="Kosongkan jika tetap"
                         value={editMemberPassword}
                         onChange={(e) => setEditMemberPassword(e.target.value)}
-                        className="w-full pl-3 pr-9 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                        className="w-full pl-3 pr-9 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] placeholder:text-slate-400"
                       />
                       <button
                         type="button"
                         onClick={() => setShowEditMemberPassword(!showEditMemberPassword)}
-                        className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-white"
+                        className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-500 hover:text-[#07261e] cursor-pointer"
                         title={showEditMemberPassword ? 'Sembunyikan' : 'Tampilkan'}
                       >
                         {showEditMemberPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -3758,19 +3765,19 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     </div>
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">PIN Transaksi (6 Digit)</label>
+                    <label className="block font-bold text-[#07261e] mb-1">PIN Transaksi (6 Digit)</label>
                     <div className="relative">
                       <input
                         type={showEditMemberPin ? 'text' : 'password'}
                         maxLength={6}
                         value={editMemberPin}
                         onChange={(e) => setEditMemberPin(e.target.value.replace(/\D/g, '').slice(0, 6))}
-                        className="w-full pl-3 pr-9 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono text-center tracking-widest"
+                        className="w-full pl-3 pr-9 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono text-center tracking-widest"
                       />
                       <button
                         type="button"
                         onClick={() => setShowEditMemberPin(!showEditMemberPin)}
-                        className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-white"
+                        className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-500 hover:text-[#07261e] cursor-pointer"
                         title={showEditMemberPin ? 'Sembunyikan' : 'Tampilkan'}
                       >
                         {showEditMemberPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -3783,13 +3790,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setSubModal(null)}
-                    className="flex-1 py-2.5 bg-slate-800 text-slate-300 rounded-xl font-bold"
+                    className="flex-1 py-2.5 bg-white hover:bg-emerald-50 border border-[#082d23]/15 text-[#07261e] rounded-xl font-bold cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl"
+                    className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl shadow cursor-pointer"
                   >
                     Simpan Perubahan
                   </button>
@@ -3798,64 +3805,64 @@ export const SettingModal: React.FC<SettingModalProps> = ({
             ) : (
               <form onSubmit={handleSaveAdminProfile} className="space-y-3 text-xs">
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Nama Lengkap</label>
+                  <label className="block font-bold text-[#07261e] mb-1">Nama Lengkap</label>
                   <input
                     type="text"
                     required
                     value={editAdminNama}
                     onChange={(e) => setEditAdminNama(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e]"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">No. WhatsApp</label>
+                    <label className="block font-bold text-[#07261e] mb-1">No. WhatsApp</label>
                     <input
                       type="tel"
                       required
                       value={editAdminWa}
                       onChange={(e) => setEditAdminWa(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono"
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">NIK Admin</label>
+                    <label className="block font-bold text-[#07261e] mb-1">NIK Admin</label>
                     <input
                       type="text"
                       required
                       value={editAdminNik}
                       onChange={(e) => setEditAdminNik(e.target.value)}
-                      className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono"
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Email</label>
+                  <label className="block font-bold text-[#07261e] mb-1">Email</label>
                   <input
                     type="email"
                     required
                     value={editAdminEmail}
                     onChange={(e) => setEditAdminEmail(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e]"
                   />
                 </div>
 
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Ganti Password (Opsional)</label>
+                  <label className="block font-bold text-[#07261e] mb-1">Ganti Password (Opsional)</label>
                   <div className="relative">
                     <input
                       type={showEditAdminPassword ? 'text' : 'password'}
                       placeholder="Kosongkan bila tidak diubah"
                       value={editAdminPassword}
                       onChange={(e) => setEditAdminPassword(e.target.value)}
-                      className="w-full pl-3 pr-9 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                      className="w-full pl-3 pr-9 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] placeholder:text-slate-400"
                     />
                     <button
                       type="button"
                       onClick={() => setShowEditAdminPassword(!showEditAdminPassword)}
-                      className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-400 hover:text-white"
+                      className="absolute inset-y-0 right-0 pr-2.5 flex items-center text-slate-500 hover:text-[#07261e] cursor-pointer"
                       title={showEditAdminPassword ? 'Sembunyikan' : 'Tampilkan'}
                     >
                       {showEditAdminPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -3867,50 +3874,51 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setSubModal(null)}
-                    className="flex-1 py-2.5 bg-slate-800 text-slate-300 rounded-xl font-bold"
+                    className="flex-1 py-2.5 bg-white hover:bg-emerald-50 border border-[#082d23]/15 text-[#07261e] rounded-xl font-bold cursor-pointer"
                   >
                     Batal
                   </button>
                   <button
                     type="submit"
-                    className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl"
+                    className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl shadow cursor-pointer"
                   >
                     Simpan Perubahan
                   </button>
                 </div>
               </form>
             )}
+            </div>
           </div>
         </div>
       )}
 
       {/* ================= SUB-MODAL: DAFTAR PENGURUS KOPERASI ================= */}
       {subModal === 'daftar_admin' && isSuperAdmin && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-xl rounded-3xl p-5 shadow-2xl max-h-[88vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-slate-800 lg:shadow-none lg:max-h-none lg:overflow-visible">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-700 mb-4">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-xl rounded-3xl shadow-2xl max-h-[88vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm lg:max-h-none lg:overflow-hidden">
+            <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white">
               <div>
                 <h3 className="text-sm font-extrabold text-white">
                   Daftar Pengurus & Administrator Koperasi
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-emerald-100/85">
                   Kelola struktur kepengurusan dan hak akses pengurus aplikasi
                 </p>
               </div>
-              <button onClick={() => setSubModal(null)} className="lg:hidden text-slate-400 hover:text-white">
+              <button onClick={() => setSubModal(null)} className="lg:hidden w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="space-y-5 text-xs">
+            <div className="p-5 space-y-5 text-xs">
               {/* SECTION 1: ADMINISTRATOR APLIKASI (Req: Akun admin terdaftar dapat di-edit, di-tambah, atau di-hapus oleh super admin) */}
               <div>
-                <div className="flex items-center justify-between mb-2.5">
+                <div className="flex items-center justify-between mb-2.5 gap-2">
                   <div>
-                    <div className="font-black text-amber-400 text-xs">
+                    <div className="font-black text-amber-700 text-xs">
                       Akun Administrator Aplikasi ({state.admins.length})
                     </div>
-                    <div className="text-[10px] text-slate-400">
+                    <div className="text-[10px] text-slate-600">
                       Super Admin dapat mengedit data diri/akses, menambah, atau menghapus admin.
                     </div>
                   </div>
@@ -3918,7 +3926,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     <button
                       type="button"
                       onClick={handleOpenTambahAdmin}
-                      className="px-3 py-1.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-[11px] shadow-md flex items-center gap-1 transition-all"
+                      className="px-3 py-1.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl text-[11px] shadow-md flex items-center gap-1 transition-all cursor-pointer shrink-0"
                     >
                       <Plus className="w-3.5 h-3.5" />
                       <span>+ Tambah Admin</span>
@@ -3935,43 +3943,43 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         key={adm.id}
                         className={`p-3.5 rounded-2xl border transition-all ${
                           isFrozen
-                            ? 'bg-red-950/20 border-red-500/40'
-                            : 'bg-slate-800/90 border-slate-700/80 hover:border-slate-600'
+                            ? 'bg-rose-50/90 border-rose-200'
+                            : 'hws-glass-subcard hover:border-[#082d23]/25'
                         }`}
                       >
-                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-slate-700/50">
+                        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5 pb-2 border-b border-[#082d23]/10">
                           <div>
                             <div className="flex flex-wrap items-center gap-1.5">
-                              <span className="font-black text-white text-xs">{adm.nama}</span>
+                              <span className="font-black text-[#07261e] text-xs">{adm.nama}</span>
                               <span
                                 className={`text-[9px] px-2 py-0.5 rounded-full uppercase font-black tracking-wider ${
                                   adm.role === 'super_admin'
-                                    ? 'bg-amber-500/20 text-amber-300 border border-amber-500/40'
+                                    ? 'bg-amber-100 text-amber-800 border border-amber-300'
                                     : adm.role === 'admin_kelola' || adm.role === 'admin_pembukuan'
-                                    ? 'bg-sky-500/20 text-sky-300 border border-sky-500/40'
+                                    ? 'bg-sky-100 text-sky-800 border border-sky-300'
                                     : adm.role === 'admin_write'
-                                    ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/40'
-                                    : 'bg-purple-500/20 text-purple-300 border border-purple-500/40'
+                                    ? 'bg-emerald-100 text-emerald-800 border border-emerald-300'
+                                    : 'bg-purple-100 text-purple-800 border border-purple-300'
                                 }`}
                               >
                                 {adm.role.replace('_', ' ')}
                               </span>
                               {isFrozen ? (
-                                <span className="text-[9px] px-2 py-0.5 rounded-full bg-red-500/20 text-red-400 border border-red-500/40 font-bold">
+                                <span className="text-[9px] px-2 py-0.5 rounded-full bg-rose-100 text-rose-700 border border-rose-300 font-bold">
                                   DIBEKUKAN
                                 </span>
                               ) : (
-                                <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-500/10 text-emerald-400 border border-emerald-500/30 font-bold">
+                                <span className="text-[9px] px-2 py-0.5 rounded-full bg-emerald-50 text-emerald-700 border border-emerald-200 font-bold">
                                   AKTIF
                                 </span>
                               )}
                               {isSelf && (
-                                <span className="text-[9px] px-1.5 py-0.2 rounded-md bg-amber-500 text-slate-950 font-black">
+                                <span className="text-[9px] px-1.5 py-0.2 rounded-md hws-navy-pattern-header text-amber-200 font-black">
                                   Akun Anda
                                 </span>
                               )}
                             </div>
-                            <div className="text-[11px] text-slate-400 font-mono mt-1">
+                            <div className="text-[11px] text-slate-600 font-mono mt-1">
                               @{adm.username} • WA: {adm.whatsapp} • Kantor: {adm.wilayahKantor}
                             </div>
                           </div>
@@ -3983,7 +3991,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleOpenEditAdmin(adm)}
-                                className="px-2.5 py-1 bg-amber-500/20 hover:bg-amber-500/30 text-amber-300 border border-amber-500/40 rounded-lg flex items-center gap-1 font-bold text-[11px] transition-all"
+                                className="px-2.5 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-lg flex items-center gap-1 font-bold text-[11px] transition-all cursor-pointer"
                                 title="Edit Akun Admin"
                               >
                                 <Edit2 className="w-3 h-3" />
@@ -3995,21 +4003,21 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleToggleFreezeAdmin(adm)}
-                                  className={`px-2 py-1 rounded-lg flex items-center gap-1 font-bold text-[11px] border transition-all ${
+                                  className={`px-2 py-1 rounded-lg flex items-center gap-1 font-bold text-[11px] border transition-all cursor-pointer ${
                                     isFrozen
-                                      ? 'bg-emerald-500/20 hover:bg-emerald-500/30 text-emerald-300 border-emerald-500/40'
-                                      : 'bg-slate-700/60 hover:bg-slate-700 text-slate-300 border-slate-600/40'
+                                      ? 'bg-emerald-50 hover:bg-emerald-100 text-emerald-700 border-emerald-300'
+                                      : 'bg-white hover:bg-slate-50 text-[#07261e] border-[#082d23]/20'
                                   }`}
                                   title={isFrozen ? 'Buka Pembekuan Akun' : 'Bekukan Akun'}
                                 >
                                   {isFrozen ? (
                                     <>
-                                      <CheckCircle className="w-3 h-3 text-emerald-400" />
+                                      <CheckCircle className="w-3 h-3 text-emerald-700" />
                                       <span>Aktifkan</span>
                                     </>
                                   ) : (
                                     <>
-                                      <Lock className="w-3 h-3 text-slate-400" />
+                                      <Lock className="w-3 h-3 text-slate-500" />
                                       <span>Bekukan</span>
                                     </>
                                   )}
@@ -4019,7 +4027,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                               {/* DELETE BUTTON */}
                               {isSelf ? (
                                 <span
-                                  className="text-[10px] px-2 py-1 rounded-lg bg-slate-800 text-slate-500 border border-slate-700 flex items-center gap-1 font-semibold"
+                                  className="text-[10px] px-2 py-1 rounded-lg bg-emerald-950/5 text-slate-500 border border-[#082d23]/12 flex items-center gap-1 font-semibold"
                                   title="Anda tidak dapat menghapus akun Anda sendiri"
                                 >
                                   <Lock className="w-3 h-3" />
@@ -4029,7 +4037,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteAdmin(adm)}
-                                  className="px-2.5 py-1 bg-red-950/40 hover:bg-red-900/60 text-red-400 hover:text-red-300 border border-red-500/40 rounded-lg flex items-center gap-1 font-bold text-[11px] transition-all"
+                                  className="px-2.5 py-1 bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 rounded-lg flex items-center gap-1 font-bold text-[11px] transition-all cursor-pointer"
                                   title="Hapus Akun Pengurus"
                                 >
                                   <Trash2 className="w-3 h-3" />
@@ -4038,26 +4046,26 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                               )}
                             </div>
                           ) : (
-                            <span className="text-[10px] px-2 py-1 rounded-lg bg-slate-700/60 text-slate-400 border border-slate-600/40 flex items-center gap-1 font-semibold">
-                              <Lock className="w-3 h-3 text-amber-400" />
+                            <span className="text-[10px] px-2 py-1 rounded-lg bg-emerald-950/5 text-slate-600 border border-[#082d23]/12 flex items-center gap-1 font-semibold">
+                              <Lock className="w-3 h-3 text-amber-600" />
                               Terdaftar
                             </span>
                           )}
                         </div>
 
                         {/* DETAIL EKSTRA: NIK, EMAIL, BANK */}
-                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-2 text-[10px] text-slate-400">
+                        <div className="grid grid-cols-1 sm:grid-cols-3 gap-1.5 pt-2 text-[10px] text-slate-600">
                           <div>
                             <span className="text-slate-500">Email: </span>
-                            <span className="text-slate-300 font-mono">{adm.email}</span>
+                            <span className="text-[#07261e] font-mono">{adm.email}</span>
                           </div>
                           <div>
                             <span className="text-slate-500">NIK: </span>
-                            <span className="text-slate-300 font-mono">{adm.nik || '-'}</span>
+                            <span className="text-[#07261e] font-mono">{adm.nik || '-'}</span>
                           </div>
                           <div>
                             <span className="text-slate-500">Rekening: </span>
-                            <span className="text-slate-300">
+                            <span className="text-[#07261e]">
                               {adm.bankPribadi?.namaBank
                                 ? `${adm.bankPribadi.namaBank.split(' ')[0]} - ${adm.bankPribadi.nomorRekening}`
                                 : '-'}
@@ -4071,8 +4079,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               </div>
 
               {/* SECTION 2: STRUKTUR KEPENGURUSAN KOPERASI (Bisa Tambah / Kurang per User Req) */}
-              <div className="pt-3 border-t border-slate-700/80">
-                <div className="font-bold text-emerald-400 text-xs mb-2">
+              <div className="pt-3 border-t border-[#082d23]/10">
+                <div className="font-bold text-emerald-700 text-xs mb-2">
                   Daftar Pengurus Koperasi HWS
                 </div>
 
@@ -4080,37 +4088,37 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                   {(state.profile.daftarPengurus || []).map((peng) => (
                     <div
                       key={peng.id}
-                      className="p-3 bg-slate-800/80 rounded-2xl border border-slate-700"
+                      className="p-3 hws-glass-subcard rounded-2xl"
                     >
                       {editingPengurusId === peng.id ? (
                         <div className="space-y-2">
-                          <div className="text-[11px] font-bold text-amber-400">Edit / Ganti Data Pengurus</div>
+                          <div className="text-[11px] font-bold text-amber-700">Edit / Ganti Data Pengurus</div>
                           <div className="grid grid-cols-3 gap-2">
                             <div>
-                              <label className="text-[10px] text-slate-400">Jabatan</label>
+                              <label className="text-[10px] text-slate-600">Jabatan</label>
                               <input
                                 type="text"
                                 value={editPengurusJabatan}
                                 onChange={(e) => setEditPengurusJabatan(e.target.value)}
-                                className="w-full p-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                                className="w-full p-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                               />
                             </div>
                             <div>
-                              <label className="text-[10px] text-slate-400">Nama Pengurus</label>
+                              <label className="text-[10px] text-slate-600">Nama Pengurus</label>
                               <input
                                 type="text"
                                 value={editPengurusNama}
                                 onChange={(e) => setEditPengurusNama(e.target.value)}
-                                className="w-full p-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                                className="w-full p-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                               />
                             </div>
                             <div>
-                              <label className="text-[10px] text-slate-400">No. Kontak / HP</label>
+                              <label className="text-[10px] text-slate-600">No. Kontak / HP</label>
                               <input
                                 type="text"
                                 value={editPengurusKontak}
                                 onChange={(e) => setEditPengurusKontak(e.target.value)}
-                                className="w-full p-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                                className="w-full p-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                               />
                             </div>
                           </div>
@@ -4118,14 +4126,14 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                             <button
                               type="button"
                               onClick={() => setEditingPengurusId(null)}
-                              className="px-2.5 py-1 bg-slate-700 text-slate-300 rounded-lg text-xs"
+                              className="px-2.5 py-1 bg-white border border-[#082d23]/15 text-[#07261e] rounded-lg text-xs cursor-pointer"
                             >
                               Batal
                             </button>
                             <button
                               type="button"
                               onClick={() => handleSaveEditPengurus(peng.id)}
-                              className="px-3 py-1 bg-emerald-500 text-slate-950 font-bold rounded-lg text-xs"
+                              className="px-3 py-1 bg-emerald-600 text-white font-bold rounded-lg text-xs cursor-pointer"
                             >
                               Simpan Perubahan
                             </button>
@@ -4134,14 +4142,14 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       ) : (
                         <div className="flex items-center justify-between">
                           <div>
-                            <div className="text-[10px] text-amber-400 font-bold uppercase">
+                            <div className="text-[10px] text-amber-700 font-bold uppercase">
                               {peng.jabatan}
                             </div>
-                            <div className="text-sm font-extrabold text-white mt-0.5">
+                            <div className="text-sm font-extrabold text-[#07261e] mt-0.5">
                               {peng.nama}
                             </div>
                             {peng.kontak && (
-                              <div className="text-[11px] text-slate-400 font-mono">
+                              <div className="text-[11px] text-slate-600 font-mono">
                                 Kontak: {peng.kontak}
                               </div>
                             )}
@@ -4157,7 +4165,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                                   setEditPengurusNama(peng.nama);
                                   setEditPengurusKontak(peng.kontak || '');
                                 }}
-                                className="p-1.5 rounded-lg bg-slate-700 hover:bg-slate-600 text-amber-400 transition-all"
+                                className="p-1.5 rounded-lg bg-amber-50 hover:bg-amber-100 border border-amber-200 text-amber-700 transition-all cursor-pointer"
                                 title="Ganti / Edit Pengurus"
                               >
                                 <Edit2 className="w-3.5 h-3.5" />
@@ -4165,7 +4173,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleDeletePengurus(peng.id)}
-                                className="p-1.5 rounded-lg bg-red-950/40 hover:bg-red-950 text-red-400 hover:text-red-300 border border-red-500/30 transition-all"
+                                className="p-1.5 rounded-lg bg-rose-50 hover:bg-rose-600 text-rose-700 hover:text-white border border-rose-200 transition-all cursor-pointer"
                                 title="Hapus Pengurus"
                               >
                                 <Trash2 className="w-3.5 h-3.5" />
@@ -4180,42 +4188,42 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
                 {/* Form Tambah Pengurus */}
                 {isSuperAdmin && (
-                  <form onSubmit={handleAddPengurus} className="mt-3 p-3 bg-[#162035] rounded-2xl border border-slate-700 space-y-2">
-                    <div className="font-bold text-white text-[11px]">+ Tambah Pengurus Koperasi</div>
+                  <form onSubmit={handleAddPengurus} className="mt-3 p-3 hws-glass-subcard rounded-2xl space-y-2">
+                    <div className="font-bold text-[#07261e] text-[11px]">+ Tambah Pengurus Koperasi</div>
                     <div className="grid grid-cols-3 gap-2">
                       <div>
-                        <label className="block text-[10px] text-slate-400">Jabatan</label>
+                        <label className="block text-[10px] text-slate-600">Jabatan</label>
                         <input
                           type="text"
                           required
                           value={newPengurusJabatan}
                           onChange={(e) => setNewPengurusJabatan(e.target.value)}
-                          className="w-full p-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-xs"
+                          className="w-full p-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-400">Nama Pengurus</label>
+                        <label className="block text-[10px] text-slate-600">Nama Pengurus</label>
                         <input
                           type="text"
                           required
                           value={newPengurusNama}
                           onChange={(e) => setNewPengurusNama(e.target.value)}
-                          className="w-full p-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-xs"
+                          className="w-full p-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                         />
                       </div>
                       <div>
-                        <label className="block text-[10px] text-slate-400">No. Kontak / HP</label>
+                        <label className="block text-[10px] text-slate-600">No. Kontak / HP</label>
                         <input
                           type="text"
                           value={newPengurusKontak}
                           onChange={(e) => setNewPengurusKontak(e.target.value)}
-                          className="w-full p-1.5 bg-slate-800 border border-slate-700 rounded-lg text-white text-xs"
+                          className="w-full p-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                         />
                       </div>
                     </div>
                     <button
                       type="submit"
-                      className="w-full py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-bold text-xs rounded-xl transition-all"
+                      className="w-full py-1.5 hws-navy-pattern-header hover:brightness-110 text-white font-bold text-xs rounded-xl transition-all cursor-pointer"
                     >
                       Simpan Pengurus Baru
                     </button>
@@ -4229,56 +4237,57 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
       {/* ================= SUB-MODAL: PROFIL, BIODATA & QRIS RESMI KOPERASI ================= */}
       {subModal === 'profil_koperasi' && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-xl rounded-3xl p-5 shadow-2xl max-h-[88vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-slate-800 lg:shadow-none lg:max-h-none lg:overflow-visible">
-              <div className="flex justify-between items-center pb-3 border-b border-slate-700 mb-4">
-                <div>
-                  <h3 className="text-sm font-extrabold text-white">
-                    Biodata & QRIS Resmi Koperasi HWS
-                  </h3>
-                  <p className="text-[11px] text-slate-400">
-                    Data legalitas, alamat, visi misi, dan QRIS resmi koperasi
-                  </p>
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-xl rounded-3xl shadow-2xl max-h-[88vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm lg:max-h-none lg:overflow-hidden">
+            <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white">
+              <div>
+                <h3 className="text-sm font-extrabold text-white">
+                  Biodata & QRIS Resmi Koperasi HWS
+                </h3>
+                <p className="text-[11px] text-emerald-100/85">
+                  Data legalitas, alamat, visi misi, dan QRIS resmi koperasi
+                </p>
+              </div>
+              <button onClick={() => setSubModal(null)} className="lg:hidden w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer">
+                <X className="w-4 h-4" />
+              </button>
+            </div>
+
+            <div className="p-5 space-y-4 text-xs">
+              {!canEditBiodata && (
+                <div className="p-2.5 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 text-[11px] font-medium flex items-center gap-1.5">
+                  <span>👁️</span>
+                  <span>Mode Lihat Saja: Akun Anda hanya dapat melihat biodata & QRIS resmi koperasi.</span>
+                </div>
+              )}
+              {canEditBiodata && !isSuperAdmin && (
+                <div className="p-2.5 bg-sky-50 border border-sky-200 rounded-xl text-sky-800 text-[11px] font-medium flex items-center gap-1.5">
+                  <span>✏️</span>
+                  <span>Hak Akses Biodata: Akun {currentAdmin?.role?.replace('_', ' ')} berwenang merubah data legalitas dan kepengurusan koperasi.</span>
+                </div>
+              )}
+
+              {/* SECTION: BIODATA KOPERASI LENGKAP */}
+              <form onSubmit={handleSaveBiodataKoperasi} className="hws-glass-subcard p-4 rounded-2xl space-y-3">
+                <div className="flex items-center justify-between">
+                  <div className="font-black text-[#07261e] text-xs">Biodata & Legalitas Resmi</div>
                   {!canEditBiodata && (
-                    <div className="mt-2 p-2 bg-emerald-950/60 border border-emerald-500/40 rounded-xl text-emerald-300 text-[11px] font-medium flex items-center gap-1.5">
-                      <span>👁️</span>
-                      <span>Mode Lihat Saja: Akun Anda hanya dapat melihat biodata & QRIS resmi koperasi.</span>
-                    </div>
+                    <span className="text-[10px] bg-slate-100 text-slate-600 px-2 py-0.5 rounded-full font-bold border border-slate-200">
+                      Hanya Lihat (View Only)
+                    </span>
                   )}
-                  {canEditBiodata && !isSuperAdmin && (
-                    <div className="mt-2 p-2 bg-sky-950/60 border border-sky-500/40 rounded-xl text-sky-300 text-[11px] font-medium flex items-center gap-1.5">
-                      <span>✏️</span>
-                      <span>Hak Akses Biodata: Akun {currentAdmin?.role?.replace('_', ' ')} berwenang merubah data legalitas dan kepengurusan koperasi.</span>
-                    </div>
+                  {canEditBiodata && (
+                    <span className="text-[10px] bg-emerald-50 text-emerald-700 border border-emerald-200 px-2 py-0.5 rounded-full font-bold">
+                      Dapat Diedit ✓
+                    </span>
                   )}
                 </div>
-                <button onClick={() => setSubModal(null)} className="lg:hidden text-slate-400 hover:text-white">
-                  <X className="w-4 h-4" />
-                </button>
-              </div>
-
-              <div className="space-y-5 text-xs">
-                {/* SECTION: BIODATA KOPERASI LENGKAP */}
-                <form onSubmit={handleSaveBiodataKoperasi} className="bg-slate-800/80 p-4 rounded-2xl border border-slate-700 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <div className="font-black text-amber-400 text-xs">Biodata & Legalitas Resmi</div>
-                    {!canEditBiodata && (
-                      <span className="text-[10px] bg-slate-700 text-slate-300 px-2 py-0.5 rounded-full font-bold">
-                        Hanya Lihat (View Only)
-                      </span>
-                    )}
-                    {canEditBiodata && (
-                      <span className="text-[10px] bg-emerald-500/20 text-emerald-300 border border-emerald-500/30 px-2 py-0.5 rounded-full font-bold">
-                        Dapat Diedit ✓
-                      </span>
-                    )}
-                  </div>
                 <div className="grid grid-cols-2 gap-2.5">
                   <div>
                     <div className="flex justify-between items-center mb-0.5">
-                      <label className="text-[10px] text-slate-400">Nama Koperasi</label>
+                      <label className="text-[10px] text-slate-600">Nama Koperasi</label>
                       {canEditBiodata && bioNama && (
-                        <button type="button" onClick={() => setBioNama('')} className="text-[9px] text-amber-400 hover:text-white">Kosongkan</button>
+                        <button type="button" onClick={() => setBioNama('')} className="text-[9px] text-amber-700 hover:underline cursor-pointer">Kosongkan</button>
                       )}
                     </div>
                     <input
@@ -4287,16 +4296,16 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       value={bioNama}
                       onChange={(e) => setBioNama(e.target.value)}
                       placeholder="Nama Koperasi"
-                      className={`w-full p-2 rounded-xl text-white font-bold ${
-                        !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                      className={`w-full p-2 rounded-xl text-[#07261e] font-bold ${
+                        !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                       }`}
                     />
                   </div>
                   <div>
                     <div className="flex justify-between items-center mb-0.5">
-                      <label className="text-[10px] text-slate-400">Badan Hukum (SK Kemenkumham)</label>
+                      <label className="text-[10px] text-slate-600">Badan Hukum (SK Kemenkumham)</label>
                       {canEditBiodata && bioBadanHukum && (
-                        <button type="button" onClick={() => setBioBadanHukum('')} className="text-[9px] text-amber-400 hover:text-white">Kosongkan</button>
+                        <button type="button" onClick={() => setBioBadanHukum('')} className="text-[9px] text-amber-700 hover:underline cursor-pointer">Kosongkan</button>
                       )}
                     </div>
                     <input
@@ -4305,8 +4314,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       value={bioBadanHukum}
                       onChange={(e) => setBioBadanHukum(e.target.value)}
                       placeholder="Nomor SK Badan Hukum"
-                      className={`w-full p-2 rounded-xl text-white font-mono ${
-                        !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                      className={`w-full p-2 rounded-xl text-[#07261e] font-mono ${
+                        !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                       }`}
                     />
                   </div>
@@ -4314,41 +4323,41 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-400">NPWP Koperasi</label>
+                    <label className="block text-[10px] text-slate-600">NPWP Koperasi</label>
                     <input
                       type="text"
                       readOnly={!canEditBiodata}
                       value={bioNpwp}
                       onChange={(e) => setBioNpwp(e.target.value)}
                       placeholder="NPWP Koperasi"
-                      className={`w-full p-2 rounded-xl text-white font-mono text-xs ${
-                        !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                      className={`w-full p-2 rounded-xl text-[#07261e] font-mono text-xs ${
+                        !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                       }`}
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">NIK Koperasi</label>
+                    <label className="block text-[10px] text-slate-600">NIK Koperasi</label>
                     <input
                       type="text"
                       readOnly={!canEditBiodata}
                       value={bioNik}
                       onChange={(e) => setBioNik(e.target.value)}
                       placeholder="NIK Koperasi"
-                      className={`w-full p-2 rounded-xl text-white font-mono text-xs ${
-                        !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                      className={`w-full p-2 rounded-xl text-[#07261e] font-mono text-xs ${
+                        !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                       }`}
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Tanggal Pendirian</label>
+                    <label className="block text-[10px] text-slate-600">Tanggal Pendirian</label>
                     <input
                       type="text"
                       readOnly={!canEditBiodata}
                       value={bioTglPendirian}
                       onChange={(e) => setBioTglPendirian(e.target.value)}
                       placeholder="Contoh: 15 Januari 2024"
-                      className={`w-full p-2 rounded-xl text-white text-xs ${
-                        !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                      className={`w-full p-2 rounded-xl text-[#07261e] text-xs ${
+                        !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                       }`}
                     />
                   </div>
@@ -4356,9 +4365,9 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
                 <div>
                   <div className="flex justify-between items-center mb-0.5">
-                    <label className="text-[10px] text-slate-400">Alamat Kantor Koperasi</label>
+                    <label className="text-[10px] text-slate-600">Alamat Kantor Koperasi</label>
                     {canEditBiodata && bioAlamat && (
-                      <button type="button" onClick={() => setBioAlamat('')} className="text-[9px] text-amber-400 hover:text-white">Kosongkan</button>
+                      <button type="button" onClick={() => setBioAlamat('')} className="text-[9px] text-amber-700 hover:underline cursor-pointer">Kosongkan</button>
                     )}
                   </div>
                   <input
@@ -4367,93 +4376,93 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     value={bioAlamat}
                     onChange={(e) => setBioAlamat(e.target.value)}
                     placeholder="Alamat kantor lengkap"
-                    className={`w-full p-2 rounded-xl text-white text-xs ${
-                      !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                    className={`w-full p-2 rounded-xl text-[#07261e] text-xs ${
+                      !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                     }`}
                   />
                 </div>
 
                 <div className="grid grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-400">No. Telepon / WA</label>
+                    <label className="block text-[10px] text-slate-600">No. Telepon / WA</label>
                     <input
                       type="text"
                       readOnly={!canEditBiodata}
                       value={bioTelepon}
                       onChange={(e) => setBioTelepon(e.target.value)}
                       placeholder="No. Telepon"
-                      className={`w-full p-2 rounded-xl text-white font-mono ${
-                        !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                      className={`w-full p-2 rounded-xl text-[#07261e] font-mono ${
+                        !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                       }`}
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Email Resmi</label>
+                    <label className="block text-[10px] text-slate-600">Email Resmi</label>
                     <input
                       type="email"
                       readOnly={!canEditBiodata}
                       value={bioEmail}
                       onChange={(e) => setBioEmail(e.target.value)}
                       placeholder="Email koperasi"
-                      className={`w-full p-2 rounded-xl text-white ${
-                        !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                      className={`w-full p-2 rounded-xl text-[#07261e] ${
+                        !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                       }`}
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Website</label>
+                    <label className="block text-[10px] text-slate-600">Website</label>
                     <input
                       type="text"
                       readOnly={!canEditBiodata}
                       value={bioWebsite}
                       onChange={(e) => setBioWebsite(e.target.value)}
                       placeholder="https://..."
-                      className={`w-full p-2 rounded-xl text-white ${
-                        !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                      className={`w-full p-2 rounded-xl text-[#07261e] ${
+                        !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                       }`}
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-slate-400">Visi Koperasi</label>
+                  <label className="block text-[10px] text-slate-600">Visi Koperasi</label>
                   <input
                     type="text"
                     readOnly={!canEditBiodata}
                     value={bioVisi}
                     onChange={(e) => setBioVisi(e.target.value)}
                     placeholder="Visi Koperasi"
-                    className={`w-full p-2 rounded-xl text-white text-xs ${
-                      !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                    className={`w-full p-2 rounded-xl text-[#07261e] text-xs ${
+                      !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                     }`}
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-slate-400">Misi Koperasi</label>
+                  <label className="block text-[10px] text-slate-600">Misi Koperasi</label>
                   <textarea
                     rows={2}
                     readOnly={!canEditBiodata}
                     value={bioMisi}
                     onChange={(e) => setBioMisi(e.target.value)}
                     placeholder="Misi Koperasi"
-                    className={`w-full p-2 rounded-xl text-white text-xs ${
-                      !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                    className={`w-full p-2 rounded-xl text-[#07261e] text-xs ${
+                      !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                     }`}
                   />
                 </div>
 
                 {/* Susunan Kepengurusan (Req 11: Ketua, Wakil, Sekretaris, Bendahara, Pengawas) */}
-                <div className="pt-2 border-t border-slate-700/80 space-y-2.5">
-                  <div className="font-black text-amber-400 text-xs">
+                <div className="pt-2 border-t border-[#082d23]/10 space-y-2.5">
+                  <div className="font-black text-amber-700 text-xs">
                     Susunan Kepengurusan Koperasi
                   </div>
                   <div className="grid grid-cols-2 gap-2.5">
                     <div>
                       <div className="flex justify-between items-center mb-0.5">
-                        <label className="text-[10px] text-slate-400">Ketua Pengurus</label>
+                        <label className="text-[10px] text-slate-600">Ketua Pengurus</label>
                         {canEditBiodata && bioKetua && (
-                          <button type="button" onClick={() => setBioKetua('')} className="text-[9px] text-amber-400 hover:text-white">Kosongkan</button>
+                          <button type="button" onClick={() => setBioKetua('')} className="text-[9px] text-amber-700 hover:underline cursor-pointer">Kosongkan</button>
                         )}
                       </div>
                       <input
@@ -4462,16 +4471,16 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         value={bioKetua}
                         onChange={(e) => setBioKetua(e.target.value)}
                         placeholder="Nama Ketua"
-                        className={`w-full p-2 rounded-xl text-white font-bold ${
-                          !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                        className={`w-full p-2 rounded-xl text-[#07261e] font-bold ${
+                          !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                         }`}
                       />
                     </div>
                     <div>
                       <div className="flex justify-between items-center mb-0.5">
-                        <label className="text-[10px] text-slate-400">Wakil Ketua</label>
+                        <label className="text-[10px] text-slate-600">Wakil Ketua</label>
                         {canEditBiodata && bioWakil && (
-                          <button type="button" onClick={() => setBioWakil('')} className="text-[9px] text-amber-400 hover:text-white">Kosongkan</button>
+                          <button type="button" onClick={() => setBioWakil('')} className="text-[9px] text-amber-700 hover:underline cursor-pointer">Kosongkan</button>
                         )}
                       </div>
                       <input
@@ -4480,16 +4489,16 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         value={bioWakil}
                         onChange={(e) => setBioWakil(e.target.value)}
                         placeholder="Nama Wakil Ketua"
-                        className={`w-full p-2 rounded-xl text-white font-bold ${
-                          !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                        className={`w-full p-2 rounded-xl text-[#07261e] font-bold ${
+                          !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                         }`}
                       />
                     </div>
                     <div>
                       <div className="flex justify-between items-center mb-0.5">
-                        <label className="text-[10px] text-slate-400">Sekretaris</label>
+                        <label className="text-[10px] text-slate-600">Sekretaris</label>
                         {canEditBiodata && bioSekretaris && (
-                          <button type="button" onClick={() => setBioSekretaris('')} className="text-[9px] text-amber-400 hover:text-white">Kosongkan</button>
+                          <button type="button" onClick={() => setBioSekretaris('')} className="text-[9px] text-amber-700 hover:underline cursor-pointer">Kosongkan</button>
                         )}
                       </div>
                       <input
@@ -4498,16 +4507,16 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         value={bioSekretaris}
                         onChange={(e) => setBioSekretaris(e.target.value)}
                         placeholder="Nama Sekretaris"
-                        className={`w-full p-2 rounded-xl text-white font-bold ${
-                          !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                        className={`w-full p-2 rounded-xl text-[#07261e] font-bold ${
+                          !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                         }`}
                       />
                     </div>
                     <div>
                       <div className="flex justify-between items-center mb-0.5">
-                        <label className="text-[10px] text-slate-400">Bendahara</label>
+                        <label className="text-[10px] text-slate-600">Bendahara</label>
                         {canEditBiodata && bioBendahara && (
-                          <button type="button" onClick={() => setBioBendahara('')} className="text-[9px] text-amber-400 hover:text-white">Kosongkan</button>
+                          <button type="button" onClick={() => setBioBendahara('')} className="text-[9px] text-amber-700 hover:underline cursor-pointer">Kosongkan</button>
                         )}
                       </div>
                       <input
@@ -4516,16 +4525,16 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         value={bioBendahara}
                         onChange={(e) => setBioBendahara(e.target.value)}
                         placeholder="Nama Bendahara"
-                        className={`w-full p-2 rounded-xl text-white font-bold ${
-                          !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                        className={`w-full p-2 rounded-xl text-[#07261e] font-bold ${
+                          !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                         }`}
                       />
                     </div>
                     <div className="col-span-2">
                       <div className="flex justify-between items-center mb-0.5">
-                        <label className="text-[10px] text-slate-400">Ketua Dewan Pengawas (Opsional)</label>
+                        <label className="text-[10px] text-slate-600">Ketua Dewan Pengawas (Opsional)</label>
                         {canEditBiodata && bioPengawas && (
-                          <button type="button" onClick={() => setBioPengawas('')} className="text-[9px] text-amber-400 hover:text-white">Kosongkan</button>
+                          <button type="button" onClick={() => setBioPengawas('')} className="text-[9px] text-amber-700 hover:underline cursor-pointer">Kosongkan</button>
                         )}
                       </div>
                       <input
@@ -4534,8 +4543,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         value={bioPengawas}
                         onChange={(e) => setBioPengawas(e.target.value)}
                         placeholder="Nama Pengawas"
-                        className={`w-full p-2 rounded-xl text-white font-bold ${
-                          !canEditBiodata ? 'bg-slate-900/60 border border-slate-700/60 cursor-default select-all' : 'bg-slate-900 border border-slate-700 focus:border-amber-400 focus:outline-none'
+                        className={`w-full p-2 rounded-xl text-[#07261e] font-bold ${
+                          !canEditBiodata ? 'bg-slate-50 border border-[#082d23]/12 cursor-default select-all' : 'bg-white border border-[#082d23]/20 focus:border-[#0a3b2e] focus:outline-none'
                         }`}
                       />
                     </div>
@@ -4545,12 +4554,12 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                 {canEditBiodata ? (
                   <button
                     type="submit"
-                    className="w-full py-2.5 bg-gradient-to-r from-amber-500 to-amber-400 hover:from-amber-400 hover:to-amber-300 text-slate-950 font-black rounded-xl transition-all shadow-lg cursor-pointer"
+                    className="w-full py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl transition-all shadow-lg cursor-pointer"
                   >
                     Simpan Biodata & Susunan Pengurus Koperasi
                   </button>
                 ) : (
-                  <div className="p-2.5 rounded-xl bg-slate-900/90 border border-emerald-500/30 text-center text-xs text-emerald-400 font-bold flex items-center justify-center gap-1.5">
+                  <div className="p-2.5 rounded-xl bg-emerald-50 border border-emerald-200 text-center text-xs text-emerald-700 font-bold flex items-center justify-center gap-1.5">
                     <span>✓</span>
                     <span>Biodata & Legalitas Resmi Koperasi HWS (Mode Lihat Saja - Terverifikasi)</span>
                   </div>
@@ -4558,20 +4567,20 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               </form>
 
               {/* QRIS Upload */}
-              <div className="bg-slate-800/80 p-3.5 rounded-2xl border border-slate-700 space-y-2">
-                <div className="font-bold text-amber-400">Foto / Scan QRIS Resmi Koperasi</div>
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2">
+                <div className="font-bold text-amber-700">Foto / Scan QRIS Resmi Koperasi</div>
                 <div className="flex items-center gap-3">
                   <input
                     type="file"
                     accept="image/*"
                     onChange={handleQrisFile}
-                    className="text-[11px] text-slate-300 file:py-1 file:px-2.5 file:rounded-lg file:bg-amber-500 file:border-0 file:font-bold file:text-slate-950"
+                    className="text-[11px] text-slate-700 file:py-1.5 file:px-3 file:rounded-lg file:bg-[#072a21] file:border-0 file:font-bold file:text-white file:cursor-pointer"
                   />
                   {state.profile.qrisImageUrl && (
                     <img
                       src={state.profile.qrisImageUrl}
                       alt="QRIS"
-                      className="w-12 h-12 object-contain rounded-lg border border-slate-600 bg-white p-0.5"
+                      className="w-12 h-12 object-contain rounded-lg border border-slate-300 bg-white p-0.5"
                     />
                   )}
                 </div>
@@ -4583,41 +4592,45 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
       {/* ================= SUB-MODAL: TAMBAH ADMIN BARU ================= */}
       {subModal === 'tambah_admin' && isSuperAdmin && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-xl rounded-3xl p-5 shadow-2xl max-h-[88vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-slate-800 lg:shadow-none lg:max-h-none lg:overflow-visible">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-700 mb-4">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-xl rounded-3xl shadow-2xl max-h-[88vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm lg:max-h-none lg:overflow-hidden">
+            <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white">
               <div>
                 <h3 className="text-sm font-extrabold text-white">Tambah Pengurus / Admin Baru</h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-emerald-100/85">
                   Wajib mengisi data diri lengkap sesuai formulir pendaftaran anggota koperasi (Req 1)
                 </p>
               </div>
-              <button onClick={() => setSubModal(null)} className="lg:hidden text-slate-400 hover:text-white">
+              <button
+                type="button"
+                onClick={() => setSubModal(null)}
+                className="lg:hidden w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleAddAdminSubmit} className="space-y-4 text-xs">
+            <form onSubmit={handleAddAdminSubmit} className="p-5 space-y-4 text-xs">
               {/* SEKSI 1: AKUN & HAK AKSES */}
-              <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 space-y-2.5">
-                <div className="font-bold text-amber-400 text-xs flex items-center gap-1.5">
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2.5">
+                <div className="font-bold text-amber-700 text-xs flex items-center gap-1.5">
                   <Shield className="w-3.5 h-3.5" />
                   Kredensial & Hak Akses Admin
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">Username Admin *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">Username Admin *</label>
                     <input
                       type="text"
                       required
                       value={newAdminUsername}
                       onChange={(e) => setNewAdminUsername(e.target.value)}
                       placeholder="Username yang diinginkan"
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono focus:border-[#0a3b2e] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">Password Masuk *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">Password Masuk *</label>
                     <div className="relative">
                       <input
                         type={showNewAdminPassword ? 'text' : 'password'}
@@ -4625,12 +4638,12 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         value={newAdminPassword}
                         onChange={(e) => setNewAdminPassword(e.target.value)}
                         placeholder="Password login"
-                        className="w-full pl-2.5 pr-8 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono"
+                        className="w-full pl-2.5 pr-8 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono focus:border-[#0a3b2e] focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setShowNewAdminPassword(!showNewAdminPassword)}
-                        className="absolute inset-y-0 right-0 pr-2 flex items-center text-slate-400 hover:text-white"
+                        className="absolute inset-y-0 right-0 pr-2 flex items-center text-slate-500 hover:text-[#07261e] cursor-pointer"
                         title={showNewAdminPassword ? 'Sembunyikan' : 'Tampilkan'}
                       >
                         {showNewAdminPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -4641,11 +4654,11 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">Peran / Hak Akses *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">Peran / Hak Akses *</label>
                     <select
                       value={newAdminRole}
                       onChange={(e) => setNewAdminRole(e.target.value as any)}
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] focus:border-[#0a3b2e] focus:outline-none"
                     >
                       <option value="admin_write">Admin Write (Input & Verifikasi)</option>
                       <option value="admin_kelola">Admin Kelola (Approval Kas & Anggota)</option>
@@ -4654,11 +4667,11 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">Wilayah Kantor *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">Wilayah Kantor *</label>
                     <select
                       value={newAdminWilayah}
                       onChange={(e) => setNewAdminWilayah(e.target.value as any)}
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] focus:border-[#0a3b2e] focus:outline-none"
                     >
                       <option value="Cengkareng">Cengkareng</option>
                       <option value="Kalideres">Kalideres</option>
@@ -4670,26 +4683,26 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               </div>
 
               {/* SEKSI 2: DATA DIRI PENGURUS SESUAI PENDAFTARAN ANGGOTA */}
-              <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 space-y-2.5">
-                <div className="font-bold text-sky-400 text-xs flex items-center gap-1.5">
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2.5">
+                <div className="font-bold text-sky-700 text-xs flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5" />
                   Data Diri Sesuai Pendaftaran Anggota
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-300 font-bold mb-1">Nama Lengkap (Sesuai KTP) *</label>
+                  <label className="block text-[10px] text-slate-600 font-bold mb-1">Nama Lengkap (Sesuai KTP) *</label>
                   <input
                     type="text"
                     required
                     value={newAdminNama}
                     onChange={(e) => setNewAdminNama(e.target.value)}
                     placeholder="Nama lengkap pengurus"
-                    className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white"
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] focus:border-[#0a3b2e] focus:outline-none"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">NIK (16 Digit) *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">NIK (16 Digit) *</label>
                     <input
                       type="text"
                       required
@@ -4697,129 +4710,129 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       value={newAdminNik}
                       onChange={(e) => setNewAdminNik(e.target.value.replace(/\D/g, ''))}
                       placeholder="16 digit NIK KTP"
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono focus:border-[#0a3b2e] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">No. WhatsApp / HP Aktif *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">No. WhatsApp / HP Aktif *</label>
                     <input
                       type="tel"
                       required
                       value={newAdminWa}
                       onChange={(e) => setNewAdminWa(e.target.value)}
                       placeholder="08xxxxxxxxxx"
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] focus:border-[#0a3b2e] focus:outline-none"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-slate-300 font-bold mb-1">Email Pengurus (Harus Unik) *</label>
+                  <label className="block text-[10px] text-slate-600 font-bold mb-1">Email Pengurus (Harus Unik) *</label>
                   <input
                     type="email"
                     required
                     value={newAdminEmail}
                     onChange={(e) => setNewAdminEmail(e.target.value)}
                     placeholder="email@koperasi.id"
-                    className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white"
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] focus:border-[#0a3b2e] focus:outline-none"
                   />
                 </div>
               </div>
 
               {/* SEKSI 3: ALAMAT DOMISILI LENGKAP */}
-              <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 space-y-2.5">
-                <div className="font-bold text-emerald-400 text-xs">Alamat Domisili Lengkap (Sesuai KTP)</div>
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2.5">
+                <div className="font-bold text-emerald-700 text-xs">Alamat Domisili Lengkap (Sesuai KTP)</div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-400">Provinsi</label>
+                    <label className="block text-[10px] text-slate-600">Provinsi</label>
                     <input
                       type="text"
                       value={newAdminProvinsi}
                       onChange={(e) => setNewAdminProvinsi(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Kota</label>
+                    <label className="block text-[10px] text-slate-600">Kota</label>
                     <input
                       type="text"
                       value={newAdminKota}
                       onChange={(e) => setNewAdminKota(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Kecamatan</label>
+                    <label className="block text-[10px] text-slate-600">Kecamatan</label>
                     <input
                       type="text"
                       value={newAdminKecamatan}
                       onChange={(e) => setNewAdminKecamatan(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Kelurahan</label>
+                    <label className="block text-[10px] text-slate-600">Kelurahan</label>
                     <input
                       type="text"
                       value={newAdminKelurahan}
                       onChange={(e) => setNewAdminKelurahan(e.target.value)}
                       placeholder="Kelurahan"
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">RT</label>
+                    <label className="block text-[10px] text-slate-600">RT</label>
                     <input
                       type="text"
                       value={newAdminRt}
                       onChange={(e) => setNewAdminRt(e.target.value)}
                       placeholder="001"
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">RW</label>
+                    <label className="block text-[10px] text-slate-600">RW</label>
                     <input
                       type="text"
                       value={newAdminRw}
                       onChange={(e) => setNewAdminRw(e.target.value)}
                       placeholder="001"
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className="block text-[10px] text-slate-400">Kode Pos</label>
+                    <label className="block text-[10px] text-slate-600">Kode Pos</label>
                     <input
                       type="text"
                       value={newAdminKodePos}
                       onChange={(e) => setNewAdminKodePos(e.target.value)}
                       placeholder="11740"
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400">Jalan / No. Rumah</label>
+                  <label className="block text-[10px] text-slate-600">Jalan / No. Rumah</label>
                   <input
                     type="text"
                     value={newAdminAlamat}
                     onChange={(e) => setNewAdminAlamat(e.target.value)}
                     placeholder="Jl. Raya Daan Mogot KM 11 No. 8"
-                    className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white"
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e]"
                   />
                 </div>
               </div>
 
               {/* SEKSI 4: REKENING BANK PRIBADI */}
-              <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 space-y-2.5">
-                <div className="font-bold text-amber-300 text-xs">Rekening Bank Pribadi Pengurus</div>
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2.5">
+                <div className="font-bold text-amber-700 text-xs">Rekening Bank Pribadi Pengurus</div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-400">Nama Bank</label>
+                    <label className="block text-[10px] text-slate-600">Nama Bank</label>
                     <select
                       value={newAdminBank}
                       onChange={(e) => setNewAdminBank(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                     >
                       <option>Bank Central Asia (BCA)</option>
                       <option>Bank Mandiri</option>
@@ -4832,38 +4845,38 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Nomor Rekening</label>
+                    <label className="block text-[10px] text-slate-600">Nomor Rekening</label>
                     <input
                       type="text"
                       value={newAdminBankRek}
                       onChange={(e) => setNewAdminBankRek(e.target.value)}
                       placeholder="Nomor rekening"
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs font-mono"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Atas Nama Rekening</label>
+                    <label className="block text-[10px] text-slate-600">Atas Nama Rekening</label>
                     <input
                       type="text"
                       value={newAdminBankHolder}
                       onChange={(e) => setNewAdminBankHolder(e.target.value)}
                       placeholder="Nama di buku tabungan"
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                     />
                   </div>
                 </div>
               </div>
 
               {/* SEKSI 5: PERTANYAAN KEAMANAN */}
-              <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 space-y-2.5">
-                <div className="font-bold text-purple-300 text-xs">Pertanyaan Keamanan Akun</div>
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2.5">
+                <div className="font-bold text-purple-700 text-xs">Pertanyaan Keamanan Akun</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-400">Pertanyaan Keamanan</label>
+                    <label className="block text-[10px] text-slate-600">Pertanyaan Keamanan</label>
                     <select
                       value={newAdminSecurityQuestion}
                       onChange={(e) => setNewAdminSecurityQuestion(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                     >
                       <option>Nama kota kelahiran Anda?</option>
                       <option>Nama hewan peliharaan pertama?</option>
@@ -4872,13 +4885,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Jawaban Keamanan</label>
+                    <label className="block text-[10px] text-slate-600">Jawaban Keamanan</label>
                     <input
                       type="text"
                       value={newAdminSecurityAnswer}
                       onChange={(e) => setNewAdminSecurityAnswer(e.target.value)}
                       placeholder="Jawaban pemulihan"
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                     />
                   </div>
                 </div>
@@ -4888,13 +4901,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setSubModal(null)}
-                  className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition-all"
+                  className="flex-1 py-2.5 bg-white hover:bg-slate-50 border border-[#082d23]/15 text-slate-700 rounded-xl font-bold transition-all cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl shadow-lg transition-all"
+                  className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl shadow-lg transition-all cursor-pointer"
                 >
                   Daftarkan Pengurus Lengkap
                 </button>
@@ -4906,61 +4919,62 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
       {/* ================= SUB-MODAL: EDIT AKUN ADMIN (SUPER ADMIN) ================= */}
       {subModal === 'edit_admin' && isSuperAdmin && selectedAdminToEdit && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-xl rounded-3xl p-5 shadow-2xl max-h-[88vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-slate-800 lg:shadow-none lg:max-h-none lg:overflow-visible">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-700 mb-4">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-xl rounded-3xl shadow-2xl max-h-[88vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm lg:max-h-none lg:overflow-hidden">
+            <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white">
               <div>
                 <h3 className="text-sm font-extrabold text-white">
                   Edit Data Pengurus: {selectedAdminToEdit.nama}
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-emerald-100/85">
                   Super Admin: Edit data diri, hak akses, kontak, rekening, password, dan status akun
                 </p>
               </div>
               <button
+                type="button"
                 onClick={() => {
                   setSelectedAdminToEdit(null);
                   setSubModal('daftar_admin');
                 }}
-                className="lg:hidden text-slate-400 hover:text-white"
+                className="lg:hidden w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveEditAdminSubmit} className="space-y-4 text-xs">
+            <form onSubmit={handleSaveEditAdminSubmit} className="p-5 space-y-4 text-xs">
               {/* SEKSI 1: AKUN & HAK AKSES */}
-              <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 space-y-2.5">
-                <div className="font-bold text-amber-400 text-xs flex items-center gap-1.5">
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2.5">
+                <div className="font-bold text-amber-700 text-xs flex items-center gap-1.5">
                   <Shield className="w-3.5 h-3.5" />
                   Kredensial & Hak Akses Pengurus
                 </div>
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">Username Admin *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">Username Admin *</label>
                     <input
                       type="text"
                       required
                       value={editAdminAccUsername}
                       onChange={(e) => setEditAdminAccUsername(e.target.value)}
                       placeholder="Username admin"
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono focus:border-[#0a3b2e] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">Password Baru (Opsional)</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">Password Baru (Opsional)</label>
                     <div className="relative">
                       <input
                         type={showEditAdminAccPassword ? 'text' : 'password'}
                         value={editAdminAccNewPassword}
                         onChange={(e) => setEditAdminAccNewPassword(e.target.value)}
                         placeholder="Kosongkan jika tidak diubah"
-                        className="w-full pl-2.5 pr-8 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono"
+                        className="w-full pl-2.5 pr-8 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono focus:border-[#0a3b2e] focus:outline-none"
                       />
                       <button
                         type="button"
                         onClick={() => setShowEditAdminAccPassword(!showEditAdminAccPassword)}
-                        className="absolute inset-y-0 right-0 pr-2 flex items-center text-slate-400 hover:text-white"
+                        className="absolute inset-y-0 right-0 pr-2 flex items-center text-slate-500 hover:text-[#07261e] cursor-pointer"
                         title={showEditAdminAccPassword ? 'Sembunyikan' : 'Tampilkan'}
                       >
                         {showEditAdminAccPassword ? <EyeOff className="w-3.5 h-3.5" /> : <Eye className="w-3.5 h-3.5" />}
@@ -4971,11 +4985,11 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">Peran / Hak Akses *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">Peran / Hak Akses *</label>
                     <select
                       value={editAdminAccRole}
                       onChange={(e) => setEditAdminAccRole(e.target.value as AdminRole)}
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs focus:border-[#0a3b2e] focus:outline-none"
                     >
                       <option value="super_admin">Super Admin (Akses Penuh)</option>
                       <option value="admin_kelola">Admin Kelola (Approval Kas & Anggota)</option>
@@ -4984,11 +4998,11 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">Wilayah Kantor *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">Wilayah Kantor *</label>
                     <select
                       value={editAdminAccWilayah}
                       onChange={(e) => setEditAdminAccWilayah(e.target.value as WilayahKoperasi)}
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs focus:border-[#0a3b2e] focus:outline-none"
                     >
                       <option value="Cengkareng">Cengkareng</option>
                       <option value="Kalideres">Kalideres</option>
@@ -4997,11 +5011,11 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">Status Akun *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">Status Akun *</label>
                     <select
                       value={editAdminAccStatus}
                       onChange={(e) => setEditAdminAccStatus(e.target.value as any)}
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs focus:border-[#0a3b2e] focus:outline-none"
                     >
                       <option value="aktif">Aktif</option>
                       <option value="dibekukan">Dibekukan</option>
@@ -5012,147 +5026,147 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               </div>
 
               {/* SEKSI 2: DATA DIRI */}
-              <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 space-y-2.5">
-                <div className="font-bold text-sky-400 text-xs flex items-center gap-1.5">
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2.5">
+                <div className="font-bold text-sky-700 text-xs flex items-center gap-1.5">
                   <User className="w-3.5 h-3.5" />
                   Data Diri Sesuai KTP
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-300 font-bold mb-1">Nama Lengkap (Sesuai KTP) *</label>
+                  <label className="block text-[10px] text-slate-600 font-bold mb-1">Nama Lengkap (Sesuai KTP) *</label>
                   <input
                     type="text"
                     required
                     value={editAdminAccNama}
                     onChange={(e) => setEditAdminAccNama(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white"
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e]"
                   />
                 </div>
 
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">NIK (16 Digit) *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">NIK (16 Digit) *</label>
                     <input
                       type="text"
                       required
                       maxLength={16}
                       value={editAdminAccNik}
                       onChange={(e) => setEditAdminAccNik(e.target.value.replace(/\D/g, ''))}
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white font-mono"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-300 font-bold mb-1">No. WhatsApp / HP *</label>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">No. WhatsApp / HP *</label>
                     <input
                       type="tel"
                       required
                       value={editAdminAccWa}
                       onChange={(e) => setEditAdminAccWa(e.target.value)}
-                      className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white"
+                      className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e]"
                     />
                   </div>
                 </div>
 
                 <div>
-                  <label className="block text-[10px] text-slate-300 font-bold mb-1">Email Pengurus *</label>
+                  <label className="block text-[10px] text-slate-600 font-bold mb-1">Email Pengurus *</label>
                   <input
                     type="email"
                     required
                     value={editAdminAccEmail}
                     onChange={(e) => setEditAdminAccEmail(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white"
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e]"
                   />
                 </div>
               </div>
 
               {/* SEKSI 3: ALAMAT DOMISILI */}
-              <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 space-y-2.5">
-                <div className="font-bold text-emerald-400 text-xs">Alamat Domisili Pengurus</div>
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2.5">
+                <div className="font-bold text-emerald-700 text-xs">Alamat Domisili Pengurus</div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-400">Provinsi</label>
+                    <label className="block text-[10px] text-slate-600">Provinsi</label>
                     <input
                       type="text"
                       value={editAdminAccProvinsi}
                       onChange={(e) => setEditAdminAccProvinsi(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Kota</label>
+                    <label className="block text-[10px] text-slate-600">Kota</label>
                     <input
                       type="text"
                       value={editAdminAccKota}
                       onChange={(e) => setEditAdminAccKota(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Kecamatan</label>
+                    <label className="block text-[10px] text-slate-600">Kecamatan</label>
                     <input
                       type="text"
                       value={editAdminAccKecamatan}
                       onChange={(e) => setEditAdminAccKecamatan(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Kelurahan</label>
+                    <label className="block text-[10px] text-slate-600">Kelurahan</label>
                     <input
                       type="text"
                       value={editAdminAccKelurahan}
                       onChange={(e) => setEditAdminAccKelurahan(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">RT</label>
+                    <label className="block text-[10px] text-slate-600">RT</label>
                     <input
                       type="text"
                       value={editAdminAccRt}
                       onChange={(e) => setEditAdminAccRt(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">RW</label>
+                    <label className="block text-[10px] text-slate-600">RW</label>
                     <input
                       type="text"
                       value={editAdminAccRw}
                       onChange={(e) => setEditAdminAccRw(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className="block text-[10px] text-slate-400">Kode Pos</label>
+                    <label className="block text-[10px] text-slate-600">Kode Pos</label>
                     <input
                       type="text"
                       value={editAdminAccKodePos}
                       onChange={(e) => setEditAdminAccKodePos(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400">Jalan / No. Rumah</label>
+                  <label className="block text-[10px] text-slate-600">Jalan / No. Rumah</label>
                   <input
                     type="text"
                     value={editAdminAccAlamat}
                     onChange={(e) => setEditAdminAccAlamat(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-slate-900 border border-slate-700 rounded-xl text-white"
+                    className="w-full px-2.5 py-1.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e]"
                   />
                 </div>
               </div>
 
               {/* SEKSI 4: REKENING BANK PRIBADI */}
-              <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 space-y-2.5">
-                <div className="font-bold text-amber-300 text-xs">Rekening Bank Pribadi Pengurus</div>
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2.5">
+                <div className="font-bold text-amber-700 text-xs">Rekening Bank Pribadi Pengurus</div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-400">Nama Bank</label>
+                    <label className="block text-[10px] text-slate-600">Nama Bank</label>
                     <select
                       value={editAdminAccBank}
                       onChange={(e) => setEditAdminAccBank(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                     >
                       <option>Bank Central Asia (BCA)</option>
                       <option>Bank Mandiri</option>
@@ -5165,36 +5179,36 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Nomor Rekening</label>
+                    <label className="block text-[10px] text-slate-600">Nomor Rekening</label>
                     <input
                       type="text"
                       value={editAdminAccBankRek}
                       onChange={(e) => setEditAdminAccBankRek(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs font-mono"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs font-mono"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Atas Nama Rekening</label>
+                    <label className="block text-[10px] text-slate-600">Atas Nama Rekening</label>
                     <input
                       type="text"
                       value={editAdminAccBankHolder}
                       onChange={(e) => setEditAdminAccBankHolder(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                     />
                   </div>
                 </div>
               </div>
 
               {/* SEKSI 5: PERTANYAAN KEAMANAN */}
-              <div className="bg-slate-800/80 p-3 rounded-2xl border border-slate-700 space-y-2.5">
-                <div className="font-bold text-purple-300 text-xs">Pertanyaan Keamanan Akun</div>
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2.5">
+                <div className="font-bold text-purple-700 text-xs">Pertanyaan Keamanan Akun</div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-400">Pertanyaan Keamanan</label>
+                    <label className="block text-[10px] text-slate-600">Pertanyaan Keamanan</label>
                     <select
                       value={editAdminAccSecurityQuestion}
                       onChange={(e) => setEditAdminAccSecurityQuestion(e.target.value)}
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                     >
                       <option>Nama kota kelahiran Anda?</option>
                       <option>Nama hewan peliharaan pertama?</option>
@@ -5203,13 +5217,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Jawaban Pemulihan</label>
+                    <label className="block text-[10px] text-slate-600">Jawaban Pemulihan</label>
                     <input
                       type="text"
                       value={editAdminAccSecurityAnswer}
                       onChange={(e) => setEditAdminAccSecurityAnswer(e.target.value)}
                       placeholder="Jawaban pemulihan"
-                      className="w-full px-2 py-1.5 bg-slate-900 border border-slate-700 rounded-lg text-white text-xs"
+                      className="w-full px-2 py-1.5 bg-white border border-[#082d23]/20 rounded-lg text-[#07261e] text-xs"
                     />
                   </div>
                 </div>
@@ -5222,13 +5236,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     setSelectedAdminToEdit(null);
                     setSubModal('daftar_admin');
                   }}
-                  className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition-all"
+                  className="flex-1 py-2.5 bg-white hover:bg-slate-50 border border-[#082d23]/15 text-slate-700 rounded-xl font-bold transition-all cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl shadow-lg transition-all"
+                  className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl shadow-lg transition-all cursor-pointer"
                 >
                   Simpan Perubahan Akun Pengurus
                 </button>
@@ -5240,23 +5254,23 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
       {/* ================= SUB-MODAL: LOG AUDIT (60 HARI) ================= */}
       {subModal === 'log_audit' && isSuperAdmin && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-3xl rounded-3xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-slate-800 lg:shadow-none lg:max-h-none lg:overflow-visible">
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-3 border-b border-slate-700 mb-3 gap-2">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-3xl rounded-3xl shadow-2xl max-h-[85vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm lg:max-h-none lg:overflow-hidden">
+            <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-white">
               <div>
                 <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
                   <span>📜</span> Log Audit Aktivitas Sistem Multi-Platform (Web, Mobile, PC)
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-emerald-100/85">
                   Tercatat otomatis secara realtime online di Firestore untuk seluruh aktivitas Administrator
                 </p>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 shrink-0">
                 <button
                   type="button"
                   onClick={handleSyncFirestoreLogs}
                   disabled={syncingFirestoreLogs}
-                  className="py-1 px-2.5 bg-slate-800 hover:bg-slate-700 border border-purple-500/40 text-purple-300 text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all"
+                  className="py-1 px-2.5 bg-white/15 hover:bg-white/25 border border-white/25 text-white text-xs font-bold rounded-xl flex items-center gap-1.5 transition-all cursor-pointer"
                   title="Tarik log terbaru langsung dari Firebase Firestore"
                 >
                   <RefreshCw className={`w-3 h-3 ${syncingFirestoreLogs ? 'animate-spin' : ''}`} />
@@ -5264,7 +5278,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                 </button>
                 <button
                   onClick={handleExportAuditPdf}
-                  className="py-1 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 text-xs font-bold rounded-xl transition-all shadow"
+                  className="py-1 px-3 bg-amber-400 hover:bg-amber-300 text-[#07261e] text-xs font-bold rounded-xl transition-all shadow cursor-pointer"
                 >
                   Cetak PDF
                 </button>
@@ -5279,131 +5293,137 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     <span>Hapus History Log</span>
                   </button>
                 )}
-                <button onClick={() => setSubModal(null)} className="lg:hidden text-slate-400 hover:text-white">
+                <button
+                  type="button"
+                  onClick={() => setSubModal(null)}
+                  className="lg:hidden w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+                >
                   <X className="w-4 h-4" />
                 </button>
               </div>
             </div>
 
-            {/* Platform Filter Tabs (Req 2) */}
-            <div className="flex flex-wrap items-center gap-1.5 mb-3 text-[11px]">
-              <button
-                type="button"
-                onClick={() => setAuditPlatformFilter('all')}
-                className={`px-2.5 py-1 rounded-xl font-bold transition-all ${
-                  auditPlatformFilter === 'all'
-                    ? 'bg-amber-500 text-slate-950 font-extrabold shadow'
-                    : 'bg-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                Semua ({state.auditLogs.length})
-              </button>
-              <button
-                type="button"
-                onClick={() => setAuditPlatformFilter('web')}
-                className={`px-2.5 py-1 rounded-xl font-bold transition-all ${
-                  auditPlatformFilter === 'web'
-                    ? 'bg-amber-500 text-slate-950 font-extrabold shadow'
-                    : 'bg-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                🌐 Web
-              </button>
-              <button
-                type="button"
-                onClick={() => setAuditPlatformFilter('mobile_android')}
-                className={`px-2.5 py-1 rounded-xl font-bold transition-all ${
-                  auditPlatformFilter === 'mobile_android'
-                    ? 'bg-emerald-500 text-slate-950 font-extrabold shadow'
-                    : 'bg-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                🤖 Android APK/PWA
-              </button>
-              <button
-                type="button"
-                onClick={() => setAuditPlatformFilter('mobile_ios')}
-                className={`px-2.5 py-1 rounded-xl font-bold transition-all ${
-                  auditPlatformFilter === 'mobile_ios'
-                    ? 'bg-sky-500 text-slate-950 font-extrabold shadow'
-                    : 'bg-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                🍏 Apple iOS
-              </button>
-              <button
-                type="button"
-                onClick={() => setAuditPlatformFilter('desktop_pc')}
-                className={`px-2.5 py-1 rounded-xl font-bold transition-all ${
-                  auditPlatformFilter === 'desktop_pc'
-                    ? 'bg-purple-500 text-white font-extrabold shadow'
-                    : 'bg-slate-800 text-slate-400 hover:text-white'
-                }`}
-              >
-                💻 PC Desktop
-              </button>
-            </div>
+            <div className="p-5">
+              {/* Platform Filter Tabs (Req 2) */}
+              <div className="flex flex-wrap items-center gap-1.5 mb-3 text-[11px]">
+                <button
+                  type="button"
+                  onClick={() => setAuditPlatformFilter('all')}
+                  className={`px-2.5 py-1 rounded-xl font-bold transition-all cursor-pointer ${
+                    auditPlatformFilter === 'all'
+                      ? 'hws-navy-pattern-header text-white font-extrabold shadow'
+                      : 'bg-white border border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
+                  }`}
+                >
+                  Semua ({state.auditLogs.length})
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuditPlatformFilter('web')}
+                  className={`px-2.5 py-1 rounded-xl font-bold transition-all cursor-pointer ${
+                    auditPlatformFilter === 'web'
+                      ? 'hws-navy-pattern-header text-white font-extrabold shadow'
+                      : 'bg-white border border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
+                  }`}
+                >
+                  🌐 Web
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuditPlatformFilter('mobile_android')}
+                  className={`px-2.5 py-1 rounded-xl font-bold transition-all cursor-pointer ${
+                    auditPlatformFilter === 'mobile_android'
+                      ? 'bg-emerald-600 text-white font-extrabold shadow'
+                      : 'bg-white border border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
+                  }`}
+                >
+                  🤖 Android APK/PWA
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuditPlatformFilter('mobile_ios')}
+                  className={`px-2.5 py-1 rounded-xl font-bold transition-all cursor-pointer ${
+                    auditPlatformFilter === 'mobile_ios'
+                      ? 'bg-sky-600 text-white font-extrabold shadow'
+                      : 'bg-white border border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
+                  }`}
+                >
+                  🍏 Apple iOS
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setAuditPlatformFilter('desktop_pc')}
+                  className={`px-2.5 py-1 rounded-xl font-bold transition-all cursor-pointer ${
+                    auditPlatformFilter === 'desktop_pc'
+                      ? 'bg-purple-600 text-white font-extrabold shadow'
+                      : 'bg-white border border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
+                  }`}
+                >
+                  💻 PC Desktop
+                </button>
+              </div>
 
-            <div className="overflow-x-auto text-xs">
-              <table className="w-full text-left divide-y divide-slate-800">
-                <thead>
-                  <tr className="text-slate-400 text-[10px] uppercase">
-                    <th className="py-2">Waktu</th>
-                    <th className="py-2">Platform</th>
-                    <th className="py-2">Admin</th>
-                    <th className="py-2">Aksi</th>
-                    <th className="py-2">Detail</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-slate-800/60">
-                  {state.auditLogs
-                    .filter((log) => {
-                      if (auditPlatformFilter === 'all') return true;
-                      const detailUpper = (log.detail || '').toUpperCase();
-                      if (auditPlatformFilter === 'mobile_android') return detailUpper.includes('MOBILE_ANDROID') || detailUpper.includes('ANDROID');
-                      if (auditPlatformFilter === 'mobile_ios') return detailUpper.includes('MOBILE_IOS') || detailUpper.includes('IOS');
-                      if (auditPlatformFilter === 'desktop_pc') return detailUpper.includes('DESKTOP_PC') || detailUpper.includes('PC');
-                      if (auditPlatformFilter === 'web') return !detailUpper.includes('MOBILE_ANDROID') && !detailUpper.includes('MOBILE_IOS') && !detailUpper.includes('DESKTOP_PC');
-                      return true;
-                    })
-                    .map((log) => {
-                      const detailUpper = (log.detail || '').toUpperCase();
-                      let platformBadge = { label: '🌐 Web', cls: 'bg-slate-800 text-slate-300 border-slate-700' };
-                      if (detailUpper.includes('MOBILE_ANDROID') || detailUpper.includes('ANDROID')) {
-                        platformBadge = { label: '🤖 Android', cls: 'bg-emerald-500/20 text-emerald-300 border-emerald-500/30' };
-                      } else if (detailUpper.includes('MOBILE_IOS') || detailUpper.includes('IOS')) {
-                        platformBadge = { label: '🍏 iOS', cls: 'bg-sky-500/20 text-sky-300 border-sky-500/30' };
-                      } else if (detailUpper.includes('DESKTOP_PC') || detailUpper.includes('PC')) {
-                        platformBadge = { label: '💻 PC', cls: 'bg-purple-500/20 text-purple-300 border-purple-500/30' };
-                      }
+              <div className="overflow-x-auto text-xs rounded-2xl border border-[#082d23]/12 bg-white">
+                <table className="w-full text-left divide-y divide-[#082d23]/10">
+                  <thead className="bg-[#072a21] text-white">
+                    <tr className="text-[10px] uppercase">
+                      <th className="py-2.5 px-3">Waktu</th>
+                      <th className="py-2.5 px-3">Platform</th>
+                      <th className="py-2.5 px-3">Admin</th>
+                      <th className="py-2.5 px-3">Aksi</th>
+                      <th className="py-2.5 px-3">Detail</th>
+                    </tr>
+                  </thead>
+                  <tbody className="divide-y divide-[#082d23]/10">
+                    {state.auditLogs
+                      .filter((log) => {
+                        if (auditPlatformFilter === 'all') return true;
+                        const detailUpper = (log.detail || '').toUpperCase();
+                        if (auditPlatformFilter === 'mobile_android') return detailUpper.includes('MOBILE_ANDROID') || detailUpper.includes('ANDROID');
+                        if (auditPlatformFilter === 'mobile_ios') return detailUpper.includes('MOBILE_IOS') || detailUpper.includes('IOS');
+                        if (auditPlatformFilter === 'desktop_pc') return detailUpper.includes('DESKTOP_PC') || detailUpper.includes('PC');
+                        if (auditPlatformFilter === 'web') return !detailUpper.includes('MOBILE_ANDROID') && !detailUpper.includes('MOBILE_IOS') && !detailUpper.includes('DESKTOP_PC');
+                        return true;
+                      })
+                      .map((log) => {
+                        const detailUpper = (log.detail || '').toUpperCase();
+                        let platformBadge = { label: '🌐 Web', cls: 'bg-slate-100 text-slate-700 border-slate-200' };
+                        if (detailUpper.includes('MOBILE_ANDROID') || detailUpper.includes('ANDROID')) {
+                          platformBadge = { label: '🤖 Android', cls: 'bg-emerald-50 text-emerald-700 border-emerald-200' };
+                        } else if (detailUpper.includes('MOBILE_IOS') || detailUpper.includes('IOS')) {
+                          platformBadge = { label: '🍏 iOS', cls: 'bg-sky-50 text-sky-700 border-sky-200' };
+                        } else if (detailUpper.includes('DESKTOP_PC') || detailUpper.includes('PC')) {
+                          platformBadge = { label: '💻 PC', cls: 'bg-purple-50 text-purple-700 border-purple-200' };
+                        }
 
-                      return (
-                        <tr key={log.id} className="hover:bg-slate-850 transition-colors">
-                          <td className="py-2 font-mono text-slate-400 text-[11px] whitespace-nowrap">
-                            {log.timestamp.slice(0, 19).replace('T', ' ')}
-                          </td>
-                          <td className="py-2 whitespace-nowrap">
-                            <span className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${platformBadge.cls}`}>
-                              {platformBadge.label}
-                            </span>
-                          </td>
-                          <td className="py-2 font-bold text-white whitespace-nowrap">
-                            {log.adminNama}
-                            <span className="text-[10px] text-slate-400 font-normal ml-1">({log.adminRole})</span>
-                          </td>
-                          <td className="py-2 text-amber-400 font-semibold whitespace-nowrap">{log.action}</td>
-                          <td className="py-2 text-slate-300 min-w-[200px]">{log.detail}</td>
-                        </tr>
-                      );
-                    })}
-                </tbody>
-              </table>
+                        return (
+                          <tr key={log.id} className="hover:bg-emerald-50/40 transition-colors">
+                            <td className="py-2.5 px-3 font-mono text-slate-500 text-[11px] whitespace-nowrap">
+                              {log.timestamp.slice(0, 19).replace('T', ' ')}
+                            </td>
+                            <td className="py-2.5 px-3 whitespace-nowrap">
+                              <span className={`px-2 py-0.5 rounded-md border text-[10px] font-bold ${platformBadge.cls}`}>
+                                {platformBadge.label}
+                              </span>
+                            </td>
+                            <td className="py-2.5 px-3 font-bold text-[#07261e] whitespace-nowrap">
+                              {log.adminNama}
+                              <span className="text-[10px] text-slate-500 font-normal ml-1">({log.adminRole})</span>
+                            </td>
+                            <td className="py-2.5 px-3 text-amber-700 font-semibold whitespace-nowrap">{log.action}</td>
+                            <td className="py-2.5 px-3 text-slate-700 min-w-[200px]">{log.detail}</td>
+                          </tr>
+                        );
+                      })}
+                  </tbody>
+                </table>
 
-              {state.auditLogs.length === 0 && (
-                <div className="py-8 text-center text-slate-400 text-xs">
-                  Belum ada log riwayat aktivitas. Seluruh aktivitas administrator akan tercatat otomatis di sini.
-                </div>
-              )}
+                {state.auditLogs.length === 0 && (
+                  <div className="py-8 text-center text-slate-500 text-xs">
+                    Belum ada log riwayat aktivitas. Seluruh aktivitas administrator akan tercatat otomatis di sini.
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -5411,22 +5431,26 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
       {/* ================= SUB-MODAL: PENYESUAIAN SALDO ================= */}
       {subModal === 'sesuaikan_saldo' && isSuperAdmin && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-md rounded-3xl p-5 shadow-2xl lg:max-w-2xl lg:rounded-2xl lg:border-slate-800 lg:shadow-none">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-700 mb-3">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-md rounded-3xl shadow-2xl overflow-hidden lg:max-w-2xl lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm">
+            <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white">
               <h3 className="text-sm font-extrabold text-white">Penyesuaian Saldo Anggota</h3>
-              <button onClick={() => setSubModal(null)} className="lg:hidden text-slate-400 hover:text-white">
+              <button
+                type="button"
+                onClick={() => setSubModal(null)}
+                className="lg:hidden w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handlePenyesuaianSaldoSubmit} className="space-y-3 text-xs">
+            <form onSubmit={handlePenyesuaianSaldoSubmit} className="p-5 space-y-3 text-xs">
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Pilih Anggota</label>
+                <label className="block font-bold text-slate-700 mb-1">Pilih Anggota</label>
                 <select
                   value={adjMemberId}
                   onChange={(e) => setAdjMemberId(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                  className="w-full px-3 py-2 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] focus:border-[#0a3b2e] focus:outline-none"
                 >
                   {sortMembersDesc(state.members).map((m) => (
                     <option key={m.id} value={m.id}>
@@ -5437,39 +5461,43 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Pilih Jenis Tabungan / Simpanan *</label>
+                <label className="block font-bold text-slate-700 mb-1">Pilih Jenis Tabungan / Simpanan *</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setAdjKategoriTabungan('umum')}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition-all ${
+                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition-all cursor-pointer ${
                       adjKategoriTabungan === 'umum'
-                        ? 'bg-sky-500/20 border-sky-500 text-sky-300 ring-1 ring-sky-500'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
+                        ? 'hws-navy-pattern-header text-white border-transparent shadow-md'
+                        : 'bg-white border-[#082d23]/15 text-slate-700 hover:bg-emerald-50/50'
                     }`}
                   >
                     <div>Tabungan Umum Bebas</div>
-                    <div className="text-[10px] text-slate-400 font-normal">Bebas setor / tarik kapan saja</div>
+                    <div className={`text-[10px] font-normal ${adjKategoriTabungan === 'umum' ? 'text-emerald-100/85' : 'text-slate-500'}`}>
+                      Bebas setor / tarik kapan saja
+                    </div>
                   </button>
                   <button
                     type="button"
                     onClick={() => setAdjKategoriTabungan('pokok')}
-                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition-all ${
+                    className={`p-2.5 rounded-xl text-left border text-xs font-bold transition-all cursor-pointer ${
                       adjKategoriTabungan === 'pokok'
-                        ? 'bg-amber-500/20 border-amber-500 text-amber-300 ring-1 ring-amber-500'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
+                        ? 'bg-amber-50 border-amber-500 text-amber-800 ring-1 ring-amber-400 shadow-sm'
+                        : 'bg-white border-[#082d23]/15 text-slate-700 hover:bg-emerald-50/50'
                     }`}
                   >
                     <div>Tabungan Pokok (Kelipatan Rp 2.000/hari)</div>
-                    <div className="text-[10px] text-slate-400 font-normal">Otomatis 50% Pokok, 25% Zakat, 25% Qurban</div>
+                    <div className={`text-[10px] font-normal ${adjKategoriTabungan === 'pokok' ? 'text-amber-700' : 'text-slate-500'}`}>
+                      Otomatis 50% Pokok, 25% Zakat, 25% Qurban
+                    </div>
                   </button>
                 </div>
 
                 {adjKategoriTabungan === 'pokok' && (
-                  <div className="mt-2.5 p-3 bg-amber-950/30 border border-amber-500/30 rounded-xl space-y-2 text-xs">
+                  <div className="mt-2.5 p-3 bg-amber-50/85 border border-amber-200 rounded-xl space-y-2 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-amber-300">Preset Hari Simpanan Pokok:</span>
-                      <span className="text-[10px] text-amber-400/80">Rp 2.000 per Hari</span>
+                      <span className="font-bold text-amber-800">Preset Hari Simpanan Pokok:</span>
+                      <span className="text-[10px] text-amber-700">Rp 2.000 per Hari</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
                       {[1, 5, 10, 15, 30].map((hari) => (
@@ -5482,7 +5510,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                               setAdjKeterangan(`Penyesuaian Tabungan Pokok ${hari} Hari`);
                             }
                           }}
-                          className="px-2.5 py-1 bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-amber-500/30 rounded-lg text-[11px] font-bold transition-all"
+                          className="px-2.5 py-1 bg-white hover:bg-[#072a21] hover:text-white text-amber-800 border border-amber-300 rounded-lg text-[11px] font-bold transition-all cursor-pointer"
                         >
                           {hari} Hari (Rp {(hari * 2000).toLocaleString('id-ID')})
                         </button>
@@ -5490,21 +5518,21 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     </div>
                     {Number(adjNominal) > 0 && (
                       <div className="grid grid-cols-3 gap-1.5 pt-1 text-[10px] text-center">
-                        <div className="p-1.5 bg-slate-900/80 rounded-lg border border-amber-500/20">
-                          <div className="text-slate-400">50% Pokok</div>
-                          <div className="font-mono font-bold text-amber-300">
+                        <div className="p-1.5 bg-white rounded-lg border border-amber-200">
+                          <div className="text-slate-500">50% Pokok</div>
+                          <div className="font-mono font-bold text-amber-700">
                             Rp {Math.floor(Number(adjNominal) * 0.5).toLocaleString('id-ID')}
                           </div>
                         </div>
-                        <div className="p-1.5 bg-slate-900/80 rounded-lg border border-emerald-500/20">
-                          <div className="text-slate-400">25% Zakat Fitrah</div>
-                          <div className="font-mono font-bold text-emerald-300">
+                        <div className="p-1.5 bg-white rounded-lg border border-emerald-200">
+                          <div className="text-slate-500">25% Zakat Fitrah</div>
+                          <div className="font-mono font-bold text-emerald-700">
                             Rp {Math.floor(Number(adjNominal) * 0.25).toLocaleString('id-ID')}
                           </div>
                         </div>
-                        <div className="p-1.5 bg-slate-900/80 rounded-lg border border-purple-500/20">
-                          <div className="text-slate-400">25% Qurban</div>
-                          <div className="font-mono font-bold text-purple-300">
+                        <div className="p-1.5 bg-white rounded-lg border border-purple-200">
+                          <div className="text-slate-500">25% Qurban</div>
+                          <div className="font-mono font-bold text-purple-700">
                             Rp {(Number(adjNominal) - Math.floor(Number(adjNominal) * 0.5) - Math.floor(Number(adjNominal) * 0.25)).toLocaleString('id-ID')}
                           </div>
                         </div>
@@ -5517,39 +5545,41 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               {/* Pilihan Buku Kas Pencatatan (Req 5 & Req 14) */}
               <div>
                 {adjKategoriTabungan === 'pokok' ? (
-                  <div className="p-2.5 rounded-xl bg-amber-500/10 border border-amber-500/30 flex items-center justify-between text-xs">
-                    <span className="text-slate-300 font-bold">Pencatatan Buku Kas:</span>
-                    <span className="font-bold text-amber-300">✓ Buku Kas Anggota (50% Pokok, 25% Zakat, 25% Qurban)</span>
+                  <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs">
+                    <span className="text-slate-700 font-bold">Pencatatan Buku Kas:</span>
+                    <span className="font-bold text-amber-800">✓ Buku Kas Anggota (50% Pokok, 25% Zakat, 25% Qurban)</span>
                   </div>
                 ) : (
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">
+                    <label className="block font-bold text-slate-700 mb-1">
                       Pencatatan Buku Kas *
                     </label>
                     <div className="grid grid-cols-2 gap-2">
                       <button
                         type="button"
                         onClick={() => setAdjBukuKasTarget('anggota')}
-                        className={`p-2 rounded-xl text-center border text-xs font-bold transition-all ${
+                        className={`p-2 rounded-xl text-center border text-xs font-bold transition-all cursor-pointer ${
                           adjBukuKasTarget === 'anggota'
-                            ? 'bg-amber-500/20 border-amber-500 text-amber-300 ring-1 ring-amber-500'
-                            : 'bg-slate-800 border-slate-700 text-slate-400'
+                            ? 'bg-amber-50 border-amber-500 text-amber-800 ring-1 ring-amber-400'
+                            : 'bg-white border-[#082d23]/15 text-slate-600'
                         }`}
                       >
                         <div>Kas Anggota</div>
-                        <div className="text-[9px] text-slate-400 font-normal">Default Wajib Sinkron</div>
+                        <div className="text-[9px] text-slate-500 font-normal">Default Wajib Sinkron</div>
                       </button>
                       <button
                         type="button"
                         onClick={() => setAdjBukuKasTarget('keduanya')}
-                        className={`p-2 rounded-xl text-center border text-xs font-bold transition-all ${
+                        className={`p-2 rounded-xl text-center border text-xs font-bold transition-all cursor-pointer ${
                           adjBukuKasTarget === 'keduanya' || adjBukuKasTarget === 'koperasi'
-                            ? 'bg-sky-500/20 border-sky-500 text-sky-300 ring-1 ring-sky-500'
-                            : 'bg-slate-800 border-slate-700 text-slate-400'
+                            ? 'hws-navy-pattern-header text-white border-transparent shadow-sm'
+                            : 'bg-white border-[#082d23]/15 text-slate-600'
                         }`}
                       >
                         <div>Kas Anggota + Koperasi</div>
-                        <div className="text-[9px] text-slate-400 font-normal">Catat di Kedua Buku Kas</div>
+                        <div className={`text-[9px] font-normal ${adjBukuKasTarget === 'keduanya' || adjBukuKasTarget === 'koperasi' ? 'text-emerald-100/85' : 'text-slate-500'}`}>
+                          Catat di Kedua Buku Kas
+                        </div>
                       </button>
                     </div>
                   </div>
@@ -5557,15 +5587,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Aksi Penyesuaian Saldo</label>
+                <label className="block font-bold text-slate-700 mb-1">Aksi Penyesuaian Saldo</label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setAdjTipe('tambah')}
-                    className={`py-2 rounded-xl font-bold border ${
+                    className={`py-2 rounded-xl font-bold border cursor-pointer ${
                       adjTipe === 'tambah'
-                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
+                        ? 'bg-emerald-600 border-emerald-600 text-white shadow-sm'
+                        : 'bg-white border-[#082d23]/15 text-slate-600'
                     }`}
                   >
                     + Tambah Saldo (Kredit)
@@ -5573,10 +5603,10 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                   <button
                     type="button"
                     onClick={() => setAdjTipe('tarik')}
-                    className={`py-2 rounded-xl font-bold border ${
+                    className={`py-2 rounded-xl font-bold border cursor-pointer ${
                       adjTipe === 'tarik'
-                        ? 'bg-red-500/20 border-red-500 text-red-300'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
+                        ? 'bg-rose-600 border-rose-600 text-white shadow-sm'
+                        : 'bg-white border-[#082d23]/15 text-slate-600'
                     }`}
                   >
                     - Kurangi Saldo (Debit)
@@ -5587,7 +5617,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               {adjKategoriTabungan === 'pokok' ? (
                 <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block font-bold text-amber-300 mb-1">Jumlah Hari (Rp 2.000/hr) *</label>
+                    <label className="block font-bold text-amber-800 mb-1">Jumlah Hari (Rp 2.000/hr) *</label>
                     <input
                       type="number"
                       min={1}
@@ -5602,11 +5632,11 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         }
                       }}
                       placeholder="Contoh: 10 hari"
-                      className="w-full px-3 py-2 bg-slate-800 border border-amber-500/40 rounded-xl text-amber-300 font-mono font-bold"
+                      className="w-full px-3 py-2 bg-white border border-amber-300 rounded-xl text-amber-800 font-mono font-bold focus:border-[#0a3b2e] focus:outline-none"
                     />
                   </div>
                   <div>
-                    <label className="block font-bold text-slate-300 mb-1">Total Nominal (Rp) *</label>
+                    <label className="block font-bold text-slate-700 mb-1">Total Nominal (Rp) *</label>
                     <input
                       type="number"
                       required
@@ -5619,13 +5649,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         setAdjJumlahHari(valNum > 0 ? String(Math.round(valNum / 2000)) : '');
                       }}
                       placeholder="Kelipatan 2000"
-                      className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono font-bold"
+                      className="w-full px-3 py-2 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono font-bold focus:border-[#0a3b2e] focus:outline-none"
                     />
                   </div>
                 </div>
               ) : (
                 <div>
-                  <label className="block font-bold text-slate-300 mb-1">Nominal (Rp) *</label>
+                  <label className="block font-bold text-slate-700 mb-1">Nominal (Rp) *</label>
                   <input
                     type="number"
                     required
@@ -5633,28 +5663,28 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     value={adjNominal}
                     onChange={(e) => setAdjNominal(e.target.value)}
                     placeholder="Ketik nominal rupiah"
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono"
+                    className="w-full px-3 py-2 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono focus:border-[#0a3b2e] focus:outline-none"
                   />
                 </div>
               )}
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Tanggal Pencatatan *</label>
+                <label className="block font-bold text-slate-700 mb-1">Tanggal Pencatatan *</label>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Calendar className="w-3.5 h-3.5 text-amber-400 absolute left-3 top-2.5 pointer-events-none" />
+                    <Calendar className="w-3.5 h-3.5 text-amber-600 absolute left-3 top-2.5 pointer-events-none" />
                     <input
                       type="date"
                       required
                       value={adjTanggal}
                       onChange={(e) => setAdjTanggal(e.target.value)}
-                      className="w-full pl-8 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono"
+                      className="w-full pl-8 pr-3 py-2 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono focus:border-[#0a3b2e] focus:outline-none"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => setAdjTanggal(getWibDateStr())}
-                    className="px-2.5 py-2 bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-xl text-[11px] font-bold shrink-0"
+                    className="px-2.5 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer"
                   >
                     Hari Ini
                   </button>
@@ -5662,13 +5692,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               </div>
 
               <div>
-                <label className="block font-bold text-slate-300 mb-1">Keterangan / Alasan</label>
+                <label className="block font-bold text-slate-700 mb-1">Keterangan / Alasan</label>
                 <input
                   type="text"
                   required
                   value={adjKeterangan}
                   onChange={(e) => setAdjKeterangan(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                  className="w-full px-3 py-2 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] focus:border-[#0a3b2e] focus:outline-none"
                 />
               </div>
 
@@ -5676,13 +5706,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setSubModal(null)}
-                  className="flex-1 py-2 bg-slate-800 text-slate-300 rounded-xl font-bold"
+                  className="flex-1 py-2.5 bg-white hover:bg-slate-50 border border-[#082d23]/15 text-slate-700 rounded-xl font-bold cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2 bg-amber-500 text-slate-950 font-black rounded-xl"
+                  className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl shadow-lg cursor-pointer"
                 >
                   Proses Penyesuaian
                 </button>
@@ -5736,12 +5766,12 @@ export const SettingModal: React.FC<SettingModalProps> = ({
         ).length;
 
         return (
-          <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
-            <div className="bg-gradient-to-br from-[#0d1424] via-[#111c33] to-[#0f172a] border border-emerald-500/40 w-full max-w-lg rounded-3xl p-4 sm:p-5 shadow-2xl space-y-4 max-h-[90vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:shadow-none lg:max-h-none lg:overflow-visible">
+          <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+            <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-lg rounded-3xl shadow-2xl max-h-[90vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm lg:max-h-none lg:overflow-hidden">
               {/* Header */}
-              <div className="flex items-start justify-between gap-2 pb-3 border-b border-slate-800">
+              <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex items-start justify-between gap-2 text-white">
                 <div className="flex items-start gap-2.5 min-w-0">
-                  <div className="w-9 h-9 rounded-2xl bg-emerald-500/20 border border-emerald-500/40 text-emerald-400 flex items-center justify-center shrink-0 mt-0.5">
+                  <div className="w-9 h-9 rounded-2xl bg-white/15 border border-white/25 text-emerald-300 flex items-center justify-center shrink-0 mt-0.5">
                     <Activity className="w-4 h-4 animate-pulse" />
                   </div>
                   <div className="min-w-0">
@@ -5749,15 +5779,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       Firebase Realtime Analytics & Sinkronisasi Lintas Perangkat
                     </h3>
                     <div className="flex flex-wrap items-center gap-1.5 mt-1.5">
-                      <span className="px-2 py-0.5 rounded-full bg-amber-500 text-slate-950 font-black text-[9px] uppercase">
+                      <span className="px-2 py-0.5 rounded-full bg-amber-400 text-[#07261e] font-black text-[9px] uppercase">
                         Khusus Super Admin
                       </span>
-                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 font-extrabold text-[9px] flex items-center gap-1">
-                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-ping" />
+                      <span className="px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40 font-extrabold text-[9px] flex items-center gap-1">
+                        <span className="w-1.5 h-1.5 rounded-full bg-emerald-300 animate-ping" />
                         LIVE ONLINE (G-7PGPBDM652)
                       </span>
                     </div>
-                    <p className="text-[10px] text-slate-400 mt-1 leading-relaxed">
+                    <p className="text-[10px] text-emerald-100/85 mt-1 leading-relaxed">
                       Sinkronisasi realtime AI Studio, Android (.APK), iOS, PC & Web • Proteksi Anti-Resurrection Data Terhapus Aktif
                     </p>
                   </div>
@@ -5765,77 +5795,79 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                 <button
                   type="button"
                   onClick={() => setSubModal(null)}
-                  className="lg:hidden text-slate-400 hover:text-white p-1 shrink-0"
+                  className="lg:hidden w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center shrink-0 cursor-pointer"
                 >
                   <X className="w-4 h-4" />
                 </button>
               </div>
 
-              {/* Tombol Sinkronkan */}
-              <button
-                type="button"
-                onClick={handlePushSyncToAiStudio}
-                disabled={isPushSyncing}
-                className="w-full px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 disabled:opacity-60 text-slate-950 font-black text-xs flex items-center justify-center gap-2 shadow-lg shadow-emerald-500/20 transition-all cursor-pointer"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isPushSyncing ? 'animate-spin' : ''}`} />
-                <span>{isPushSyncing ? 'Mensinkronkan...' : 'Sinkronkan Saldo & Perangkat Realtime'}</span>
-              </button>
+              <div className="p-4 sm:p-5 space-y-4">
+                {/* Tombol Sinkronkan */}
+                <button
+                  type="button"
+                  onClick={handlePushSyncToAiStudio}
+                  disabled={isPushSyncing}
+                  className="w-full px-4 py-2.5 rounded-xl hws-navy-pattern-header hover:brightness-110 disabled:opacity-60 text-white font-black text-xs flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 shrink-0 ${isPushSyncing ? 'animate-spin' : ''}`} />
+                  <span>{isPushSyncing ? 'Mensinkronkan...' : 'Sinkronkan Saldo & Perangkat Realtime'}</span>
+                </button>
 
-              {syncFeedback && (
-                <div className="p-3 rounded-xl bg-emerald-950/80 border border-emerald-500/40 text-[11px] text-emerald-200 font-semibold leading-relaxed">
-                  {syncFeedback}
-                </div>
-              )}
+                {syncFeedback && (
+                  <div className="p-3 rounded-xl bg-emerald-50 border border-emerald-200 text-[11px] text-emerald-800 font-semibold leading-relaxed">
+                    {syncFeedback}
+                  </div>
+                )}
 
-              {/* 4 Kotak: Vertikal di Mobile (< lg), Grid 2x2 di PC & Web (lg+) */}
-              <div className="flex flex-col lg:grid lg:grid-cols-2 gap-3 text-xs">
-                <div className="p-3.5 rounded-2xl bg-[#162035]/90 border border-slate-700/80 min-w-0 overflow-hidden">
-                  <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">
-                    Perangkat Aktif Online
+                {/* 4 Kotak: Vertikal di Mobile (< lg), Grid 2x2 di PC & Web (lg+) */}
+                <div className="flex flex-col lg:grid lg:grid-cols-2 gap-3 text-xs">
+                  <div className="p-3.5 rounded-2xl hws-glass-subcard min-w-0 overflow-hidden">
+                    <div className="text-[10px] text-slate-500 font-bold uppercase tracking-wide">
+                      Perangkat Aktif Online
+                    </div>
+                    <div className="text-lg sm:text-xl font-black text-emerald-700 mt-1 flex items-center gap-2 font-mono tabular-nums break-words">
+                      <Smartphone className="w-4 h-4 text-emerald-600 shrink-0" />
+                      <span className="min-w-0 break-words">{realtimeAnalytics.onlineCount} Device</span>
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-1">
+                      Android • iOS • PC • Web
+                    </div>
                   </div>
-                  <div className="text-lg sm:text-xl font-black text-emerald-400 mt-1 flex items-center gap-2 font-mono tabular-nums break-words">
-                    <Smartphone className="w-4 h-4 text-emerald-400 shrink-0" />
-                    <span className="min-w-0 break-words">{realtimeAnalytics.onlineCount} Device</span>
-                  </div>
-                  <div className="text-[10px] text-slate-400 mt-1">
-                    Android • iOS • PC • Web
-                  </div>
-                </div>
 
-                <div className="p-3.5 rounded-2xl bg-[#162035]/90 border border-slate-700/80 min-w-0 overflow-hidden">
-                  <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">
-                    Saldo Kas Berjalan
+                  <div className="p-3.5 rounded-2xl hws-glass-subcard min-w-0 overflow-hidden">
+                    <div className="text-[10px] text-slate-500 font-bold uppercase tracking-wide">
+                      Saldo Kas Berjalan
+                    </div>
+                    <div className="text-lg sm:text-xl font-black text-emerald-700 mt-1 font-mono tabular-nums break-words">
+                      {formatRupiah(saldoKasBerjalan)}
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-1">
+                      Total Saldo Anggota + Saldo Buku Kas Koperasi
+                    </div>
                   </div>
-                  <div className="text-lg sm:text-xl font-black text-emerald-400 mt-1 font-mono tabular-nums break-words">
-                    {formatRupiah(saldoKasBerjalan)}
-                  </div>
-                  <div className="text-[10px] text-slate-400 mt-1">
-                    Total Saldo Anggota + Saldo Buku Kas Koperasi
-                  </div>
-                </div>
 
-                <div className="p-3.5 rounded-2xl bg-[#162035]/90 border border-slate-700/80 min-w-0 overflow-hidden">
-                  <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">
-                    Dashboard Sedekah
+                  <div className="p-3.5 rounded-2xl hws-glass-subcard min-w-0 overflow-hidden">
+                    <div className="text-[10px] text-slate-500 font-bold uppercase tracking-wide">
+                      Dashboard Sedekah
+                    </div>
+                    <div className="text-lg sm:text-xl font-black text-rose-700 mt-1 font-mono tabular-nums break-words">
+                      {formatRupiah(saldoSedekahTersedia)}
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-1">
+                      {approvedSedekahCount} Transaksi Terverifikasi
+                    </div>
                   </div>
-                  <div className="text-lg sm:text-xl font-black text-rose-400 mt-1 font-mono tabular-nums break-words">
-                    {formatRupiah(saldoSedekahTersedia)}
-                  </div>
-                  <div className="text-[10px] text-slate-400 mt-1">
-                    {approvedSedekahCount} Transaksi Terverifikasi
-                  </div>
-                </div>
 
-                <div className="p-3.5 rounded-2xl bg-[#162035]/90 border border-slate-700/80 min-w-0 overflow-hidden">
-                  <div className="text-[10px] text-slate-400 font-bold uppercase tracking-wide">
-                    Event Analytics Terakhir
-                  </div>
-                  <div className="text-sm font-extrabold text-sky-400 mt-1 break-words">
-                    {realtimeAnalytics.lastEventName}
-                  </div>
-                  <div className="text-[10px] text-slate-400 mt-1 break-words">
-                    {realtimeAnalytics.lastEventPlatform} • Proteksi {(state.deletedSetoranIds?.length || 0) + (state.deletedKasIds?.length || 0)} ID Terhapus
+                  <div className="p-3.5 rounded-2xl hws-glass-subcard min-w-0 overflow-hidden">
+                    <div className="text-[10px] text-slate-500 font-bold uppercase tracking-wide">
+                      Event Analytics Terakhir
+                    </div>
+                    <div className="text-sm font-extrabold text-sky-700 mt-1 break-words">
+                      {realtimeAnalytics.lastEventName}
+                    </div>
+                    <div className="text-[10px] text-slate-500 mt-1 break-words">
+                      {realtimeAnalytics.lastEventPlatform} • Proteksi {(state.deletedSetoranIds?.length || 0) + (state.deletedKasIds?.length || 0)} ID Terhapus
+                    </div>
                   </div>
                 </div>
               </div>
@@ -5846,403 +5878,417 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
       {/* ================= SUB-MODAL: CLOUD SERVER FIREBASE FIRESTORE ================= */}
       {subModal === 'cloud_server' && isSuperAdmin && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-md rounded-3xl p-5 shadow-2xl text-xs space-y-3 lg:max-w-2xl lg:rounded-2xl lg:border-slate-800 lg:shadow-none">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-700">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-md rounded-3xl shadow-2xl overflow-hidden text-xs lg:max-w-2xl lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm">
+            <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white">
               <h3 className="font-extrabold text-white text-sm">
                 Server Firebase Firestore Realtime
               </h3>
-              <button onClick={() => setSubModal(null)} className="lg:hidden text-slate-400 hover:text-white">
+              <button
+                type="button"
+                onClick={() => setSubModal(null)}
+                className="lg:hidden w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
-            <div className="p-3 bg-emerald-950/40 border border-emerald-500/30 rounded-xl text-emerald-300 flex items-center gap-2">
-              <CheckCircle2 className="w-5 h-5 text-emerald-400 shrink-0" />
-              <span>Status Server: <b>ONLINE & TERSINKRONISASI AKTIF</b></span>
+            <div className="p-5 space-y-3">
+              <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-xl text-emerald-800 flex items-center gap-2">
+                <CheckCircle2 className="w-5 h-5 text-emerald-600 shrink-0" />
+                <span>Status Server: <b>ONLINE & TERSINKRONISASI AKTIF</b></span>
+              </div>
+              <div className="space-y-1 text-slate-700">
+                <div>• Sinkronisasi multi-klien (Android, iOS, PC, Web) aktif via SSE & Firestore.</div>
+                <div>• Database persisten tersimpan aman dan tidak akan hilang saat restart.</div>
+                <div>• Waktu sinkronisasi terakhir: {state.serverSyncStatus.lastSynced}</div>
+              </div>
+              <button
+                onClick={() => {
+                  window.location.href = '/api/backup';
+                }}
+                className="w-full py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-bold rounded-xl shadow cursor-pointer"
+              >
+                Unduh File Cadangan Database (.json)
+              </button>
             </div>
-            <div className="space-y-1 text-slate-300">
-              <div>• Sinkronisasi multi-klien (Android, iOS, PC, Web) aktif via SSE & Firestore.</div>
-              <div>• Database persisten tersimpan aman dan tidak akan hilang saat restart.</div>
-              <div>• Waktu sinkronisasi terakhir: {state.serverSyncStatus.lastSynced}</div>
-            </div>
-            <button
-              onClick={() => {
-                window.location.href = '/api/backup';
-              }}
-              className="w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold rounded-xl"
-            >
-              Unduh File Cadangan Database (.json)
-            </button>
           </div>
         </div>
       )}
 
       {/* ================= SUB-MODAL: ANALISIS ERROR & DIAGNOSTIK SISTEM (REQ 2, 5, 7, 10, 13, 15, 16) ================= */}
       {subModal === 'analisis_error' && isSuperAdmin && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-xl rounded-3xl p-5 shadow-2xl text-xs space-y-4 max-h-[90vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-slate-800 lg:shadow-none lg:max-h-none lg:overflow-visible">
-            <div className="flex justify-between items-center pb-2.5 border-b border-slate-700">
-              <div className="flex items-center gap-2">
-                <Activity className="w-5 h-5 text-red-400" />
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-xl rounded-3xl shadow-2xl text-xs max-h-[90vh] overflow-y-auto lg:max-w-none lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm lg:max-h-none lg:overflow-hidden">
+            <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white">
+              <div className="flex items-center gap-2.5">
+                <div className="w-8 h-8 rounded-xl bg-white/15 border border-white/25 flex items-center justify-center shrink-0">
+                  <Activity className="w-4 h-4 text-rose-300" />
+                </div>
                 <div>
-                  <div className="flex items-center gap-2">
+                  <div className="flex flex-wrap items-center gap-2">
                     <h3 className="font-extrabold text-white text-sm">
                       Analisis Error, Storage & Speed Sistem
                     </h3>
-                    <span className="text-[9px] bg-red-500/20 text-red-300 font-bold px-1.5 py-0.5 rounded border border-red-500/30 uppercase">
+                    <span className="text-[9px] bg-rose-500/30 text-rose-100 font-bold px-1.5 py-0.5 rounded border border-rose-300/40 uppercase">
                       Super Admin Only
                     </span>
                   </div>
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-[10px] text-emerald-100/85">
                     Pusat analisis data, kapasitas storage penyimpanan, kecepatan speed realtime & perbaikan sistem
                   </p>
                 </div>
               </div>
-              <button onClick={() => setSubModal(null)} className="lg:hidden text-slate-400 hover:text-white">
+              <button
+                type="button"
+                onClick={() => setSubModal(null)}
+                className="lg:hidden w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
+              >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {repairMsg && (
-              <div className="p-3 bg-emerald-950/80 border border-emerald-500/40 text-emerald-200 rounded-xl flex items-center gap-2">
-                <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{repairMsg}</span>
-              </div>
-            )}
+            <div className="p-5 space-y-4">
+              {repairMsg && (
+                <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl flex items-center gap-2 font-semibold">
+                  <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{repairMsg}</span>
+                </div>
+              )}
 
-            {/* SEKSI 0: ANALISIS DEVICE TERHUBUNG & PENGGUNA ONLINE REALTIME (REQ 1 & 19) */}
-            <div className="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 space-y-3">
-              <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                <div className="flex items-center gap-2 font-extrabold text-emerald-400 text-xs">
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-400 animate-ping shrink-0" />
-                  <span>📱 Analisis Perangkat Terhubung & Sedang Online</span>
+              {/* SEKSI 0: ANALISIS DEVICE TERHUBUNG & PENGGUNA ONLINE REALTIME (REQ 1 & 19) */}
+              <div className="hws-glass-subcard rounded-2xl p-3.5 space-y-3">
+                <div className="flex justify-between items-center pb-2 border-b border-[#082d23]/10">
+                  <div className="flex items-center gap-2 font-extrabold text-emerald-700 text-xs">
+                    <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-ping shrink-0" />
+                    <span>📱 Analisis Perangkat Terhubung & Sedang Online</span>
+                  </div>
+                  <span className="px-2.5 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-black">
+                    {diagData?.connectedDevicesAnalytics?.totalDevices || 1} Device Aktif
+                  </span>
                 </div>
-                <span className="px-2.5 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full text-[10px] font-black">
-                  {diagData?.connectedDevicesAnalytics?.totalDevices || 1} Device Aktif
-                </span>
-              </div>
 
-              {/* Platform breakdown */}
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
-                <div className="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700">
-                  <div className="text-[10px] text-slate-400 font-bold">🤖 Mobile Android</div>
-                  <div className="text-base font-black font-mono text-emerald-400 mt-0.5">
-                    {diagData?.connectedDevicesAnalytics?.platforms?.android || 0}
+                {/* Platform breakdown */}
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center text-xs">
+                  <div className="bg-white p-2.5 rounded-xl border border-[#082d23]/10">
+                    <div className="text-[10px] text-slate-600 font-bold">🤖 Mobile Android</div>
+                    <div className="text-base font-black font-mono text-emerald-700 mt-0.5">
+                      {diagData?.connectedDevicesAnalytics?.platforms?.android || 0}
+                    </div>
+                    <div className="text-[9px] text-slate-500">Aplikasi .APK</div>
                   </div>
-                  <div className="text-[9px] text-slate-500">Aplikasi .APK</div>
-                </div>
-                <div className="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700">
-                  <div className="text-[10px] text-slate-400 font-bold">🍏 iPhone / iOS</div>
-                  <div className="text-base font-black font-mono text-sky-400 mt-0.5">
-                    {diagData?.connectedDevicesAnalytics?.platforms?.ios || 0}
+                  <div className="bg-white p-2.5 rounded-xl border border-[#082d23]/10">
+                    <div className="text-[10px] text-slate-600 font-bold">🍏 iPhone / iOS</div>
+                    <div className="text-base font-black font-mono text-sky-700 mt-0.5">
+                      {diagData?.connectedDevicesAnalytics?.platforms?.ios || 0}
+                    </div>
+                    <div className="text-[9px] text-slate-500">PWA / Web-Clip</div>
                   </div>
-                  <div className="text-[9px] text-slate-500">PWA / Web-Clip</div>
-                </div>
-                <div className="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700">
-                  <div className="text-[10px] text-slate-400 font-bold">💻 Desktop PC</div>
-                  <div className="text-base font-black font-mono text-amber-400 mt-0.5">
-                    {diagData?.connectedDevicesAnalytics?.platforms?.pc || 0}
+                  <div className="bg-white p-2.5 rounded-xl border border-[#082d23]/10">
+                    <div className="text-[10px] text-slate-600 font-bold">💻 Desktop PC</div>
+                    <div className="text-base font-black font-mono text-amber-700 mt-0.5">
+                      {diagData?.connectedDevicesAnalytics?.platforms?.pc || 0}
+                    </div>
+                    <div className="text-[9px] text-slate-500">Windows .EXE</div>
                   </div>
-                  <div className="text-[9px] text-slate-500">Windows .EXE</div>
-                </div>
-                <div className="bg-slate-800/80 p-2.5 rounded-xl border border-slate-700">
-                  <div className="text-[10px] text-slate-400 font-bold">🌐 Web Browser</div>
-                  <div className="text-base font-black font-mono text-purple-400 mt-0.5">
-                    {diagData?.connectedDevicesAnalytics?.platforms?.web || 1}
+                  <div className="bg-white p-2.5 rounded-xl border border-[#082d23]/10">
+                    <div className="text-[10px] text-slate-600 font-bold">🌐 Web Browser</div>
+                    <div className="text-base font-black font-mono text-purple-700 mt-0.5">
+                      {diagData?.connectedDevicesAnalytics?.platforms?.web || 1}
+                    </div>
+                    <div className="text-[9px] text-slate-500">Chrome/Safari/Edge</div>
                   </div>
-                  <div className="text-[9px] text-slate-500">Chrome/Safari/Edge</div>
                 </div>
-              </div>
 
-              {/* Online Users List */}
-              <div className="mt-2 space-y-1.5">
-                <div className="text-[11px] font-bold text-slate-300 flex items-center justify-between">
-                  <span>Daftar Pengguna yang Sedang Membuka Aplikasi (Online):</span>
-                  <span className="text-[10px] text-emerald-400 font-mono">Pembaruan Realtime Tiap 25d</span>
-                </div>
-                <div className="max-h-36 overflow-y-auto divide-y divide-slate-800 rounded-xl border border-slate-800 bg-slate-950/60">
-                  {diagData?.connectedDevicesAnalytics?.onlineUsers && diagData.connectedDevicesAnalytics.onlineUsers.length > 0 ? (
-                    diagData.connectedDevicesAnalytics.onlineUsers.map((u: any, idx: number) => (
-                      <div key={u.deviceId || idx} className="p-2 flex items-center justify-between text-[11px]">
-                        <div className="flex items-center gap-2 min-w-0">
-                          <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse shrink-0" />
-                          <div className="truncate">
-                            <span className="font-extrabold text-white">{u.userName}</span>
-                            <span className="text-slate-400 text-[10px] ml-1.5">
-                              ({u.role === 'super_admin' ? 'Super Admin' : u.role === 'admin' ? 'Admin' : 'Anggota'})
+                {/* Online Users List */}
+                <div className="mt-2 space-y-1.5">
+                  <div className="text-[11px] font-bold text-slate-700 flex items-center justify-between">
+                    <span>Daftar Pengguna yang Sedang Membuka Aplikasi (Online):</span>
+                    <span className="text-[10px] text-emerald-700 font-mono">Pembaruan Realtime Tiap 25d</span>
+                  </div>
+                  <div className="max-h-36 overflow-y-auto divide-y divide-[#082d23]/10 rounded-xl border border-[#082d23]/12 bg-white">
+                    {diagData?.connectedDevicesAnalytics?.onlineUsers && diagData.connectedDevicesAnalytics.onlineUsers.length > 0 ? (
+                      diagData.connectedDevicesAnalytics.onlineUsers.map((u: any, idx: number) => (
+                        <div key={u.deviceId || idx} className="p-2 flex items-center justify-between text-[11px]">
+                          <div className="flex items-center gap-2 min-w-0">
+                            <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse shrink-0" />
+                            <div className="truncate">
+                              <span className="font-extrabold text-[#07261e]">{u.userName}</span>
+                              <span className="text-slate-500 text-[10px] ml-1.5">
+                                ({u.role === 'super_admin' ? 'Super Admin' : u.role === 'admin' ? 'Admin' : 'Anggota'})
+                              </span>
+                            </div>
+                          </div>
+                          <div className="flex items-center gap-2 shrink-0 font-mono text-[10px]">
+                            <span className="px-1.5 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200">
+                              {u.platform === 'mobile_android' ? 'Android' : u.platform === 'mobile_ios' ? 'iOS' : u.platform === 'desktop_pc' ? 'PC' : 'Web'}
                             </span>
+                            <span className="text-emerald-700 font-bold">ONLINE</span>
                           </div>
                         </div>
-                        <div className="flex items-center gap-2 shrink-0 font-mono text-[10px]">
-                          <span className="px-1.5 py-0.5 rounded bg-slate-800 text-amber-300 border border-slate-700">
-                            {u.platform === 'mobile_android' ? 'Android' : u.platform === 'mobile_ios' ? 'iOS' : u.platform === 'desktop_pc' ? 'PC' : 'Web'}
+                      ))
+                    ) : (
+                      <div className="p-2 flex items-center justify-between text-[11px]">
+                        <div className="flex items-center gap-2">
+                          <span className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse" />
+                          <span className="font-bold text-[#07261e]">
+                            {currentAdmin?.nama || 'Sistem Super Admin'}
                           </span>
-                          <span className="text-emerald-400 font-bold">ONLINE</span>
+                          <span className="text-[10px] text-slate-500">(Sesi Ini)</span>
                         </div>
+                        <span className="text-[10px] font-mono text-emerald-700 font-bold">ONLINE SEKARANG</span>
                       </div>
-                    ))
-                  ) : (
-                    <div className="p-2 flex items-center justify-between text-[11px]">
-                      <div className="flex items-center gap-2">
-                        <span className="w-2 h-2 rounded-full bg-emerald-400 animate-pulse" />
-                        <span className="font-bold text-white">
-                          {currentAdmin?.nama || 'Sistem Super Admin'}
-                        </span>
-                        <span className="text-[10px] text-slate-400">(Sesi Ini)</span>
+                    )}
+                  </div>
+                </div>
+              </div>
+
+              {/* SEKSI 1: ANALISIS SPEED & KECEPATAN REALTIME (REQ 16) */}
+              <div className="hws-glass-subcard rounded-2xl p-3.5 space-y-2.5">
+                <div className="flex justify-between items-center pb-2 border-b border-[#082d23]/10">
+                  <div className="flex items-center gap-1.5 font-extrabold text-sky-700 text-xs">
+                    <span>⚡ Analisis Speed & Latensi Realtime</span>
+                  </div>
+                  <span className="px-2 py-0.5 bg-sky-50 text-sky-700 border border-sky-200 rounded-full text-[10px] font-black uppercase">
+                    {diagData?.speedMetrics?.speedRating || 'SANGAT TINGGI'}
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
+                  <div className="bg-white p-2 rounded-xl border border-[#082d23]/10">
+                    <div className="text-[10px] text-slate-500">Network Ping</div>
+                    <div className="text-sm font-black font-mono text-emerald-700 mt-0.5">
+                      {diagData?.speedMetrics?.networkPingMs || 8.2} ms
+                    </div>
+                    <div className="text-[9px] text-slate-500">Koneksi Server</div>
+                  </div>
+                  <div className="bg-white p-2 rounded-xl border border-[#082d23]/10">
+                    <div className="text-[10px] text-slate-500">Query DB Read</div>
+                    <div className="text-sm font-black font-mono text-sky-700 mt-0.5">
+                      {diagData?.speedMetrics?.querySpeedMs || 1.15} ms
+                    </div>
+                    <div className="text-[9px] text-slate-500">Kecepatan Baca</div>
+                  </div>
+                  <div className="bg-white p-2 rounded-xl border border-[#082d23]/10">
+                    <div className="text-[10px] text-slate-500">Write & Commit</div>
+                    <div className="text-sm font-black font-mono text-amber-700 mt-0.5">
+                      {diagData?.speedMetrics?.writeSpeedMs || 2.40} ms
+                    </div>
+                    <div className="text-[9px] text-slate-500">Kecepatan Simpan</div>
+                  </div>
+                  <div className="bg-white p-2 rounded-xl border border-[#082d23]/10">
+                    <div className="text-[10px] text-slate-500">SSE Stream Latency</div>
+                    <div className="text-sm font-black font-mono text-purple-700 mt-0.5">
+                      {diagData?.speedMetrics?.sseLatencyMs || 3.1} ms
+                    </div>
+                    <div className="text-[9px] text-slate-500">Live Broadcast</div>
+                  </div>
+                </div>
+
+                <div className="flex justify-between items-center text-[11px] text-slate-700 pt-1">
+                  <span>Efisiensi Pemrosesan: <b className="text-emerald-700">{diagData?.speedMetrics?.speedScore || 99.8}%</b></span>
+                  <span>Throughput: <b className="text-amber-700">{diagData?.speedMetrics?.throughput || '1.400 Transaksi / Menit'}</b></span>
+                </div>
+              </div>
+
+              {/* SEKSI 2: ANALISIS DATABASE STORAGE PENYIMPANAN (REQ 15) */}
+              <div className="hws-glass-subcard rounded-2xl p-3.5 space-y-2.5">
+                <div className="flex justify-between items-center pb-2 border-b border-[#082d23]/10">
+                  <div className="flex items-center gap-1.5 font-extrabold text-amber-700 text-xs">
+                    <span>💾 Analisis Database Storage Penyimpanan</span>
+                  </div>
+                  <span className="font-mono font-bold text-amber-800 text-xs">
+                    Total: {diagData?.storageBreakdown?.totalSizeFormatted || '128.40 KB'}
+                  </span>
+                </div>
+
+                {/* Breakdown List */}
+                <div className="space-y-1.5">
+                  {(diagData?.storageBreakdown?.items || [
+                    { name: 'Data Anggota & Rekening', count: state.members.length, formatted: '18.5 KB', pct: 24 },
+                    { name: 'Buku Kas & Jurnal Keuangan', count: state.kasList.length, formatted: '22.1 KB', pct: 30 },
+                    { name: 'Mutasi Transaksi Rekening', count: state.memberTransactions.length, formatted: '14.8 KB', pct: 20 },
+                    { name: 'Pengajuan & Bukti Setoran (Permanen)', count: state.setoranList.length, formatted: '8.4 KB', pct: 12 },
+                    { name: 'Log Audit History (Permanen Terlindungi)', count: state.auditLogs.length, formatted: '7.2 KB', pct: 10 },
+                    { name: 'Pesan Chat Online Realtime (Permanen)', count: state.chatMessages.length, formatted: '3.6 KB', pct: 4 },
+                  ]).map((item: any) => (
+                    <div key={item.name} className="p-2 bg-white rounded-xl border border-[#082d23]/10">
+                      <div className="flex justify-between items-center mb-1 text-[11px]">
+                        <span className="text-slate-700 font-semibold">{item.name} ({item.count} data)</span>
+                        <span className="font-mono text-amber-700 font-bold">{item.formatted}</span>
                       </div>
-                      <span className="text-[10px] font-mono text-emerald-400 font-bold">ONLINE SEKARANG</span>
-                    </div>
-                  )}
-                </div>
-              </div>
-            </div>
-
-            {/* SEKSI 1: ANALISIS SPEED & KECEPATAN REALTIME (REQ 16) */}
-            <div className="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 space-y-2.5">
-              <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                <div className="flex items-center gap-1.5 font-extrabold text-sky-400 text-xs">
-                  <span>⚡ Analisis Speed & Latensi Realtime</span>
-                </div>
-                <span className="px-2 py-0.5 bg-sky-500/20 text-sky-300 border border-sky-500/40 rounded-full text-[10px] font-black uppercase">
-                  {diagData?.speedMetrics?.speedRating || 'SANGAT TINGGI'}
-                </span>
-              </div>
-
-              <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-center">
-                <div className="bg-slate-800/80 p-2 rounded-xl border border-slate-700">
-                  <div className="text-[10px] text-slate-400">Network Ping</div>
-                  <div className="text-sm font-black font-mono text-emerald-400 mt-0.5">
-                    {diagData?.speedMetrics?.networkPingMs || 8.2} ms
-                  </div>
-                  <div className="text-[9px] text-slate-500">Koneksi Server</div>
-                </div>
-                <div className="bg-slate-800/80 p-2 rounded-xl border border-slate-700">
-                  <div className="text-[10px] text-slate-400">Query DB Read</div>
-                  <div className="text-sm font-black font-mono text-sky-400 mt-0.5">
-                    {diagData?.speedMetrics?.querySpeedMs || 1.15} ms
-                  </div>
-                  <div className="text-[9px] text-slate-500">Kecepatan Baca</div>
-                </div>
-                <div className="bg-slate-800/80 p-2 rounded-xl border border-slate-700">
-                  <div className="text-[10px] text-slate-400">Write & Commit</div>
-                  <div className="text-sm font-black font-mono text-amber-400 mt-0.5">
-                    {diagData?.speedMetrics?.writeSpeedMs || 2.40} ms
-                  </div>
-                  <div className="text-[9px] text-slate-500">Kecepatan Simpan</div>
-                </div>
-                <div className="bg-slate-800/80 p-2 rounded-xl border border-slate-700">
-                  <div className="text-[10px] text-slate-400">SSE Stream Latency</div>
-                  <div className="text-sm font-black font-mono text-purple-400 mt-0.5">
-                    {diagData?.speedMetrics?.sseLatencyMs || 3.1} ms
-                  </div>
-                  <div className="text-[9px] text-slate-500">Live Broadcast</div>
-                </div>
-              </div>
-
-              <div className="flex justify-between items-center text-[11px] text-slate-300 pt-1">
-                <span>Efisiensi Pemrosesan: <b className="text-emerald-400">{diagData?.speedMetrics?.speedScore || 99.8}%</b></span>
-                <span>Throughput: <b className="text-amber-300">{diagData?.speedMetrics?.throughput || '1.400 Transaksi / Menit'}</b></span>
-              </div>
-            </div>
-
-            {/* SEKSI 2: ANALISIS DATABASE STORAGE PENYIMPANAN (REQ 15) */}
-            <div className="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 space-y-2.5">
-              <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                <div className="flex items-center gap-1.5 font-extrabold text-amber-400 text-xs">
-                  <span>💾 Analisis Database Storage Penyimpanan</span>
-                </div>
-                <span className="font-mono font-bold text-amber-300 text-xs">
-                  Total: {diagData?.storageBreakdown?.totalSizeFormatted || '128.40 KB'}
-                </span>
-              </div>
-
-              {/* Breakdown List */}
-              <div className="space-y-1.5">
-                {(diagData?.storageBreakdown?.items || [
-                  { name: 'Data Anggota & Rekening', count: state.members.length, formatted: '18.5 KB', pct: 24 },
-                  { name: 'Buku Kas & Jurnal Keuangan', count: state.kasList.length, formatted: '22.1 KB', pct: 30 },
-                  { name: 'Mutasi Transaksi Rekening', count: state.memberTransactions.length, formatted: '14.8 KB', pct: 20 },
-                  { name: 'Pengajuan & Bukti Setoran (Permanen)', count: state.setoranList.length, formatted: '8.4 KB', pct: 12 },
-                  { name: 'Log Audit History (Permanen Terlindungi)', count: state.auditLogs.length, formatted: '7.2 KB', pct: 10 },
-                  { name: 'Pesan Chat Online Realtime (Permanen)', count: state.chatMessages.length, formatted: '3.6 KB', pct: 4 },
-                ]).map((item: any) => (
-                  <div key={item.name} className="p-2 bg-slate-800/70 rounded-xl border border-slate-700/60">
-                    <div className="flex justify-between items-center mb-1 text-[11px]">
-                      <span className="text-slate-300 font-semibold">{item.name} ({item.count} data)</span>
-                      <span className="font-mono text-amber-400 font-bold">{item.formatted}</span>
-                    </div>
-                    <div className="w-full bg-slate-700 h-1.5 rounded-full overflow-hidden">
-                      <div
-                        className="bg-gradient-to-r from-amber-500 to-emerald-400 h-full rounded-full transition-all"
-                        style={{ width: `${Math.max(5, Math.min(100, item.pct || 15))}%` }}
-                      />
-                    </div>
-                  </div>
-                ))}
-              </div>
-
-              {/* Jaminan Perlindungan File & Realtime Database */}
-              <div className="p-2.5 bg-emerald-950/40 rounded-xl border border-emerald-500/40 space-y-1 text-[11px]">
-                <div className="font-bold text-emerald-300 flex items-center gap-1.5">
-                  <CheckCircle className="w-3.5 h-3.5 text-emerald-400" />
-                  <span>Jaminan Data & File Terhubung Realtime (Anti-Hapus)</span>
-                </div>
-                <p className="text-[10px] text-emerald-200/90 leading-relaxed">
-                  Semua file bukti transfer, foto identitas KTP/avatar, surat menyurat, dan data anggota yang telah diinput ke database <b>tetap tersimpan permanen</b> dan <b>tidak dihapus</b> saat terjadi pembaruan/update. Koneksi realtime Firestore & Server aktif 24/7.
-                </p>
-              </div>
-
-              <div className="pt-1 text-[10px] text-slate-400 flex justify-between items-center">
-                <span>Cloud Firestore Sync: <b className="text-emerald-400">Aktif & Sinkron (merge: true)</b></span>
-                <span>Proteksi File: <b className="text-emerald-400">100% Permanen</b></span>
-              </div>
-            </div>
-
-            {/* SEKSI 3: SINKRONISASI FIREBASE & GITHUB (REQ 10 & 13) */}
-            <div className="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 space-y-2">
-              <div className="flex justify-between items-center pb-2 border-b border-slate-800">
-                <span className="font-extrabold text-white text-xs">
-                  Integrasi Cloud Firebase & GitHub Sync
-                </span>
-                <span className="px-2 py-0.5 bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 rounded-full text-[10px] font-bold">
-                  ✓ Terhubung Realtime
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px] text-slate-300">
-                <div className="p-2.5 bg-slate-800/80 rounded-xl border border-slate-700">
-                  <div className="text-amber-400 font-bold mb-1">🔥 Cloud Firestore Sharded</div>
-                  <div className="text-[10px] text-slate-400">Collections: members, setoran, kas, chats</div>
-                  <div className="text-[10px] text-slate-400 truncate">Mode: Long-Polling (Anti-Disconnect)</div>
-                  <div className="text-[10px] text-emerald-400 font-semibold mt-1">✓ Status: Realtime Online Aktif</div>
-                </div>
-                <div className="p-2.5 bg-slate-800/80 rounded-xl border border-slate-700">
-                  <div className="text-sky-300 font-bold mb-1">☁️ Google Cloud Firebase Storage</div>
-                  <div className="text-[10px] text-slate-400 truncate">Bucket: gen-lang-client-0761736071</div>
-                  <div className="text-[10px] text-slate-400">Penyimpanan: Foto Bukti & Identitas</div>
-                  <div className="text-[10px] text-emerald-400 font-semibold mt-1">✓ Status: Terhubung Permanen</div>
-                </div>
-                <div className="p-2.5 bg-slate-800/80 rounded-xl border border-slate-700 sm:col-span-2 lg:col-span-1">
-                  <div className="text-purple-300 font-bold mb-1">📊 Firebase Analytics & Live Mesh</div>
-                  <div className="text-[10px] text-slate-400">Sync: PWA, APK, iOS, PC, Web</div>
-                  <div className="text-[10px] text-slate-400">Saluran: SSE Stream & Firestore onSnapshot</div>
-                  <div className="text-[10px] text-emerald-400 font-semibold mt-1">✓ Status: Aktif Lintas Platform</div>
-                </div>
-              </div>
-            </div>
-
-            {/* SEKSI 4: HASIL PINDAI INTEGRITAS (SELF-TEST) */}
-            <div className="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 space-y-2.5">
-              <div className="font-extrabold text-white text-xs flex items-center gap-1.5">
-                <CheckCircle className="w-4 h-4 text-emerald-400" />
-                Pemeriksaan Integritas Sistem (Self-Test)
-              </div>
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                <div className="p-2 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center gap-2">
-                  <span className="text-emerald-400 font-bold">✓</span>
-                  <div>
-                    <div className="text-slate-200 font-bold">Integritas Akun Anggota</div>
-                    <div className="text-[10px] text-slate-400">{state.members.length} anggota valid</div>
-                  </div>
-                </div>
-                <div className="p-2 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center gap-2">
-                  <span className="text-emerald-400 font-bold">✓</span>
-                  <div>
-                    <div className="text-slate-200 font-bold">Keseimbangan Kas Neraca</div>
-                    <div className="text-[10px] text-slate-400">{state.kasList.length} transaksi kas sinkron</div>
-                  </div>
-                </div>
-                <div className="p-2 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center gap-2">
-                  <span className="text-emerald-400 font-bold">✓</span>
-                  <div>
-                    <div className="text-slate-200 font-bold">Verifikasi Setoran Online</div>
-                    <div className="text-[10px] text-slate-400">
-                      {state.setoranList.filter(s => s.status === 'pending').length} pending, endpoint online aktif
-                    </div>
-                  </div>
-                </div>
-                <div className="p-2 bg-slate-800/80 rounded-xl border border-slate-700 flex items-center gap-2">
-                  <span className="text-emerald-400 font-bold">✓</span>
-                  <div>
-                    <div className="text-slate-200 font-bold">Autentikasi Super Admin</div>
-                    <div className="text-[10px] text-slate-400">User Abzqar terverifikasi</div>
-                  </div>
-                </div>
-              </div>
-            </div>
-
-            {/* SEKSI 5: STATUS KONFIGURASI SISTEM & MODE PRODUKSI */}
-            <div className="bg-slate-900/90 border border-slate-700/80 rounded-2xl p-3.5 space-y-2">
-              <div className="flex justify-between items-center pb-1">
-                <span className="font-extrabold text-white text-xs">
-                  Status Konfigurasi & Analisis Sistem
-                </span>
-                <span className="text-[10px] text-emerald-400 font-bold bg-emerald-500/20 px-2 py-0.5 rounded-full border border-emerald-500/30">
-                  ✓ 100% Normal (Mode Demo Nonaktif)
-                </span>
-              </div>
-
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
-                <div className="p-2.5 bg-slate-800/80 rounded-xl border border-slate-700">
-                  <div className="font-bold text-white text-xs mb-0.5">Mode Aplikasi</div>
-                  <div className="text-emerald-400 font-black">Resmi Production (Aktif)</div>
-                  <div className="text-[10px] text-slate-400">Mode demo dimatikan sepenuhnya</div>
-                </div>
-                <div className="p-2.5 bg-slate-800/80 rounded-xl border border-slate-700">
-                  <div className="font-bold text-white text-xs mb-0.5">Keamanan Biometrik</div>
-                  <div className="text-amber-400 font-bold">Wajib Diaktifkan Dahulu</div>
-                  <div className="text-[10px] text-slate-400">Tidak ada fallback otomatis</div>
-                </div>
-              </div>
-
-              {diagData?.issues && diagData.issues.length > 0 ? (
-                <div className="space-y-2 mt-2">
-                  {diagData.issues.map((issue: any) => (
-                    <div
-                      key={issue.id}
-                      className="p-2.5 bg-amber-950/40 border border-amber-500/40 rounded-xl text-xs space-y-1"
-                    >
-                      <div className="flex justify-between items-center font-bold text-amber-300">
-                        <span>{issue.title}</span>
-                        <span className="text-[9px] uppercase px-1.5 py-0.5 bg-amber-500/20 rounded">
-                          {issue.component}
-                        </span>
+                      <div className="w-full bg-slate-200 h-1.5 rounded-full overflow-hidden">
+                        <div
+                          className="bg-gradient-to-r from-[#072a21] to-emerald-500 h-full rounded-full transition-all"
+                          style={{ width: `${Math.max(5, Math.min(100, item.pct || 15))}%` }}
+                        />
                       </div>
-                      <p className="text-[10px] text-slate-300">{issue.description}</p>
                     </div>
                   ))}
                 </div>
-              ) : (
-                <div className="p-3 bg-slate-800/60 rounded-xl text-center space-y-1 mt-2">
-                  <div className="text-emerald-400 font-bold">Tidak Terdeteksi Error Konfigurasi</div>
-                  <div className="text-[10px] text-slate-400">
-                    Sistem database Firestore, verifikasi transaksi setoran, sinkronisasi multi-platform Web, Mobile & PC berjalan lancar secara online realtime.
+
+                {/* Jaminan Perlindungan File & Realtime Database */}
+                <div className="p-2.5 bg-emerald-50 rounded-xl border border-emerald-200 space-y-1 text-[11px]">
+                  <div className="font-bold text-emerald-800 flex items-center gap-1.5">
+                    <CheckCircle className="w-3.5 h-3.5 text-emerald-600" />
+                    <span>Jaminan Data & File Terhubung Realtime (Anti-Hapus)</span>
+                  </div>
+                  <p className="text-[10px] text-emerald-700 leading-relaxed">
+                    Semua file bukti transfer, foto identitas KTP/avatar, surat menyurat, dan data anggota yang telah diinput ke database <b>tetap tersimpan permanen</b> dan <b>tidak dihapus</b> saat terjadi pembaruan/update. Koneksi realtime Firestore & Server aktif 24/7.
+                  </p>
+                </div>
+
+                <div className="pt-1 text-[10px] text-slate-600 flex justify-between items-center">
+                  <span>Cloud Firestore Sync: <b className="text-emerald-700">Aktif & Sinkron (merge: true)</b></span>
+                  <span>Proteksi File: <b className="text-emerald-700">100% Permanen</b></span>
+                </div>
+              </div>
+
+              {/* SEKSI 3: SINKRONISASI FIREBASE & GITHUB (REQ 10 & 13) */}
+              <div className="hws-glass-subcard rounded-2xl p-3.5 space-y-2">
+                <div className="flex justify-between items-center pb-2 border-b border-[#082d23]/10">
+                  <span className="font-extrabold text-[#07261e] text-xs">
+                    Integrasi Cloud Firebase & GitHub Sync
+                  </span>
+                  <span className="px-2 py-0.5 bg-emerald-50 text-emerald-700 border border-emerald-200 rounded-full text-[10px] font-bold">
+                    ✓ Terhubung Realtime
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-2 text-[11px] text-slate-700">
+                  <div className="p-2.5 bg-white rounded-xl border border-[#082d23]/10">
+                    <div className="text-amber-700 font-bold mb-1">🔥 Cloud Firestore Sharded</div>
+                    <div className="text-[10px] text-slate-500">Collections: members, setoran, kas, chats</div>
+                    <div className="text-[10px] text-slate-500 truncate">Mode: Long-Polling (Anti-Disconnect)</div>
+                    <div className="text-[10px] text-emerald-700 font-semibold mt-1">✓ Status: Realtime Online Aktif</div>
+                  </div>
+                  <div className="p-2.5 bg-white rounded-xl border border-[#082d23]/10">
+                    <div className="text-sky-700 font-bold mb-1">☁️ Google Cloud Firebase Storage</div>
+                    <div className="text-[10px] text-slate-500 truncate">Bucket: gen-lang-client-0761736071</div>
+                    <div className="text-[10px] text-slate-500">Penyimpanan: Foto Bukti & Identitas</div>
+                    <div className="text-[10px] text-emerald-700 font-semibold mt-1">✓ Status: Terhubung Permanen</div>
+                  </div>
+                  <div className="p-2.5 bg-white rounded-xl border border-[#082d23]/10 sm:col-span-2 lg:col-span-1">
+                    <div className="text-purple-700 font-bold mb-1">📊 Firebase Analytics & Live Mesh</div>
+                    <div className="text-[10px] text-slate-500">Sync: PWA, APK, iOS, PC, Web</div>
+                    <div className="text-[10px] text-slate-500">Saluran: SSE Stream & Firestore onSnapshot</div>
+                    <div className="text-[10px] text-emerald-700 font-semibold mt-1">✓ Status: Aktif Lintas Platform</div>
                   </div>
                 </div>
-              )}
-            </div>
+              </div>
 
-            {/* Tindakan: Konfigurasi Ulang & Sinkronkan Sistem */}
-            <div className="pt-1 space-y-2">
-              <button
-                type="button"
-                onClick={handleSystemRepair}
-                disabled={diagLoading}
-                className="w-full py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-extrabold rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all"
-              >
-                <Wrench className="w-4 h-4" />
-                {diagLoading ? 'Memproses Konfigurasi Ulang...' : 'Konfigurasi Ulang & Sinkronkan Sistem Sekarang'}
-              </button>
+              {/* SEKSI 4: HASIL PINDAI INTEGRITAS (SELF-TEST) */}
+              <div className="hws-glass-subcard rounded-2xl p-3.5 space-y-2.5">
+                <div className="font-extrabold text-[#07261e] text-xs flex items-center gap-1.5">
+                  <CheckCircle className="w-4 h-4 text-emerald-600" />
+                  Pemeriksaan Integritas Sistem (Self-Test)
+                </div>
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                  <div className="p-2 bg-white rounded-xl border border-[#082d23]/10 flex items-center gap-2">
+                    <span className="text-emerald-600 font-bold">✓</span>
+                    <div>
+                      <div className="text-[#07261e] font-bold">Integritas Akun Anggota</div>
+                      <div className="text-[10px] text-slate-500">{state.members.length} anggota valid</div>
+                    </div>
+                  </div>
+                  <div className="p-2 bg-white rounded-xl border border-[#082d23]/10 flex items-center gap-2">
+                    <span className="text-emerald-600 font-bold">✓</span>
+                    <div>
+                      <div className="text-[#07261e] font-bold">Keseimbangan Kas Neraca</div>
+                      <div className="text-[10px] text-slate-500">{state.kasList.length} transaksi kas sinkron</div>
+                    </div>
+                  </div>
+                  <div className="p-2 bg-white rounded-xl border border-[#082d23]/10 flex items-center gap-2">
+                    <span className="text-emerald-600 font-bold">✓</span>
+                    <div>
+                      <div className="text-[#07261e] font-bold">Verifikasi Setoran Online</div>
+                      <div className="text-[10px] text-slate-500">
+                        {state.setoranList.filter(s => s.status === 'pending').length} pending, endpoint online aktif
+                      </div>
+                    </div>
+                  </div>
+                  <div className="p-2 bg-white rounded-xl border border-[#082d23]/10 flex items-center gap-2">
+                    <span className="text-emerald-600 font-bold">✓</span>
+                    <div>
+                      <div className="text-[#07261e] font-bold">Autentikasi Super Admin</div>
+                      <div className="text-[10px] text-slate-500">User Abzqar terverifikasi</div>
+                    </div>
+                  </div>
+                </div>
+              </div>
 
-              <button
-                type="button"
-                onClick={fetchDiagnostics}
-                disabled={diagLoading}
-                className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl flex items-center justify-center gap-2 transition-all"
-              >
-                <RefreshCw className={`w-3.5 h-3.5 ${diagLoading ? 'animate-spin' : ''}`} />
-                Pindai Ulang Status Diagnostik, Storage & Speed
-              </button>
+              {/* SEKSI 5: STATUS KONFIGURASI SISTEM & MODE PRODUKSI */}
+              <div className="hws-glass-subcard rounded-2xl p-3.5 space-y-2">
+                <div className="flex justify-between items-center pb-1">
+                  <span className="font-extrabold text-[#07261e] text-xs">
+                    Status Konfigurasi & Analisis Sistem
+                  </span>
+                  <span className="text-[10px] text-emerald-700 font-bold bg-emerald-50 px-2 py-0.5 rounded-full border border-emerald-200">
+                    ✓ 100% Normal (Mode Demo Nonaktif)
+                  </span>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[11px]">
+                  <div className="p-2.5 bg-white rounded-xl border border-[#082d23]/10">
+                    <div className="font-bold text-[#07261e] text-xs mb-0.5">Mode Aplikasi</div>
+                    <div className="text-emerald-700 font-black">Resmi Production (Aktif)</div>
+                    <div className="text-[10px] text-slate-500">Mode demo dimatikan sepenuhnya</div>
+                  </div>
+                  <div className="p-2.5 bg-white rounded-xl border border-[#082d23]/10">
+                    <div className="font-bold text-[#07261e] text-xs mb-0.5">Keamanan Biometrik</div>
+                    <div className="text-amber-700 font-bold">Wajib Diaktifkan Dahulu</div>
+                    <div className="text-[10px] text-slate-500">Tidak ada fallback otomatis</div>
+                  </div>
+                </div>
+
+                {diagData?.issues && diagData.issues.length > 0 ? (
+                  <div className="space-y-2 mt-2">
+                    {diagData.issues.map((issue: any) => (
+                      <div
+                        key={issue.id}
+                        className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-xs space-y-1"
+                      >
+                        <div className="flex justify-between items-center font-bold text-amber-800">
+                          <span>{issue.title}</span>
+                          <span className="text-[9px] uppercase px-1.5 py-0.5 bg-amber-100 rounded border border-amber-200">
+                            {issue.component}
+                          </span>
+                        </div>
+                        <p className="text-[10px] text-slate-700">{issue.description}</p>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <div className="p-3 bg-emerald-50/70 border border-emerald-200 rounded-xl text-center space-y-1 mt-2">
+                    <div className="text-emerald-800 font-bold">Tidak Terdeteksi Error Konfigurasi</div>
+                    <div className="text-[10px] text-slate-600">
+                      Sistem database Firestore, verifikasi transaksi setoran, sinkronisasi multi-platform Web, Mobile & PC berjalan lancar secara online realtime.
+                    </div>
+                  </div>
+                )}
+              </div>
+
+              {/* Tindakan: Konfigurasi Ulang & Sinkronkan Sistem */}
+              <div className="pt-1 space-y-2">
+                <button
+                  type="button"
+                  onClick={handleSystemRepair}
+                  disabled={diagLoading}
+                  className="w-full py-2.5 hws-navy-pattern-header hover:brightness-110 disabled:opacity-50 text-white font-extrabold rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
+                >
+                  <Wrench className="w-4 h-4" />
+                  {diagLoading ? 'Memproses Konfigurasi Ulang...' : 'Konfigurasi Ulang & Sinkronkan Sistem Sekarang'}
+                </button>
+
+                <button
+                  type="button"
+                  onClick={fetchDiagnostics}
+                  disabled={diagLoading}
+                  className="w-full py-2 bg-white hover:bg-emerald-50 border border-[#082d23]/15 text-[#07261e] font-bold rounded-xl flex items-center justify-center gap-2 transition-all cursor-pointer"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${diagLoading ? 'animate-spin' : ''}`} />
+                  Pindai Ulang Status Diagnostik, Storage & Speed
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -6250,18 +6296,18 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
       {/* ================= SUB-MODAL: PENGATURAN MENU BERBAGI (NAMA SEDEKAH & QRIS) ================= */}
       {subModal === 'pengaturan_berbagi' && canEditPengaturanBerbagi && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0 lg:overflow-visible">
-          <div className="bg-[#0f172a] text-slate-100 border border-rose-500/50 w-full max-w-lg rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-auto relative animate-in fade-in zoom-in-95 max-h-[92vh] flex flex-col lg:max-w-3xl lg:rounded-2xl lg:shadow-none lg:my-0 lg:max-h-none lg:animate-none">
-            <div className="flex items-center justify-between pb-3 border-b border-rose-500/30 shrink-0">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0 lg:overflow-visible">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-lg rounded-3xl shadow-2xl my-auto relative animate-in fade-in zoom-in-95 max-h-[92vh] flex flex-col overflow-hidden lg:max-w-3xl lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm lg:my-0 lg:max-h-none lg:animate-none">
+            <div className="px-5 py-4 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between shrink-0 text-white">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center shrink-0">
-                  <Heart className="w-5 h-5 text-rose-400" />
+                <div className="w-10 h-10 rounded-2xl bg-white/15 text-rose-300 border border-white/25 flex items-center justify-center shrink-0">
+                  <Heart className="w-5 h-5 text-rose-300" />
                 </div>
                 <div>
                   <h3 className="text-sm sm:text-base font-black text-white">
                     Pengaturan Menu Berbagi & Sedekah
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-emerald-100/85">
                     Otoritas: Admin Write, Admin Approval & Super Admin
                   </p>
                 </div>
@@ -6269,194 +6315,196 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               <button
                 type="button"
                 onClick={() => setSubModal(null)}
-                className="lg:hidden w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+                className="lg:hidden w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {berbagiSaveMsg && (
-              <div className="p-3 bg-emerald-950/80 border border-emerald-500/60 text-emerald-200 rounded-xl text-xs font-bold flex items-center gap-2">
-                <Check className="w-4 h-4 text-emerald-400 shrink-0" />
-                <span>{berbagiSaveMsg}</span>
-              </div>
-            )}
+            <div className="flex-1 overflow-y-auto p-5 sm:p-6 space-y-4 custom-scrollbar">
+              {berbagiSaveMsg && (
+                <div className="p-3 bg-emerald-50 border border-emerald-200 text-emerald-800 rounded-xl text-xs font-bold flex items-center gap-2">
+                  <Check className="w-4 h-4 text-emerald-600 shrink-0" />
+                  <span>{berbagiSaveMsg}</span>
+                </div>
+              )}
 
-            <form onSubmit={handleSavePengaturanBerbagi} className="flex-1 overflow-y-auto space-y-3.5 pr-1 text-xs custom-scrollbar">
-              <div className="p-3 bg-rose-950/30 rounded-2xl border border-rose-500/30 space-y-2">
-                <span className="font-extrabold text-rose-300 text-xs block">
-                  1. Kustomisasi Nama Program Berbagi:
-                </span>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                    Nama Program 1 (Default: Sedekah Subuh)
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={berbagiSubuh}
-                    onChange={(e) => setBerbagiSubuh(e.target.value)}
-                    placeholder="Contoh: Sedekah Subuh / Infaq Pagi Berkah"
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold focus:border-rose-500 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                    Nama Program 2 (Default: Sedekah Jumat)
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={berbagiJumat}
-                    onChange={(e) => setBerbagiJumat(e.target.value)}
-                    placeholder="Contoh: Sedekah Jumat / Jumat Berkah Berbagi"
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold focus:border-rose-500 focus:outline-none"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                    Nama Program 3 (Default: Sedekah Umum)
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={berbagiUmum}
-                    onChange={(e) => setBerbagiUmum(e.target.value)}
-                    placeholder="Contoh: Sedekah Umum / Infaq Sosial Koperasi"
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold focus:border-rose-500 focus:outline-none"
-                  />
-                </div>
-              </div>
-
-              {/* Upload Gambar Barcode QRIS Khusus Sedekah / Menu Berbagi */}
-              <div className="p-3 bg-slate-900/90 rounded-2xl border border-rose-500/40 space-y-2.5">
-                <div className="flex items-center justify-between">
-                  <span className="font-extrabold text-rose-300 text-xs block">
-                    2. Upload Barcode QRIS Khusus Menu Berbagi / Sedekah:
+              <form onSubmit={handleSavePengaturanBerbagi} className="space-y-3.5 text-xs">
+                <div className="p-3.5 bg-rose-50/70 rounded-2xl border border-rose-200 space-y-2">
+                  <span className="font-extrabold text-rose-700 text-xs block">
+                    1. Kustomisasi Nama Program Berbagi:
                   </span>
-                  {berbagiQrisUrl && (
-                    <span className="text-[10px] bg-emerald-500/20 text-emerald-400 font-bold px-2 py-0.5 rounded-lg border border-emerald-500/30">
-                      ✓ QRIS Terpasang
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Nama Program 1 (Default: Sedekah Subuh)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={berbagiSubuh}
+                      onChange={(e) => setBerbagiSubuh(e.target.value)}
+                      placeholder="Contoh: Sedekah Subuh / Infaq Pagi Berkah"
+                      className="w-full px-3 py-2 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold focus:border-rose-500 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Nama Program 2 (Default: Sedekah Jumat)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={berbagiJumat}
+                      onChange={(e) => setBerbagiJumat(e.target.value)}
+                      placeholder="Contoh: Sedekah Jumat / Jumat Berkah Berbagi"
+                      className="w-full px-3 py-2 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold focus:border-rose-500 focus:outline-none"
+                    />
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Nama Program 3 (Default: Sedekah Umum)
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={berbagiUmum}
+                      onChange={(e) => setBerbagiUmum(e.target.value)}
+                      placeholder="Contoh: Sedekah Umum / Infaq Sosial Koperasi"
+                      className="w-full px-3 py-2 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold focus:border-rose-500 focus:outline-none"
+                    />
+                  </div>
+                </div>
+
+                {/* Upload Gambar Barcode QRIS Khusus Sedekah / Menu Berbagi */}
+                <div className="p-3.5 hws-glass-subcard rounded-2xl border border-rose-200 space-y-2.5">
+                  <div className="flex items-center justify-between">
+                    <span className="font-extrabold text-rose-700 text-xs block">
+                      2. Upload Barcode QRIS Khusus Menu Berbagi / Sedekah:
                     </span>
+                    {berbagiQrisUrl && (
+                      <span className="text-[10px] bg-emerald-50 text-emerald-700 font-bold px-2 py-0.5 rounded-lg border border-emerald-200">
+                        ✓ QRIS Terpasang
+                      </span>
+                    )}
+                  </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-slate-700 mb-1">
+                      Nama Merchant / Pemilik QRIS Kas Berbagi
+                    </label>
+                    <input
+                      type="text"
+                      required
+                      value={berbagiNamaPemilik}
+                      onChange={(e) => setBerbagiNamaPemilik(e.target.value)}
+                      placeholder="Contoh: Koperasi Berbagi Mandiri HWS"
+                      className="w-full px-3 py-2 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold focus:border-rose-500 focus:outline-none"
+                    />
+                  </div>
+                  <p className="text-[10px] text-slate-600">
+                    Barcode QRIS ini akan otomatis tampil pada Menu Berbagi / Sedekah di dashboard anggota sebagai satu-satunya metode pembayaran sedekah resmi.
+                  </p>
+
+                  {berbagiQrisUrl ? (
+                    <div className="flex flex-col sm:flex-row items-center gap-3 p-3 bg-white rounded-2xl border border-[#082d23]/12">
+                      <div className="w-28 h-28 bg-white rounded-xl p-1.5 border border-slate-300 shadow flex items-center justify-center shrink-0 overflow-hidden">
+                        <img
+                          src={berbagiQrisUrl}
+                          alt="Preview QRIS Sedekah"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                      <div className="space-y-2 flex-1 w-full text-left">
+                        <div className="text-[11px] text-[#07261e] font-bold">
+                          Gambar QRIS Berbagi Aktif
+                        </div>
+                        <div className="text-[10px] text-slate-600">
+                          Format gambar valid. Anggota dapat melihat dan memindai barcode ini langsung dari aplikasi.
+                        </div>
+                        <div className="flex items-center gap-2 pt-1">
+                          <label className="py-1.5 px-3 bg-[#072a21] hover:bg-[#0a3b2e] text-white font-black rounded-lg text-[10px] cursor-pointer transition-all shadow">
+                            Ganti QRIS
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={(e) => {
+                                const f = e.target.files?.[0];
+                                if (f) handleUploadBerbagiQris(f);
+                              }}
+                              className="hidden"
+                            />
+                          </label>
+                          <button
+                            type="button"
+                            onClick={async () => {
+                              setBerbagiQrisUrl('');
+                              try {
+                                await updateState((prev) => ({
+                                  ...prev,
+                                  pengaturanBerbagi: {
+                                    namaSubuh: prev.pengaturanBerbagi?.namaSubuh || 'Sedekah Subuh',
+                                    namaJumat: prev.pengaturanBerbagi?.namaJumat || 'Sedekah Jumat',
+                                    namaUmum: prev.pengaturanBerbagi?.namaUmum || 'Sedekah Umum',
+                                    bankName: prev.pengaturanBerbagi?.bankName || 'QRIS Resmi Koperasi',
+                                    noRekening: prev.pengaturanBerbagi?.noRekening || 'QRIS-ONLY',
+                                    namaPemilikRekening: prev.pengaturanBerbagi?.namaPemilikRekening || 'Koperasi Berbagi Mandiri HWS',
+                                    qrisImageUrl: '',
+                                  },
+                                }));
+                              } catch {}
+                            }}
+                            className="py-1.5 px-3 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg text-[10px] font-bold cursor-pointer transition-all"
+                          >
+                            Hapus QRIS
+                          </button>
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <label className="block p-4 border-2 border-dashed border-rose-300 hover:border-rose-400 rounded-2xl bg-white/80 text-center cursor-pointer transition-colors group">
+                      <QrCode className="w-8 h-8 text-rose-600 mx-auto mb-1.5 group-hover:scale-110 transition-transform" />
+                      <span className="font-extrabold text-[#07261e] text-xs block">
+                        Klik untuk Upload Gambar Barcode QRIS Sedekah
+                      </span>
+                      <span className="text-[10px] text-slate-600 block mt-0.5">
+                        Pilih berkas JPG, PNG, atau WEBP barcode QRIS koperasi
+                      </span>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        onChange={(e) => {
+                          const f = e.target.files?.[0];
+                          if (f) handleUploadBerbagiQris(f);
+                        }}
+                        className="hidden"
+                      />
+                    </label>
                   )}
                 </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                    Nama Merchant / Pemilik QRIS Kas Berbagi
-                  </label>
-                  <input
-                    type="text"
-                    required
-                    value={berbagiNamaPemilik}
-                    onChange={(e) => setBerbagiNamaPemilik(e.target.value)}
-                    placeholder="Contoh: Koperasi Berbagi Mandiri HWS"
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold focus:border-rose-500 focus:outline-none"
-                  />
+
+                <div className="pt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => {
+                      setBerbagiSubuh('Sedekah Subuh');
+                      setBerbagiJumat('Sedekah Jumat');
+                      setBerbagiUmum('Sedekah Umum');
+                      setBerbagiNamaPemilik('Koperasi Berbagi Mandiri HWS');
+                    }}
+                    className="py-2.5 px-3 bg-white hover:bg-slate-50 border border-[#082d23]/15 text-slate-700 rounded-xl font-bold text-xs cursor-pointer"
+                  >
+                    Reset Default
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isSavingBerbagi}
+                    className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl text-xs shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
+                  >
+                    <Check className="w-4 h-4" />
+                    <span>{isSavingBerbagi ? 'Menyimpan...' : 'Simpan Nama & QRIS Berbagi'}</span>
+                  </button>
                 </div>
-                <p className="text-[10px] text-slate-400">
-                  Barcode QRIS ini akan otomatis tampil pada Menu Berbagi / Sedekah di dashboard anggota sebagai satu-satunya metode pembayaran sedekah resmi.
-                </p>
-
-                {berbagiQrisUrl ? (
-                  <div className="flex flex-col sm:flex-row items-center gap-3 p-3 bg-slate-800/80 rounded-2xl border border-slate-700">
-                    <div className="w-28 h-28 bg-white rounded-xl p-1.5 border border-slate-300 shadow flex items-center justify-center shrink-0 overflow-hidden">
-                      <img
-                        src={berbagiQrisUrl}
-                        alt="Preview QRIS Sedekah"
-                        className="w-full h-full object-contain"
-                      />
-                    </div>
-                    <div className="space-y-2 flex-1 w-full text-left">
-                      <div className="text-[11px] text-slate-200 font-bold">
-                        Gambar QRIS Berbagi Aktif
-                      </div>
-                      <div className="text-[10px] text-slate-400">
-                        Format gambar valid. Anggota dapat melihat dan memindai barcode ini langsung dari aplikasi.
-                      </div>
-                      <div className="flex items-center gap-2 pt-1">
-                        <label className="py-1 px-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-lg text-[10px] cursor-pointer transition-all shadow">
-                          Ganti QRIS
-                          <input
-                            type="file"
-                            accept="image/*"
-                            onChange={(e) => {
-                              const f = e.target.files?.[0];
-                              if (f) handleUploadBerbagiQris(f);
-                            }}
-                            className="hidden"
-                          />
-                        </label>
-                        <button
-                          type="button"
-                          onClick={async () => {
-                            setBerbagiQrisUrl('');
-                            try {
-                              await updateState((prev) => ({
-                                ...prev,
-                                pengaturanBerbagi: {
-                                  namaSubuh: prev.pengaturanBerbagi?.namaSubuh || 'Sedekah Subuh',
-                                  namaJumat: prev.pengaturanBerbagi?.namaJumat || 'Sedekah Jumat',
-                                  namaUmum: prev.pengaturanBerbagi?.namaUmum || 'Sedekah Umum',
-                                  bankName: prev.pengaturanBerbagi?.bankName || 'QRIS Resmi Koperasi',
-                                  noRekening: prev.pengaturanBerbagi?.noRekening || 'QRIS-ONLY',
-                                  namaPemilikRekening: prev.pengaturanBerbagi?.namaPemilikRekening || 'Koperasi Berbagi Mandiri HWS',
-                                  qrisImageUrl: '',
-                                },
-                              }));
-                            } catch {}
-                          }}
-                          className="py-1 px-3 bg-rose-500/20 hover:bg-rose-500/30 text-rose-300 border border-rose-500/40 rounded-lg text-[10px] font-bold cursor-pointer transition-all"
-                        >
-                          Hapus QRIS
-                        </button>
-                      </div>
-                    </div>
-                  </div>
-                ) : (
-                  <label className="block p-4 border-2 border-dashed border-rose-500/40 hover:border-rose-400 rounded-2xl bg-slate-800/60 text-center cursor-pointer transition-colors group">
-                    <QrCode className="w-8 h-8 text-rose-400 mx-auto mb-1.5 group-hover:scale-110 transition-transform" />
-                    <span className="font-extrabold text-white text-xs block">
-                      Klik untuk Upload Gambar Barcode QRIS Sedekah
-                    </span>
-                    <span className="text-[10px] text-slate-400 block mt-0.5">
-                      Pilih berkas JPG, PNG, atau WEBP barcode QRIS koperasi
-                    </span>
-                    <input
-                      type="file"
-                      accept="image/*"
-                      onChange={(e) => {
-                        const f = e.target.files?.[0];
-                        if (f) handleUploadBerbagiQris(f);
-                      }}
-                      className="hidden"
-                    />
-                  </label>
-                )}
-              </div>
-
-              <div className="pt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => {
-                    setBerbagiSubuh('Sedekah Subuh');
-                    setBerbagiJumat('Sedekah Jumat');
-                    setBerbagiUmum('Sedekah Umum');
-                    setBerbagiNamaPemilik('Koperasi Berbagi Mandiri HWS');
-                  }}
-                  className="py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs cursor-pointer"
-                >
-                  Reset Default
-                </button>
-                <button
-                  type="submit"
-                  disabled={isSavingBerbagi}
-                  className="flex-1 py-2.5 bg-gradient-to-r from-rose-600 to-amber-600 hover:from-rose-500 hover:to-amber-500 text-white font-black rounded-xl text-xs shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
-                >
-                  <Check className="w-4 h-4" />
-                  <span>{isSavingBerbagi ? 'Menyimpan...' : 'Simpan Nama & QRIS Berbagi'}</span>
-                </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
       )}
@@ -6479,11 +6527,11 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
       {/* ================= MODAL: LOCK MAINTENANCE SISTEM (REQ 3: KHUSUS SUPER ADMIN) ================= */}
       {showMaintenanceModal && isSuperAdmin && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-[#0f172a] text-slate-100 border border-rose-500/60 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 my-6">
-            <div className="flex items-center justify-between pb-3 border-b border-rose-500/30">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white/95 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden my-6">
+            <div className="px-5 py-4 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center shrink-0">
+                <div className="w-10 h-10 rounded-2xl bg-white/15 text-rose-300 border border-white/25 flex items-center justify-center shrink-0">
                   <Lock className="w-5 h-5" />
                 </div>
                 <div>
@@ -6492,7 +6540,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       ? 'Kunci Maintenance Anggota'
                       : 'Buka Lock Maintenance'}
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-emerald-100/85">
                     {maintenanceModeAction === 'lock'
                       ? 'Kunci login & akses khusus anggota (Admin tidak terkunci)'
                       : 'Aktifkan kembali akses seluruh anggota'}
@@ -6502,253 +6550,257 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowMaintenanceModal(false)}
-                className="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {maintenanceError && (
-              <div className="p-3 bg-red-950/80 border border-red-500 rounded-xl text-xs text-red-200 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-                <span>{maintenanceError}</span>
-              </div>
-            )}
-
-            {maintenanceModeAction === 'lock' ? (
-              <div className="space-y-3 text-xs">
-                <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl text-amber-300 text-[11px] leading-relaxed">
-                  ⚠️ <strong>Perhatian:</strong> Ketika kunci maintenance diaktifkan, <strong>hanya anggota yang terkunci</strong> dan keterangan yang Anda tulis akan langsung tampil saat anggota ingin login. Seluruh Admin tetap dapat login dan mengakses dashboard secara normal.
+            <div className="p-5 sm:p-6 space-y-4">
+              {maintenanceError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>{maintenanceError}</span>
                 </div>
+              )}
 
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">
-                    Keterangan / Alasan Maintenance (Tampil Saat Login) *
+              {maintenanceModeAction === 'lock' ? (
+                <div className="space-y-3 text-xs">
+                  <div className="p-3 bg-amber-50 border border-amber-200 rounded-2xl text-amber-800 text-[11px] leading-relaxed">
+                    ⚠️ <strong>Perhatian:</strong> Ketika kunci maintenance diaktifkan, <strong>hanya anggota yang terkunci</strong> dan keterangan yang Anda tulis akan langsung tampil saat anggota ingin login. Seluruh Admin tetap dapat login dan mengakses dashboard secara normal.
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      Keterangan / Alasan Maintenance (Tampil Saat Login) *
+                    </label>
+                    <textarea
+                      rows={3}
+                      required
+                      value={maintenanceNote}
+                      onChange={(e) => setMaintenanceNote(e.target.value)}
+                      placeholder="Contoh: Pemeliharaan server dan rekonsiliasi data akhir tahun koperasi. Sistem anggota akan dibuka kembali pukul 17:00 WIB."
+                      className="w-full p-2.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] placeholder-slate-400 focus:border-rose-500 focus:outline-none"
+                    />
+                  </div>
+
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      Password Super Admin *
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={maintenancePassword}
+                      onChange={(e) => setMaintenancePassword(e.target.value)}
+                      placeholder="Masukkan password Super Admin"
+                      className="w-full p-2.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] placeholder-slate-400 focus:border-rose-500 focus:outline-none font-mono"
+                    />
+                  </div>
+
+                  <label className="flex items-start gap-2.5 p-2.5 hws-glass-subcard rounded-xl cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={maintenanceAgreed}
+                      onChange={(e) => setMaintenanceAgreed(e.target.checked)}
+                      className="mt-0.5 w-4 h-4 rounded text-rose-600 focus:ring-rose-500"
+                    />
+                    <span className="text-[11px] text-slate-700">
+                      Saya menyetujui penguncian maintenance khusus anggota (Admin tetap aktif & tidak terkunci).
+                    </span>
                   </label>
-                  <textarea
-                    rows={3}
-                    required
-                    value={maintenanceNote}
-                    onChange={(e) => setMaintenanceNote(e.target.value)}
-                    placeholder="Contoh: Pemeliharaan server dan rekonsiliasi data akhir tahun koperasi. Sistem anggota akan dibuka kembali pukul 17:00 WIB."
-                    className="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-rose-500 focus:outline-none"
-                  />
-                </div>
 
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">
-                    Password Super Admin *
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={maintenancePassword}
-                    onChange={(e) => setMaintenancePassword(e.target.value)}
-                    placeholder="Masukkan password Super Admin"
-                    className="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-rose-500 focus:outline-none font-mono"
-                  />
+                  <div className="flex gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowMaintenanceModal(false)}
+                      className="flex-1 py-2.5 bg-white hover:bg-slate-50 border border-[#082d23]/15 text-slate-700 font-bold rounded-xl transition-all cursor-pointer"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isMaintenanceSubmitting}
+                      onClick={handleToggleMaintenanceLock}
+                      className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-extrabold rounded-xl shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Lock className="w-4 h-4" />
+                      {isMaintenanceSubmitting ? 'Mengunci...' : 'Setujui & Kunci Maintenance'}
+                    </button>
+                  </div>
                 </div>
+              ) : (
+                <div className="space-y-3 text-xs">
+                  <div className="p-3 bg-emerald-50 border border-emerald-200 rounded-2xl text-emerald-800 text-[11px] leading-relaxed">
+                    ✓ Kunci maintenance akan dibuka. Seluruh anggota akan dapat login dan mengakses aplikasi kembali secara normal.
+                  </div>
 
-                <label className="flex items-start gap-2.5 p-2.5 bg-slate-800/60 rounded-xl border border-slate-700/60 cursor-pointer">
-                  <input
-                    type="checkbox"
-                    checked={maintenanceAgreed}
-                    onChange={(e) => setMaintenanceAgreed(e.target.checked)}
-                    className="mt-0.5 w-4 h-4 rounded text-rose-600 focus:ring-rose-500"
-                  />
-                  <span className="text-[11px] text-slate-300">
-                    Saya menyetujui penguncian maintenance khusus anggota (Admin tetap aktif & tidak terkunci).
-                  </span>
-                </label>
+                  <div>
+                    <label className="block font-bold text-slate-700 mb-1">
+                      Password Super Admin *
+                    </label>
+                    <input
+                      type="password"
+                      required
+                      value={maintenancePassword}
+                      onChange={(e) => setMaintenancePassword(e.target.value)}
+                      placeholder="Masukkan password Super Admin"
+                      className="w-full p-2.5 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] placeholder-slate-400 focus:border-emerald-600 focus:outline-none font-mono"
+                    />
+                  </div>
 
-                <div className="flex gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowMaintenanceModal(false)}
-                    className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl transition-all"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isMaintenanceSubmitting}
-                    onClick={handleToggleMaintenanceLock}
-                    className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-50 text-white font-extrabold rounded-xl shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Lock className="w-4 h-4" />
-                    {isMaintenanceSubmitting ? 'Mengunci...' : 'Setujui & Kunci Maintenance'}
-                  </button>
+                  <div className="flex gap-2 pt-2">
+                    <button
+                      type="button"
+                      onClick={() => setShowMaintenanceModal(false)}
+                      className="flex-1 py-2.5 bg-white hover:bg-slate-50 border border-[#082d23]/15 text-slate-700 font-bold rounded-xl transition-all cursor-pointer"
+                    >
+                      Batal
+                    </button>
+                    <button
+                      type="button"
+                      disabled={isMaintenanceSubmitting}
+                      onClick={handleToggleMaintenanceLock}
+                      className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-extrabold rounded-xl shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                    >
+                      <Check className="w-4 h-4" />
+                      {isMaintenanceSubmitting ? 'Membuka...' : 'Setujui & Buka Kunci'}
+                    </button>
+                  </div>
                 </div>
-              </div>
-            ) : (
-              <div className="space-y-3 text-xs">
-                <div className="p-3 bg-emerald-500/10 border border-emerald-500/30 rounded-2xl text-emerald-300 text-[11px] leading-relaxed">
-                  ✓ Kunci maintenance akan dibuka. Seluruh anggota akan dapat login dan mengakses aplikasi kembali secara normal.
-                </div>
-
-                <div>
-                  <label className="block font-bold text-slate-300 mb-1">
-                    Password Super Admin *
-                  </label>
-                  <input
-                    type="password"
-                    required
-                    value={maintenancePassword}
-                    onChange={(e) => setMaintenancePassword(e.target.value)}
-                    placeholder="Masukkan password Super Admin"
-                    className="w-full p-2.5 bg-slate-900 border border-slate-700 rounded-xl text-white placeholder-slate-500 focus:border-emerald-500 focus:outline-none font-mono"
-                  />
-                </div>
-
-                <div className="flex gap-2 pt-2">
-                  <button
-                    type="button"
-                    onClick={() => setShowMaintenanceModal(false)}
-                    className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl transition-all"
-                  >
-                    Batal
-                  </button>
-                  <button
-                    type="button"
-                    disabled={isMaintenanceSubmitting}
-                    onClick={handleToggleMaintenanceLock}
-                    className="flex-1 py-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white font-extrabold rounded-xl shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-                  >
-                    <Check className="w-4 h-4" />
-                    {isMaintenanceSubmitting ? 'Membuka...' : 'Setujui & Buka Kunci'}
-                  </button>
-                </div>
-              </div>
-            )}
+              )}
+            </div>
           </div>
         </div>
       )}
 
       {/* ================= MODAL PENDAFTARAN BIOMETRIK SCAN FINGER (USER REQ 1) ================= */}
       {showBioEnrollModal && (
-        <div className="fixed inset-0 z-[120] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-amber-500/60 w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex justify-between items-center pb-2 border-b border-slate-700/80">
+        <div className="fixed inset-0 z-[120] bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-sm rounded-3xl shadow-2xl text-center overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white">
               <div className="flex items-center gap-2">
-                <Fingerprint className="w-5 h-5 text-amber-400" />
+                <Fingerprint className="w-5 h-5 text-amber-300" />
                 <span className="font-extrabold text-white text-xs">Pendaftaran Biometrik Device</span>
               </div>
               <button
                 type="button"
                 onClick={() => setShowBioEnrollModal(false)}
-                className="text-slate-400 hover:text-white"
+                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="py-2 space-y-3">
-              {bioEnrollStep === 'sensor_pad' ? (
-                <div className="flex flex-col items-center space-y-2.5">
-                  <button
-                    type="button"
-                    onPointerDown={handleEnrollFingerStart}
-                    onPointerUp={handleEnrollFingerCancel}
-                    onPointerLeave={handleEnrollFingerCancel}
-                    onPointerCancel={handleEnrollFingerCancel}
-                    onContextMenu={(e) => e.preventDefault()}
-                    className={`relative w-24 h-24 rounded-full flex items-center justify-center border-2 transition-all cursor-pointer select-none touch-none ${
-                      bioEnrollProgress > 0
-                        ? 'border-sky-400 bg-sky-950/60 shadow-[0_0_25px_rgba(56,189,248,0.45)] scale-95'
-                        : bioEnrollError
-                        ? 'border-rose-400 bg-rose-950/40'
-                        : 'border-amber-400/80 bg-slate-900 hover:border-amber-300'
-                    }`}
-                  >
-                    <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 96 96">
-                      <circle cx="48" cy="48" r="44" fill="none" stroke="rgba(148,163,184,0.2)" strokeWidth="4" />
-                      <circle
-                        cx="48"
-                        cy="48"
-                        r="44"
-                        fill="none"
-                        stroke={bioEnrollProgress >= 100 ? '#34d399' : '#38bdf8'}
-                        strokeWidth="4"
-                        strokeLinecap="round"
-                        strokeDasharray={276.46}
-                        strokeDashoffset={276.46 - (276.46 * bioEnrollProgress) / 100}
-                        className="transition-[stroke-dashoffset] duration-75"
-                      />
-                    </svg>
-                    <Fingerprint className={`w-12 h-12 pointer-events-none ${bioEnrollProgress > 0 ? 'text-sky-300 animate-pulse' : 'text-amber-400'}`} />
-                  </button>
-                  <div className="px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-[10px] font-bold text-amber-300">
-                    {bioEnrollProgress > 0 ? `Merekam Sidik Jari: ${bioEnrollProgress}%` : 'Tekan & Tahan Jari di Sensor (0% → 100%)'}
+            <div className="p-5 space-y-4">
+              <div className="py-1 space-y-3">
+                {bioEnrollStep === 'sensor_pad' ? (
+                  <div className="flex flex-col items-center space-y-2.5">
+                    <button
+                      type="button"
+                      onPointerDown={handleEnrollFingerStart}
+                      onPointerUp={handleEnrollFingerCancel}
+                      onPointerLeave={handleEnrollFingerCancel}
+                      onPointerCancel={handleEnrollFingerCancel}
+                      onContextMenu={(e) => e.preventDefault()}
+                      className={`relative w-24 h-24 rounded-full flex items-center justify-center border-2 transition-all cursor-pointer select-none touch-none ${
+                        bioEnrollProgress > 0
+                          ? 'border-emerald-600 bg-emerald-50 shadow-[0_0_24px_rgba(5,150,105,0.28)] scale-95'
+                          : bioEnrollError
+                          ? 'border-rose-400 bg-rose-50'
+                          : 'border-[#0a3b2e]/40 bg-emerald-50/90 hover:border-[#0a3b2e]'
+                      }`}
+                    >
+                      <svg className="absolute inset-0 w-full h-full -rotate-90 pointer-events-none" viewBox="0 0 96 96">
+                        <circle cx="48" cy="48" r="44" fill="none" stroke="rgba(8,45,35,0.12)" strokeWidth="4" />
+                        <circle
+                          cx="48"
+                          cy="48"
+                          r="44"
+                          fill="none"
+                          stroke={bioEnrollProgress >= 100 ? '#059669' : '#0a3b2e'}
+                          strokeWidth="4"
+                          strokeLinecap="round"
+                          strokeDasharray={276.46}
+                          strokeDashoffset={276.46 - (276.46 * bioEnrollProgress) / 100}
+                          className="transition-[stroke-dashoffset] duration-75"
+                        />
+                      </svg>
+                      <Fingerprint className={`w-12 h-12 pointer-events-none ${bioEnrollProgress > 0 ? 'text-emerald-700 animate-pulse' : 'text-[#0a3b2e]'}`} />
+                    </button>
+                    <div className="px-3 py-1 rounded-full bg-amber-50 border border-amber-200 text-[10px] font-bold text-amber-800">
+                      {bioEnrollProgress > 0 ? `Merekam Sidik Jari: ${bioEnrollProgress}%` : 'Tekan & Tahan Jari di Sensor (0% → 100%)'}
+                    </div>
                   </div>
-                </div>
-              ) : (
-                <div className="relative w-24 h-24 mx-auto flex items-center justify-center">
-                  <div className={`w-20 h-20 rounded-full flex items-center justify-center transition-all ${
-                    bioEnrollStep === 'scanning'
-                      ? 'bg-amber-500/20 text-amber-400 border-2 border-amber-400 animate-pulse'
+                ) : (
+                  <div className="relative w-24 h-24 mx-auto flex items-center justify-center">
+                    <div className={`w-20 h-20 rounded-full flex items-center justify-center transition-all ${
+                      bioEnrollStep === 'scanning'
+                        ? 'bg-amber-50 text-amber-600 border-2 border-amber-500 animate-pulse'
+                        : bioEnrollStep === 'success'
+                        ? 'bg-emerald-50 text-emerald-600 border-2 border-emerald-500'
+                        : 'bg-emerald-50/90 text-[#0a3b2e] border border-[#082d23]/20'
+                    }`}>
+                      <Fingerprint className={`w-10 h-10 ${bioEnrollStep === 'scanning' ? 'animate-bounce' : ''}`} />
+                    </div>
+                    {bioEnrollStep === 'scanning' && (
+                      <div className="absolute inset-0 border-2 border-amber-400/60 rounded-full animate-ping pointer-events-none" />
+                    )}
+                  </div>
+                )}
+
+                <div>
+                  <h4 className="text-sm font-black text-[#07261e]">
+                    {bioEnrollStep === 'scanning'
+                      ? 'Memindai Sidik Jari...'
+                      : bioEnrollStep === 'sensor_pad'
+                      ? 'Tempel & Tahan Jari Pada Sensor'
                       : bioEnrollStep === 'success'
-                      ? 'bg-emerald-500/20 text-emerald-400 border-2 border-emerald-400'
-                      : 'bg-slate-800 text-amber-400 border border-slate-700'
-                  }`}>
-                    <Fingerprint className={`w-10 h-10 ${bioEnrollStep === 'scanning' ? 'animate-bounce' : ''}`} />
+                      ? '✓ Sidik Jari Terdaftar!'
+                      : 'Tempelkan Sidik Jari'}
+                  </h4>
+                  <p className="text-[11px] text-slate-600 mt-1 max-w-[260px] mx-auto">
+                    {bioEnrollStep === 'scanning'
+                      ? 'Pindai sensor biometrik perangkat Anda untuk merekam sidik jari...'
+                      : bioEnrollStep === 'sensor_pad'
+                      ? `Tekan dan tahan sensor sidik jari di atas hingga 100% untuk mendaftarkan akun ${currentMember?.nama || currentAdmin?.nama}.`
+                      : bioEnrollStep === 'success'
+                      ? 'Sensor biometrik aktif untuk login di perangkat ini'
+                      : `Silakan tempelkan jari Anda pada sensor perangkat untuk mendaftarkan akun ${currentMember?.nama || currentAdmin?.nama}.`}
+                  </p>
+                </div>
+
+                {bioEnrollError && (
+                  <div className="p-2.5 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-700 font-semibold">
+                    {bioEnrollError}
                   </div>
-                  {bioEnrollStep === 'scanning' && (
-                    <div className="absolute inset-0 border-2 border-amber-400/60 rounded-full animate-ping pointer-events-none" />
-                  )}
-                </div>
-              )}
+                )}
 
-              <div>
-                <h4 className="text-sm font-black text-white">
-                  {bioEnrollStep === 'scanning'
-                    ? 'Memindai Sidik Jari...'
-                    : bioEnrollStep === 'sensor_pad'
-                    ? 'Tempel & Tahan Jari Pada Sensor'
-                    : bioEnrollStep === 'success'
-                    ? '✓ Sidik Jari Terdaftar!'
-                    : 'Tempelkan Sidik Jari'}
-                </h4>
-                <p className="text-[11px] text-slate-300 mt-1 max-w-[260px] mx-auto">
-                  {bioEnrollStep === 'scanning'
-                    ? 'Pindai sensor biometrik perangkat Anda untuk merekam sidik jari...'
-                    : bioEnrollStep === 'sensor_pad'
-                    ? `Tekan dan tahan sensor sidik jari di atas hingga 100% untuk mendaftarkan akun ${currentMember?.nama || currentAdmin?.nama}.`
-                    : bioEnrollStep === 'success'
-                    ? 'Sensor biometrik aktif untuk login di perangkat ini'
-                    : `Silakan tempelkan jari Anda pada sensor perangkat untuk mendaftarkan akun ${currentMember?.nama || currentAdmin?.nama}.`}
-                </p>
+                <div className="p-2.5 rounded-xl hws-glass-subcard text-[10px] text-slate-600 text-left space-y-1">
+                  <div>• Biometrik sidik jari hanya tersimpan lokal pada hardware sensor perangkat ini.</div>
+                  <div>• Tidak disimpan di database server dan tidak dapat digunakan oleh perangkat lain.</div>
+                </div>
               </div>
 
-              {bioEnrollError && (
-                <div className="p-2.5 rounded-xl bg-rose-950/70 border border-rose-500/60 text-[11px] text-rose-200 font-semibold">
-                  {bioEnrollError}
-                </div>
-              )}
-
-              <div className="p-2.5 rounded-xl bg-slate-900 border border-slate-800 text-[10px] text-slate-400 text-left space-y-1">
-                <div>• Biometrik sidik jari hanya tersimpan lokal pada hardware sensor perangkat ini.</div>
-                <div>• Tidak disimpan di database server dan tidak dapat digunakan oleh perangkat lain.</div>
-              </div>
-            </div>
-
-            <div className="pt-2 flex gap-2">
-              <button
-                type="button"
-                onClick={() => setShowBioEnrollModal(false)}
-                className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-all"
-              >
-                Batal
-              </button>
-              {bioEnrollStep === 'prompt' && (
+              <div className="pt-1 flex gap-2">
                 <button
                   type="button"
-                  onClick={handleExecuteBioEnroll}
-                  className="flex-1 py-2.5 bg-gradient-to-r from-amber-500 to-amber-600 hover:from-amber-400 hover:to-amber-500 text-slate-950 font-black rounded-xl text-xs shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  onClick={() => setShowBioEnrollModal(false)}
+                  className="flex-1 py-2.5 bg-white hover:bg-slate-50 border border-[#082d23]/15 text-slate-700 font-bold rounded-xl text-xs transition-all cursor-pointer"
                 >
-                  <Fingerprint className="w-4 h-4 text-slate-950" />
-                  <span>Scan Finger Sekarang</span>
+                  Batal
                 </button>
-              )}
+                {bioEnrollStep === 'prompt' && (
+                  <button
+                    type="button"
+                    onClick={handleExecuteBioEnroll}
+                    className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl text-xs shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                  >
+                    <Fingerprint className="w-4 h-4 text-amber-300" />
+                    <span>Scan Finger Sekarang</span>
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         </div>
@@ -6757,18 +6809,18 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
       {/* ================= MODAL DIALOG: KONFIRMASI RESET TOTAL APLIKASI (REQ 1: SUPER ADMIN ONLY) ================= */}
       {showResetAppModal && isSuperAdmin && (
-        <div className="fixed inset-0 z-[110] bg-black/85 backdrop-blur-md flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] text-slate-100 border-2 border-rose-600 w-full max-w-md rounded-3xl p-5 sm:p-6 shadow-2xl space-y-4 animate-in fade-in zoom-in-95">
-            <div className="flex items-center justify-between pb-3 border-b border-rose-500/40">
+        <div className="fixed inset-0 z-[110] bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/95 backdrop-blur-2xl text-[#07261e] border-2 border-rose-300 w-full max-w-md rounded-3xl shadow-2xl overflow-hidden animate-in fade-in zoom-in-95">
+            <div className="px-5 py-4 bg-gradient-to-r from-rose-900 to-rose-700 border-b border-rose-200/30 flex items-center justify-between text-white">
               <div className="flex items-center gap-3">
-                <div className="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/50 flex items-center justify-center shrink-0">
-                  <AlertTriangle className="w-5 h-5 text-rose-400 animate-pulse" />
+                <div className="w-10 h-10 rounded-2xl bg-white/15 text-rose-200 border border-white/25 flex items-center justify-center shrink-0">
+                  <AlertTriangle className="w-5 h-5 text-rose-200 animate-pulse" />
                 </div>
                 <div>
-                  <h3 className="text-sm sm:text-base font-black text-rose-300">
+                  <h3 className="text-sm sm:text-base font-black text-white">
                     Konfirmasi Reset Aplikasi Mulai Dari 0
                   </h3>
-                  <span className="text-[10px] bg-rose-500 text-slate-950 font-black px-2 py-0.5 rounded-full">
+                  <span className="text-[10px] bg-white text-rose-700 font-black px-2 py-0.5 rounded-full">
                     Otoritas Super Admin
                   </span>
                 </div>
@@ -6776,95 +6828,97 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               <button
                 type="button"
                 onClick={() => setShowResetAppModal(false)}
-                className="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {resetAppError && (
-              <div className="p-3 bg-red-950/80 border border-red-500 rounded-xl text-xs text-red-200 flex items-center gap-2">
-                <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-                <span>{resetAppError}</span>
-              </div>
-            )}
-
-            <form onSubmit={handleResetAppFromZero} className="space-y-3.5 text-xs">
-              <div className="p-3.5 bg-rose-950/60 border border-rose-500/50 rounded-2xl text-rose-200 space-y-1.5 leading-relaxed text-[11px]">
-                <div className="font-extrabold text-white text-xs flex items-center gap-1.5">
-                  <AlertCircle className="w-4 h-4 text-rose-400 shrink-0" />
-                  <span>Peringatan Tindakan Kritis & Permanen:</span>
+            <div className="p-5 sm:p-6 space-y-4">
+              {resetAppError && (
+                <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-xs text-rose-700 font-semibold flex items-center gap-2">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                  <span>{resetAppError}</span>
                 </div>
-                <div>• Seluruh riwayat transaksi anggota akan dihapus bersih (dimulai dari 0).</div>
-                <div>• Saldo simpanan seluruh anggota akan kembali ke Rp 0.</div>
-                <div>• Seluruh admin uji coba / non-super akan dihapus, dan <strong>menyisakan hanya Super Admin</strong>.</div>
-              </div>
+              )}
 
-              <div>
-                <label className="block font-bold text-slate-300 mb-1">
-                  Masukan Password Super Admin untuk Konfirmasi *
+              <form onSubmit={handleResetAppFromZero} className="space-y-3.5 text-xs">
+                <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl text-rose-800 space-y-1.5 leading-relaxed text-[11px]">
+                  <div className="font-extrabold text-rose-900 text-xs flex items-center gap-1.5">
+                    <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+                    <span>Peringatan Tindakan Kritis & Permanen:</span>
+                  </div>
+                  <div>• Seluruh riwayat transaksi anggota akan dihapus bersih (dimulai dari 0).</div>
+                  <div>• Saldo simpanan seluruh anggota akan kembali ke Rp 0.</div>
+                  <div>• Seluruh admin uji coba / non-super akan dihapus, dan <strong>menyisakan hanya Super Admin</strong>.</div>
+                </div>
+
+                <div>
+                  <label className="block font-bold text-slate-700 mb-1">
+                    Masukan Password Super Admin untuk Konfirmasi *
+                  </label>
+                  <input
+                    type="password"
+                    required
+                    value={resetAppPassword}
+                    onChange={(e) => {
+                      setResetAppPassword(e.target.value);
+                      setResetAppError('');
+                    }}
+                    placeholder="Ketik password Super Admin Anda..."
+                    className="w-full px-3 py-2.5 bg-white border border-rose-300 rounded-xl text-[#07261e] font-mono text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 placeholder-slate-400"
+                  />
+                </div>
+
+                <label className="flex items-start gap-2.5 p-3 hws-glass-subcard rounded-2xl cursor-pointer hover:border-rose-300 transition-colors">
+                  <input
+                    type="checkbox"
+                    checked={resetAppAgreed}
+                    onChange={(e) => setResetAppAgreed(e.target.checked)}
+                    className="mt-0.5 w-4 h-4 rounded text-rose-600 focus:ring-rose-500 shrink-0 cursor-pointer"
+                  />
+                  <span className="text-[11px] text-slate-700 font-medium">
+                    Saya menyetujui reset aplikasi ini dari 0, menghapus seluruh transaksi anggota, dan menyisakan hanya Super Admin.
+                  </span>
                 </label>
-                <input
-                  type="password"
-                  required
-                  value={resetAppPassword}
-                  onChange={(e) => {
-                    setResetAppPassword(e.target.value);
-                    setResetAppError('');
-                  }}
-                  placeholder="Ketik password Super Admin Anda..."
-                  className="w-full px-3 py-2.5 bg-slate-900 border border-rose-500/60 rounded-xl text-white font-mono text-sm focus:outline-none focus:ring-2 focus:ring-rose-500 placeholder-slate-500"
-                />
-              </div>
 
-              <label className="flex items-start gap-2.5 p-3 bg-slate-900/90 rounded-2xl border border-slate-750 cursor-pointer hover:border-slate-600 transition-colors">
-                <input
-                  type="checkbox"
-                  checked={resetAppAgreed}
-                  onChange={(e) => setResetAppAgreed(e.target.checked)}
-                  className="mt-0.5 w-4 h-4 rounded text-rose-600 focus:ring-rose-500 shrink-0 cursor-pointer"
-                />
-                <span className="text-[11px] text-slate-300 font-medium">
-                  Saya menyetujui reset aplikasi ini dari 0, menghapus seluruh transaksi anggota, dan menyisakan hanya Super Admin.
-                </span>
-              </label>
-
-              <div className="pt-2 flex gap-2">
-                <button
-                  type="button"
-                  onClick={() => setShowResetAppModal(false)}
-                  disabled={isResettingApp}
-                  className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  disabled={isResettingApp || !resetAppAgreed || !resetAppPassword}
-                  className="flex-[2] py-3 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black rounded-xl text-xs shadow-lg shadow-rose-600/30 transition-all flex items-center justify-center gap-2 cursor-pointer"
-                >
-                  <Trash2 className="w-4 h-4" />
-                  <span>{isResettingApp ? 'Mereset Aplikasi...' : '✓ Setujui & Reset Aplikasi Mulai Dari 0'}</span>
-                </button>
-              </div>
-            </form>
+                <div className="pt-2 flex gap-2">
+                  <button
+                    type="button"
+                    onClick={() => setShowResetAppModal(false)}
+                    disabled={isResettingApp}
+                    className="flex-1 py-3 bg-white hover:bg-slate-50 border border-[#082d23]/15 text-slate-700 font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                  >
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    disabled={isResettingApp || !resetAppAgreed || !resetAppPassword}
+                    className="flex-[2] py-3 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black rounded-xl text-xs shadow-lg shadow-rose-600/20 transition-all flex items-center justify-center gap-2 cursor-pointer"
+                  >
+                    <Trash2 className="w-4 h-4" />
+                    <span>{isResettingApp ? 'Mereset Aplikasi...' : '✓ Setujui & Reset Aplikasi Mulai Dari 0'}</span>
+                  </button>
+                </div>
+              </form>
+            </div>
           </div>
         </div>
       )}
       {/* ================= SUB-MODAL: KELOLA & HAPUS VERIFIKASI SETORAN (HANYA SUPER ADMIN) ================= */}
       {subModal === 'kelola_setoran' && isSuperAdmin && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0 lg:overflow-visible">
-          <div className="bg-[#0f172a] border border-slate-700/80 w-full max-w-3xl rounded-3xl shadow-2xl p-5 my-4 max-h-[90vh] flex flex-col space-y-4 lg:max-w-none lg:rounded-2xl lg:shadow-none lg:my-0 lg:max-h-none">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-700 shrink-0">
-              <div className="flex items-center gap-2">
-                <div className="p-2 bg-rose-500/20 text-rose-400 rounded-xl border border-rose-500/40">
-                  <Trash2 className="w-5 h-5 text-rose-400" />
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0 lg:overflow-visible">
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-3xl rounded-3xl shadow-2xl my-4 max-h-[90vh] flex flex-col overflow-hidden lg:max-w-none lg:rounded-2xl lg:border-[#082d23]/12 lg:shadow-sm lg:my-0 lg:max-h-none">
+            <div className="px-5 py-3.5 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between shrink-0 text-white">
+              <div className="flex items-center gap-2.5">
+                <div className="p-2 bg-white/15 text-rose-300 rounded-xl border border-white/25">
+                  <Trash2 className="w-5 h-5 text-rose-300" />
                 </div>
                 <div>
                   <h3 className="text-sm font-extrabold text-white">
                     Kelola & Hapus Riwayat Verifikasi Setoran (Super Admin)
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-emerald-100/85">
                     Hapus pengajuan setoran yang tidak valid, duplikat, atau tolak massal dengan otoritas Super Admin
                   </p>
                 </div>
@@ -6872,209 +6926,211 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               <button
                 type="button"
                 onClick={() => setSubModal(null)}
-                className="lg:hidden w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+                className="lg:hidden w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Filter and Bulk Action Bar */}
-            {(() => {
-              const dedupedModalSetoran = deduplicateSetoranListPostCutoffClient(
-                state.setoranList || [],
-                state.members || [],
-                new Set(state.deletedMemberIds || [])
-              ).list;
-              const rejectedCountModal = dedupedModalSetoran.filter((s) => s.status === 'ditolak').length;
-              return (
-                <>
-                  <div className="flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 bg-slate-900/80 p-3 rounded-2xl border border-slate-800">
-                    <div className="flex flex-wrap items-center gap-1.5">
-                      {(['semua', 'pending', 'disetujui', 'ditolak'] as const).map((st) => (
-                        <button
-                          key={st}
-                          type="button"
-                          onClick={() => setSetoranStatusFilter(st)}
-                          className={`px-3 py-1.5 rounded-xl font-bold uppercase text-[10px] transition-all cursor-pointer ${
-                            setoranStatusFilter === st
-                              ? 'bg-amber-500 text-slate-950 font-black shadow'
-                              : 'bg-slate-800 hover:bg-slate-700 text-slate-300'
-                          }`}
-                        >
-                          {st === 'semua' ? 'Semua Status' : st}
-                          {' '}(
-                          {st === 'semua'
-                            ? dedupedModalSetoran.length
-                            : dedupedModalSetoran.filter((s) => s.status === st).length}
-                          )
-                        </button>
-                      ))}
-                    </div>
-
-                    <button
-                      type="button"
-                      onClick={async () => {
-                        if (rejectedCountModal === 0) {
-                          alert('Tidak ada setoran dengan status ditolak.');
-                          return;
-                        }
-                        if (!confirm(`Hapus SELURUH ${rejectedCountModal} riwayat setoran berstatus DITOLAK? Tindakan ini permanen.`)) return;
-                        setIsDeletingSetoran(true);
-                        try {
-                          await fetch('/api/setoran/delete', {
-                            method: 'POST',
-                            headers: { 'Content-Type': 'application/json' },
-                            body: JSON.stringify({ deleteAllRejected: true, adminName: currentAdmin?.nama || 'Super Admin' }),
-                          });
-                          const rejectedIds = dedupedModalSetoran.filter((s) => s.status === 'ditolak').map((s) => s.id);
-                          await updateState((prev) => ({
-                            ...prev,
-                            setoranList: prev.setoranList.filter((s) => s.status !== 'ditolak'),
-                            deletedSetoranIds: [...(prev.deletedSetoranIds || []), ...rejectedIds],
-                            auditLogs: [
-                              createAuditLog(
-                                currentAdmin || ({ id: 'admin', nama: 'Super Admin', role: 'super_admin' } as any),
-                                'Hapus Semua Setoran Ditolak',
-                                `Super Admin membersihkan ${rejectedIds.length} berkas setoran berstatus ditolak.`
-                              ),
-                              ...prev.auditLogs,
-                            ],
-                          }));
-                          alert(`✓ Sebanyak ${rejectedCountModal} setoran ditolak berhasil dihapus!`);
-                        } catch (e: any) {
-                          alert('Gagal: ' + e.message);
-                        } finally {
-                          setIsDeletingSetoran(false);
-                        }
-                      }}
-                      disabled={isDeletingSetoran || rejectedCountModal === 0}
-                      className="py-1.5 px-3 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                      <span>Hapus Semua Ditolak ({rejectedCountModal})</span>
-                    </button>
-                  </div>
-
-                  {/* Search Input */}
-                  <div className="shrink-0">
-                    <input
-                      type="text"
-                      placeholder="Cari berdasarkan nama anggota, nomor referensi, atau rekening..."
-                      value={setoranSearchQuery}
-                      onChange={(e) => setSetoranSearchQuery(e.target.value)}
-                      className="w-full px-3.5 py-2 bg-slate-900 border border-slate-750 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-amber-500"
-                    />
-                  </div>
-
-                  {/* List of Setoran */}
-                  <div className="flex-1 overflow-y-auto space-y-2 pr-1">
-                    {dedupedModalSetoran
-                      .filter((s) => {
-                        if (setoranStatusFilter !== 'semua' && s.status !== setoranStatusFilter) return false;
-                        if (setoranSearchQuery.trim()) {
-                          const q = setoranSearchQuery.toLowerCase();
-                          return (
-                            s.memberNama?.toLowerCase().includes(q) ||
-                            s.nomorReferensi?.toLowerCase().includes(q) ||
-                            s.memberRekening?.toLowerCase().includes(q) ||
-                            s.nominal?.toString().includes(q)
-                          );
-                        }
-                        return true;
-                      })
-                .map((dep) => (
-                  <div
-                    key={dep.id}
-                    className="p-3 bg-slate-900/90 rounded-2xl border border-slate-750 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs hover:border-slate-650 transition-colors"
-                  >
-                    <div className="space-y-1">
-                      <div className="flex items-center gap-2 flex-wrap">
-                        <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${
-                          dep.status === 'disetujui'
-                            ? 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
-                            : dep.status === 'ditolak'
-                            ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
-                            : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
-                        }`}>
-                          {dep.status}
-                        </span>
-                        <span className="font-extrabold text-white text-xs">{dep.memberNama}</span>
-                        <span className="font-mono text-slate-400 text-[10px]">({dep.nomorReferensi})</span>
-                        <span className="text-[10px] text-amber-400 font-bold font-mono">
-                          {formatRupiah(dep.nominal)}
-                        </span>
+            <div className="p-5 flex-1 flex flex-col space-y-4 overflow-hidden">
+              {/* Filter and Bulk Action Bar */}
+              {(() => {
+                const dedupedModalSetoran = deduplicateSetoranListPostCutoffClient(
+                  state.setoranList || [],
+                  state.members || [],
+                  new Set(state.deletedMemberIds || [])
+                ).list;
+                const rejectedCountModal = dedupedModalSetoran.filter((s) => s.status === 'ditolak').length;
+                return (
+                  <>
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs shrink-0 hws-glass-subcard p-3 rounded-2xl">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        {(['semua', 'pending', 'disetujui', 'ditolak'] as const).map((st) => (
+                          <button
+                            key={st}
+                            type="button"
+                            onClick={() => setSetoranStatusFilter(st)}
+                            className={`px-3 py-1.5 rounded-xl font-bold uppercase text-[10px] transition-all cursor-pointer ${
+                              setoranStatusFilter === st
+                                ? 'hws-navy-pattern-header text-white font-black shadow'
+                                : 'bg-white hover:bg-emerald-50 border border-[#082d23]/15 text-slate-700'
+                            }`}
+                          >
+                            {st === 'semua' ? 'Semua Status' : st}
+                            {' '}(
+                            {st === 'semua'
+                              ? dedupedModalSetoran.length
+                              : dedupedModalSetoran.filter((s) => s.status === st).length}
+                            )
+                          </button>
+                        ))}
                       </div>
-                      <div className="text-[10px] text-slate-400">
-                        {dep.jenis === 'kewajiban' ? `Tabungan Kewajiban (${dep.jumlahHari} hari)` : 'Tabungan Umum'} • Rek: {dep.memberRekening} • {new Date(dep.createdAt).toLocaleString('id-ID')}
-                      </div>
-                      {dep.alasanTolak && (
-                        <div className="text-[10px] text-rose-300 italic">
-                          Alasan Ditolak: {dep.alasanTolak}
-                        </div>
-                      )}
-                    </div>
 
-                    <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
                       <button
                         type="button"
                         onClick={async () => {
-                          if (!confirm(`Hapus pengajuan setoran ${dep.nomorReferensi} (${dep.memberNama} - ${formatRupiah(dep.nominal)}) secara permanen?`)) return;
+                          if (rejectedCountModal === 0) {
+                            alert('Tidak ada setoran dengan status ditolak.');
+                            return;
+                          }
+                          if (!confirm(`Hapus SELURUH ${rejectedCountModal} riwayat setoran berstatus DITOLAK? Tindakan ini permanen.`)) return;
                           setIsDeletingSetoran(true);
                           try {
                             await fetch('/api/setoran/delete', {
                               method: 'POST',
                               headers: { 'Content-Type': 'application/json' },
-                              body: JSON.stringify({ depositId: dep.id, adminName: currentAdmin?.nama || 'Super Admin' }),
+                              body: JSON.stringify({ deleteAllRejected: true, adminName: currentAdmin?.nama || 'Super Admin' }),
                             });
+                            const rejectedIds = dedupedModalSetoran.filter((s) => s.status === 'ditolak').map((s) => s.id);
                             await updateState((prev) => ({
                               ...prev,
-                              setoranList: prev.setoranList.filter((s) => s.id !== dep.id),
-                              deletedSetoranIds: [...(prev.deletedSetoranIds || []), dep.id],
+                              setoranList: prev.setoranList.filter((s) => s.status !== 'ditolak'),
+                              deletedSetoranIds: [...(prev.deletedSetoranIds || []), ...rejectedIds],
                               auditLogs: [
                                 createAuditLog(
                                   currentAdmin || ({ id: 'admin', nama: 'Super Admin', role: 'super_admin' } as any),
-                                  'Hapus Riwayat Setoran',
-                                  `Super Admin menghapus data verifikasi setoran ${dep.nomorReferensi} (${dep.memberNama})`,
-                                  dep.id
+                                  'Hapus Semua Setoran Ditolak',
+                                  `Super Admin membersihkan ${rejectedIds.length} berkas setoran berstatus ditolak.`
                                 ),
                                 ...prev.auditLogs,
                               ],
                             }));
-                            alert(`✓ Pengajuan setoran ${dep.nomorReferensi} berhasil dihapus.`);
+                            alert(`✓ Sebanyak ${rejectedCountModal} setoran ditolak berhasil dihapus!`);
                           } catch (e: any) {
                             alert('Gagal: ' + e.message);
                           } finally {
                             setIsDeletingSetoran(false);
                           }
                         }}
-                        disabled={isDeletingSetoran}
-                        className="px-3 py-1.5 bg-rose-950/60 hover:bg-rose-900/80 text-rose-200 border border-rose-500/50 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow"
+                        disabled={isDeletingSetoran || rejectedCountModal === 0}
+                        className="py-1.5 px-3 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 text-white font-extrabold text-[11px] rounded-xl flex items-center gap-1.5 transition-all shadow-md cursor-pointer"
                       >
-                        <Trash2 className="w-3.5 h-3.5 text-rose-400" />
-                        <span>Hapus</span>
+                        <Trash2 className="w-3.5 h-3.5" />
+                        <span>Hapus Semua Ditolak ({rejectedCountModal})</span>
                       </button>
                     </div>
-                  </div>
-                ))}
 
-              {dedupedModalSetoran.length === 0 && (
-                <div className="text-center py-10 text-slate-500 text-xs">
-                  Tidak ada riwayat pengajuan setoran di dalam database.
-                </div>
-              )}
-            </div>
-                </>
-              );
-            })()}
+                    {/* Search Input */}
+                    <div className="shrink-0">
+                      <input
+                        type="text"
+                        placeholder="Cari berdasarkan nama anggota, nomor referensi, atau rekening..."
+                        value={setoranSearchQuery}
+                        onChange={(e) => setSetoranSearchQuery(e.target.value)}
+                        className="w-full px-3.5 py-2 bg-white border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] placeholder-slate-400 focus:outline-none focus:border-[#0a3b2e]"
+                      />
+                    </div>
 
-            <div className="pt-2 border-t border-slate-700 flex justify-end shrink-0">
-              <button
-                type="button"
-                onClick={() => setSubModal(null)}
-                className="px-4 py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors cursor-pointer"
-              >
-                Tutup
-              </button>
+                    {/* List of Setoran */}
+                    <div className="flex-1 overflow-y-auto space-y-2 pr-1">
+                      {dedupedModalSetoran
+                        .filter((s) => {
+                          if (setoranStatusFilter !== 'semua' && s.status !== setoranStatusFilter) return false;
+                          if (setoranSearchQuery.trim()) {
+                            const q = setoranSearchQuery.toLowerCase();
+                            return (
+                              s.memberNama?.toLowerCase().includes(q) ||
+                              s.nomorReferensi?.toLowerCase().includes(q) ||
+                              s.memberRekening?.toLowerCase().includes(q) ||
+                              s.nominal?.toString().includes(q)
+                            );
+                          }
+                          return true;
+                        })
+                        .map((dep) => (
+                          <div
+                            key={dep.id}
+                            className="p-3 bg-white rounded-2xl border border-[#082d23]/12 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs hover:border-[#0a3b2e]/30 transition-colors"
+                          >
+                            <div className="space-y-1">
+                              <div className="flex items-center gap-2 flex-wrap">
+                                <span className={`text-[9px] font-black uppercase px-2 py-0.5 rounded-full border ${
+                                  dep.status === 'disetujui'
+                                    ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                                    : dep.status === 'ditolak'
+                                    ? 'bg-rose-50 text-rose-700 border-rose-200'
+                                    : 'bg-amber-50 text-amber-800 border-amber-200'
+                                }`}>
+                                  {dep.status}
+                                </span>
+                                <span className="font-extrabold text-[#07261e] text-xs">{dep.memberNama}</span>
+                                <span className="font-mono text-slate-500 text-[10px]">({dep.nomorReferensi})</span>
+                                <span className="text-[10px] text-amber-700 font-bold font-mono">
+                                  {formatRupiah(dep.nominal)}
+                                </span>
+                              </div>
+                              <div className="text-[10px] text-slate-600">
+                                {dep.jenis === 'kewajiban' ? `Tabungan Kewajiban (${dep.jumlahHari} hari)` : 'Tabungan Umum'} • Rek: {dep.memberRekening} • {new Date(dep.createdAt).toLocaleString('id-ID')}
+                              </div>
+                              {dep.alasanTolak && (
+                                <div className="text-[10px] text-rose-700 italic">
+                                  Alasan Ditolak: {dep.alasanTolak}
+                                </div>
+                              )}
+                            </div>
+
+                            <div className="flex items-center gap-2 self-end sm:self-center shrink-0">
+                              <button
+                                type="button"
+                                onClick={async () => {
+                                  if (!confirm(`Hapus pengajuan setoran ${dep.nomorReferensi} (${dep.memberNama} - ${formatRupiah(dep.nominal)}) secara permanen?`)) return;
+                                  setIsDeletingSetoran(true);
+                                  try {
+                                    await fetch('/api/setoran/delete', {
+                                      method: 'POST',
+                                      headers: { 'Content-Type': 'application/json' },
+                                      body: JSON.stringify({ depositId: dep.id, adminName: currentAdmin?.nama || 'Super Admin' }),
+                                    });
+                                    await updateState((prev) => ({
+                                      ...prev,
+                                      setoranList: prev.setoranList.filter((s) => s.id !== dep.id),
+                                      deletedSetoranIds: [...(prev.deletedSetoranIds || []), dep.id],
+                                      auditLogs: [
+                                        createAuditLog(
+                                          currentAdmin || ({ id: 'admin', nama: 'Super Admin', role: 'super_admin' } as any),
+                                          'Hapus Riwayat Setoran',
+                                          `Super Admin menghapus data verifikasi setoran ${dep.nomorReferensi} (${dep.memberNama})`,
+                                          dep.id
+                                        ),
+                                        ...prev.auditLogs,
+                                      ],
+                                    }));
+                                    alert(`✓ Pengajuan setoran ${dep.nomorReferensi} berhasil dihapus.`);
+                                  } catch (e: any) {
+                                    alert('Gagal: ' + e.message);
+                                  } finally {
+                                    setIsDeletingSetoran(false);
+                                  }
+                                }}
+                                disabled={isDeletingSetoran}
+                                className="px-3 py-1.5 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-xl text-xs font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
+                              >
+                                <Trash2 className="w-3.5 h-3.5 text-rose-600" />
+                                <span>Hapus</span>
+                              </button>
+                            </div>
+                          </div>
+                        ))}
+
+                      {dedupedModalSetoran.length === 0 && (
+                        <div className="text-center py-10 text-slate-500 text-xs">
+                          Tidak ada riwayat pengajuan setoran di dalam database.
+                        </div>
+                      )}
+                    </div>
+                  </>
+                );
+              })()}
+
+              <div className="pt-2 border-t border-[#082d23]/10 flex justify-end shrink-0">
+                <button
+                  type="button"
+                  onClick={() => setSubModal(null)}
+                  className="px-4 py-2 bg-white hover:bg-slate-50 border border-[#082d23]/15 text-slate-700 font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                >
+                  Tutup
+                </button>
+              </div>
             </div>
           </div>
         </div>

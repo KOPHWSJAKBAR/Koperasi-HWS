@@ -1044,31 +1044,31 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
   return (
     <div className="space-y-6 animate-fade-in pb-12">
       {/* Header Banner */}
-      <div className="p-5 sm:p-6 bg-gradient-to-r from-slate-900 via-[#111c33] to-slate-900 border border-slate-700/80 rounded-3xl shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className="hws-glass-card p-5 sm:p-6 rounded-3xl shadow-xl flex flex-col md:flex-row md:items-center justify-between gap-4">
         <div className="flex items-center gap-3.5">
-          <div className="w-12 h-12 rounded-2xl bg-amber-500/20 text-amber-400 border border-amber-500/30 flex items-center justify-center shrink-0 shadow-inner">
+          <div className="w-12 h-12 rounded-2xl hws-navy-pattern-header text-amber-300 flex items-center justify-center shrink-0 shadow-md">
             <SlidersHorizontal className="w-6 h-6" />
           </div>
           <div>
-            <div className="flex items-center gap-2">
-              <h2 className="text-base sm:text-lg font-black text-white tracking-tight">
+            <div className="flex items-center gap-2 flex-wrap">
+              <h2 className="text-base sm:text-lg font-black text-[#07261e] tracking-tight">
                 Menu Penyesuaian Saldo Anggota
               </h2>
-              <span className="text-[10px] bg-amber-500/20 text-amber-300 border border-amber-500/40 font-extrabold px-2 py-0.5 rounded-full">
+              <span className="text-[10px] bg-amber-50 text-amber-800 border border-amber-300 font-extrabold px-2 py-0.5 rounded-full">
                 Admin Menu Resmi
               </span>
             </div>
-            <p className="text-xs text-slate-400 mt-0.5">
+            <p className="text-xs text-slate-600 mt-0.5">
               Koreksi saldo anggota (masuk/keluar), pembagian otomatis Tabungan Pokok (50% Pokok, 25% Qurban, 25% Zakat) + Periode Dashboard
             </p>
           </div>
         </div>
 
         {/* Status Peran */}
-        <div className="flex items-center gap-2 bg-slate-800/80 px-3 py-1.5 rounded-2xl border border-slate-700 text-xs">
-          <span className="text-slate-400 font-semibold">Login sebagai:</span>
-          <span className="font-bold text-amber-400">{currentAdmin.nama}</span>
-          <span className="text-[10px] bg-sky-500/20 text-sky-300 font-mono px-2 py-0.5 rounded-full uppercase">
+        <div className="flex items-center gap-2 bg-white/85 px-3 py-1.5 rounded-2xl border border-[#082d23]/15 text-xs shadow-sm">
+          <span className="text-slate-600 font-semibold">Login sebagai:</span>
+          <span className="font-bold text-[#07261e]">{currentAdmin.nama}</span>
+          <span className="text-[10px] bg-sky-50 text-sky-700 border border-sky-200 font-mono font-bold px-2 py-0.5 rounded-full uppercase">
             {currentAdmin.role}
           </span>
         </div>
@@ -1076,8 +1076,8 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
       {/* Warning for Admin Laporan */}
       {isLaporan && (
-        <div className="p-4 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center gap-3 text-amber-300 text-xs font-semibold">
-          <AlertCircle className="w-5 h-5 shrink-0" />
+        <div className="p-4 bg-amber-50/90 border border-amber-300 rounded-2xl flex items-center gap-3 text-amber-900 text-xs font-semibold">
+          <AlertCircle className="w-5 h-5 text-amber-700 shrink-0" />
           <span>
             Mode Pratinjau: Peran Admin Laporan hanya memiliki izin melihat data dan mengunduh laporan. Tombol eksekusi koreksi saldo dan pembagian hasil dinonaktifkan.
           </span>
@@ -1088,35 +1088,35 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
       {(actionableAdjustRequests.length > 0 || waitingAdjustRequests.length > 0) && (
         <div className="space-y-3">
           {actionableAdjustRequests.length > 0 && (
-            <div className="p-4 sm:p-5 bg-gradient-to-r from-amber-950/70 via-slate-900 to-indigo-950/70 border border-amber-500/50 rounded-3xl space-y-3 shadow-xl">
+            <div className="p-4 sm:p-5 bg-amber-50/95 backdrop-blur-xl border border-amber-300 rounded-3xl space-y-3 shadow-xl">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <div className="text-xs sm:text-sm font-black text-amber-200 flex items-center gap-2">
-                  <ShieldAlert className="w-4 h-4 text-amber-400" />
+                <div className="text-xs sm:text-sm font-black text-amber-900 flex items-center gap-2">
+                  <ShieldAlert className="w-4 h-4 text-amber-700" />
                   <span>Pengajuan Penyesuaian / Bagi Hasil Menunggu Persetujuan Anda ({actionableAdjustRequests.length})</span>
                 </div>
-                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/40">
+                <span className="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-amber-100 text-amber-800 border border-amber-300">
                   {isSuperAdmin ? 'Otoritas Super Admin' : 'Persetujuan Pengajuan Admin Write'}
                 </span>
               </div>
               <div className="space-y-2">
                 {actionableAdjustRequests.map((req) => (
-                  <div key={req.id} className="p-3 bg-slate-900/90 border border-amber-500/30 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs">
+                  <div key={req.id} className="p-3 bg-white/95 border border-amber-200 rounded-2xl flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-xs shadow-sm">
                     <div className="space-y-1">
                       <div className="flex items-center gap-2 flex-wrap">
-                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-500/20 text-sky-300 border border-sky-500/30">
+                        <span className="px-2 py-0.5 rounded-full text-[10px] font-black bg-sky-50 text-sky-700 border border-sky-200">
                           {req.actionType === 'bagi_hasil' ? `Bagi Hasil ${req.persen || 0}%` : `Koreksi ${(req.tipe || 'masuk').toUpperCase()} (${(req.jenisTabungan || 'umum').toUpperCase()})`}
                         </span>
-                        <span className="font-bold text-white">{req.memberNama || `${req.targetIds?.length || 0} Anggota`}</span>
-                        <span className="px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 text-[10px] font-bold">
+                        <span className="font-bold text-[#07261e]">{req.memberNama || `${req.targetIds?.length || 0} Anggota`}</span>
+                        <span className="px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200 text-[10px] font-bold">
                           {isApprovalRole(req.requestedByRole) ? 'Admin Approval' : 'Admin Write'}
                         </span>
                       </div>
-                      <div className="text-[11px] text-slate-300">
-                        Total: <span className="font-mono font-bold text-amber-300">{formatRupiah(req.totalDana || req.nominal || 0)}</span>
-                        {req.tanggal && <> • Tgl Transaksi: <span className="font-semibold text-sky-300">{formatWibDateShort(req.tanggal)}</span></>}
+                      <div className="text-[11px] text-slate-700">
+                        Total: <span className="font-mono font-bold text-amber-700">{formatRupiah(req.totalDana || req.nominal || 0)}</span>
+                        {req.tanggal && <> • Tgl Transaksi: <span className="font-semibold text-sky-700">{formatWibDateShort(req.tanggal)}</span></>}
                         {' '}• Ket: {req.alasan}
                       </div>
-                      <div className="text-[10px] text-slate-400">
+                      <div className="text-[10px] text-slate-500">
                         Diajukan oleh <b>{req.requestedBy}</b> • {new Date(req.requestedAt).toLocaleString('id-ID')}
                       </div>
                     </div>
@@ -1124,14 +1124,14 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                       <button
                         type="button"
                         onClick={() => handleApproveMutasiRequest(req, false)}
-                        className="px-3 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs cursor-pointer"
+                        className="px-3 py-1.5 bg-white hover:bg-slate-50 border border-[#082d23]/20 text-[#07261e] rounded-xl font-bold text-xs cursor-pointer"
                       >
                         Tolak
                       </button>
                       <button
                         type="button"
                         onClick={() => handleApproveMutasiRequest(req, true)}
-                        className="px-3.5 py-1.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 rounded-xl font-black text-xs cursor-pointer"
+                        className="px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white rounded-xl font-black text-xs cursor-pointer shadow"
                       >
                         ✓ Setujui
                       </button>
@@ -1143,18 +1143,18 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
           )}
 
           {waitingAdjustRequests.length > 0 && (
-            <div className="p-3.5 bg-sky-950/30 border border-sky-500/30 rounded-2xl space-y-2 text-xs">
-              <div className="font-bold text-sky-300">
+            <div className="p-3.5 bg-sky-50/90 border border-sky-200 rounded-2xl space-y-2 text-xs">
+              <div className="font-bold text-sky-900">
                 Menunggu Persetujuan Pimpinan ({waitingAdjustRequests.length} Pengajuan)
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
                 {waitingAdjustRequests.map((req) => (
-                  <div key={req.id} className="p-2.5 bg-slate-900/80 border border-slate-800 rounded-xl flex items-center justify-between gap-2">
+                  <div key={req.id} className="p-2.5 bg-white/95 border border-sky-200 rounded-xl flex items-center justify-between gap-2">
                     <div className="truncate">
-                      <div className="font-bold text-white truncate">{req.alasan}</div>
-                      <div className="text-[10px] text-slate-400">Oleh {req.requestedBy} • {formatRupiah(req.totalDana || req.nominal || 0)}</div>
+                      <div className="font-bold text-[#07261e] truncate">{req.alasan}</div>
+                      <div className="text-[10px] text-slate-600">Oleh {req.requestedBy} • {formatRupiah(req.totalDana || req.nominal || 0)}</div>
                     </div>
-                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-500/20 text-amber-300 shrink-0">
+                    <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-amber-50 text-amber-800 border border-amber-200 shrink-0">
                       Menunggu {getRequiredApproverLabel(req.requestedByRole)}
                     </span>
                   </div>
@@ -1166,14 +1166,14 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
       )}
 
       {/* Navigation Sub-Tabs */}
-      <div className="flex bg-[#111c33] p-1.5 rounded-2xl border border-slate-700/80 max-w-xl">
+      <div className="flex hws-glass-card p-1.5 rounded-2xl max-w-xl">
         <button
           type="button"
           onClick={() => setActiveSubTab('koreksi')}
-          className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all ${
+          className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activeSubTab === 'koreksi'
-              ? 'bg-amber-500 text-slate-950 shadow-md font-black'
-              : 'text-slate-400 hover:text-white'
+              ? 'hws-navy-pattern-header text-white shadow-md font-black'
+              : 'text-slate-600 hover:text-[#07261e]'
           }`}
         >
           <Scale className="w-4 h-4" />
@@ -1183,10 +1183,10 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
         <button
           type="button"
           onClick={() => setActiveSubTab('pembagian_hasil')}
-          className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all ${
+          className={`flex-1 py-2.5 px-3 rounded-xl text-xs font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer ${
             activeSubTab === 'pembagian_hasil'
-              ? 'bg-amber-500 text-slate-950 shadow-md font-black'
-              : 'text-slate-400 hover:text-white'
+              ? 'hws-navy-pattern-header text-white shadow-md font-black'
+              : 'text-slate-600 hover:text-[#07261e]'
           }`}
         >
           <Percent className="w-4 h-4" />
@@ -1200,18 +1200,18 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
       {activeSubTab === 'koreksi' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Formulir Koreksi */}
-          <div className="lg:col-span-7 bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-700/80">
+          <div className="lg:col-span-7 hws-glass-card rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400">
+                <div className="p-2 rounded-xl hws-navy-pattern-header text-amber-300 shadow-sm">
                   <Scale className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-white">Formulir Koreksi Saldo Anggota</h3>
-                  <p className="text-[11px] text-slate-400">Pemasukan / Pengeluaran saldo untuk seluruh, perwilayah, atau perorangan</p>
+                  <h3 className="text-sm font-extrabold text-[#07261e]">Formulir Koreksi Saldo Anggota</h3>
+                  <p className="text-[11px] text-slate-600">Pemasukan / Pengeluaran saldo untuk seluruh, perwilayah, atau perorangan</p>
                 </div>
               </div>
-              <span className="text-[11px] font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
+              <span className="text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
                 WIB Terintegrasi
               </span>
             </div>
@@ -1219,17 +1219,17 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
             <form onSubmit={handleKirimKoreksi} className="space-y-4 text-xs">
               {/* Target Pilihan */}
               <div className="space-y-1.5">
-                <label className="block font-bold text-slate-300">
+                <label className="block font-bold text-[#07261e]">
                   1. Pilihan Sasaran Anggota *
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setKoreksiTargetTipe('semua')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                       koreksiTargetTipe === 'semua'
-                        ? 'bg-amber-500 text-slate-950 border-amber-500 shadow'
-                        : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                        ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                        : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
                     Seluruh Anggota
@@ -1237,10 +1237,10 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setKoreksiTargetTipe('wilayah')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                       koreksiTargetTipe === 'wilayah'
-                        ? 'bg-amber-500 text-slate-950 border-amber-500 shadow'
-                        : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                        ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                        : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
                     Per Wilayah
@@ -1248,10 +1248,10 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setKoreksiTargetTipe('perorangan')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                       koreksiTargetTipe === 'perorangan'
-                        ? 'bg-amber-500 text-slate-950 border-amber-500 shadow'
-                        : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                        ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                        : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
                     Perorangan
@@ -1261,12 +1261,12 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
               {/* Detail Target Wilayah */}
               {koreksiTargetTipe === 'wilayah' && (
-                <div className="p-3 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-1.5 animate-fade-in">
-                  <label className="block font-bold text-amber-400 text-xs">Pilih Wilayah KCP:</label>
+                <div className="p-3 hws-glass-subcard rounded-2xl space-y-1.5 animate-fade-in">
+                  <label className="block font-bold text-amber-800 text-xs">Pilih Wilayah KCP:</label>
                   <select
                     value={koreksiWilayah}
                     onChange={(e) => setKoreksiWilayah(e.target.value as WilayahKoperasi)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold"
                   >
                     {WILAYAH_LIST.map((w) => (
                       <option key={w} value={w}>
@@ -1279,23 +1279,23 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
               {/* Detail Target Perorangan */}
               {koreksiTargetTipe === 'perorangan' && (
-                <div className="p-3 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-2 animate-fade-in">
-                  <label className="block font-bold text-sky-400 text-xs">Pilih Anggota Spesifik:</label>
+                <div className="p-3 hws-glass-subcard rounded-2xl space-y-2 animate-fade-in">
+                  <label className="block font-bold text-sky-800 text-xs">Pilih Anggota Spesifik:</label>
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                    <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
                     <input
                       type="text"
                       placeholder="Cari nama, no. rekening, atau WhatsApp..."
                       value={koreksiMemberSearch}
                       onChange={(e) => setKoreksiMemberSearch(e.target.value)}
-                      className="w-full pl-8 pr-3 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs"
+                      className="w-full pl-8 pr-3 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs placeholder:text-slate-400"
                     />
                   </div>
                   <select
                     required
                     value={koreksiMemberId}
                     onChange={(e) => setKoreksiMemberId(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs font-semibold"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs font-semibold"
                   >
                     <option value="">-- Pilih Anggota Target --</option>
                     {filteredSearchMembers.map((m) => (
@@ -1310,15 +1310,15 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
               {/* Jenis Koreksi & Pilihan Tabungan */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="block font-bold text-slate-300">2. Arah Koreksi *</label>
+                  <label className="block font-bold text-[#07261e]">2. Arah Koreksi *</label>
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
                       onClick={() => setKoreksiTipe('masuk')}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center ${
+                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
                         koreksiTipe === 'masuk'
-                          ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow'
-                          : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                          ? 'bg-emerald-600 text-white border-emerald-700 shadow'
+                          : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                       }`}
                     >
                       + Penambahan (Kredit)
@@ -1326,10 +1326,10 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setKoreksiTipe('keluar')}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center ${
+                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
                         koreksiTipe === 'keluar'
-                          ? 'bg-red-500 text-white border-red-400 shadow'
-                          : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                          ? 'bg-rose-600 text-white border-rose-700 shadow'
+                          : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                       }`}
                     >
                       - Pengurangan (Debit)
@@ -1338,15 +1338,15 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block font-bold text-slate-300">3. Jenis Tabungan *</label>
+                  <label className="block font-bold text-[#07261e]">3. Jenis Tabungan *</label>
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
                       onClick={() => setKoreksiJenisTabungan('umum')}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center ${
+                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
                         koreksiJenisTabungan === 'umum'
-                          ? 'bg-amber-500 text-slate-950 border-amber-400 shadow'
-                          : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                          ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                          : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                       }`}
                     >
                       Tabungan Umum
@@ -1354,10 +1354,10 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setKoreksiJenisTabungan('pokok')}
-                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center ${
+                      className={`py-2 px-2 rounded-xl text-xs font-bold border transition-all text-center cursor-pointer ${
                         koreksiJenisTabungan === 'pokok'
-                          ? 'bg-amber-500 text-slate-950 border-amber-400 shadow'
-                          : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                          ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                          : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                       }`}
                     >
                       Tabungan Pokok
@@ -1368,12 +1368,12 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
               {/* Input Hari & Pilih Periode (Khusus Tabungan Pokok - Penambahan / Pengurangan) */}
               {koreksiJenisTabungan === 'pokok' && (
-                <div className="space-y-3 p-3.5 rounded-2xl bg-amber-500/10 border border-amber-500/30">
-                  <div className="flex items-center justify-between">
-                    <label className="block font-bold text-amber-300 text-xs">
+                <div className="space-y-3 p-3.5 rounded-2xl bg-amber-50/90 border border-amber-300">
+                  <div className="flex items-center justify-between gap-2 flex-wrap">
+                    <label className="block font-bold text-amber-900 text-xs">
                       Aturan {koreksiTipe === 'masuk' ? 'Penambahan (+)' : 'Pengurangan (-)'} Tabungan Pokok: Input Jumlah Hari *
                     </label>
-                    <span className="text-[11px] text-amber-400 font-bold bg-amber-500/20 px-2 py-0.5 rounded-lg">
+                    <span className="text-[11px] text-amber-800 font-bold bg-amber-100 px-2 py-0.5 rounded-lg border border-amber-300">
                       Rp {(state.profile?.biayaWajibHarian || 2000).toLocaleString('id-ID')} / Hari
                     </span>
                   </div>
@@ -1394,9 +1394,9 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                           setKoreksiNominal(total.toLocaleString('id-ID'));
                         }
                       }}
-                      className="w-36 px-3 py-2 bg-slate-800 border border-amber-500/40 rounded-xl font-mono text-sm font-bold text-amber-300 focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      className="w-36 px-3 py-2 bg-white border border-amber-400 rounded-xl font-mono text-sm font-bold text-amber-800 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                     />
-                    <span className="text-xs text-slate-300 font-semibold">Hari</span>
+                    <span className="text-xs text-slate-700 font-semibold">Hari</span>
 
                     <div className="flex flex-wrap gap-1.5 ml-auto">
                       {[1, 5, 10, 15, 30].map((presetHari) => (
@@ -1408,7 +1408,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                             const total = presetHari * (state.profile?.biayaWajibHarian || 2000);
                             setKoreksiNominal(total.toLocaleString('id-ID'));
                           }}
-                          className="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-amber-500 hover:text-slate-950 text-amber-300 border border-amber-500/30 text-[11px] font-bold transition-all"
+                          className="px-2.5 py-1.5 rounded-lg bg-white hover:bg-amber-100 text-amber-800 border border-amber-300 text-[11px] font-bold transition-all cursor-pointer"
                         >
                           {presetHari} Hari ({presetHari * 2}rb)
                         </button>
@@ -1417,33 +1417,33 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   </div>
 
                   {/* Info Otomatis Hari & Nominal */}
-                  <div className="p-2.5 bg-slate-900/60 border border-amber-500/20 rounded-xl flex items-center justify-between text-[11px]">
-                    <span className="text-slate-400">Aturan Tabungan Pokok:</span>
-                    <span className="font-bold text-amber-300">
+                  <div className="p-2.5 bg-white/90 border border-amber-200 rounded-xl flex items-center justify-between text-[11px]">
+                    <span className="text-slate-600">Aturan Tabungan Pokok:</span>
+                    <span className="font-bold text-amber-800">
                       {koreksiJumlahHari ? `${koreksiJumlahHari} Hari (${koreksiNominal ? `Rp ${koreksiNominal}` : 'Rp 0'})` : 'Input hari atau nominal'}
                     </span>
                   </div>
 
                   {/* Pembagian Sesuai Aturan Koperasi: 50% Pokok, 25% Qurban, 25% Zakat */}
                   {parseInt(koreksiNominal.replace(/\D/g, ''), 10) > 0 && (
-                    <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[11px] pt-2 border-t border-amber-500/20">
-                      <div className="p-2 bg-slate-900/70 rounded-xl border border-emerald-500/20">
-                        <div className="text-slate-400 font-medium">50% Tabungan Pokok</div>
-                        <div className={`font-bold font-mono mt-0.5 ${koreksiTipe === 'masuk' ? 'text-emerald-400' : 'text-red-400'}`}>
+                    <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[11px] pt-2 border-t border-amber-200">
+                      <div className="p-2 bg-white/90 rounded-xl border border-emerald-200">
+                        <div className="text-slate-600 font-medium">50% Tabungan Pokok</div>
+                        <div className={`font-bold font-mono mt-0.5 ${koreksiTipe === 'masuk' ? 'text-emerald-700' : 'text-rose-700'}`}>
                           {koreksiTipe === 'masuk' ? '+' : '-'}
                           {formatRupiah(Math.floor(parseInt(koreksiNominal.replace(/\D/g, ''), 10) * 0.5))}
                         </div>
                       </div>
-                      <div className="p-2 bg-slate-900/70 rounded-xl border border-amber-500/20">
-                        <div className="text-slate-400 font-medium">25% Tabungan Qurban</div>
-                        <div className={`font-bold font-mono mt-0.5 ${koreksiTipe === 'masuk' ? 'text-amber-400' : 'text-red-400'}`}>
+                      <div className="p-2 bg-white/90 rounded-xl border border-amber-200">
+                        <div className="text-slate-600 font-medium">25% Tabungan Qurban</div>
+                        <div className={`font-bold font-mono mt-0.5 ${koreksiTipe === 'masuk' ? 'text-amber-700' : 'text-rose-700'}`}>
                           {koreksiTipe === 'masuk' ? '+' : '-'}
                           {formatRupiah(Math.floor(parseInt(koreksiNominal.replace(/\D/g, ''), 10) * 0.25))}
                         </div>
                       </div>
-                      <div className="p-2 bg-slate-900/70 rounded-xl border border-teal-500/20">
-                        <div className="text-slate-400 font-medium">25% Tabungan Zakat</div>
-                        <div className={`font-bold font-mono mt-0.5 ${koreksiTipe === 'masuk' ? 'text-teal-400' : 'text-red-400'}`}>
+                      <div className="p-2 bg-white/90 rounded-xl border border-teal-200">
+                        <div className="text-slate-600 font-medium">25% Tabungan Zakat</div>
+                        <div className={`font-bold font-mono mt-0.5 ${koreksiTipe === 'masuk' ? 'text-teal-700' : 'text-rose-700'}`}>
                           {koreksiTipe === 'masuk' ? '+' : '-'}
                           {formatRupiah(
                             parseInt(koreksiNominal.replace(/\D/g, ''), 10) -
@@ -1459,11 +1459,11 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
               {/* Input Nominal */}
               <div className="space-y-1.5">
-                <label className="block font-bold text-slate-300">
+                <label className="block font-bold text-[#07261e]">
                   4. Input Jumlah Nominal per Anggota (Rp) *
                 </label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-bold text-xs">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 font-bold text-xs">
                     Rp
                   </span>
                   <input
@@ -1480,43 +1480,43 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                         setKoreksiJumlahHari(hCalc > 0 ? String(hCalc) : '');
                       }
                     }}
-                    className="w-full pl-9 pr-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl font-mono text-sm font-bold text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full pl-9 pr-3 py-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl font-mono text-sm font-bold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                   />
                 </div>
               </div>
 
               {/* Input Tanggal Transaksi */}
               <div className="space-y-1.5">
-                <label className="block font-bold text-slate-300">
+                <label className="block font-bold text-[#07261e]">
                   5. Tanggal Pencatatan Transaksi (Mutasi &amp; Buku Kas Anggota) *
                 </label>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Calendar className="w-4 h-4 text-amber-400 absolute left-3 top-2.5 pointer-events-none" />
+                    <Calendar className="w-4 h-4 text-[#0a3b2e] absolute left-3 top-2.5 pointer-events-none" />
                     <input
                       type="date"
                       required
                       value={koreksiTanggal}
                       onChange={(e) => setKoreksiTanggal(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl font-mono text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      className="w-full pl-9 pr-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl font-mono text-xs font-bold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => setKoreksiTanggal(getWibDateStr())}
-                    className="px-3 py-2 bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer"
+                    className="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer"
                   >
                     Hari Ini (WIB)
                   </button>
                 </div>
-                <p className="text-[10px] text-slate-400">
+                <p className="text-[10px] text-slate-500">
                   Otomatis tercatat di Mutasi Rekening Anggota dan Buku Kas Anggota sesuai tanggal yang dipilih.
                 </p>
               </div>
 
               {/* Input Keterangan */}
               <div className="space-y-1.5">
-                <label className="block font-bold text-slate-300">
+                <label className="block font-bold text-[#07261e]">
                   6. Keterangan Resmi Koreksi Saldo *
                 </label>
                 <textarea
@@ -1525,14 +1525,14 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   placeholder="Contoh: Penyesuaian setoran tabungan pokok atau koreksi administrasi..."
                   value={koreksiKeterangan}
                   onChange={(e) => setKoreksiKeterangan(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                 />
               </div>
 
               {/* Verifikasi Super Admin atau Info Approval */}
               {isDirectApproval ? (
-                <div className="space-y-1.5 p-3 bg-slate-900/80 border border-slate-700/80 rounded-2xl">
-                  <label className="block font-bold text-amber-300 text-xs">
+                <div className="space-y-1.5 p-3 hws-glass-subcard rounded-2xl">
+                  <label className="block font-bold text-[#07261e] text-xs">
                     6. Konfirmasi Password Super Admin *
                   </label>
                   <input
@@ -1544,14 +1544,14 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                       setAdminPasswordInput(e.target.value);
                       setPasswordError('');
                     }}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                   />
                   {passwordError && (
-                    <p className="text-[11px] text-red-400 font-semibold">{passwordError}</p>
+                    <p className="text-[11px] text-rose-700 font-semibold">{passwordError}</p>
                   )}
                 </div>
               ) : (
-                <div className="p-3 bg-amber-950/30 border border-amber-500/40 rounded-2xl text-[11px] text-amber-200/90">
+                <div className="p-3 bg-amber-50 border border-amber-300 rounded-2xl text-[11px] text-amber-900">
                   <b>Ketentuan Persetujuan:</b> Pengajuan koreksi saldo ini akan diteruskan ke <b>{requiredApproverLabel}</b> untuk disetujui sebelum saldo & mutasi anggota berubah.
                 </div>
               )}
@@ -1561,9 +1561,9 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmittingKoreksi || !canPerformAdjustment}
-                  className="w-full py-3 bg-amber-500 hover:bg-amber-400 disabled:opacity-40 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+                  className="w-full py-3 hws-navy-pattern-header hover:brightness-110 disabled:opacity-45 text-white font-black text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                 >
-                  <CheckCircle2 className="w-4 h-4" />
+                  <CheckCircle2 className="w-4 h-4 text-amber-300" />
                   <span>
                     {isSubmittingKoreksi
                       ? 'Memproses...'
@@ -1578,36 +1578,36 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
           {/* Panel Informasi & Preview Target */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 shadow-xl space-y-3.5">
-              <h4 className="text-xs font-black text-amber-400 uppercase tracking-wider flex items-center gap-2">
-                <Info className="w-4 h-4" />
+            <div className="hws-glass-card rounded-3xl p-5 shadow-xl space-y-3.5">
+              <h4 className="text-xs font-black text-[#07261e] uppercase tracking-wider flex items-center gap-2">
+                <Info className="w-4 h-4 text-amber-600" />
                 <span>Simulasi Dampak Koreksi Saldo</span>
               </h4>
 
-              <div className="p-3.5 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-2 text-xs">
-                <div className="flex justify-between items-center text-slate-300">
+              <div className="p-3.5 hws-glass-subcard rounded-2xl space-y-2 text-xs">
+                <div className="flex justify-between items-center text-slate-700">
                   <span>Jumlah Anggota Terdampak:</span>
-                  <span className="font-extrabold text-white bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-700">
+                  <span className="font-extrabold text-[#07261e] bg-white px-2 py-0.5 rounded-lg border border-slate-200">
                     {targetMembersKoreksi.length} Anggota
                   </span>
                 </div>
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex justify-between items-center text-slate-700">
                   <span>Nominal per Anggota:</span>
-                  <span className="font-mono font-bold text-amber-300">
+                  <span className="font-mono font-bold text-amber-700">
                     {koreksiNominal ? `Rp ${koreksiNominal}` : 'Rp 0'}
                   </span>
                 </div>
                 {koreksiJenisTabungan === 'pokok' && koreksiJumlahHari && (
-                  <div className="flex justify-between items-center text-slate-300">
+                  <div className="flex justify-between items-center text-slate-700">
                     <span>Ekuivalen Hari:</span>
-                    <span className="font-mono font-bold text-emerald-400 text-[11px]">
+                    <span className="font-mono font-bold text-emerald-700 text-[11px]">
                       {koreksiJumlahHari} Hari Tabungan Pokok
                     </span>
                   </div>
                 )}
-                <div className="pt-2 border-t border-slate-800 flex justify-between items-center">
-                  <span className="font-bold text-white">Total Mutasi Dana:</span>
-                  <span className={`font-mono font-black text-sm ${koreksiTipe === 'masuk' ? 'text-emerald-400' : 'text-red-400'}`}>
+                <div className="pt-2 border-t border-slate-200/80 flex justify-between items-center">
+                  <span className="font-bold text-[#07261e]">Total Mutasi Dana:</span>
+                  <span className={`font-mono font-black text-sm ${koreksiTipe === 'masuk' ? 'text-emerald-700' : 'text-rose-700'}`}>
                     {koreksiNominal
                       ? formatRupiah(parseInt(koreksiNominal.replace(/\D/g, ''), 10) * targetMembersKoreksi.length)
                       : 'Rp 0'}
@@ -1617,27 +1617,27 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
               {/* Daftar Cuplikan Anggota */}
               <div className="space-y-1.5">
-                <div className="text-[11px] font-bold text-slate-400">
+                <div className="text-[11px] font-bold text-slate-600">
                   Daftar Anggota Sasaran ({targetMembersKoreksi.length}):
                 </div>
                 <div className="max-h-56 overflow-y-auto space-y-1.5 pr-1">
                   {targetMembersKoreksi.map((m) => (
                     <div
                       key={m.id}
-                      className="p-2 bg-slate-900/70 border border-slate-800 rounded-xl flex items-center justify-between text-xs"
+                      className="p-2 bg-white/85 border border-slate-200 rounded-xl flex items-center justify-between text-xs"
                     >
                       <div>
-                        <div className="font-extrabold text-white text-[11px]">{m.nama}</div>
-                        <div className="text-[10px] text-slate-400 font-mono">
+                        <div className="font-extrabold text-[#07261e] text-[11px]">{m.nama}</div>
+                        <div className="text-[10px] text-slate-500 font-mono">
                           {m.nomorRekening || m.nomorAnggota} • KCP {m.wilayah}
                         </div>
-                        <div className="text-[10px] text-amber-300/90 font-medium mt-0.5">
+                        <div className="text-[10px] text-amber-700 font-medium mt-0.5">
                           Ekuivalen: {Math.floor((m.saldoPokok || 0) / (state.profile?.pembagianPokokHarian || 1000))} Hari Pokok Terkumpul
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-[10px] text-slate-400">Pokok / Total:</div>
-                        <div className="font-mono text-[11px] text-amber-300 font-bold">
+                        <div className="text-[10px] text-slate-500">Pokok / Total:</div>
+                        <div className="font-mono text-[11px] text-amber-700 font-bold">
                           {formatRupiah(m.saldoPokok)} / {formatRupiah(m.saldoPokok + m.saldoUmum + (m.saldoQurban || 0) + (m.saldoZakatFitrah || 0))}
                         </div>
                       </div>
@@ -1661,20 +1661,20 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
       {activeSubTab === 'pembagian_hasil' && (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
           {/* Formulir Pembagian Hasil */}
-          <div className="lg:col-span-7 bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-700/80">
+          <div className="lg:col-span-7 hws-glass-card rounded-3xl p-5 sm:p-6 shadow-xl space-y-5">
+            <div className="flex items-center justify-between pb-3 border-b border-slate-200/80">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-amber-500/20 text-amber-400">
+                <div className="p-2 rounded-xl hws-navy-pattern-header text-amber-300 shadow-sm">
                   <Percent className="w-5 h-5" />
                 </div>
                 <div>
-                  <h3 className="text-sm font-extrabold text-white">Formulir Pembagian Hasil (Bagi Hasil / SHU)</h3>
-                  <p className="text-[11px] text-slate-400">
+                  <h3 className="text-sm font-extrabold text-[#07261e]">Formulir Pembagian Hasil (Bagi Hasil / SHU)</h3>
+                  <p className="text-[11px] text-slate-600">
                     Jumlah saldo tabungan pokok dikalikan persentase yang di-input secara otomatis
                   </p>
                 </div>
               </div>
-              <span className="text-[11px] font-bold text-amber-400 bg-amber-500/10 px-2.5 py-1 rounded-full border border-amber-500/20">
+              <span className="text-[11px] font-bold text-amber-800 bg-amber-50 px-2.5 py-1 rounded-full border border-amber-200">
                 Otomatis Realtime
               </span>
             </div>
@@ -1682,17 +1682,17 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
             <form onSubmit={handleKirimBagiHasil} className="space-y-4 text-xs">
               {/* Target Sasaran Bagi Hasil */}
               <div className="space-y-1.5">
-                <label className="block font-bold text-slate-300">
+                <label className="block font-bold text-[#07261e]">
                   1. Pilihan Sasaran Penerima Bagi Hasil *
                 </label>
                 <div className="grid grid-cols-3 gap-2">
                   <button
                     type="button"
                     onClick={() => setBagiHasilTargetTipe('semua')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                       bagiHasilTargetTipe === 'semua'
-                        ? 'bg-amber-500 text-slate-950 border-amber-500 shadow'
-                        : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                        ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                        : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
                     Seluruh Anggota
@@ -1700,10 +1700,10 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setBagiHasilTargetTipe('wilayah')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                       bagiHasilTargetTipe === 'wilayah'
-                        ? 'bg-amber-500 text-slate-950 border-amber-500 shadow'
-                        : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                        ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                        : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
                     Per Wilayah
@@ -1711,10 +1711,10 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setBagiHasilTargetTipe('perorangan')}
-                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all ${
+                    className={`py-2 px-3 rounded-xl border text-xs font-bold transition-all cursor-pointer ${
                       bagiHasilTargetTipe === 'perorangan'
-                        ? 'bg-amber-500 text-slate-950 border-amber-500 shadow'
-                        : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                        ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                        : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
                     Perorangan
@@ -1724,12 +1724,12 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
               {/* Target Wilayah */}
               {bagiHasilTargetTipe === 'wilayah' && (
-                <div className="p-3 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-1.5 animate-fade-in">
-                  <label className="block font-bold text-amber-400 text-xs">Pilih Wilayah KCP:</label>
+                <div className="p-3 hws-glass-subcard rounded-2xl space-y-1.5 animate-fade-in">
+                  <label className="block font-bold text-amber-800 text-xs">Pilih Wilayah KCP:</label>
                   <select
                     value={bagiHasilWilayah}
                     onChange={(e) => setBagiHasilWilayah(e.target.value as WilayahKoperasi)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold"
                   >
                     {WILAYAH_LIST.map((w) => (
                       <option key={w} value={w}>
@@ -1742,23 +1742,23 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
               {/* Target Perorangan */}
               {bagiHasilTargetTipe === 'perorangan' && (
-                <div className="p-3 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-2 animate-fade-in">
-                  <label className="block font-bold text-sky-400 text-xs">Pilih Anggota Spesifik:</label>
+                <div className="p-3 hws-glass-subcard rounded-2xl space-y-2 animate-fade-in">
+                  <label className="block font-bold text-sky-800 text-xs">Pilih Anggota Spesifik:</label>
                   <div className="relative">
-                    <Search className="w-3.5 h-3.5 text-slate-400 absolute left-3 top-2.5" />
+                    <Search className="w-3.5 h-3.5 text-slate-500 absolute left-3 top-2.5" />
                     <input
                       type="text"
                       placeholder="Cari nama atau nomor anggota..."
                       value={bagiHasilMemberSearch}
                       onChange={(e) => setBagiHasilMemberSearch(e.target.value)}
-                      className="w-full pl-8 pr-3 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs"
+                      className="w-full pl-8 pr-3 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs placeholder:text-slate-400"
                     />
                   </div>
                   <select
                     required
                     value={bagiHasilMemberId}
                     onChange={(e) => setBagiHasilMemberId(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs font-semibold"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs font-semibold"
                   >
                     <option value="">-- Pilih Anggota Penerima --</option>
                     {filteredSearchMembers.map((m) => (
@@ -1772,7 +1772,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
               {/* Input Persentase Bagi Hasil */}
               <div className="space-y-1.5">
-                <label className="block font-bold text-slate-300">
+                <label className="block font-bold text-[#07261e]">
                   2. Input Persentase Bagi Hasil (%) *
                 </label>
                 <div className="relative">
@@ -1785,13 +1785,13 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                     placeholder="Contoh: 5 atau 7.5"
                     value={bagiHasilPersen}
                     onChange={(e) => setBagiHasilPersen(e.target.value)}
-                    className="w-full pl-3 pr-9 py-2.5 bg-slate-800 border border-slate-700 rounded-xl font-mono text-sm font-bold text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full pl-3 pr-9 py-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl font-mono text-sm font-bold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                   />
-                  <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-amber-400 font-extrabold text-sm">
+                  <span className="absolute inset-y-0 right-0 pr-3 flex items-center text-amber-700 font-extrabold text-sm">
                     %
                   </span>
                 </div>
-                <p className="text-[11px] text-slate-400 italic">
+                <p className="text-[11px] text-slate-600 italic">
                   Rumus: Bagian per Anggota = Saldo Tabungan Pokok Anggota × ({persenNum || 0} ÷ 100)
                 </p>
               </div>
@@ -1799,30 +1799,30 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
               {/* Input Pilihan Buku Kas & Tujuan Kredit */}
               <div className="grid grid-cols-2 gap-3">
                 <div className="space-y-1.5">
-                  <label className="block font-bold text-slate-300">3. Pilihan Buku Kas Sumber *</label>
+                  <label className="block font-bold text-[#07261e]">3. Pilihan Buku Kas Sumber *</label>
                   <select
                     value={bagiHasilBukuKas}
                     onChange={(e) => setBagiHasilBukuKas(e.target.value as any)}
-                    className="w-full px-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold text-xs"
+                    className="w-full px-3 py-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold text-xs"
                   >
                     <option value="koperasi">Buku Kas Koperasi (Kas 2)</option>
                     <option value="anggota">Buku Kas Anggota (Kas 1)</option>
                   </select>
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-[10px] text-slate-500">
                     Beban pengeluaran dicatat resmi pada buku kas ini.
                   </p>
                 </div>
 
                 <div className="space-y-1.5">
-                  <label className="block font-bold text-slate-300">4. Tujuan Kredit Saldo Anggota *</label>
+                  <label className="block font-bold text-[#07261e]">4. Tujuan Kredit Saldo Anggota *</label>
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
                       onClick={() => setBagiHasilTujuanKredit('umum')}
-                      className={`py-2 px-1.5 rounded-xl text-[11px] font-bold border transition-all text-center ${
+                      className={`py-2 px-1.5 rounded-xl text-[11px] font-bold border transition-all text-center cursor-pointer ${
                         bagiHasilTujuanKredit === 'umum'
-                          ? 'bg-emerald-500 text-slate-950 border-emerald-400 shadow'
-                          : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                          ? 'bg-emerald-600 text-white border-emerald-700 shadow'
+                          : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                       }`}
                     >
                       Tabungan Umum
@@ -1830,16 +1830,16 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setBagiHasilTujuanKredit('pokok')}
-                      className={`py-2 px-1.5 rounded-xl text-[11px] font-bold border transition-all text-center ${
+                      className={`py-2 px-1.5 rounded-xl text-[11px] font-bold border transition-all text-center cursor-pointer ${
                         bagiHasilTujuanKredit === 'pokok'
-                          ? 'bg-amber-500 text-slate-950 border-amber-400 shadow'
-                          : 'bg-slate-800/80 text-slate-400 border-slate-700 hover:text-white'
+                          ? 'hws-navy-pattern-header text-white border-[#07261e] shadow'
+                          : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                       }`}
                     >
                       Tabungan Pokok
                     </button>
                   </div>
-                  <p className="text-[10px] text-slate-400">
+                  <p className="text-[10px] text-slate-500">
                     {bagiHasilTujuanKredit === 'umum' ? '✓ Masuk tabungan umum (bebas ditarik anggota)' : '✓ Menambah simpanan pokok'}
                   </p>
                 </div>
@@ -1847,24 +1847,24 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
               {/* Input Tanggal Pembagian Hasil */}
               <div className="space-y-1.5">
-                <label className="block font-bold text-slate-300">
+                <label className="block font-bold text-[#07261e]">
                   5. Tanggal Pencatatan Pembagian Hasil *
                 </label>
                 <div className="flex items-center gap-2">
                   <div className="relative flex-1">
-                    <Calendar className="w-4 h-4 text-amber-400 absolute left-3 top-2.5 pointer-events-none" />
+                    <Calendar className="w-4 h-4 text-[#0a3b2e] absolute left-3 top-2.5 pointer-events-none" />
                     <input
                       type="date"
                       required
                       value={bagiHasilTanggal}
                       onChange={(e) => setBagiHasilTanggal(e.target.value)}
-                      className="w-full pl-9 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl font-mono text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                      className="w-full pl-9 pr-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl font-mono text-xs font-bold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                     />
                   </div>
                   <button
                     type="button"
                     onClick={() => setBagiHasilTanggal(getWibDateStr())}
-                    className="px-3 py-2 bg-slate-800 hover:bg-amber-500/20 text-amber-300 border border-amber-500/30 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer"
+                    className="px-3 py-2 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-300 rounded-xl text-[11px] font-bold shrink-0 cursor-pointer"
                   >
                     Hari Ini (WIB)
                   </button>
@@ -1873,7 +1873,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
               {/* Input Keterangan Bagi Hasil */}
               <div className="space-y-1.5">
-                <label className="block font-bold text-slate-300">
+                <label className="block font-bold text-[#07261e]">
                   6. Keterangan Resmi Pembagian Hasil *
                 </label>
                 <input
@@ -1881,14 +1881,14 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   required
                   value={bagiHasilKeterangan}
                   onChange={(e) => setBagiHasilKeterangan(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                 />
               </div>
 
               {/* Verifikasi Super Admin atau Info Approval */}
               {isDirectApproval ? (
-                <div className="space-y-1.5 p-3 bg-slate-900/80 border border-slate-700/80 rounded-2xl">
-                  <label className="block font-bold text-amber-300 text-xs">
+                <div className="space-y-1.5 p-3 hws-glass-subcard rounded-2xl">
+                  <label className="block font-bold text-[#07261e] text-xs">
                     6. Konfirmasi Password Super Admin *
                   </label>
                   <input
@@ -1900,14 +1900,14 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                       setAdminPasswordInput(e.target.value);
                       setPasswordError('');
                     }}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 bg-white border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                   />
                   {passwordError && (
-                    <p className="text-[11px] text-red-400 font-semibold">{passwordError}</p>
+                    <p className="text-[11px] text-rose-700 font-semibold">{passwordError}</p>
                   )}
                 </div>
               ) : (
-                <div className="p-3 bg-amber-950/30 border border-amber-500/40 rounded-2xl text-[11px] text-amber-200/90">
+                <div className="p-3 bg-amber-50 border border-amber-300 rounded-2xl text-[11px] text-amber-900">
                   <b>Ketentuan Persetujuan:</b> Pengajuan pembagian hasil ini wajib disetujui oleh <b>{requiredApproverLabel}</b> sebelum dikreditkan ke saldo anggota.
                 </div>
               )}
@@ -1917,9 +1917,9 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                 <button
                   type="submit"
                   disabled={isSubmittingBagiHasil || !canPerformAdjustment}
-                  className="w-full py-3 bg-emerald-500 hover:bg-emerald-400 disabled:opacity-40 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-emerald-500/25 flex items-center justify-center gap-2 transition-all active:scale-[0.99]"
+                  className="w-full py-3 hws-navy-pattern-header hover:brightness-110 disabled:opacity-45 text-white font-black text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all active:scale-[0.99] cursor-pointer"
                 >
-                  <TrendingUp className="w-4 h-4" />
+                  <TrendingUp className="w-4 h-4 text-emerald-300" />
                   <span>
                     {isSubmittingBagiHasil
                       ? 'Memproses Bagi Hasil...'
@@ -1934,34 +1934,34 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
           {/* Panel Rekapitulasi & Tabel Preview Bagi Hasil */}
           <div className="lg:col-span-5 space-y-4">
-            <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 shadow-xl space-y-3.5">
-              <h4 className="text-xs font-black text-emerald-400 uppercase tracking-wider flex items-center gap-2">
-                <TrendingUp className="w-4 h-4" />
+            <div className="hws-glass-card rounded-3xl p-5 shadow-xl space-y-3.5">
+              <h4 className="text-xs font-black text-[#07261e] uppercase tracking-wider flex items-center gap-2">
+                <TrendingUp className="w-4 h-4 text-emerald-700" />
                 <span>Rekapitulasi Kalkulasi Bagi Hasil</span>
               </h4>
 
-              <div className="p-3.5 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-2 text-xs">
-                <div className="flex justify-between items-center text-slate-300">
+              <div className="p-3.5 hws-glass-subcard rounded-2xl space-y-2 text-xs">
+                <div className="flex justify-between items-center text-slate-700">
                   <span>Persentase Diterapkan:</span>
-                  <span className="font-mono font-extrabold text-amber-400 text-sm">
+                  <span className="font-mono font-extrabold text-amber-700 text-sm">
                     {persenNum}%
                   </span>
                 </div>
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex justify-between items-center text-slate-700">
                   <span>Jumlah Anggota Penerima:</span>
-                  <span className="font-extrabold text-white bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-700">
+                  <span className="font-extrabold text-[#07261e] bg-white px-2 py-0.5 rounded-lg border border-slate-200">
                     {targetMembersBagiHasil.length} Anggota
                   </span>
                 </div>
-                <div className="flex justify-between items-center text-slate-300">
+                <div className="flex justify-between items-center text-slate-700">
                   <span>Total Tabungan Pokok Dasar:</span>
-                  <span className="font-mono font-bold text-slate-200">
+                  <span className="font-mono font-bold text-[#07261e]">
                     {formatRupiah(totalPokokTarget)}
                   </span>
                 </div>
-                <div className="pt-2 border-t border-slate-800 flex justify-between items-center">
-                  <span className="font-bold text-white">Total Estimasi Bagi Hasil:</span>
-                  <span className="font-mono font-black text-sm text-emerald-400">
+                <div className="pt-2 border-t border-slate-200/80 flex justify-between items-center">
+                  <span className="font-bold text-[#07261e]">Total Estimasi Bagi Hasil:</span>
+                  <span className="font-mono font-black text-sm text-emerald-700">
                     {formatRupiah(totalBagiHasilEstimasi)}
                   </span>
                 </div>
@@ -1969,7 +1969,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
               {/* Rincian Pembagian per Anggota */}
               <div className="space-y-1.5">
-                <div className="text-[11px] font-bold text-slate-400 flex items-center justify-between">
+                <div className="text-[11px] font-bold text-slate-600 flex items-center justify-between">
                   <span>Rincian Pembagian per Anggota:</span>
                   <span>{targetMembersBagiHasil.length} Penerima</span>
                 </div>
@@ -1979,17 +1979,17 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                     return (
                       <div
                         key={m.id}
-                        className="p-2 bg-slate-900/70 border border-slate-800 rounded-xl flex items-center justify-between text-xs"
+                        className="p-2 bg-white/85 border border-slate-200 rounded-xl flex items-center justify-between text-xs"
                       >
                         <div>
-                          <div className="font-extrabold text-white text-[11px]">{m.nama}</div>
-                          <div className="text-[10px] text-slate-400 font-mono">
+                          <div className="font-extrabold text-[#07261e] text-[11px]">{m.nama}</div>
+                          <div className="text-[10px] text-slate-500 font-mono">
                             Pokok: {formatRupiah(m.saldoPokok)}
                           </div>
                         </div>
                         <div className="text-right">
-                          <div className="text-[10px] text-emerald-400 font-semibold">Bagi Hasil:</div>
-                          <div className="font-mono text-[11px] text-emerald-300 font-black">
+                          <div className="text-[10px] text-emerald-700 font-semibold">Bagi Hasil:</div>
+                          <div className="font-mono text-[11px] text-emerald-700 font-black">
                             +{formatRupiah(bagian)}
                           </div>
                         </div>

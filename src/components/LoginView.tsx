@@ -998,43 +998,43 @@ export const LoginView: React.FC<LoginViewProps> = ({
   };
 
   return (
-    <div className="min-h-screen bg-[#04150f] bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-emerald-950 via-[#04150f] to-[#010a06] text-amber-100 flex flex-col justify-center items-center p-4 relative overflow-hidden selection:bg-amber-400 selection:text-slate-950">
-      {/* Luxury Gold Watermark Pattern & Motifs */}
-      <div className="absolute inset-0 opacity-[0.10] pointer-events-none bg-[radial-gradient(#f59e0b_1.5px,transparent_1.5px)] [background-size:32px_32px]"></div>
-      <div className="absolute inset-0 opacity-[0.05] pointer-events-none bg-[linear-gradient(45deg,transparent_48%,rgba(245,158,11,0.6)_50%,transparent_52%)] [background-size:48px_48px]"></div>
-      <div className="absolute -top-32 -left-32 w-96 h-96 rounded-full border-[32px] border-amber-400/10 pointer-events-none blur-3xl"></div>
-      <div className="absolute -bottom-32 -right-32 w-96 h-96 rounded-full border-[32px] border-amber-400/10 pointer-events-none blur-3xl"></div>
+    <div className="min-h-screen hws-glass-canvas text-[#07261e] flex flex-col justify-center items-center p-4 relative overflow-hidden selection:bg-[#082d23] selection:text-white">
+      {/* Hijau Navy Bercorak Geometric Pattern & Ambient Glass Orbs */}
+      <div className="fixed inset-0 hws-navy-pattern-overlay opacity-75 pointer-events-none"></div>
+      <div className="fixed -top-28 -left-24 w-96 h-96 rounded-full bg-[#083328]/20 blur-3xl pointer-events-none"></div>
+      <div className="fixed -bottom-28 -right-24 w-[420px] h-[420px] rounded-full bg-[#0a3d30]/20 blur-3xl pointer-events-none"></div>
+      <div className="fixed top-1/3 right-1/4 w-64 h-64 rounded-full bg-amber-400/10 blur-3xl pointer-events-none"></div>
 
-      {/* Container matching Tampilan Login.png */}
+      {/* Container */}
       <div className="w-full max-w-[430px] flex flex-col items-center relative z-10">
-        {/* Logo Badge (Transparent Background, No White Box per User Req 21) */}
-        <div className="w-24 h-24 rounded-3xl p-1 flex items-center justify-center mb-3 drop-shadow-2xl">
+        {/* Logo Badge */}
+        <div className="w-24 h-24 rounded-3xl p-2 bg-white/80 backdrop-blur-xl border border-white shadow-[0_12px_32px_rgba(7,38,30,0.12)] flex items-center justify-center mb-3">
           <LogoHws className="w-full h-full" />
         </div>
 
         {/* Header Typography */}
-        <h1 className="text-2xl sm:text-3xl font-extrabold tracking-tight text-white text-center">
+        <h1 className="text-2xl sm:text-3xl font-black tracking-tight text-[#07261e] text-center drop-shadow-sm">
           KOPERASI HWS
         </h1>
-        <p className="text-xs text-slate-400 font-medium text-center mt-1">
+        <p className="text-xs text-slate-600 font-semibold text-center mt-1">
           Koperasi Himpunan Wirausaha Sejahtera
         </p>
-        <p className="text-[11px] text-amber-400 font-bold tracking-wide text-center mt-1">
+        <p className="text-[11px] text-[#0b4233] font-extrabold tracking-wide text-center mt-1">
           Cengkareng • Kalideres • Kembangan • Kebon Jeruk
         </p>
 
-        {/* Tab Switcher (Borderless, text directly on background) */}
-        <div className="w-full mt-6 flex justify-center gap-8 border-b border-amber-500/20 pb-3">
+        {/* Tab Switcher (Frosted White Glass Capsule + Hijau Navy Active Tab) */}
+        <div className="w-full mt-6 p-1.5 rounded-2xl bg-white/75 backdrop-blur-xl border border-white/95 shadow-[0_8px_24px_rgba(7,38,30,0.08)] flex gap-1.5">
           <button
             type="button"
             onClick={() => {
               setActiveTab('member');
               setErrorMessage('');
             }}
-            className={`text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer pb-1 border-b-2 ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'member'
-                ? 'text-amber-400 border-amber-400'
-                : 'text-slate-400 border-transparent hover:text-white'
+                ? 'hws-navy-pattern-header text-white shadow-md border border-white/20'
+                : 'text-slate-600 hover:text-[#07261e] hover:bg-white/60'
             }`}
           >
             <User className="w-4 h-4" />
@@ -1046,10 +1046,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
               setActiveTab('admin');
               setErrorMessage('');
             }}
-            className={`text-xs sm:text-sm font-bold flex items-center gap-2 transition-all cursor-pointer pb-1 border-b-2 ${
+            className={`flex-1 py-2.5 px-3 rounded-xl text-xs sm:text-sm font-bold flex items-center justify-center gap-2 transition-all cursor-pointer ${
               activeTab === 'admin'
-                ? 'text-amber-400 border-amber-400'
-                : 'text-slate-400 border-transparent hover:text-white'
+                ? 'hws-navy-pattern-header text-white shadow-md border border-white/20'
+                : 'text-slate-600 hover:text-[#07261e] hover:bg-white/60'
             }`}
           >
             <ShieldCheck className="w-4 h-4" />
@@ -1057,26 +1057,26 @@ export const LoginView: React.FC<LoginViewProps> = ({
           </button>
         </div>
 
-        {/* Maintenance Lock Banner (Req 1 & 2: Muncul keterangan saat akan login; hanya anggota yang terkunci, admin tidak terkunci) */}
+        {/* Maintenance Lock Banner */}
         {activeMaintenanceLock?.isLocked && (
-          <div className="w-full mt-3 p-3.5 bg-rose-950/90 border-2 border-rose-500 text-rose-100 text-xs rounded-2xl shadow-xl space-y-2">
+          <div className="w-full mt-3 p-3.5 bg-rose-50/90 backdrop-blur-xl border-2 border-rose-500/80 text-rose-950 text-xs rounded-2xl shadow-xl space-y-2">
             <div className="flex items-center justify-between gap-2">
-              <div className="flex items-center gap-2 font-black text-rose-300 uppercase tracking-wide">
-                <span className="p-1 bg-rose-500/30 rounded-lg">🔒</span>
+              <div className="flex items-center gap-2 font-black text-rose-700 uppercase tracking-wide">
+                <span className="p-1 bg-rose-500/15 rounded-lg">🔒</span>
                 <span>Kunci Maintenance Aktif (Khusus Anggota)</span>
               </div>
-              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/20 text-emerald-300 border border-emerald-500/40 shrink-0">
+              <span className="text-[10px] font-bold px-2 py-0.5 rounded-md bg-emerald-500/15 text-emerald-800 border border-emerald-500/40 shrink-0">
                 Admin Tetap Aktif
               </span>
             </div>
-            <div className="text-[11px] text-slate-100 bg-black/45 p-2.5 rounded-xl border border-rose-500/30 leading-relaxed">
-              <span className="font-bold text-amber-400">Keterangan Pengurus:</span>{' '}
+            <div className="text-[11px] text-slate-800 bg-white/80 p-2.5 rounded-xl border border-rose-300 leading-relaxed">
+              <span className="font-bold text-amber-700">Keterangan Pengurus:</span>{' '}
               "{activeMaintenanceLock.note || 'Sistem sedang dalam pemeliharaan server database.'}"
             </div>
-            <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-rose-200/90">
+            <div className="flex flex-wrap items-center justify-between gap-1 text-[10px] text-rose-700">
               <span>Hanya login anggota yang dikunci sementara. Portal Admin tetap dapat login normal.</span>
               {activeMaintenanceLock.lockedAt && (
-                <span className="font-mono text-rose-300/80">
+                <span className="font-mono text-rose-800">
                   {new Date(activeMaintenanceLock.lockedAt).toLocaleString('id-ID', { timeZone: 'Asia/Jakarta' })} WIB
                 </span>
               )}
@@ -1086,58 +1086,58 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
         {/* Notification Banners */}
         {errorMessage && (
-          <div className="w-full mt-3 p-3 bg-red-950/80 border border-red-500/40 text-red-200 text-xs rounded-xl flex items-center gap-2">
-            <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
-            <span className="whitespace-pre-line">{errorMessage}</span>
+          <div className="w-full mt-3 p-3 bg-rose-50/90 backdrop-blur-md border border-rose-300 text-rose-800 text-xs rounded-xl flex items-center gap-2 shadow-sm">
+            <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
+            <span className="whitespace-pre-line font-semibold">{errorMessage}</span>
           </div>
         )}
         {successMessage && (
-          <div className="w-full mt-3 p-3 bg-emerald-950/80 border border-emerald-500/40 text-emerald-200 text-xs rounded-xl flex items-center gap-2">
-            <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
-            <span>{successMessage}</span>
+          <div className="w-full mt-3 p-3 bg-emerald-50/90 backdrop-blur-md border border-emerald-300 text-emerald-900 text-xs rounded-xl flex items-center gap-2 shadow-sm">
+            <CheckCircle2 className="w-4 h-4 text-emerald-600 shrink-0" />
+            <span className="font-semibold">{successMessage}</span>
           </div>
         )}
 
-        {/* Main Card Form (Luxurious Dark Green-Navy with Gold Accents) */}
-        <div className="w-full mt-4 bg-[#061d15]/95 rounded-3xl p-6 sm:p-7 shadow-[0_0_40px_rgba(217,119,6,0.18)] text-amber-50 border border-amber-500/40 backdrop-blur-md">
+        {/* Main Frosted White Glassmorphism Card */}
+        <div className="w-full mt-4 hws-glass-card rounded-3xl p-6 sm:p-7 text-[#07261e]">
           {activeTab === 'member' ? (
             /* ================= ANGGOTA LOGIN FORM ================= */
             <form onSubmit={handleMemberSubmit} className="space-y-4">
               <div>
-                <h2 className="text-base sm:text-lg font-extrabold text-white">
+                <h2 className="text-base sm:text-lg font-black text-[#07261e]">
                   Masuk Aplikasi Anggota (Android & Web)
                 </h2>
-                <p className="text-xs text-slate-300 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Gunakan No. Rekening / Anggota atau No. HP dan Password terdaftar Anda.
                 </p>
               </div>
 
               {activeMaintenanceLock?.isLocked && (
-                <div className="p-3 bg-rose-950/80 border border-rose-500/50 rounded-2xl text-rose-100 text-xs space-y-1">
-                  <div className="font-extrabold flex items-center gap-1.5 text-rose-300">
+                <div className="p-3 bg-rose-50/90 border border-rose-300 rounded-2xl text-rose-900 text-xs space-y-1">
+                  <div className="font-extrabold flex items-center gap-1.5 text-rose-700">
                     <Lock className="w-3.5 h-3.5 shrink-0" />
                     <span>Login Anggota Sedang Dikunci (Maintenance)</span>
                   </div>
-                  <p className="text-[11px] leading-relaxed text-slate-200">
-                    <strong className="text-rose-300">Keterangan:</strong>{' '}
+                  <p className="text-[11px] leading-relaxed text-slate-700">
+                    <strong className="text-rose-700">Keterangan:</strong>{' '}
                     "{activeMaintenanceLock.note || 'Pemeliharaan sistem berkala.'}"
                   </p>
                 </div>
               )}
 
-              {/* Pengingat Password & User ID di Perangkat (Req 2 & 6) */}
+              {/* Pengingat Password & User ID di Perangkat */}
               {savedMemberAccount && (
-                <div className="p-3 bg-amber-500/15 border border-amber-500/40 rounded-2xl flex items-center justify-between">
+                <div className="p-3 bg-[#082d23]/5 border border-[#082d23]/20 rounded-2xl flex items-center justify-between backdrop-blur-sm">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-amber-500/25 text-amber-300 flex items-center justify-center font-black text-xs shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-[#082d23] text-amber-300 flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
                       <Key className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="text-[11px] font-bold text-white flex items-center gap-1.5">
+                      <div className="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
                         <span>Akun Tersimpan:</span>
-                        <span className="text-amber-300 font-extrabold">{savedMemberAccount.nama}</span>
+                        <span className="text-[#082d23] font-black">{savedMemberAccount.nama}</span>
                       </div>
-                      <div className="text-[10px] text-slate-300 font-mono">
+                      <div className="text-[10px] text-slate-600 font-mono">
                         {savedMemberAccount.identifier} • Siap Masuk Cepat
                       </div>
                     </div>
@@ -1150,7 +1150,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       setMemberIdentifier('');
                       setMemberPassword('');
                     }}
-                    className="text-[10px] text-slate-400 hover:text-rose-400 underline font-semibold shrink-0 cursor-pointer"
+                    className="text-[10px] text-slate-500 hover:text-rose-600 underline font-semibold shrink-0 cursor-pointer"
                   >
                     Lupakan
                   </button>
@@ -1158,7 +1158,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
               )}
 
               <div>
-                <label className="block text-xs font-bold text-amber-200 mb-1.5">
+                <label className="block text-xs font-extrabold text-[#082d23] mb-1.5">
                   No. Rekening / Anggota atau No. HP
                 </label>
                 <div className="relative">
@@ -1170,13 +1170,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     required
                     value={memberIdentifier}
                     onChange={(e) => setMemberIdentifier(e.target.value)}
-                    className="w-full pl-9 pr-3 py-3 bg-white border border-amber-400/80 rounded-xl text-xs sm:text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    placeholder="Contoh: 0103260001 / 0812..."
+                    className="w-full pl-9 pr-3 py-3 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs sm:text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#082d23]/40 focus:border-[#082d23] shadow-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-amber-200 mb-1.5">
+                <label className="block text-xs font-extrabold text-[#082d23] mb-1.5">
                   Password
                 </label>
                 <div className="relative">
@@ -1189,7 +1190,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     value={memberPassword}
                     onChange={(e) => setMemberPassword(e.target.value)}
                     placeholder="Masukkan password Anda"
-                    className="w-full pl-9 pr-10 py-3 bg-white border border-amber-400/80 rounded-xl text-xs sm:text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-amber-500 shadow-sm"
+                    className="w-full pl-9 pr-10 py-3 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs sm:text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#082d23]/40 focus:border-[#082d23] shadow-sm"
                   />
                   <button
                     type="button"
@@ -1206,39 +1207,39 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowForgotModal('id')}
-                  className="text-amber-300 hover:text-amber-200 font-semibold cursor-pointer"
+                  className="text-[#0a3b2e] hover:text-emerald-700 font-bold cursor-pointer"
                 >
                   Lupa No. Rekening?
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowForgotModal('password')}
-                  className="text-sky-300 hover:text-sky-200 font-semibold cursor-pointer"
+                  className="text-sky-700 hover:text-sky-800 font-bold cursor-pointer"
                 >
                   Lupa Password?
                 </button>
               </div>
 
-              {/* Checkbox Ingat Password & User ID (Pengingat Sandi Mandiri) */}
-              <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-200 select-none py-1">
+              {/* Checkbox Ingat Password & User ID */}
+              <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 select-none py-1">
                 <input
                   type="checkbox"
                   checked={rememberAccount}
                   onChange={(e) => setRememberAccount(e.target.checked)}
-                  className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 border-slate-600 bg-slate-900"
+                  className="w-4 h-4 rounded text-[#082d23] focus:ring-[#082d23] border-slate-300 bg-white"
                 />
-                <span className="font-semibold text-[11px] text-slate-200">
+                <span className="font-semibold text-[11px] text-slate-700">
                   Ingat Password & User ID (Pengingat Sandi)
                 </span>
               </label>
 
-              {/* Biometric Login Button: Borderless text directly on background */}
+              {/* Biometric Login Button */}
               <button
                 type="button"
                 onClick={handleBiometricAuth}
-                className="w-full py-2 text-emerald-300 hover:text-emerald-200 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-2.5 px-3 bg-white/80 hover:bg-emerald-50/90 border border-[#082d23]/20 hover:border-[#082d23]/40 text-[#07261e] rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
               >
-                <Fingerprint className="w-4 h-4 text-emerald-400" />
+                <Fingerprint className="w-4 h-4 text-emerald-700" />
                 <span>Masuk dengan Sidik Jari (Scan Fingerprint)</span>
               </button>
 
@@ -1246,23 +1247,23 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowBiometricPolicyModal(true)}
-                  className="text-[10px] text-emerald-300 hover:text-emerald-200 hover:underline flex items-center gap-1 cursor-pointer font-medium"
+                  className="text-[10px] text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 cursor-pointer font-semibold"
                 >
-                  <ShieldCheck className="w-3 h-3 text-emerald-400" />
+                  <ShieldCheck className="w-3 h-3 text-emerald-700" />
                   <span>Aturan & Standar Keamanan Biometrik (Zero-Server Storage)</span>
                 </button>
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 bg-amber-500 hover:bg-amber-400 active:scale-[0.99] text-slate-950 font-extrabold text-sm rounded-xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-3 hws-navy-pattern-header hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-sm rounded-xl shadow-[0_8px_24px_rgba(7,38,30,0.28)] border border-white/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 Masuk Sekarang
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 text-amber-300" />
               </button>
 
               <div className="pt-2 text-center space-y-1.5">
-                <p className="text-[11px] text-slate-300">
+                <p className="text-[11px] text-slate-600">
                   Belum memiliki akun keanggotaan Koperasi HWS?
                 </p>
                 <button
@@ -1274,9 +1275,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     setRegForm(INITIAL_REG_FORM);
                     setShowRegisterModal(true);
                   }}
-                  className="w-full py-2 text-amber-300 hover:text-amber-200 text-xs font-bold flex items-center justify-center gap-2 transition-all cursor-pointer underline"
+                  className="w-full py-2 text-[#082d23] hover:text-emerald-700 text-xs font-extrabold flex items-center justify-center gap-2 transition-all cursor-pointer underline"
                 >
-                  <UserPlus className="w-4 h-4 text-amber-400" />
+                  <UserPlus className="w-4 h-4 text-amber-600" />
                   <span>Daftar Anggota Baru (Pendaftaran Mandiri Online)</span>
                 </button>
               </div>
@@ -1285,27 +1286,27 @@ export const LoginView: React.FC<LoginViewProps> = ({
             /* ================= ADMIN LOGIN FORM ================= */
             <form onSubmit={handleAdminSubmit} className="space-y-4">
               <div>
-                <h2 className="text-base sm:text-lg font-extrabold text-slate-900">
+                <h2 className="text-base sm:text-lg font-black text-[#07261e]">
                   Masuk Portal Pengurus & Admin
                 </h2>
-                <p className="text-xs text-slate-500 mt-0.5">
+                <p className="text-xs text-slate-600 mt-0.5">
                   Khusus pengurus Koperasi Himpunan Wirausaha Sejahtera.
                 </p>
               </div>
 
-              {/* Pengingat Akun Admin di Perangkat (Req 2 & 6) */}
+              {/* Pengingat Akun Admin di Perangkat */}
               {savedAdminAccount && (
-                <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl flex items-center justify-between">
+                <div className="p-3 bg-[#082d23]/5 border border-[#082d23]/20 rounded-2xl flex items-center justify-between backdrop-blur-sm">
                   <div className="flex items-center gap-2.5">
-                    <div className="w-8 h-8 rounded-xl bg-amber-500/20 text-amber-600 flex items-center justify-center font-black text-xs shrink-0">
+                    <div className="w-8 h-8 rounded-xl bg-[#082d23] text-amber-300 flex items-center justify-center font-black text-xs shrink-0 shadow-sm">
                       <Key className="w-4 h-4" />
                     </div>
                     <div>
-                      <div className="text-[11px] font-bold text-slate-900 flex items-center gap-1.5">
+                      <div className="text-[11px] font-bold text-slate-800 flex items-center gap-1.5">
                         <span>Admin Tersimpan:</span>
-                        <span className="text-amber-700 font-extrabold">{savedAdminAccount.nama}</span>
+                        <span className="text-[#082d23] font-black">{savedAdminAccount.nama}</span>
                       </div>
-                      <div className="text-[10px] text-slate-500 font-mono">
+                      <div className="text-[10px] text-slate-600 font-mono">
                         @{savedAdminAccount.username} • Siap Masuk Cepat
                       </div>
                     </div>
@@ -1318,7 +1319,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       setAdminUsername('');
                       setAdminPassword('');
                     }}
-                    className="text-[10px] text-slate-400 hover:text-red-600 underline font-semibold shrink-0"
+                    className="text-[10px] text-slate-500 hover:text-rose-600 underline font-semibold shrink-0 cursor-pointer"
                   >
                     Lupakan
                   </button>
@@ -1326,7 +1327,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
               )}
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-extrabold text-[#082d23] mb-1.5">
                   Username / Email Admin
                 </label>
                 <div className="relative">
@@ -1338,13 +1339,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     required
                     value={adminUsername}
                     onChange={(e) => setAdminUsername(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white"
+                    placeholder="Masukkan username atau email admin"
+                    className="w-full pl-9 pr-3 py-3 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs sm:text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#082d23]/40 focus:border-[#082d23] shadow-sm"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-700 mb-1.5">
+                <label className="block text-xs font-extrabold text-[#082d23] mb-1.5">
                   Password
                 </label>
                 <div className="relative">
@@ -1357,12 +1359,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     value={adminPassword}
                     onChange={(e) => setAdminPassword(e.target.value)}
                     placeholder="Masukkan password admin"
-                    className="w-full pl-9 pr-10 py-2.5 bg-slate-50 border border-slate-300 rounded-xl text-xs sm:text-sm text-slate-900 focus:outline-none focus:ring-2 focus:ring-amber-500 focus:bg-white"
+                    className="w-full pl-9 pr-10 py-3 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs sm:text-sm text-slate-900 font-medium focus:outline-none focus:ring-2 focus:ring-[#082d23]/40 focus:border-[#082d23] shadow-sm"
                   />
                   <button
                     type="button"
                     onClick={() => setShowAdminPassword(!showAdminPassword)}
-                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-slate-700"
+                    className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-slate-800 cursor-pointer"
                     title={showAdminPassword ? 'Sembunyikan password' : 'Tampilkan password'}
                   >
                     {showAdminPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1374,101 +1376,94 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowForgotModal('id')}
-                  className="text-amber-600 hover:text-amber-700 font-semibold"
+                  className="text-[#0a3b2e] hover:text-emerald-700 font-bold cursor-pointer"
                 >
                   Lupa Username?
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowForgotModal('password')}
-                  className="text-blue-600 hover:text-blue-700 font-semibold"
+                  className="text-sky-700 hover:text-sky-800 font-bold cursor-pointer"
                 >
                   Lupa Password?
                 </button>
               </div>
 
-              {/* Checkbox Ingat Password & Username Admin (Pengingat Sandi Mandiri) */}
+              {/* Checkbox Ingat Password & Username Admin */}
               <label className="flex items-center gap-2 cursor-pointer text-xs text-slate-700 select-none py-1">
                 <input
                   type="checkbox"
                   checked={rememberAccount}
                   onChange={(e) => setRememberAccount(e.target.checked)}
-                  className="w-4 h-4 rounded text-amber-500 focus:ring-amber-400 border-slate-300"
+                  className="w-4 h-4 rounded text-[#082d23] focus:ring-[#082d23] border-slate-300 bg-white"
                 />
                 <span className="font-semibold text-[11px] text-slate-700">
                   Ingat Password & Username (Pengingat Sandi)
                 </span>
               </label>
 
-              {/* Biometric Login Button: Admin Biometric Terhubung di semua perangkat (Android, iOS, Web) */}
+              {/* Biometric Login Button */}
               <button
                 type="button"
                 onClick={handleBiometricAuth}
-                className="w-full py-2.5 px-3 border border-emerald-400 hover:border-emerald-500 bg-emerald-50/90 hover:bg-emerald-100 text-emerald-950 ring-1 ring-emerald-400/50 rounded-xl text-xs font-bold flex items-center justify-between gap-2 transition-all shadow-sm active:scale-[0.99] cursor-pointer"
+                className="w-full py-2.5 px-3 bg-white/80 hover:bg-emerald-50/90 border border-[#082d23]/20 hover:border-[#082d23]/40 text-[#07261e] rounded-xl text-xs font-bold flex items-center justify-center gap-2 transition-all shadow-sm cursor-pointer"
               >
-                <div className="flex items-center gap-2 truncate">
-                  <Fingerprint className="w-4 h-4 shrink-0 text-emerald-600" />
-                  <span className="truncate">
-                    Masuk dengan Sidik Jari Admin (Scan Fingerprint)
-                  </span>
-                </div>
-                <span className="text-[9px] px-1.5 py-0.5 rounded font-black shrink-0 bg-emerald-600 text-white shadow-sm">
-                  ⚡ Scan Fingerprint
-                </span>
+                <Fingerprint className="w-4 h-4 text-emerald-700" />
+                <span>Masuk dengan Sidik Jari Admin (Scan Fingerprint)</span>
               </button>
 
               <div className="flex justify-center -mt-1">
                 <button
                   type="button"
                   onClick={() => setShowBiometricPolicyModal(true)}
-                  className="text-[10px] text-emerald-700 hover:text-emerald-800 hover:underline flex items-center gap-1 cursor-pointer font-medium"
+                  className="text-[10px] text-emerald-800 hover:text-emerald-950 hover:underline flex items-center gap-1 cursor-pointer font-semibold"
                 >
-                  <ShieldCheck className="w-3 h-3 text-emerald-600" />
+                  <ShieldCheck className="w-3 h-3 text-emerald-700" />
                   <span>Aturan & Standar Keamanan Biometrik (Zero-Server Storage)</span>
                 </button>
               </div>
 
               <button
                 type="submit"
-                className="w-full py-3 bg-[#f59e0b] hover:bg-[#d97706] active:scale-[0.99] text-slate-950 font-extrabold text-sm rounded-xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all"
+                className="w-full py-3 hws-navy-pattern-header hover:brightness-110 active:scale-[0.99] text-white font-extrabold text-sm rounded-xl shadow-[0_8px_24px_rgba(7,38,30,0.28)] border border-white/20 flex items-center justify-center gap-2 transition-all cursor-pointer"
               >
                 Masuk Sekarang
-                <ArrowRight className="w-4 h-4" />
+                <ArrowRight className="w-4 h-4 text-amber-300" />
               </button>
 
             </form>
           )}
 
-          {/* Tombol Pasang / Instal Aplikasi Dipindahkan Berada di Bawah (Req C.3) */}
-          <div className="mt-5 pt-4 border-t border-slate-200 space-y-2.5">
+          {/* Tombol Pasang / Instal Aplikasi & Notifikasi (Frosted Glass) */}
+          <div className="mt-5 pt-4 border-t border-[#082d23]/15 space-y-2.5">
             <button
               type="button"
               onClick={() => setShowDownloadAppModal(true)}
-              className="w-full py-2.5 px-4 bg-gradient-to-r from-amber-500/10 via-emerald-500/15 to-amber-500/10 hover:from-amber-500/20 hover:to-emerald-500/25 border border-amber-400/50 rounded-2xl flex items-center justify-between text-xs font-bold text-slate-800 shadow-sm transition-all active:scale-[0.99] group"
+              className="w-full py-2.5 px-4 bg-white/75 hover:bg-white/95 backdrop-blur-md border border-[#082d23]/15 rounded-2xl flex items-center justify-between text-xs font-bold text-[#07261e] shadow-sm transition-all active:scale-[0.99] group cursor-pointer"
             >
               <div className="flex items-center gap-2.5">
                 <span className="text-xl group-hover:scale-110 transition-transform">📲</span>
                 <div className="text-left">
-                  <div className="text-xs font-black text-slate-900">Pasang / Instal Aplikasi Koperasi HWS</div>
-                  <div className="text-[10px] text-slate-500">Android (.APK / PWA), Apple iOS, & PC Desktop</div>
+                  <div className="text-xs font-black text-[#07261e]">Pasang / Instal Aplikasi Koperasi HWS</div>
+                  <div className="text-[10px] text-slate-600">Android (.APK / PWA), Apple iOS, & PC Desktop</div>
                 </div>
               </div>
-              <span className="text-[10px] bg-amber-500 text-slate-950 font-black px-2.5 py-1 rounded-full uppercase tracking-wide shrink-0">
+              <span className="text-[10px] hws-navy-pattern-header text-white font-black px-2.5 py-1 rounded-full uppercase tracking-wide shrink-0 shadow-sm">
                 Pasang
               </span>
             </button>
 
-            {/* Status & Aktivasi Notifikasi Device + Badge Ikon (Android & iOS PWA walau Logout / Tertutup) */}
+            {/* Status & Aktivasi Notifikasi Device + Badge Ikon */}
             {(() => {
               const iosNeedsInstall = isIosDevice() && !isStandalonePwaMode();
               const isGranted = notifPerm === 'granted';
               return (
-                <div className="w-full px-3.5 py-2.5 bg-slate-900 text-slate-100 border border-slate-700/80 rounded-2xl flex flex-col gap-1.5">
+                <div className="w-full px-3.5 py-2.5 bg-white/70 backdrop-blur-md text-slate-800 border border-[#082d23]/15 rounded-2xl flex flex-col gap-1.5 shadow-sm">
                   <div className="flex items-center justify-between gap-2">
                     <div className="flex items-center gap-2 min-w-0">
-                      <Bell className={`w-4 h-4 shrink-0 ${isGranted ? 'text-emerald-400' : 'text-amber-400'}`} />
+                      <Bell className={`w-4 h-4 shrink-0 ${isGranted ? 'text-emerald-600' : 'text-amber-600'}`} />
                       <div className="min-w-0">
-                        <div className="text-[11px] font-extrabold text-white truncate">
+                        <div className="text-[11px] font-extrabold text-[#07261e] truncate">
                           {iosNeedsInstall
                             ? 'Notifikasi iOS: Buka dari Layar Utama'
                             : isGranted && pushIdentity
@@ -1477,7 +1472,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                             ? 'Izin Notifikasi Device Aktif'
                             : 'Notifikasi Realtime Android & iOS'}
                         </div>
-                        <div className="text-[10px] text-slate-400 leading-tight">
+                        <div className="text-[10px] text-slate-600 leading-tight">
                           {iosNeedsInstall
                             ? 'Tap Share ⬆ di Safari lalu "Add to Home Screen" agar notif & angka ikon jalan saat logout/tertutup.'
                             : isGranted && pushIdentity
@@ -1517,7 +1512,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                           } catch {}
                           setIsTestingPush(false);
                         }}
-                        className="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-black text-[10px] shrink-0 cursor-pointer transition-colors"
+                        className="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-black text-[10px] shrink-0 cursor-pointer transition-colors shadow-sm"
                       >
                         {isTestingPush ? 'Memproses...' : isGranted && pushIdentity ? 'Tes Push' : 'Aktifkan'}
                       </button>
@@ -1525,13 +1520,13 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   </div>
 
                   {pushBannerMsg && (
-                    <div className="text-[10px] font-semibold text-emerald-300 bg-emerald-500/10 border border-emerald-500/30 rounded-lg px-2 py-1">
+                    <div className="text-[10px] font-semibold text-emerald-800 bg-emerald-500/15 border border-emerald-500/30 rounded-lg px-2 py-1">
                       {pushBannerMsg}
                     </div>
                   )}
 
                   {pushIdentity && (
-                    <div className="flex items-center justify-between pt-1 border-t border-slate-800 text-[10px] text-slate-400">
+                    <div className="flex items-center justify-between pt-1 border-t border-slate-200 text-[10px] text-slate-600">
                       <span>Tautan device: {pushIdentity.type === 'admin' ? 'Admin/Pengurus' : 'Anggota'}</span>
                       <button
                         type="button"
@@ -1541,7 +1536,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                           setPushBannerMsg('Tautan notifikasi perangkat dilepas.');
                           window.dispatchEvent(new CustomEvent('hws:push_identity_changed'));
                         }}
-                        className="text-rose-400 hover:text-rose-300 underline font-semibold cursor-pointer"
+                        className="text-rose-600 hover:text-rose-700 underline font-semibold cursor-pointer"
                       >
                         Putuskan Notif
                       </button>
@@ -1562,18 +1557,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
       {/* ================= REGISTER MODAL (UPLOAD KTP & FULL ADDRESS) ================= */}
       {showRegisterModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3 overflow-y-auto">
-          <div className="bg-[#0f172a] text-slate-100 border border-slate-700 w-full max-w-2xl rounded-2xl shadow-2xl overflow-hidden my-6">
-            <div className="p-4 sm:p-5 border-b border-slate-700/80 flex items-center justify-between bg-[#162035]">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 overflow-y-auto">
+          <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-2xl rounded-3xl shadow-2xl overflow-hidden my-6">
+            <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white">
               <div className="flex items-center gap-3">
-                <div className="w-9 h-9 bg-amber-500 rounded-xl flex items-center justify-center text-slate-950 font-black">
+                <div className="w-9 h-9 bg-white/15 border border-white/25 rounded-xl flex items-center justify-center text-amber-300 font-black">
                   <UserPlus className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-base font-extrabold text-white">
                     Pendaftaran Anggota Koperasi Baru
                   </h3>
-                  <p className="text-xs text-slate-400">
+                  <p className="text-xs text-emerald-100/80">
                     Koperasi Himpunan Wirausaha Sejahtera
                   </p>
                 </div>
@@ -1585,7 +1580,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   setRegSuccessMember(null);
                   setRegError('');
                 }}
-                className="w-8 h-8 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+                className="w-8 h-8 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center transition-colors cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
@@ -1594,33 +1589,33 @@ export const LoginView: React.FC<LoginViewProps> = ({
             {regSuccessMember ? (
               /* SELEBRASI PENDAFTARAN MANDIRI BERHASIL (REQ 1) */
               <div className="p-6 space-y-5 text-center">
-                <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-500/20 border-2 border-emerald-500 flex items-center justify-center text-emerald-400 shadow-xl shadow-emerald-500/20">
+                <div className="w-16 h-16 mx-auto rounded-3xl bg-emerald-50 border-2 border-emerald-500 flex items-center justify-center text-emerald-700 shadow-lg shadow-emerald-600/15">
                   <CheckCircle2 className="w-10 h-10" />
                 </div>
 
                 <div>
-                  <h3 className="text-lg font-black text-white">Pendaftaran Mandiri Berhasil!</h3>
-                  <p className="text-xs text-slate-300 mt-1 max-w-sm mx-auto">
+                  <h3 className="text-lg font-black text-[#07261e]">Pendaftaran Mandiri Berhasil!</h3>
+                  <p className="text-xs text-slate-600 mt-1 max-w-sm mx-auto">
                     Selamat, akun keanggotaan Koperasi HWS Anda telah aktif dan terhubung ke sistem.
                   </p>
                 </div>
 
-                <div className="bg-[#162035] p-4 rounded-2xl border border-slate-700 text-left space-y-2.5 max-w-md mx-auto text-xs">
-                  <div className="flex justify-between items-center pb-2 border-b border-slate-700/60">
-                    <span className="text-slate-400">Nama Anggota:</span>
-                    <span className="font-extrabold text-white">{regSuccessMember.nama}</span>
+                <div className="hws-glass-subcard p-4 rounded-2xl text-left space-y-2.5 max-w-md mx-auto text-xs">
+                  <div className="flex justify-between items-center pb-2 border-b border-slate-200/80">
+                    <span className="text-slate-600">Nama Anggota:</span>
+                    <span className="font-extrabold text-[#07261e]">{regSuccessMember.nama}</span>
                   </div>
-                  <div className="flex justify-between items-center pb-2 border-b border-slate-700/60">
-                    <span className="text-slate-400">No. Rekening / Anggota:</span>
-                    <span className="font-mono font-black text-amber-400 text-sm">{regSuccessMember.nomorRekening || regSuccessMember.nomorAnggota}</span>
+                  <div className="flex justify-between items-center pb-2 border-b border-slate-200/80">
+                    <span className="text-slate-600">No. Rekening / Anggota:</span>
+                    <span className="font-mono font-black text-amber-700 text-sm">{regSuccessMember.nomorRekening || regSuccessMember.nomorAnggota}</span>
                   </div>
-                  <div className="flex justify-between items-center pb-2 border-b border-slate-700/60">
-                    <span className="text-slate-400">Wilayah Keanggotaan:</span>
-                    <span className="font-bold text-sky-400">{regSuccessMember.wilayah}</span>
+                  <div className="flex justify-between items-center pb-2 border-b border-slate-200/80">
+                    <span className="text-slate-600">Wilayah Keanggotaan:</span>
+                    <span className="font-bold text-sky-700">{regSuccessMember.wilayah}</span>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-slate-400">PIN Transaksi:</span>
-                    <span className="font-mono font-black text-amber-300">•••••• (6 Digit Tersimpan)</span>
+                    <span className="text-slate-600">PIN Transaksi:</span>
+                    <span className="font-mono font-black text-emerald-700">•••••• (6 Digit Tersimpan)</span>
                   </div>
                 </div>
 
@@ -1633,7 +1628,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       setRegSuccessMember(null);
                       onLoginMember(memberToLogin);
                     }}
-                    className="w-full py-3 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl shadow-lg shadow-amber-500/25 flex items-center justify-center gap-2 transition-all"
+                    className="w-full py-3 hws-navy-pattern-header hover:brightness-110 text-white font-black text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
                   >
                     <span>Masuk ke Dashboard Anggota Sekarang</span>
                     <ArrowRight className="w-4 h-4" />
@@ -1645,7 +1640,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       setShowRegisterModal(false);
                       setRegSuccessMember(null);
                     }}
-                    className="w-full py-2 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl transition-all"
+                    className="w-full py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl transition-all cursor-pointer"
                   >
                     Kembali ke Halaman Masuk
                   </button>
@@ -1654,15 +1649,15 @@ export const LoginView: React.FC<LoginViewProps> = ({
             ) : (
             <form onSubmit={handleRegisterSubmit} className="p-5 space-y-4 max-h-[80vh] overflow-y-auto">
               {regError && (
-                <div className="p-3 bg-red-950/90 border border-red-500/50 text-red-200 text-xs rounded-xl flex items-center gap-2">
-                  <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-700 text-xs rounded-xl flex items-center gap-2 font-semibold">
+                  <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
                   <span>{regError}</span>
                 </div>
               )}
 
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     Nama Lengkap (Sesuai KTP) *
                   </label>
                   <input
@@ -1670,12 +1665,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     required
                     value={regForm.nama}
                     onChange={(e) => setRegForm({ ...regForm, nama: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     Nomor Induk Kependudukan (NIK) *
                   </label>
                   <input
@@ -1684,12 +1679,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     maxLength={16}
                     value={regForm.nik}
                     onChange={(e) => setRegForm({ ...regForm, nik: e.target.value.replace(/\D/g, '') })}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     Nomor WhatsApp / HP Aktif *
                   </label>
                   <input
@@ -1697,12 +1692,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     required
                     value={regForm.whatsapp}
                     onChange={(e) => setRegForm({ ...regForm, whatsapp: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     Alamat Email Aktif *
                   </label>
                   <input
@@ -1711,14 +1706,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     value={regForm.email}
                     onChange={(e) => setRegForm({ ...regForm, email: e.target.value })}
                     placeholder="email@anda.com"
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
               </div>
 
               {/* Dropdown Wilayah: requirement 49 "Pada pendaftaran anggota pemilihan wilayah jangan tampilkan angka kode wilayah 76,77,78,79" */}
-              <div className="bg-[#162035] p-3 rounded-xl border border-slate-700">
-                <label className="block text-xs font-bold text-amber-400 mb-1">
+              <div className="hws-glass-subcard p-3 rounded-xl">
+                <label className="block text-xs font-bold text-[#0a3b2e] mb-1">
                   Pilih Wilayah Keanggotaan Koperasi *
                 </label>
                 <select
@@ -1730,125 +1725,125 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       kecamatan: e.target.value,
                     })
                   }
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-600 rounded-xl text-xs font-bold text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs font-bold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                 >
                   <option value="Cengkareng">Cengkareng</option>
                   <option value="Kalideres">Kalideres</option>
                   <option value="Kembangan">Kembangan</option>
                   <option value="Kebon Jeruk">Kebon Jeruk</option>
                 </select>
-                <p className="text-[10px] text-slate-400 mt-1">
+                <p className="text-[10px] text-slate-600 mt-1">
                   * Nomor rekening 10 digit resmi koperasi akan dibuatkan secara otomatis berdasarkan wilayah ini.
                 </p>
               </div>
 
               {/* Data Alamat Lengkap per req 5 */}
               <div className="space-y-2">
-                <div className="text-xs font-bold text-slate-200">
+                <div className="text-xs font-bold text-[#07261e]">
                   Alamat Domisili Lengkap (Sesuai KTP)
                 </div>
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-400">Provinsi</label>
+                    <label className="block text-[10px] text-slate-600 font-semibold">Provinsi</label>
                     <input
                       type="text"
                       value={regForm.provinsi}
                       onChange={(e) => setRegForm({ ...regForm, provinsi: e.target.value })}
-                      className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-xs text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Kota</label>
+                    <label className="block text-[10px] text-slate-600 font-semibold">Kota</label>
                     <input
                       type="text"
                       value={regForm.kota}
                       onChange={(e) => setRegForm({ ...regForm, kota: e.target.value })}
-                      className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-xs text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Kecamatan</label>
+                    <label className="block text-[10px] text-slate-600 font-semibold">Kecamatan</label>
                     <input
                       type="text"
                       value={regForm.kecamatan}
                       onChange={(e) => setRegForm({ ...regForm, kecamatan: e.target.value })}
-                      className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-xs text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">Kelurahan</label>
+                    <label className="block text-[10px] text-slate-600 font-semibold">Kelurahan</label>
                     <input
                       type="text"
                       required
                       placeholder="Kelurahan"
                       value={regForm.kelurahan}
                       onChange={(e) => setRegForm({ ...regForm, kelurahan: e.target.value })}
-                      className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-xs text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">RT</label>
+                    <label className="block text-[10px] text-slate-600 font-semibold">RT</label>
                     <input
                       type="text"
                       placeholder="001"
                       value={regForm.rt}
                       onChange={(e) => setRegForm({ ...regForm, rt: e.target.value })}
-                      className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-xs text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-400">RW</label>
+                    <label className="block text-[10px] text-slate-600 font-semibold">RW</label>
                     <input
                       type="text"
                       placeholder="001"
                       value={regForm.rw}
                       onChange={(e) => setRegForm({ ...regForm, rw: e.target.value })}
-                      className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-xs text-[#07261e]"
                     />
                   </div>
                   <div className="col-span-2">
-                    <label className="block text-[10px] text-slate-400">Kode Pos</label>
+                    <label className="block text-[10px] text-slate-600 font-semibold">Kode Pos</label>
                     <input
                       type="text"
                       placeholder="11740"
                       value={regForm.kodePos}
                       onChange={(e) => setRegForm({ ...regForm, kodePos: e.target.value })}
-                      className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-xs text-[#07261e]"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[10px] text-slate-400">Jalan / No. Rumah</label>
+                  <label className="block text-[10px] text-slate-600 font-semibold">Jalan / No. Rumah</label>
                   <input
                     type="text"
                     required
                     value={regForm.alamatLengkap}
                     onChange={(e) => setRegForm({ ...regForm, alamatLengkap: e.target.value })}
-                    className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs"
+                    className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-xs text-[#07261e]"
                   />
                 </div>
               </div>
 
               {/* Upload KTP */}
-              <div className="bg-slate-800/80 p-3.5 rounded-xl border border-dashed border-slate-600">
-                <label className="block text-xs font-bold text-slate-200 mb-1">
-                  Upload Foto KTP Asli <span className="text-slate-400 font-normal">(Opsional saat pendaftaran)</span>
+              <div className="bg-emerald-50/60 p-3.5 rounded-xl border border-dashed border-[#0a3b2e]/30">
+                <label className="block text-xs font-bold text-[#07261e] mb-1">
+                  Upload Foto KTP Asli <span className="text-slate-500 font-normal">(Opsional saat pendaftaran)</span>
                 </label>
                 <div className="flex flex-col sm:flex-row items-center gap-3">
                   <input
                     type="file"
                     accept="image/*"
                     onChange={handleKtpUpload}
-                    className="text-xs text-slate-300 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-amber-500 file:text-slate-950 hover:file:bg-amber-400 cursor-pointer"
+                    className="text-xs text-slate-700 file:mr-3 file:py-1.5 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-bold file:bg-[#072a21] file:text-white hover:file:bg-[#0a3b2e] cursor-pointer"
                   />
                   {regForm.ktpPhotoUrl && (
-                    <div className="relative w-28 h-16 rounded-lg overflow-hidden border border-slate-600">
+                    <div className="relative w-28 h-16 rounded-lg overflow-hidden border border-slate-300 shadow-sm">
                       <img
                         src={regForm.ktpPhotoUrl}
                         alt="Preview KTP"
                         className="w-full h-full object-cover"
                       />
-                      <span className="absolute bottom-0 inset-x-0 bg-black/60 text-[9px] text-center text-emerald-400 py-0.5">
+                      <span className="absolute bottom-0 inset-x-0 bg-emerald-800/85 text-[9px] text-center text-white py-0.5 font-bold">
                         ✓ Terunggah
                       </span>
                     </div>
@@ -1857,18 +1852,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
               </div>
 
               {/* Rekening Bank Pribadi Anggota */}
-              <div className="bg-[#162035] p-3 rounded-xl border border-amber-500/40 space-y-2">
-                <div className="text-xs font-bold text-white flex items-center justify-between">
+              <div className="hws-glass-subcard p-3 rounded-xl border border-amber-400/50 space-y-2">
+                <div className="text-xs font-bold text-[#07261e] flex items-center justify-between">
                   <span>Rekening Bank Pribadi (Untuk Penarikan Tabungan) *</span>
-                  <span className="text-[10px] text-amber-400 font-bold">Wajib Diisi & Unik</span>
+                  <span className="text-[10px] text-amber-700 font-bold">Wajib Diisi & Unik</span>
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-2">
                   <div>
-                    <label className="block text-[10px] text-slate-300">Nama Bank *</label>
+                    <label className="block text-[10px] text-slate-600 font-semibold">Nama Bank *</label>
                     <select
                       value={regForm.namaBank}
                       onChange={(e) => setRegForm({ ...regForm, namaBank: e.target.value })}
-                      className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-xs text-[#07261e]"
                     >
                       <option>Bank Central Asia (BCA)</option>
                       <option>Bank Mandiri</option>
@@ -1881,25 +1876,25 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     </select>
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-300">No. Rekening Pribadi *</label>
+                    <label className="block text-[10px] text-slate-600 font-semibold">No. Rekening Pribadi *</label>
                     <input
                       type="text"
                       required
                       placeholder="Contoh: 1234567890"
                       value={regForm.nomorRekeningBank}
                       onChange={(e) => setRegForm({ ...regForm, nomorRekeningBank: e.target.value })}
-                      className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-xs text-[#07261e]"
                     />
                   </div>
                   <div>
-                    <label className="block text-[10px] text-slate-300">Pemilik Rekening (Atas Nama) *</label>
+                    <label className="block text-[10px] text-slate-600 font-semibold">Pemilik Rekening (Atas Nama) *</label>
                     <input
                       type="text"
                       required
                       placeholder="Nama Pemilik Rekening"
                       value={regForm.atasNamaBank}
                       onChange={(e) => setRegForm({ ...regForm, atasNamaBank: e.target.value })}
-                      className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-lg text-xs"
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-lg text-xs text-[#07261e]"
                     />
                   </div>
                 </div>
@@ -1908,7 +1903,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
               {/* Password & PIN Keamanan (Req 4, 8, 22) */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     Buat Password *
                   </label>
                   <div className="relative">
@@ -1918,12 +1913,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       value={regForm.password}
                       onChange={(e) => setRegForm({ ...regForm, password: e.target.value })}
                       placeholder="Minimal 6 karakter"
-                      className="w-full pl-3 pr-10 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                      className="w-full pl-3 pr-10 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowRegPassword(!showRegPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-[#07261e]"
                       title={showRegPassword ? 'Sembunyikan' : 'Lihat'}
                     >
                       {showRegPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1931,7 +1926,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     Konfirmasi Password *
                   </label>
                   <div className="relative">
@@ -1941,12 +1936,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       value={regForm.confirmPassword}
                       onChange={(e) => setRegForm({ ...regForm, confirmPassword: e.target.value })}
                       placeholder="Ulangi password"
-                      className="w-full pl-3 pr-10 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                      className="w-full pl-3 pr-10 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowRegConfirmPassword(!showRegConfirmPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-[#07261e]"
                       title={showRegConfirmPassword ? 'Sembunyikan' : 'Lihat'}
                     >
                       {showRegConfirmPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1955,7 +1950,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-amber-400 mb-1">
+                  <label className="block text-xs font-bold text-amber-700 mb-1">
                     PIN Transaksi (6 Digit Angka) *
                   </label>
                   <div className="relative">
@@ -1966,12 +1961,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       value={regForm.pinTransaksi}
                       onChange={(e) => setRegForm({ ...regForm, pinTransaksi: e.target.value.replace(/\D/g, '').slice(0, 6) })}
                       placeholder="6 digit angka transfer"
-                      className="w-full pl-3 pr-10 py-2 bg-slate-800 border border-amber-500/50 rounded-xl text-xs text-amber-300 font-mono tracking-widest"
+                      className="w-full pl-3 pr-10 py-2 bg-amber-50/70 border border-amber-400/60 rounded-xl text-xs text-amber-900 font-mono tracking-widest"
                     />
                     <button
                       type="button"
                       onClick={() => setShowRegPin(!showRegPin)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-[#07261e]"
                       title={showRegPin ? 'Sembunyikan' : 'Lihat'}
                     >
                       {showRegPin ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -1980,7 +1975,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-amber-400 mb-1">
+                  <label className="block text-xs font-bold text-amber-700 mb-1">
                     Konfirmasi PIN (6 Digit) *
                   </label>
                   <div className="relative">
@@ -1991,18 +1986,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       value={regForm.confirmPinTransaksi}
                       onChange={(e) => setRegForm({ ...regForm, confirmPinTransaksi: e.target.value.replace(/\D/g, '').slice(0, 6) })}
                       placeholder="Ulangi 6 digit PIN"
-                      className="w-full pl-3 pr-10 py-2 bg-slate-800 border border-amber-500/50 rounded-xl text-xs text-amber-300 font-mono tracking-widest"
+                      className="w-full pl-3 pr-10 py-2 bg-amber-50/70 border border-amber-400/60 rounded-xl text-xs text-amber-900 font-mono tracking-widest"
                     />
                   </div>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     Pertanyaan Keamanan (Lupa Sandi)
                   </label>
                   <select
                     value={regForm.securityQuestion}
                     onChange={(e) => setRegForm({ ...regForm, securityQuestion: e.target.value })}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e]"
                   >
                     <option>Nama hewan peliharaan pertama?</option>
                     <option>Nama ibu kandung?</option>
@@ -2011,7 +2006,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">
+                  <label className="block text-xs font-bold text-slate-700 mb-1">
                     Jawaban Keamanan *
                   </label>
                   <input
@@ -2020,7 +2015,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     value={regForm.securityAnswer}
                     onChange={(e) => setRegForm({ ...regForm, securityAnswer: e.target.value })}
                     placeholder="Jawaban Anda"
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e]"
                   />
                 </div>
               </div>
@@ -2029,18 +2024,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setShowRegisterModal(false)}
-                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold text-xs rounded-xl"
+                  className="flex-1 py-2.5 bg-slate-100 hover:bg-slate-200 text-slate-700 font-bold text-xs rounded-xl cursor-pointer"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={isRegistering}
-                  className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 disabled:opacity-50 disabled:cursor-not-allowed text-slate-950 font-extrabold text-xs rounded-xl shadow-lg shadow-amber-500/20 flex items-center justify-center gap-2"
+                  className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 disabled:opacity-50 disabled:cursor-not-allowed text-white font-extrabold text-xs rounded-xl shadow-lg flex items-center justify-center gap-2 cursor-pointer"
                 >
                   {isRegistering ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-slate-950 border-t-transparent rounded-full animate-spin" />
+                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
                       <span>Memproses Pendaftaran...</span>
                     </>
                   ) : (
@@ -2056,9 +2051,9 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
       {/* ================= MODAL LUPA PASSWORD / ID ================= */}
       {showForgotModal && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-3">
-          <div className="bg-[#0f172a] text-slate-100 border border-slate-700 w-full max-w-md rounded-2xl p-5 shadow-2xl">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-700">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3">
+          <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-md rounded-3xl shadow-2xl overflow-hidden">
+            <div className="p-4 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white">
               <h3 className="text-sm font-extrabold text-white">
                 {showForgotModal === 'id' ? 'Cari No. Rekening / Username' : 'Pemulihan Password'}
               </h3>
@@ -2068,15 +2063,16 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   setShowForgotModal(null);
                   setFoundUser(null);
                 }}
-                className="text-slate-400 hover:text-white"
+                className="w-7 h-7 rounded-lg bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
+            <div className="p-5">
             {!foundUser ? (
-              <div className="space-y-3 pt-3">
-                <p className="text-xs text-slate-400">
+              <div className="space-y-3">
+                <p className="text-xs text-slate-600">
                   Masukkan NIK atau No. WhatsApp / Email yang terdaftar:
                 </p>
                 <input
@@ -2084,23 +2080,23 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   value={forgotInput}
                   onChange={(e) => setForgotInput(e.target.value)}
                   placeholder="NIK atau No. WhatsApp atau Email"
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white focus:outline-none focus:ring-1 focus:ring-amber-500"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                 />
                 <button
                   type="button"
                   onClick={handleForgotSearch}
-                  className="w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl"
+                  className="w-full py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-bold text-xs rounded-xl cursor-pointer"
                 >
                   Cari Akun
                 </button>
               </div>
             ) : showForgotModal === 'id' ? (
-              <div className="pt-4 space-y-3">
-                <div className="p-3 bg-slate-800/90 rounded-xl border border-slate-700 text-xs space-y-1">
-                  <div className="text-emerald-400 font-bold">✓ Akun Ditemukan:</div>
+              <div className="space-y-3">
+                <div className="p-3 hws-glass-subcard rounded-xl text-xs space-y-1">
+                  <div className="text-emerald-700 font-bold">✓ Akun Ditemukan:</div>
                   <div>Nama: <b>{foundUser.nama}</b></div>
-                  {(foundUser.nomorRekening || foundUser.nomorAnggota) && <div>No. Rekening / Anggota: <b className="text-amber-400 font-mono">{foundUser.nomorRekening || foundUser.nomorAnggota}</b></div>}
-                  {foundUser.username && <div>Username: <b className="text-amber-400 font-mono">{foundUser.username}</b></div>}
+                  {(foundUser.nomorRekening || foundUser.nomorAnggota) && <div>No. Rekening / Anggota: <b className="text-amber-700 font-mono">{foundUser.nomorRekening || foundUser.nomorAnggota}</b></div>}
+                  {foundUser.username && <div>Username: <b className="text-amber-700 font-mono">{foundUser.username}</b></div>}
                 </div>
                 <button
                   type="button"
@@ -2110,18 +2106,18 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     setShowForgotModal(null);
                     setFoundUser(null);
                   }}
-                  className="w-full py-2 bg-amber-500 text-slate-950 font-bold text-xs rounded-xl"
+                  className="w-full py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-bold text-xs rounded-xl cursor-pointer"
                 >
                   Gunakan untuk Masuk
                 </button>
               </div>
             ) : (
-              <div className="pt-3 space-y-3">
-                <div className="text-xs text-slate-300">
+              <div className="space-y-3">
+                <div className="text-xs text-slate-700">
                   Akun: <b>{foundUser.nama}</b>
                 </div>
                 <div>
-                  <label className="block text-[11px] text-amber-400 font-bold mb-1">
+                  <label className="block text-[11px] text-[#0a3b2e] font-bold mb-1">
                     {foundUser.securityQuestion || 'Pertanyaan Keamanan:'}
                   </label>
                   <input
@@ -2129,11 +2125,11 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     value={securityAnswerInput}
                     onChange={(e) => setForgotAnswer(e.target.value)}
                     placeholder="Masukkan jawaban Anda"
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] text-slate-300 font-bold mb-1">
+                  <label className="block text-[11px] text-slate-700 font-bold mb-1">
                     Password Baru
                   </label>
                   <div className="relative">
@@ -2142,12 +2138,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       value={newPasswordInput}
                       onChange={(e) => setNewPasswordInput(e.target.value)}
                       placeholder="Ketik password baru"
-                      className="w-full pl-3 pr-10 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                      className="w-full pl-3 pr-10 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e]"
                     />
                     <button
                       type="button"
                       onClick={() => setShowResetPassword(!showResetPassword)}
-                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white"
+                      className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-[#07261e]"
                       title={showResetPassword ? 'Sembunyikan' : 'Lihat'}
                     >
                       {showResetPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
@@ -2157,49 +2153,50 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 <button
                   type="button"
                   onClick={handleResetPasswordSubmit}
-                  className="w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-bold text-xs rounded-xl"
+                  className="w-full py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-bold text-xs rounded-xl cursor-pointer"
                 >
                   Simpan Password Baru
                 </button>
               </div>
             )}
+            </div>
           </div>
         </div>
       )}
 
       {/* ================= BIOMETRIC SENSOR MODAL (REQ 7: FINGER SCAN & FACE ID TERHUBUNG KE DEVICE) ================= */}
       {showBiometricModal && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-          <div className="bg-[#0f172a] border border-slate-700/80 w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center space-y-4 my-auto relative">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+          <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-sm rounded-3xl p-5 shadow-2xl text-center space-y-4 my-auto relative">
             <button
               onClick={() => setShowBiometricModal(false)}
-              className="absolute top-4 right-4 text-slate-400 hover:text-white p-1 rounded-full hover:bg-slate-800 transition-colors"
+              className="absolute top-4 right-4 text-slate-500 hover:text-[#07261e] p-1.5 rounded-full hover:bg-slate-100 transition-colors cursor-pointer"
             >
               <X className="w-5 h-5" />
             </button>
 
             {/* Header Device Security */}
             <div className="flex flex-col items-center pt-2">
-              <div className="px-2.5 py-0.5 rounded-full bg-emerald-500/10 border border-emerald-500/30 text-emerald-400 text-[10px] font-extrabold uppercase tracking-wider mb-2 flex items-center gap-1.5">
-                <span className="w-2 h-2 rounded-full bg-emerald-400 animate-ping" />
+              <div className="px-2.5 py-0.5 rounded-full bg-emerald-50 border border-emerald-200 text-emerald-700 text-[10px] font-extrabold uppercase tracking-wider mb-2 flex items-center gap-1.5">
+                <span className="w-2 h-2 rounded-full bg-emerald-600 animate-ping" />
                 <span>Sensor Keamanan Device Terhubung</span>
               </div>
-              <h3 className="text-base font-black text-white">Autentikasi Biometrik Device</h3>
-              <p className="text-[11px] text-slate-400 mt-0.5">
+              <h3 className="text-base font-black text-[#07261e]">Autentikasi Biometrik Device</h3>
+              <p className="text-[11px] text-slate-500 mt-0.5">
                 {activeTab === 'member' ? 'Login Anggota Koperasi' : 'Login Petugas / Admin Koperasi'}
               </p>
             </div>
 
             {/* Exclusive Fingerprint Scan Mode */}
-            <div className="bg-slate-900/90 py-2 px-3 rounded-2xl border border-slate-800 text-xs font-bold flex items-center justify-center gap-2 text-amber-400">
-              <Fingerprint className="w-4 h-4 text-amber-400" />
+            <div className="hws-glass-subcard py-2 px-3 rounded-2xl text-xs font-bold flex items-center justify-center gap-2 text-[#0a3b2e]">
+              <Fingerprint className="w-4 h-4 text-amber-600" />
               <span>Biometrik Sidik Jari (Fingerprint Sensor)</span>
             </div>
 
             {/* Target Account Info */}
-            <div className="p-2.5 bg-slate-900/80 rounded-xl border border-slate-800 text-xs text-left">
-              <div className="text-[10px] text-slate-400 font-semibold">Tautan Sidik Jari Perangkat:</div>
-              <div className="font-extrabold text-amber-300 truncate">
+            <div className="p-2.5 hws-glass-subcard rounded-xl text-xs text-left">
+              <div className="text-[10px] text-slate-500 font-semibold">Tautan Sidik Jari Perangkat:</div>
+              <div className="font-extrabold text-[#0a3b2e] truncate">
                 {biometricTargetUser || (activeTab === 'member' ? 'Akun Anggota Aktif' : 'Super Admin (Abzqar)')}
               </div>
               <div className="text-[9px] text-slate-500 mt-0.5">
@@ -2211,14 +2208,14 @@ export const LoginView: React.FC<LoginViewProps> = ({
             <div className="py-4 flex flex-col items-center justify-center">
               <div className="relative group focus:outline-none">
                 {/* Glow rings */}
-                <div className={`absolute -inset-4 rounded-full blur-lg opacity-70 transition-all ${
+                <div className={`absolute -inset-4 rounded-full blur-lg opacity-50 transition-all ${
                   biometricStatus === 'scanning'
-                    ? 'bg-sky-500 animate-pulse'
+                    ? 'bg-sky-400 animate-pulse'
                     : biometricStatus === 'success'
-                    ? 'bg-emerald-500'
+                    ? 'bg-emerald-400'
                     : biometricStatus === 'failed'
-                    ? 'bg-rose-500/60'
-                    : 'bg-amber-500/40'
+                    ? 'bg-rose-400/70'
+                    : 'bg-emerald-700/25'
                 }`} />
 
                 {/* Circular scanner pad with progress ring */}
@@ -2236,12 +2233,12 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   onContextMenu={(e) => e.preventDefault()}
                   className={`relative w-28 h-28 rounded-full flex items-center justify-center border-2 transition-all cursor-pointer select-none touch-none ${
                     biometricStatus === 'scanning'
-                      ? 'border-sky-400 bg-sky-950/60 shadow-[0_0_25px_rgba(56,189,248,0.5)] scale-95'
+                      ? 'border-sky-500 bg-sky-50 shadow-[0_0_25px_rgba(14,165,233,0.35)] scale-95'
                       : biometricStatus === 'success'
-                      ? 'border-emerald-400 bg-emerald-950/80 shadow-[0_0_25px_rgba(52,211,153,0.5)]'
+                      ? 'border-emerald-500 bg-emerald-50 shadow-[0_0_25px_rgba(16,185,129,0.35)]'
                       : biometricStatus === 'failed'
-                      ? 'border-rose-400 bg-rose-950/50 shadow-[0_0_20px_rgba(244,63,94,0.35)]'
-                      : 'border-amber-400/80 bg-slate-900 shadow-xl hover:border-amber-300'
+                      ? 'border-rose-500 bg-rose-50 shadow-[0_0_20px_rgba(244,63,94,0.25)]'
+                      : 'border-[#0a3b2e]/35 bg-white/95 shadow-xl hover:border-amber-500'
                   }`}
                 >
                   {/* SVG Progress Ring */}
@@ -2251,7 +2248,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       cy="56"
                       r="52"
                       fill="none"
-                      stroke="rgba(148,163,184,0.2)"
+                      stroke="rgba(8,45,35,0.12)"
                       strokeWidth="4"
                     />
                     <circle
@@ -2261,10 +2258,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
                       fill="none"
                       stroke={
                         biometricStatus === 'success'
-                          ? '#34d399'
+                          ? '#059669'
                           : biometricStatus === 'failed'
-                          ? '#fb7185'
-                          : '#38bdf8'
+                          ? '#e11d48'
+                          : '#0a3b2e'
                       }
                       strokeWidth="4"
                       strokeLinecap="round"
@@ -2276,22 +2273,22 @@ export const LoginView: React.FC<LoginViewProps> = ({
 
                   <Fingerprint className={`w-14 h-14 transition-colors pointer-events-none ${
                     biometricStatus === 'scanning'
-                      ? 'text-sky-300 animate-pulse'
+                      ? 'text-sky-600 animate-pulse'
                       : biometricStatus === 'success'
-                      ? 'text-emerald-400'
+                      ? 'text-emerald-600'
                       : biometricStatus === 'failed'
-                      ? 'text-rose-400'
-                      : 'text-amber-400'
+                      ? 'text-rose-600'
+                      : 'text-[#0a3b2e]'
                   }`} />
 
                   {biometricStatus === 'scanning' && (
-                    <div className="absolute inset-x-3 h-0.5 bg-sky-400 shadow-[0_0_8px_#38bdf8] animate-[bounce_1.2s_infinite] pointer-events-none" />
+                    <div className="absolute inset-x-3 h-0.5 bg-sky-500 shadow-[0_0_8px_#0ea5e9] animate-[bounce_1.2s_infinite] pointer-events-none" />
                   )}
                 </button>
               </div>
 
               {biometricMode === 'sensor_pad' && (
-                <div className="mt-3 px-3 py-1 rounded-full bg-slate-900 border border-slate-700 text-[10px] font-bold text-amber-300">
+                <div className="mt-3 px-3 py-1 rounded-full hws-glass-subcard text-[10px] font-bold text-[#0a3b2e]">
                   {biometricStatus === 'scanning'
                     ? `Memindai Sidik Jari: ${biometricProgress}%`
                     : biometricStatus === 'success'
@@ -2303,10 +2300,10 @@ export const LoginView: React.FC<LoginViewProps> = ({
               <div className="mt-3 space-y-1">
                 <p className={`text-xs font-bold ${
                   biometricStatus === 'failed'
-                    ? 'text-rose-300'
+                    ? 'text-rose-700'
                     : biometricStatus === 'success'
-                    ? 'text-emerald-300'
-                    : 'text-white'
+                    ? 'text-emerald-700'
+                    : 'text-[#07261e]'
                 }`}>
                   {biometricStatus === 'scanning'
                     ? 'Memindai Sensor Sidik Jari Device...'
@@ -2318,23 +2315,23 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     ? 'Sentuh Ikon Sidik Jari untuk Scan Device'
                     : 'Tempel & Tahan Jari Pada Sensor'}
                 </p>
-                <p className="text-[11px] text-slate-400 px-2">
+                <p className="text-[11px] text-slate-600 px-2">
                   {biometricMsg || 'Pemindaian sidik jari wajib diselesaikan sebelum masuk ke dashboard.'}
                 </p>
               </div>
             </div>
 
             {/* Fallback to Password, Lupa Akun & Putuskan Tautan Biometrik (Rule 5) */}
-            <div className="pt-3 border-t border-slate-800 space-y-2.5">
+            <div className="pt-3 border-t border-slate-200 space-y-2.5">
               <button
                 type="button"
                 onClick={() => {
                   setShowBiometricModal(false);
                   setBiometricStatus('ready');
                 }}
-                className="w-full py-2.5 px-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-slate-700 hover:border-amber-500/50"
+                className="w-full py-2.5 px-3 bg-white hover:bg-slate-50 text-[#07261e] font-bold rounded-xl text-xs flex items-center justify-center gap-2 transition-all cursor-pointer border border-[#082d23]/20 hover:border-[#0a3b2e]/40 shadow-sm"
               >
-                <KeyRound className="w-3.5 h-3.5 text-amber-400" />
+                <KeyRound className="w-3.5 h-3.5 text-amber-600" />
                 <span>Masuk dengan No. Rekening + Password (Fallback)</span>
               </button>
 
@@ -2345,16 +2342,16 @@ export const LoginView: React.FC<LoginViewProps> = ({
                     setShowBiometricModal(false);
                     setShowForgotModal('password');
                   }}
-                  className="text-amber-400 hover:text-amber-300 underline font-semibold cursor-pointer"
+                  className="text-[#0a3b2e] hover:text-amber-700 underline font-semibold cursor-pointer"
                 >
                   Lupa Password? (Verifikasi NIK & WA)
                 </button>
                 <button
                   type="button"
                   onClick={() => setShowBiometricPolicyModal(true)}
-                  className="text-slate-400 hover:text-slate-200 underline flex items-center gap-1 cursor-pointer"
+                  className="text-slate-600 hover:text-[#07261e] underline flex items-center gap-1 cursor-pointer"
                 >
-                  <ShieldCheck className="w-3 h-3 text-amber-400" />
+                  <ShieldCheck className="w-3 h-3 text-amber-600" />
                   <span>Standar Keamanan</span>
                 </button>
               </div>
@@ -2367,7 +2364,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   setBiometricStatus('ready');
                   alert('Tautan biometrik dengan perangkat ini telah diputuskan.');
                 }}
-                className="w-full py-1 text-[10px] text-slate-500 hover:text-rose-400 transition-colors underline cursor-pointer text-center"
+                className="w-full py-1 text-[10px] text-slate-500 hover:text-rose-600 transition-colors underline cursor-pointer text-center"
               >
                 Putuskan Koneksi Biometrik dengan Tautan Device Ini
               </button>

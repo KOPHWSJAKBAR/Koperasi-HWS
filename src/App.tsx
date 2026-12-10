@@ -632,35 +632,36 @@ export default function App() {
 
   if (isMaintenanceActive && currentMember) {
     return (
-      <div className="min-h-screen bg-[#0a0f1d] text-white flex items-center justify-center p-4">
-        <div className="w-full max-w-lg bg-[#0f172a] border-2 border-rose-500/80 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5 animate-in fade-in">
-          <div className="w-16 h-16 rounded-3xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center mx-auto shadow-lg shadow-rose-950/50">
-            <svg className="w-8 h-8 text-rose-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+      <div className="min-h-screen hws-glass-canvas text-[#07261e] flex items-center justify-center p-4 relative overflow-hidden">
+        <div className="fixed inset-0 hws-navy-pattern-overlay pointer-events-none" />
+        <div className="relative z-10 w-full max-w-lg hws-glass-card border-2 border-rose-300 rounded-3xl p-6 sm:p-8 shadow-2xl text-center space-y-5 animate-in fade-in">
+          <div className="w-16 h-16 rounded-3xl bg-rose-50 text-rose-600 border border-rose-200 flex items-center justify-center mx-auto shadow-lg">
+            <svg className="w-8 h-8 text-rose-600" fill="none" viewBox="0 0 24 24" stroke="currentColor">
               <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M12 15v2m-6 4h12a2 2 0 002-2v-6a2 2 0 00-2-2H6a2 2 0 00-2 2v6a2 2 0 002 2zm10-10V7a4 4 0 00-8 0v4h8z" />
             </svg>
           </div>
 
           <div className="space-y-1.5">
-            <span className="px-3 py-1 rounded-full bg-rose-500/20 text-rose-300 border border-rose-500/40 text-[10px] font-black uppercase tracking-wider">
+            <span className="px-3 py-1 rounded-full bg-rose-50 text-rose-700 border border-rose-200 text-[10px] font-black uppercase tracking-wider">
               Mode Lock Maintenance Aktif
             </span>
-            <h2 className="text-xl sm:text-2xl font-black text-white">
+            <h2 className="text-xl sm:text-2xl font-black text-[#07261e]">
               Sistem Dalam Pemeliharaan
             </h2>
-            <p className="text-xs text-slate-400 max-w-md mx-auto">
+            <p className="text-xs text-slate-600 max-w-md mx-auto">
               Akses aplikasi anggota dibekukan sementara oleh pengurus koperasi untuk pemeliharaan dan rekonsiliasi data. Admin tetap aktif mengelola sistem.
             </p>
           </div>
 
           {state.maintenanceLock?.note && (
-            <div className="p-4 bg-slate-900/90 rounded-2xl border border-rose-500/30 text-left space-y-1 text-xs">
-              <div className="font-extrabold text-amber-400 text-[11px] uppercase tracking-wider flex items-center gap-1.5">
+            <div className="p-4 hws-glass-subcard rounded-2xl border border-rose-200 text-left space-y-1 text-xs">
+              <div className="font-extrabold text-amber-700 text-[11px] uppercase tracking-wider flex items-center gap-1.5">
                 <span>⚠️ Keterangan Resmi Pengurus:</span>
               </div>
-              <p className="text-slate-200 leading-relaxed italic">
+              <p className="text-[#07261e] leading-relaxed italic">
                 "{state.maintenanceLock.note}"
               </p>
-              <div className="text-[10px] text-slate-500 pt-1 border-t border-slate-800">
+              <div className="text-[10px] text-slate-500 pt-1 border-t border-slate-200">
                 Dikunci: {state.maintenanceLock.lockedAt ? new Date(state.maintenanceLock.lockedAt).toLocaleString('id-ID') : '-'}
               </div>
             </div>
@@ -670,7 +671,7 @@ export default function App() {
             <button
               type="button"
               onClick={() => handleLogout('Keluar dari mode maintenance.')}
-              className="w-full py-3 bg-slate-800 hover:bg-slate-700 text-white font-bold rounded-xl text-xs transition-colors cursor-pointer"
+              className="w-full py-3 hws-navy-pattern-header hover:brightness-110 text-white font-bold rounded-xl text-xs transition-all cursor-pointer shadow-md"
             >
               Kembali ke Layar Login
             </button>
@@ -707,21 +708,21 @@ export default function App() {
 
       {/* Floating Back Button Double-Click Toast (Req 11) */}
       {backToastMessage && (
-        <div className="fixed bottom-6 inset-x-0 mx-auto w-fit z-50 px-4 py-2 bg-slate-900/95 text-white border border-amber-500/80 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 backdrop-blur animate-fade-in">
-          <span className="w-2 h-2 rounded-full bg-amber-400 animate-ping" />
+        <div className="fixed bottom-6 inset-x-0 mx-auto w-fit z-50 px-4 py-2 bg-white/95 text-[#07261e] border border-amber-300 rounded-2xl shadow-2xl text-xs font-bold flex items-center gap-2 backdrop-blur-xl animate-fade-in">
+          <span className="w-2 h-2 rounded-full bg-amber-500 animate-ping" />
           <span>{backToastMessage}</span>
         </div>
       )}
 
       {/* Non-blocking Logout Notice Banner */}
       {typeof logoutNotice === 'string' && logoutNotice.trim() !== '' && (
-        <div className="fixed top-4 inset-x-0 mx-auto w-fit max-w-[92vw] z-[9990] px-4 py-3 bg-slate-900/95 text-slate-100 border border-amber-500/70 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-3 backdrop-blur">
-          <span className="w-2.5 h-2.5 rounded-full bg-amber-400 shrink-0" />
+        <div className="fixed top-4 inset-x-0 mx-auto w-fit max-w-[92vw] z-[9990] px-4 py-3 bg-white/95 text-[#07261e] border border-amber-300 rounded-2xl shadow-2xl text-xs font-semibold flex items-center gap-3 backdrop-blur-xl">
+          <span className="w-2.5 h-2.5 rounded-full bg-amber-500 shrink-0" />
           <span>{logoutNotice}</span>
           <button
             type="button"
             onClick={() => setLogoutNotice(null)}
-            className="px-2 py-1 rounded-lg bg-slate-800 hover:bg-slate-700 text-amber-300 font-bold text-[11px] cursor-pointer shrink-0"
+            className="px-2.5 py-1 rounded-lg hws-navy-pattern-header text-white font-bold text-[11px] cursor-pointer shrink-0"
           >
             Tutup
           </button>

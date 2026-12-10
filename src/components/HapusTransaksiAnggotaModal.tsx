@@ -612,12 +612,12 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
   };
 
   return (
-    <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
-      <div className="bg-[#0f172a] text-slate-100 border border-rose-500/50 w-full max-w-2xl rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-150">
+    <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 overflow-y-auto">
+      <div className="bg-white/92 backdrop-blur-2xl text-[#07261e] border border-white w-full max-w-2xl rounded-3xl shadow-2xl flex flex-col max-h-[92vh] overflow-hidden my-auto animate-in fade-in zoom-in-95 duration-150">
         {/* Header - Fixed on top */}
-        <div className="p-4 sm:p-5 border-b border-rose-500/30 flex items-center justify-between bg-gradient-to-r from-rose-950/70 via-slate-900 to-slate-900 shrink-0">
+        <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-2xl bg-rose-500/20 text-rose-400 border border-rose-500/40 flex items-center justify-center shrink-0 shadow">
+            <div className="w-10 h-10 rounded-2xl bg-rose-500/25 text-rose-200 border border-rose-300/40 flex items-center justify-center shrink-0 shadow">
               <Trash2 className="w-5 h-5" />
             </div>
             <div>
@@ -625,11 +625,11 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
                 <h3 className="text-sm sm:text-base font-black text-white">
                   {isSuperAdmin ? 'Hapus Transaksi Anggota Koperasi' : 'Ajukan Hapus Mutasi Anggota'}
                 </h3>
-                <span className="text-[10px] bg-rose-500 text-slate-950 font-black px-2 py-0.5 rounded-full">
+                <span className="text-[10px] bg-rose-600 text-white font-black px-2 py-0.5 rounded-full">
                   {isSuperAdmin ? 'Super Admin' : isApproval ? 'Admin Approval' : 'Admin Write'}
                 </span>
               </div>
-              <p className="text-[11px] text-rose-300/80 mt-0.5">
+              <p className="text-[11px] text-white/75 mt-0.5">
                 {isSuperAdmin
                   ? 'Pilih wilayah & nama anggota, seleksi mutasi yang ingin dihapus, masukkan sandi admin untuk konfirmasi.'
                   : `Pengajuan penghapusan mutasi anggota wajib disetujui oleh ${requiredApproverLabel}.`}
@@ -639,7 +639,7 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
           <button
             type="button"
             onClick={onClose}
-            className="w-8 h-8 rounded-xl bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center cursor-pointer transition-colors"
+            className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
           >
             <X className="w-4 h-4" />
           </button>
@@ -648,8 +648,8 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
         {/* Form Body - Scrollable */}
         <form onSubmit={handleSubmit} className="flex-1 overflow-y-auto p-4 sm:p-6 space-y-4 text-xs">
           {errorMessage && (
-            <div className="p-3 bg-red-950/80 border border-red-500/60 text-red-200 rounded-2xl flex items-center gap-2.5 shadow animate-shake">
-              <AlertCircle className="w-4 h-4 text-red-400 shrink-0" />
+            <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 rounded-2xl flex items-center gap-2.5 shadow animate-shake">
+              <AlertCircle className="w-4 h-4 text-rose-600 shrink-0" />
               <span className="font-semibold">{errorMessage}</span>
             </div>
           )}
@@ -657,14 +657,14 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
           {/* 1. Pilih Wilayah & Anggota */}
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
             <div>
-              <label className="block font-bold text-slate-300 mb-1 flex items-center gap-1.5">
-                <MapPin className="w-3.5 h-3.5 text-amber-400" />
+              <label className="block font-bold text-[#07261e] mb-1 flex items-center gap-1.5">
+                <MapPin className="w-3.5 h-3.5 text-amber-600" />
                 <span>1. Pilih Wilayah Kantor:</span>
               </label>
               <select
                 value={selectedWilayah}
                 onChange={(e) => handleWilayahChange(e.target.value as any)}
-                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold focus:ring-2 focus:ring-rose-500 cursor-pointer"
+                className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e] cursor-pointer"
               >
                 <option value="semua">Semua Wilayah</option>
                 <option value="Cengkareng">Cengkareng (CKR)</option>
@@ -675,8 +675,8 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
             </div>
 
             <div>
-              <label className="block font-bold text-slate-300 mb-1 flex items-center gap-1.5">
-                <Users className="w-3.5 h-3.5 text-sky-400" />
+              <label className="block font-bold text-[#07261e] mb-1 flex items-center gap-1.5">
+                <Users className="w-3.5 h-3.5 text-sky-600" />
                 <span>2. Pilih Nama Anggota:</span>
               </label>
               <select
@@ -685,7 +685,7 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
                   setSelectedMemberId(e.target.value);
                   setErrorMessage('');
                 }}
-                className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold focus:ring-2 focus:ring-rose-500 cursor-pointer"
+                className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e] cursor-pointer"
               >
                 <option value="semua">
                   {selectedWilayah === 'semua'
@@ -702,19 +702,19 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
           </div>
 
           {/* 2. Ringkasan & Alat Seleksi */}
-          <div className="p-3.5 bg-slate-900/90 rounded-2xl border border-slate-800 space-y-2">
+          <div className="p-3.5 hws-glass-subcard rounded-2xl space-y-2">
             <div className="flex items-center justify-between flex-wrap gap-2">
-              <span className="font-extrabold text-white text-xs flex items-center gap-1.5 flex-wrap">
+              <span className="font-extrabold text-[#07261e] text-xs flex items-center gap-1.5 flex-wrap">
                 <span>Ditemukan:</span>
-                <span className="px-2 py-0.5 rounded-full bg-rose-500/20 text-rose-300 font-mono font-black border border-rose-500/30">
+                <span className="px-2 py-0.5 rounded-full bg-rose-50 text-rose-700 font-mono font-black border border-rose-200">
                   {matchingTransactions.length} Transaksi
                 </span>
                 {redTransactionIds.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-red-600/25 text-red-400 font-mono font-black border border-red-500/50">
+                  <span className="px-2 py-0.5 rounded-full bg-rose-100 text-rose-800 font-mono font-black border border-rose-300">
                     {redTransactionIds.length} Mutasi Merah
                   </span>
                 )}
-                <span className="text-slate-400 font-normal">
+                <span className="text-slate-600 font-normal">
                   ({activeSelectedIds.length} dipilih untuk dihapus)
                 </span>
               </span>
@@ -725,47 +725,47 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
                     <button
                       type="button"
                       onClick={handleSelectRedOnly}
-                      className="text-[11px] text-red-400 hover:text-red-300 font-black flex items-center gap-1 cursor-pointer bg-red-950/60 px-2.5 py-1 rounded-lg border border-red-500/50"
+                      className="text-[11px] text-rose-700 hover:text-rose-800 font-black flex items-center gap-1 cursor-pointer bg-rose-50 hover:bg-rose-100 px-2.5 py-1 rounded-lg border border-rose-300"
                       title="Pilih hanya mutasi berwarna merah (setoran dobble / tidak masuk Daftar Anggota & Buku Kas)"
                     >
-                      <AlertTriangle className="w-3.5 h-3.5 text-red-400" />
+                      <AlertTriangle className="w-3.5 h-3.5 text-rose-600" />
                       <span>Pilih Mutasi Merah ({redTransactionIds.length})</span>
                     </button>
                   )}
                   <button
                     type="button"
                     onClick={handleToggleSelectAll}
-                    className="text-[11px] text-amber-400 hover:text-amber-300 font-bold flex items-center gap-1 cursor-pointer bg-slate-800/80 px-2 py-1 rounded-lg border border-slate-700"
+                    className="text-[11px] text-[#07261e] font-bold flex items-center gap-1 cursor-pointer bg-white/90 hover:bg-white px-2.5 py-1 rounded-lg border border-[#082d23]/15 shadow-sm"
                   >
-                    {selectAllTx ? <CheckSquare className="w-3.5 h-3.5 text-rose-400" /> : <Square className="w-3.5 h-3.5" />}
+                    {selectAllTx ? <CheckSquare className="w-3.5 h-3.5 text-rose-600" /> : <Square className="w-3.5 h-3.5 text-slate-600" />}
                     <span>{selectAllTx ? 'Batal Pilih Semua' : 'Pilih Semua Transaksi'}</span>
                   </button>
                 </div>
               )}
             </div>
 
-            <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-800 text-slate-300">
-              <div>Total Mutasi Masuk: <span className="font-mono font-bold text-emerald-400">{formatRupiah(totalMasuk)}</span></div>
-              <div>Total Mutasi Keluar: <span className="font-mono font-bold text-rose-400">{formatRupiah(totalKeluar)}</span></div>
+            <div className="grid grid-cols-2 gap-2 text-[11px] pt-1 border-t border-slate-200 text-slate-700">
+              <div>Total Mutasi Masuk: <span className="font-mono font-bold text-emerald-700">{formatRupiah(totalMasuk)}</span></div>
+              <div>Total Mutasi Keluar: <span className="font-mono font-bold text-rose-700">{formatRupiah(totalKeluar)}</span></div>
             </div>
 
             {/* Input Pencarian Mutasi */}
             {matchingTransactions.length > 5 && (
               <div className="pt-1.5">
                 <div className="relative">
-                  <Search className="w-3.5 h-3.5 text-slate-400 absolute left-2.5 top-1/2 -translate-y-1/2" />
+                  <Search className="w-3.5 h-3.5 text-slate-500 absolute left-2.5 top-1/2 -translate-y-1/2" />
                   <input
                     type="text"
                     value={searchQuery}
                     onChange={(e) => setSearchQuery(e.target.value)}
                     placeholder="Cari mutasi berdasarkan nama, tanggal, atau keterangan..."
-                    className="w-full pl-8 pr-3 py-1.5 bg-slate-800/80 border border-slate-700/80 rounded-xl text-xs text-white placeholder-slate-500 focus:outline-none focus:ring-1 focus:ring-rose-500"
+                    className="w-full pl-8 pr-3 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                   {searchQuery && (
                     <button
                       type="button"
                       onClick={() => setSearchQuery('')}
-                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-400 hover:text-white text-xs"
+                      className="absolute right-2.5 top-1/2 -translate-y-1/2 text-slate-500 hover:text-[#07261e] text-xs cursor-pointer"
                     >
                       ✕
                     </button>
@@ -777,16 +777,16 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
 
           {/* List Scrollable Pemilihan Transaksi yang Akan Dihapus */}
           <div>
-            <div className="flex items-center justify-between text-[11px] text-slate-400 font-semibold mb-1.5 px-1">
+            <div className="flex items-center justify-between text-[11px] text-slate-600 font-semibold mb-1.5 px-1">
               <span>Daftar Transaksi (Klik baris atau kotak untuk memilih/membatalkan):</span>
-              <span className="text-[10px] text-amber-400/90 font-bold">
+              <span className="text-[10px] text-amber-700 font-bold">
                 {activeSelectedIds.length} dari {matchingTransactions.length} dipilih
               </span>
             </div>
 
             {/* Scrollable Container dengan smooth scroll dan touch support */}
             <div
-              className="h-72 sm:h-80 overflow-y-auto overscroll-auto rounded-2xl border-2 border-slate-700 bg-slate-900/95 divide-y divide-slate-800/90 p-1.5 shadow-inner custom-scrollbar touch-pan-y"
+              className="h-72 sm:h-80 overflow-y-auto overscroll-auto rounded-2xl border border-[#082d23]/15 bg-white/75 divide-y divide-slate-200/70 p-1.5 shadow-inner custom-scrollbar touch-pan-y"
               style={{ WebkitOverflowScrolling: 'touch' }}
             >
               {displayedTransactions.length === 0 ? (
@@ -805,11 +805,11 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
                       className={`p-2.5 rounded-xl flex items-center justify-between gap-2.5 transition-all cursor-pointer select-none my-0.5 ${
                         tx.isRedMutasi
                           ? isChecked
-                            ? 'bg-red-950/70 border-2 border-red-500 text-red-300 shadow-sm'
-                            : 'bg-red-950/35 border border-red-500/50 text-red-400 hover:bg-red-950/55'
+                            ? 'bg-rose-100 border-2 border-rose-600 text-rose-900 shadow-sm'
+                            : 'bg-rose-50 border border-rose-300 text-rose-800 hover:bg-rose-100/80'
                           : isChecked
-                          ? 'bg-rose-950/40 border border-rose-500/50 text-white shadow-sm'
-                          : 'hover:bg-slate-800/60 opacity-65 text-slate-300'
+                          ? 'bg-rose-50 border border-rose-300 text-[#07261e] shadow-sm'
+                          : 'hover:bg-emerald-950/5 text-slate-700'
                       }`}
                     >
                       <div className="flex items-center gap-2.5 overflow-hidden min-w-0">
@@ -824,33 +824,33 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
                             type="checkbox"
                             checked={isChecked}
                             readOnly
-                            className="w-4 h-4 rounded border-slate-600 text-rose-500 focus:ring-rose-500 cursor-pointer pointer-events-none"
+                            className="w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 cursor-pointer pointer-events-none"
                           />
                         </div>
                         <div className="truncate min-w-0">
-                          <div className={`font-bold text-[11px] truncate flex items-center gap-1.5 ${tx.isRedMutasi ? 'text-red-400' : 'text-white'}`}>
+                          <div className={`font-bold text-[11px] truncate flex items-center gap-1.5 ${tx.isRedMutasi ? 'text-rose-800' : 'text-[#07261e]'}`}>
                             <span className="truncate">{tx.keterangan || 'Transaksi Simpanan'}</span>
                             {tx.isRedMutasi ? (
-                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-red-500/20 text-red-300 border border-red-500/40 font-black shrink-0">
+                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-rose-100 text-rose-800 border border-rose-300 font-black shrink-0">
                                 MUTASI MERAH (TIDAK MASUK SALDO & BUKU KAS)
                               </span>
                             ) : (
-                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400 font-mono shrink-0">
+                              <span className="text-[9px] px-1.5 py-0.2 rounded bg-slate-100 text-slate-700 border border-slate-200 font-mono shrink-0">
                                 {tx.kategori}
                               </span>
                             )}
                           </div>
-                          <div className={`text-[10px] truncate mt-0.5 ${tx.isRedMutasi ? 'text-red-400/90 font-semibold' : 'text-slate-400'}`}>
-                            {tx.tanggal} {tx.jam || ''} • <b className={tx.isRedMutasi ? 'text-red-300' : 'text-slate-300'}>{mem?.nama || 'Anggota'}</b> ({mem?.wilayah || '-'})
+                          <div className={`text-[10px] truncate mt-0.5 ${tx.isRedMutasi ? 'text-rose-700 font-semibold' : 'text-slate-600'}`}>
+                            {tx.tanggal} {tx.jam || ''} • <b className={tx.isRedMutasi ? 'text-rose-900' : 'text-[#07261e]'}>{mem?.nama || 'Anggota'}</b> ({mem?.wilayah || '-'})
                           </div>
                         </div>
                       </div>
                       <span className={`font-mono font-bold text-xs shrink-0 ${
                         tx.isRedMutasi
-                          ? 'text-red-400'
+                          ? 'text-rose-700'
                           : tx.tipe === 'masuk'
-                          ? 'text-emerald-400'
-                          : 'text-rose-400'
+                          ? 'text-emerald-700'
+                          : 'text-rose-700'
                       }`}>
                         {tx.tipe === 'masuk' ? '+' : '-'}{formatRupiah(tx.nominal)}
                       </span>
@@ -866,28 +866,28 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
           </div>
 
           {/* Opsi Reset Saldo Simpanan Anggota ke 0 */}
-          <label className="flex items-start gap-2.5 p-3 bg-slate-800/80 rounded-2xl border border-slate-700 cursor-pointer hover:bg-slate-800 transition-colors">
+          <label className="flex items-start gap-2.5 p-3 hws-glass-subcard rounded-2xl cursor-pointer hover:bg-white transition-colors">
             <input
               type="checkbox"
               checked={resetBalance}
               onChange={(e) => setResetBalance(e.target.checked)}
-              className="mt-0.5 w-4 h-4 rounded border-slate-700 text-rose-500 focus:ring-rose-500 shrink-0 cursor-pointer"
+              className="mt-0.5 w-4 h-4 rounded border-slate-300 text-rose-600 focus:ring-rose-500 shrink-0 cursor-pointer"
             />
             <div>
-              <div className="font-extrabold text-white text-xs">
+              <div className="font-extrabold text-[#07261e] text-xs">
                 Reset Saldo Simpanan Anggota ke Rp 0 (Mulai Dari 0)
               </div>
-              <div className="text-[10px] text-slate-400 leading-relaxed">
+              <div className="text-[10px] text-slate-600 leading-relaxed">
                 Jika dicentang: Seluruh saldo simpanan (pokok, umum, zakat, qurban) anggota terkait akan kembali ke Rp 0. Jika tidak dicentang: Saldo anggota akan dihitung ulang secara akurat dari mutasi tersisa.
               </div>
             </div>
           </label>
 
           {/* 3. Masukan Alasan Penghapusan Mutasi */}
-          <div className="p-3.5 bg-slate-800/80 rounded-2xl border border-slate-700 space-y-1.5">
-            <label className="block font-black text-amber-300 text-xs flex items-center justify-between">
+          <div className="p-3.5 hws-glass-subcard rounded-2xl space-y-1.5">
+            <label className="block font-black text-[#07261e] text-xs flex items-center justify-between">
               <span>3. Masukan Alasan Penghapusan Mutasi *</span>
-              <span className="text-[10px] text-amber-400 font-normal">Wajib diisi</span>
+              <span className="text-[10px] text-amber-700 font-normal">Wajib diisi</span>
             </label>
             <input
               type="text"
@@ -898,17 +898,17 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
                 setErrorMessage('');
               }}
               placeholder="Contoh: Koreksi transaksi salah input tanggal / pembatalan mutasi..."
-              className="w-full px-3 py-2 bg-slate-900 border border-slate-700 focus:border-rose-500 rounded-xl text-white text-xs placeholder-slate-500 font-medium"
+              className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 focus:outline-none focus:ring-2 focus:ring-rose-500/25 focus:border-rose-500 rounded-xl text-[#07261e] text-xs placeholder:text-slate-400 font-medium"
             />
-            <p className="text-[10px] text-slate-400">
+            <p className="text-[10px] text-slate-500">
               * Alasan penghapusan akan tercatat otomatis pada Log Audit Super Admin untuk akuntabilitas.
             </p>
           </div>
 
           {/* 4. Verifikasi Super Admin atau Info Ketentuan Persetujuan */}
           {isSuperAdmin ? (
-            <div className="p-3.5 bg-rose-950/30 border border-rose-500/40 rounded-2xl space-y-2">
-              <label className="block font-black text-rose-200 text-xs">
+            <div className="p-3.5 bg-rose-50 border border-rose-200 rounded-2xl space-y-2">
+              <label className="block font-black text-rose-800 text-xs">
                 4. Masukan Kata Sandi Super Admin untuk Konfirmasi *
               </label>
               <div className="relative">
@@ -921,27 +921,27 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
                     setErrorMessage('');
                   }}
                   placeholder="Ketik password Super Admin Anda..."
-                  className="w-full px-3 py-2.5 bg-slate-800 border border-rose-500/50 rounded-xl text-white font-mono text-sm focus:ring-2 focus:ring-rose-500 pr-10"
+                  className="w-full px-3 py-2.5 bg-white/95 border border-rose-300 rounded-xl text-[#07261e] font-mono text-sm focus:outline-none focus:ring-2 focus:ring-rose-500/25 focus:border-rose-500 pr-10"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPassword(!showPassword)}
-                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-400 hover:text-white cursor-pointer"
+                  className="absolute inset-y-0 right-0 pr-3 flex items-center text-slate-500 hover:text-[#07261e] cursor-pointer"
                 >
                   {showPassword ? <EyeOff className="w-4 h-4" /> : <Eye className="w-4 h-4" />}
                 </button>
               </div>
-              <p className="text-[10px] text-rose-300/80">
+              <p className="text-[10px] text-rose-700">
                 * Keamanan Otoritas: Diperlukan verifikasi kata sandi Super Admin untuk menghapus transaksi anggota secara langsung.
               </p>
             </div>
           ) : (
-            <div className="p-3.5 bg-amber-950/30 border border-amber-500/40 rounded-2xl space-y-1.5">
-              <div className="font-black text-amber-200 text-xs flex items-center gap-1.5">
-                <ShieldAlert className="w-4 h-4 text-amber-400" />
+            <div className="p-3.5 bg-amber-50 border border-amber-200 rounded-2xl space-y-1.5">
+              <div className="font-black text-amber-800 text-xs flex items-center gap-1.5">
+                <ShieldAlert className="w-4 h-4 text-amber-600" />
                 <span>Ketentuan Persetujuan Bertingkat</span>
               </div>
-              <p className="text-[11px] text-amber-200/85 leading-relaxed">
+              <p className="text-[11px] text-amber-800 leading-relaxed">
                 {isApproval
                   ? 'Pengajuan penghapusan mutasi oleh Admin Approval wajib disetujui oleh Super Admin terlebih dahulu sebelum saldo & mutasi anggota berubah.'
                   : 'Pengajuan penghapusan mutasi oleh Admin Write wajib disetujui oleh Admin Approval atau Super Admin terlebih dahulu sebelum saldo & mutasi anggota berubah.'}
@@ -955,7 +955,7 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
               type="button"
               onClick={onClose}
               disabled={isSubmitting}
-              className="flex-1 py-3 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs transition-colors cursor-pointer"
+              className="flex-1 py-3 bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] rounded-xl font-bold text-xs transition-colors cursor-pointer shadow-sm"
             >
               Batal
             </button>
@@ -969,7 +969,7 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
                 (isSuperAdmin && !adminPassword) ||
                 !alasan.trim()
               }
-              className="flex-[2] py-3 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black rounded-xl text-xs shadow-lg shadow-rose-600/30 transition-all cursor-pointer flex items-center justify-center gap-2"
+              className="flex-[2] py-3 bg-rose-600 hover:bg-rose-500 disabled:opacity-40 disabled:cursor-not-allowed text-white font-black rounded-xl text-xs shadow-lg shadow-rose-600/25 transition-all cursor-pointer flex items-center justify-center gap-2"
             >
               <Check className="w-4 h-4" />
               <span>

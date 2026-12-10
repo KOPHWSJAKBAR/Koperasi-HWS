@@ -1663,14 +1663,14 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
   return (
     <div className="space-y-6">
       {/* Top Tabs */}
-      <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-xl">
-        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-slate-700/60">
+      <div className="hws-glass-card rounded-3xl p-5 sm:p-6">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-4 border-b border-[#082d23]/10">
           <div>
-            <h3 className="text-base sm:text-lg font-extrabold text-white flex items-center gap-2">
-              <BookOpen className="w-5 h-5 text-amber-500" />
+            <h3 className="text-base sm:text-lg font-extrabold text-[#07261e] flex items-center gap-2">
+              <BookOpen className="w-5 h-5 text-amber-600" />
               Buku Kas & Laporan Neraca Keuangan
             </h3>
-            <p className="text-xs text-slate-400">
+            <p className="text-xs text-slate-600">
               Sistem pencatatan ganda Kas Anggota, Kas Koperasi, dan Neraca Laba Rugi
             </p>
           </div>
@@ -1684,9 +1684,9 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                     setFormBukuKas(activeKasTab === 'anggota' ? 'anggota' : 'koperasi');
                     setIsInputModalOpen(true);
                   }}
-                  className="py-2 px-3.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-black rounded-xl shadow-lg flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="py-2 px-3.5 hws-navy-pattern-header hover:brightness-110 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
                 >
-                  <PlusCircle className="w-4 h-4" />
+                  <PlusCircle className="w-4 h-4 text-amber-300" />
                   + Input Transaksi Kas
                 </button>
                 <button
@@ -1695,16 +1695,16 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                     setActiveKasTab('koperasi');
                     setIsAddCatModalOpen(true);
                   }}
-                  className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-xs text-sky-400 border border-sky-500/30 rounded-xl font-bold flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="py-2 px-3 bg-white/90 hover:bg-white text-xs text-sky-700 border border-sky-200 rounded-xl font-bold flex items-center gap-1.5 transition-all cursor-pointer shadow-sm"
                   title="Tambah atau hapus kategori kas koperasi"
                 >
-                  <Edit className="w-4 h-4 text-sky-400" />
+                  <Edit className="w-4 h-4 text-sky-600" />
                   Kelola Kategori
                 </button>
                 <button
                   type="button"
                   onClick={() => setIsTransferModalOpen(true)}
-                  className="py-2 px-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow-lg flex items-center gap-1.5 transition-all cursor-pointer"
+                  className="py-2 px-3 bg-indigo-600 hover:bg-indigo-500 text-white text-xs font-black rounded-xl shadow-md flex items-center gap-1.5 transition-all cursor-pointer"
                   title="Transfer dana antar Buku Kas Anggota dan Kas Koperasi"
                 >
                   <ArrowLeftRight className="w-4 h-4" />
@@ -1715,16 +1715,16 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
             <button
               onClick={() => handleExportKas('pdf')}
-              className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-xs text-amber-400 border border-amber-500/30 rounded-xl font-bold flex items-center gap-1.5"
+              className="py-2 px-3 bg-white/90 hover:bg-white text-xs text-amber-700 border border-amber-200 rounded-xl font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
             >
-              <Printer className="w-4 h-4" />
+              <Printer className="w-4 h-4 text-amber-600" />
               Cetak PDF
             </button>
             <button
               onClick={() => handleExportKas('excel')}
-              className="py-2 px-3 bg-slate-800 hover:bg-slate-700 text-xs text-emerald-400 border border-emerald-500/30 rounded-xl font-bold flex items-center gap-1.5"
+              className="py-2 px-3 bg-white/90 hover:bg-white text-xs text-emerald-700 border border-emerald-200 rounded-xl font-bold flex items-center gap-1.5 shadow-sm cursor-pointer transition-all"
             >
-              <FileDown className="w-4 h-4" />
+              <FileDown className="w-4 h-4 text-emerald-600" />
               Unduh Excel
             </button>
           </div>
@@ -1736,34 +1736,34 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveKasTab('anggota')}
-            className={`w-full p-4 rounded-2xl text-left border transition-all relative overflow-hidden ${
+            className={`w-full p-4 rounded-2xl text-left border transition-all relative overflow-hidden cursor-pointer ${
               activeKasTab === 'anggota'
-                ? 'bg-amber-500/15 border-amber-500 ring-2 ring-amber-500/50 shadow-lg shadow-amber-500/10'
-                : 'bg-slate-800/50 border-slate-700/80 hover:bg-slate-800 hover:border-slate-600'
+                ? 'hws-navy-pattern-header text-white border-[#072a21] ring-2 ring-amber-400/50 shadow-lg'
+                : 'hws-glass-subcard text-[#07261e] hover:bg-white/90'
             }`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className={`p-2 rounded-xl ${activeKasTab === 'anggota' ? 'bg-amber-500 text-slate-950 font-black' : 'bg-slate-800 text-amber-400'}`}>
+                <div className={`p-2 rounded-xl ${activeKasTab === 'anggota' ? 'bg-amber-400 text-[#07261e] font-black' : 'bg-amber-50 text-amber-700 border border-amber-200'}`}>
                   <Users className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-slate-300">Buku Kas 1: Rekapitulasi Kas Anggota</div>
-                  <div className="text-sm font-extrabold text-white">1. Saldo Buku Kas Anggota</div>
+                  <div className={`text-xs font-bold ${activeKasTab === 'anggota' ? 'text-white/80' : 'text-slate-600'}`}>Buku Kas 1: Rekapitulasi Kas Anggota</div>
+                  <div className={`text-sm font-extrabold ${activeKasTab === 'anggota' ? 'text-white' : 'text-[#07261e]'}`}>1. Saldo Buku Kas Anggota</div>
                 </div>
               </div>
               {activeKasTab === 'anggota' && (
-                <span className="text-[10px] font-black uppercase tracking-wider bg-amber-500 text-slate-950 px-2.5 py-1 rounded-full">
+                <span className="text-[10px] font-black uppercase tracking-wider bg-amber-400 text-[#07261e] px-2.5 py-1 rounded-full">
                   Aktif Ditampilkan
                 </span>
               )}
             </div>
 
-            <div className="mt-3 pt-3 border-t border-slate-700/50 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-              <div className="text-2xl sm:text-3xl font-black font-mono text-amber-400 tracking-tight break-all">
+            <div className={`mt-3 pt-3 border-t flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 ${activeKasTab === 'anggota' ? 'border-white/15' : 'border-[#082d23]/10'}`}>
+              <div className={`text-2xl sm:text-3xl font-black font-mono tracking-tight break-all ${activeKasTab === 'anggota' ? 'text-amber-300' : 'text-amber-700'}`}>
                 {formatRupiah(saldoKasAnggota)}
               </div>
-              <div className="text-[10px] sm:text-[11px] text-slate-400 font-medium break-words leading-tight" title="Total Simpanan Pokok Anggota + Total Tabungan Umum + Tabungan Zakat Fitrah + Tabungan Qurban">
+              <div className={`text-[10px] sm:text-[11px] font-medium break-words leading-tight ${activeKasTab === 'anggota' ? 'text-white/75' : 'text-slate-500'}`} title="Total Simpanan Pokok Anggota + Total Tabungan Umum + Tabungan Zakat Fitrah + Tabungan Qurban">
                 Total Simpanan Pokok Anggota + Total Tabungan Umum + Tabungan Zakat Fitrah + Tabungan Qurban
               </div>
             </div>
@@ -1773,49 +1773,49 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveKasTab('koperasi')}
-            className={`w-full p-4 rounded-2xl text-left border transition-all relative overflow-hidden ${
+            className={`w-full p-4 rounded-2xl text-left border transition-all relative overflow-hidden cursor-pointer ${
               activeKasTab === 'koperasi'
-                ? 'bg-sky-500/15 border-sky-500 ring-2 ring-sky-500/50 shadow-lg shadow-sky-500/10'
-                : 'bg-slate-800/50 border-slate-700/80 hover:bg-slate-800 hover:border-slate-600'
+                ? 'hws-navy-pattern-header text-white border-[#072a21] ring-2 ring-sky-400/50 shadow-lg'
+                : 'hws-glass-subcard text-[#07261e] hover:bg-white/90'
             }`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className={`p-2 rounded-xl ${activeKasTab === 'koperasi' ? 'bg-sky-500 text-slate-950 font-black' : 'bg-slate-800 text-sky-400'}`}>
+                <div className={`p-2 rounded-xl ${activeKasTab === 'koperasi' ? 'bg-sky-400 text-[#07261e] font-black' : 'bg-sky-50 text-sky-700 border border-sky-200'}`}>
                   <Building className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-slate-300">Buku Kas 2: Operasional & Lembaga</div>
-                  <div className="text-sm font-extrabold text-white">2. Saldo Buku Kas Koperasi</div>
+                  <div className={`text-xs font-bold ${activeKasTab === 'koperasi' ? 'text-white/80' : 'text-slate-600'}`}>Buku Kas 2: Operasional & Lembaga</div>
+                  <div className={`text-sm font-extrabold ${activeKasTab === 'koperasi' ? 'text-white' : 'text-[#07261e]'}`}>2. Saldo Buku Kas Koperasi</div>
                 </div>
               </div>
               {activeKasTab === 'koperasi' && (
-                <span className="text-[10px] font-black uppercase tracking-wider bg-sky-500 text-slate-950 px-2.5 py-1 rounded-full">
+                <span className="text-[10px] font-black uppercase tracking-wider bg-sky-400 text-[#07261e] px-2.5 py-1 rounded-full">
                   Aktif Ditampilkan
                 </span>
               )}
             </div>
 
-            <div className="mt-3 pt-3 border-t border-slate-700/50 space-y-2">
+            <div className={`mt-3 pt-3 border-t space-y-2 ${activeKasTab === 'koperasi' ? 'border-white/15' : 'border-[#082d23]/10'}`}>
               <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
                 <div>
-                  <span className="text-[10px] uppercase font-bold text-slate-400 block">Total Saldo Kas Koperasi:</span>
-                  <div className="text-2xl sm:text-3xl font-black font-mono text-sky-400 tracking-tight break-all">
+                  <span className={`text-[10px] uppercase font-bold block ${activeKasTab === 'koperasi' ? 'text-white/75' : 'text-slate-500'}`}>Total Saldo Kas Koperasi:</span>
+                  <div className={`text-2xl sm:text-3xl font-black font-mono tracking-tight break-all ${activeKasTab === 'koperasi' ? 'text-sky-300' : 'text-sky-700'}`}>
                     {formatRupiah(saldoKasKoperasi)}
                   </div>
                 </div>
               </div>
-              <div className="pt-2 border-t border-slate-700/40 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs">
-                <div className="p-2 bg-slate-900/60 rounded-xl flex justify-between items-center gap-1.5 min-w-0">
-                  <span className="text-slate-300 truncate">Total Bersedekah:</span>
-                  <span className="font-bold text-rose-400 font-mono shrink-0 whitespace-nowrap">{formatRupiah(saldoSedekahKoperasi)}</span>
+              <div className={`pt-2 border-t grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs ${activeKasTab === 'koperasi' ? 'border-white/15' : 'border-[#082d23]/10'}`}>
+                <div className={`p-2 rounded-xl flex justify-between items-center gap-1.5 min-w-0 border ${activeKasTab === 'koperasi' ? 'bg-white/10 border-white/15' : 'bg-emerald-950/5 border-[#082d23]/10'}`}>
+                  <span className={`truncate ${activeKasTab === 'koperasi' ? 'text-white/90' : 'text-slate-700'}`}>Total Bersedekah:</span>
+                  <span className={`font-bold font-mono shrink-0 whitespace-nowrap ${activeKasTab === 'koperasi' ? 'text-rose-300' : 'text-rose-700'}`}>{formatRupiah(saldoSedekahKoperasi)}</span>
                 </div>
-                <div className="p-2 bg-slate-900/60 rounded-xl flex justify-between items-center gap-1.5 min-w-0">
+                <div className={`p-2 rounded-xl flex justify-between items-center gap-1.5 min-w-0 border ${activeKasTab === 'koperasi' ? 'bg-white/10 border-white/15' : 'bg-emerald-950/5 border-[#082d23]/10'}`}>
                   <div className="min-w-0 break-words">
-                    <div className="text-slate-300 text-xs">Saldo Kas Berjalan:</div>
-                    <div className="text-[9px] text-slate-400 leading-tight">Total Saldo - Bersedekah</div>
+                    <div className={`text-xs ${activeKasTab === 'koperasi' ? 'text-white/90' : 'text-slate-700'}`}>Saldo Kas Berjalan:</div>
+                    <div className={`text-[9px] leading-tight ${activeKasTab === 'koperasi' ? 'text-white/70' : 'text-slate-500'}`}>Total Saldo - Bersedekah</div>
                   </div>
-                  <span className="font-bold text-emerald-400 font-mono shrink-0 whitespace-nowrap">
+                  <span className={`font-bold font-mono shrink-0 whitespace-nowrap ${activeKasTab === 'koperasi' ? 'text-emerald-300' : 'text-emerald-700'}`}>
                     {formatRupiah(Math.max(0, saldoKasKoperasi - saldoSedekahKoperasi))}
                   </span>
                 </div>
@@ -1827,34 +1827,34 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
           <button
             type="button"
             onClick={() => setActiveKasTab('neraca')}
-            className={`w-full p-4 rounded-2xl text-left border transition-all relative overflow-hidden ${
+            className={`w-full p-4 rounded-2xl text-left border transition-all relative overflow-hidden cursor-pointer ${
               activeKasTab === 'neraca'
-                ? 'bg-emerald-500/15 border-emerald-500 ring-2 ring-emerald-500/50 shadow-lg shadow-emerald-500/10'
-                : 'bg-slate-800/50 border-slate-700/80 hover:bg-slate-800 hover:border-slate-600'
+                ? 'hws-navy-pattern-header text-white border-[#072a21] ring-2 ring-emerald-400/50 shadow-lg'
+                : 'hws-glass-subcard text-[#07261e] hover:bg-white/90'
             }`}
           >
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-2">
-                <div className={`p-2 rounded-xl ${activeKasTab === 'neraca' ? 'bg-emerald-500 text-slate-950 font-black' : 'bg-slate-800 text-emerald-400'}`}>
+                <div className={`p-2 rounded-xl ${activeKasTab === 'neraca' ? 'bg-emerald-400 text-[#07261e] font-black' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
                   <Scale className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className="text-xs font-bold text-slate-300">Buku Kas 3: Neraca & Konsolidasi Kas</div>
-                  <div className="text-sm font-extrabold text-white">3. Saldo Kas Berjalan</div>
+                  <div className={`text-xs font-bold ${activeKasTab === 'neraca' ? 'text-white/80' : 'text-slate-600'}`}>Buku Kas 3: Neraca & Konsolidasi Kas</div>
+                  <div className={`text-sm font-extrabold ${activeKasTab === 'neraca' ? 'text-white' : 'text-[#07261e]'}`}>3. Saldo Kas Berjalan</div>
                 </div>
               </div>
               {activeKasTab === 'neraca' && (
-                <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-500 text-slate-950 px-2.5 py-1 rounded-full">
+                <span className="text-[10px] font-black uppercase tracking-wider bg-emerald-400 text-[#07261e] px-2.5 py-1 rounded-full">
                   Aktif Ditampilkan
                 </span>
               )}
             </div>
 
-            <div className="mt-3 pt-3 border-t border-slate-700/50 flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
-              <div className="text-2xl sm:text-3xl font-black font-mono text-emerald-400 tracking-tight break-all">
+            <div className={`mt-3 pt-3 border-t flex flex-col sm:flex-row sm:items-baseline justify-between gap-1 ${activeKasTab === 'neraca' ? 'border-white/15' : 'border-[#082d23]/10'}`}>
+              <div className={`text-2xl sm:text-3xl font-black font-mono tracking-tight break-all ${activeKasTab === 'neraca' ? 'text-emerald-300' : 'text-emerald-700'}`}>
                 {formatRupiah(saldoKasBerjalan)}
               </div>
-              <div className="text-[10px] sm:text-[11px] text-slate-400 font-medium break-words leading-tight" title={`Total Saldo Anggota (${formatRupiah(totalSaldoAnggota)}) + Saldo Buku Kas Koperasi (${formatRupiah(saldoKasKoperasi)}) = ${formatRupiah(saldoKasBerjalan)}`}>
+              <div className={`text-[10px] sm:text-[11px] font-medium break-words leading-tight ${activeKasTab === 'neraca' ? 'text-white/75' : 'text-slate-500'}`} title={`Total Saldo Anggota (${formatRupiah(totalSaldoAnggota)}) + Saldo Buku Kas Koperasi (${formatRupiah(saldoKasKoperasi)}) = ${formatRupiah(saldoKasBerjalan)}`}>
                 Total Saldo Anggota (Pokok + Umum + Zakat + Qurban) + Kas Koperasi
               </div>
             </div>
@@ -1863,10 +1863,10 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
         {/* Filter Controls (Hidden for Admin Laporan category per req 46) */}
         {activeKasTab !== 'neraca' && (
-          <div className="space-y-3 mt-4 pt-4 border-t border-slate-700/60">
+          <div className="space-y-3 mt-4 pt-4 border-t border-[#082d23]/10">
             {/* Quick Period Buttons per User Req: Tahunan, Bulanan, Harian, dan Harian Rentang */}
             <div className="flex flex-wrap items-center gap-1.5 text-xs">
-              <span className="text-slate-400 font-bold mr-1">Filter Periode:</span>
+              <span className="text-slate-600 font-bold mr-1">Filter Periode:</span>
               <button
                 type="button"
                 onClick={() => {
@@ -1874,7 +1874,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   setFilterStartDate(today);
                   setFilterEndDate(today);
                 }}
-                className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-lg font-bold border border-slate-700"
+                className="px-2.5 py-1 bg-white/90 hover:bg-white text-amber-700 rounded-lg font-bold border border-amber-200 shadow-sm cursor-pointer transition-all"
               >
                 Hari Ini
               </button>
@@ -1887,7 +1887,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   setFilterStartDate(`${y}-${m}-01`);
                   setFilterEndDate(now.toISOString().split('T')[0]);
                 }}
-                className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-lg font-bold border border-slate-700"
+                className="px-2.5 py-1 bg-white/90 hover:bg-white text-amber-700 rounded-lg font-bold border border-amber-200 shadow-sm cursor-pointer transition-all"
               >
                 Bulan Ini
               </button>
@@ -1899,7 +1899,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   setFilterStartDate(`${y}-01-01`);
                   setFilterEndDate(now.toISOString().split('T')[0]);
                 }}
-                className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-amber-300 rounded-lg font-bold border border-slate-700"
+                className="px-2.5 py-1 bg-white/90 hover:bg-white text-amber-700 rounded-lg font-bold border border-amber-200 shadow-sm cursor-pointer transition-all"
               >
                 Tahun Ini
               </button>
@@ -1909,7 +1909,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   setFilterStartDate('');
                   setFilterEndDate('');
                 }}
-                className="px-2.5 py-1 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-lg font-bold border border-slate-700"
+                className="px-2.5 py-1 bg-white/90 hover:bg-white text-slate-700 rounded-lg font-bold border border-[#082d23]/15 shadow-sm cursor-pointer transition-all"
               >
                 Semua Periode
               </button>
@@ -1917,34 +1917,34 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
             <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Dari Tanggal</label>
+                <label className="block text-xs font-bold text-[#07261e] mb-1">Dari Tanggal</label>
                 <input
                   type="date"
                   value={filterStartDate}
                   onChange={(e) => setFilterStartDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                  className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Sampai Tanggal</label>
+                <label className="block text-xs font-bold text-[#07261e] mb-1">Sampai Tanggal</label>
                 <input
                   type="date"
                   value={filterEndDate}
                   onChange={(e) => setFilterEndDate(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                  className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                 />
               </div>
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Kategori Transaksi</label>
+                <label className="block text-xs font-bold text-[#07261e] mb-1">Kategori Transaksi</label>
               {isLaporan ? (
-                <div className="px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-slate-400">
+                <div className="px-2.5 py-1.5 bg-emerald-950/5 border border-[#082d23]/15 rounded-xl text-xs text-slate-600">
                   Kategori Internal Terproteksi
                 </div>
               ) : (
                 <select
                   value={filterKategori}
                   onChange={(e) => setFilterKategori(e.target.value)}
-                  className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                  className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                 >
                   <option value="semua">Semua Kategori</option>
                   {activeKasTab === 'koperasi' ? (
@@ -1981,18 +1981,18 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
         /* Neraca & Laba Rugi Report View */
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           {/* Laba Rugi Operasional */}
-          <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-xl">
-            <h4 className="text-sm font-extrabold text-white flex items-center gap-2 mb-4 pb-2 border-b border-slate-700">
-              <TrendingUp className="w-4 h-4 text-emerald-400" />
+          <div className="hws-glass-card rounded-3xl p-5 sm:p-6">
+            <h4 className="text-sm font-extrabold text-[#07261e] flex items-center gap-2 mb-4 pb-2 border-b border-[#082d23]/10">
+              <TrendingUp className="w-4 h-4 text-emerald-700" />
               Laporan Laba / Rugi Koperasi
             </h4>
 
             <div className="space-y-4 text-xs">
               {/* TAMPILKAN SEMUA KATEGORI PENDAPATAN & PENERIMAAN (Req 1) */}
               <div>
-                <div className="font-bold text-emerald-400 mb-1 flex items-center justify-between">
+                <div className="font-bold text-emerald-700 mb-1 flex items-center justify-between">
                   <span>PENDAPATAN & PENERIMAAN:</span>
-                  <span className="font-mono text-emerald-300">
+                  <span className="font-mono text-emerald-800">
                     {formatRupiah(
                       Array.from(
                         new Set([
@@ -2024,15 +2024,15 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                       (k) => k.status === 'approved' && k.tipe === 'masuk' && k.kategori === cat
                     ).length;
                     return (
-                      <div key={cat} className="flex justify-between items-center text-slate-300 py-0.5 border-b border-slate-800/60">
+                      <div key={cat} className="flex justify-between items-center text-slate-700 py-0.5 border-b border-slate-200/70">
                         <span className="flex items-center gap-1.5">
-                          <span className="text-emerald-400 font-bold">•</span>
+                          <span className="text-emerald-700 font-bold">•</span>
                           <span>{cat}</span>
                           {txCount > 0 && (
-                            <span className="text-[10px] text-slate-400">({txCount}x)</span>
+                            <span className="text-[10px] text-slate-500">({txCount}x)</span>
                           )}
                         </span>
-                        <span className="font-mono font-bold text-emerald-400">{formatRupiah(catTotal)}</span>
+                        <span className="font-mono font-bold text-emerald-700">{formatRupiah(catTotal)}</span>
                       </div>
                     );
                   })}
@@ -2041,9 +2041,9 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
               {/* TAMPILKAN SEMUA KATEGORI BEBAN & PENGELUARAN OVERHEAD (Req 1) */}
               <div>
-                <div className="font-bold text-red-400 mb-1 flex items-center justify-between">
+                <div className="font-bold text-rose-700 mb-1 flex items-center justify-between">
                   <span>BEBAN & PENGELUARAN OVERHEAD:</span>
-                  <span className="font-mono text-rose-300">
+                  <span className="font-mono text-rose-800">
                     {formatRupiah(
                       Array.from(
                         new Set([
@@ -2075,15 +2075,15 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                       (k) => k.status === 'approved' && k.tipe === 'keluar' && k.kategori === cat
                     ).length;
                     return (
-                      <div key={cat} className="flex justify-between items-center text-slate-300 py-0.5 border-b border-slate-800/60">
+                      <div key={cat} className="flex justify-between items-center text-slate-700 py-0.5 border-b border-slate-200/70">
                         <span className="flex items-center gap-1.5">
-                          <span className="text-red-400 font-bold">•</span>
+                          <span className="text-rose-700 font-bold">•</span>
                           <span>{cat}</span>
                           {txCount > 0 && (
-                            <span className="text-[10px] text-slate-400">({txCount}x)</span>
+                            <span className="text-[10px] text-slate-500">({txCount}x)</span>
                           )}
                         </span>
-                        <span className="font-mono font-bold text-rose-400">{formatRupiah(catTotal)}</span>
+                        <span className="font-mono font-bold text-rose-700">{formatRupiah(catTotal)}</span>
                       </div>
                     );
                   })}
@@ -2123,9 +2123,9 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                 const hasilUsaha = totMasuk - totKeluar;
 
                 return (
-                  <div className="pt-3 border-t border-slate-700 flex justify-between font-bold text-sm">
-                    <span className="text-white">SURPLUS / HASIL USAHA BERJALAN:</span>
-                    <span className={`font-mono font-black ${hasilUsaha >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                  <div className="pt-3 border-t border-[#082d23]/15 flex justify-between font-bold text-sm">
+                    <span className="text-[#07261e]">SURPLUS / HASIL USAHA BERJALAN:</span>
+                    <span className={`font-mono font-black ${hasilUsaha >= 0 ? 'text-emerald-700' : 'text-rose-700'}`}>
                       {formatRupiah(hasilUsaha)}
                     </span>
                   </div>
@@ -2135,56 +2135,56 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
           </div>
 
           {/* Neraca Keuangan */}
-          <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-xl">
-            <h4 className="text-sm font-extrabold text-white flex items-center gap-2 mb-4 pb-2 border-b border-slate-700">
-              <Scale className="w-4 h-4 text-amber-400" />
+          <div className="hws-glass-card rounded-3xl p-5 sm:p-6">
+            <h4 className="text-sm font-extrabold text-[#07261e] flex items-center gap-2 mb-4 pb-2 border-b border-[#082d23]/10">
+              <Scale className="w-4 h-4 text-amber-600" />
               Laporan Posisi Keuangan (Neraca)
             </h4>
 
             <div className="space-y-4 text-xs">
               <div>
-                <div className="font-bold text-amber-400 mb-1">ASET LANCAR (KAS & BANK):</div>
+                <div className="font-bold text-amber-700 mb-1">ASET LANCAR (KAS & BANK):</div>
                 <div className="space-y-1.5 pl-2">
-                  <div className="flex justify-between text-slate-300">
+                  <div className="flex justify-between text-slate-700">
                     <span>Kas di Bank (Kas Anggota)</span>
-                    <span className="font-mono">{formatRupiah(saldoKasAnggota)}</span>
+                    <span className="font-mono font-semibold text-[#07261e]">{formatRupiah(saldoKasAnggota)}</span>
                   </div>
-                  <div className="flex justify-between text-slate-300">
+                  <div className="flex justify-between text-slate-700">
                     <span>Kas di Bank (Kas Koperasi)</span>
-                    <span className="font-mono">{formatRupiah(saldoKasKoperasi)}</span>
+                    <span className="font-mono font-semibold text-[#07261e]">{formatRupiah(saldoKasKoperasi)}</span>
                   </div>
                 </div>
-                <div className="pt-1 flex justify-between font-bold text-slate-200">
+                <div className="pt-1 flex justify-between font-bold text-[#07261e]">
                   <span>Total Aset Lancar:</span>
-                  <span className="font-mono text-amber-400">{formatRupiah(saldoKasAnggota + saldoKasKoperasi)}</span>
+                  <span className="font-mono text-amber-700">{formatRupiah(saldoKasAnggota + saldoKasKoperasi)}</span>
                 </div>
               </div>
 
               <div>
-                <div className="font-bold text-sky-400 mb-1">KOMPONEN SALDO KAS BERJALAN (KEWAJIBAN & EKUITAS):</div>
+                <div className="font-bold text-sky-700 mb-1">KOMPONEN SALDO KAS BERJALAN (KEWAJIBAN & EKUITAS):</div>
                 <div className="space-y-1.5 pl-2">
-                  <div className="flex justify-between text-slate-300">
+                  <div className="flex justify-between text-slate-700">
                     <span>1. Total Simpanan Pokok</span>
-                    <span className="font-mono">{formatRupiah(totalSimpananPokok)}</span>
+                    <span className="font-mono font-semibold text-[#07261e]">{formatRupiah(totalSimpananPokok)}</span>
                   </div>
-                  <div className="flex justify-between text-slate-300">
+                  <div className="flex justify-between text-slate-700">
                     <span>2. Total Tabungan Umum</span>
-                    <span className="font-mono">{formatRupiah(totalTabunganUmum)}</span>
+                    <span className="font-mono font-semibold text-[#07261e]">{formatRupiah(totalTabunganUmum)}</span>
                   </div>
-                  <div className="flex justify-between text-slate-300">
+                  <div className="flex justify-between text-slate-700">
                     <span>3. Dana Zakat dan Qurban</span>
-                    <span className="font-mono">{formatRupiah(totalDanaZakatQurban)}</span>
+                    <span className="font-mono font-semibold text-[#07261e]">{formatRupiah(totalDanaZakatQurban)}</span>
                   </div>
-                  <div className="flex justify-between text-rose-300">
+                  <div className="flex justify-between text-rose-700">
                     <span>4. Saldo Sedekah Koperasi</span>
                     <span className="font-mono font-bold">{formatRupiah(saldoSedekahKoperasi)}</span>
                   </div>
                 </div>
               </div>
 
-              <div className="pt-3 border-t border-slate-700 flex justify-between font-bold text-sm">
-                <span className="text-white">SALDO KAS BERJALAN:</span>
-                <span className="text-emerald-400 font-mono font-black text-base">
+              <div className="pt-3 border-t border-[#082d23]/15 flex justify-between font-bold text-sm">
+                <span className="text-[#07261e]">SALDO KAS BERJALAN:</span>
+                <span className="text-emerald-700 font-mono font-black text-base">
                   {formatRupiah(saldoKasBerjalan)}
                 </span>
               </div>
@@ -2193,27 +2193,27 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
         </div>
       ) : (
         /* Table of Cashbook Transactions */
-        <div className="bg-[#111c33] border border-slate-700/80 rounded-3xl p-5 sm:p-6 shadow-xl">
+        <div className="hws-glass-card rounded-3xl p-5 sm:p-6">
           {/* PENDING KAS APPROVALS ALERT BOX FOR AUTHORIZED APPROVERS (Super Admin -> semua; Admin Approval -> pengajuan Admin Write) */}
           {canApprovePending && actionablePendingKas.length > 0 && (
-            <div className="mb-5 bg-gradient-to-r from-amber-950/70 via-slate-900 to-indigo-950/70 border border-amber-500/50 rounded-3xl p-5 shadow-2xl space-y-3">
+            <div className="mb-5 bg-amber-50/85 border border-amber-300/70 rounded-3xl p-5 shadow-md space-y-3">
               <div className="flex items-center justify-between flex-wrap gap-2">
                 <div className="flex items-center gap-2.5">
-                  <div className="p-2 bg-amber-500/20 text-amber-400 rounded-xl border border-amber-500/30">
-                    <Clock className="w-5 h-5 text-amber-400" />
+                  <div className="p-2 bg-amber-100 text-amber-700 rounded-xl border border-amber-300">
+                    <Clock className="w-5 h-5 text-amber-700" />
                   </div>
                   <div>
-                    <h4 className="font-black text-sm text-amber-200">
+                    <h4 className="font-black text-sm text-amber-900">
                       Permintaan Transaksi Buku Kas Menunggu Persetujuan Anda ({actionablePendingKas.length} Transaksi)
                     </h4>
-                    <p className="text-[11px] text-amber-300/80">
+                    <p className="text-[11px] text-amber-800">
                       {isSuperAdmin
                         ? 'Menampilkan seluruh pengajuan Admin Write dan Admin Approval (Kas Anggota & Kas Koperasi).'
                         : 'Admin Approval berwenang mengesahkan pengajuan dari Admin Write.'}
                     </p>
                   </div>
                 </div>
-                <span className="text-[10px] font-black bg-amber-500/20 text-amber-300 border border-amber-500/40 px-2.5 py-1 rounded-full animate-pulse">
+                <span className="text-[10px] font-black bg-amber-100 text-amber-800 border border-amber-300 px-2.5 py-1 rounded-full animate-pulse">
                   Persetujuan Kas
                 </span>
               </div>
@@ -2224,51 +2224,51 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   return (
                     <div
                       key={k.id}
-                      className="p-3.5 bg-slate-900/90 rounded-2xl border border-amber-500/30 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
+                      className="p-3.5 hws-glass-subcard rounded-2xl border border-amber-200 flex flex-col md:flex-row md:items-center justify-between gap-3 text-xs"
                     >
                       <div className="space-y-1">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className={`text-[10px] font-black px-2.5 py-0.5 rounded-full border ${
                             k.pendingAction === 'delete'
-                              ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                              ? 'bg-rose-50 text-rose-700 border-rose-200'
                               : k.pendingAction === 'update'
-                              ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
-                              : 'bg-emerald-500/20 text-emerald-300 border-emerald-500/40'
+                              ? 'bg-sky-50 text-sky-700 border-sky-200'
+                              : 'bg-emerald-50 text-emerald-700 border-emerald-200'
                           }`}>
                             {k.pendingAction === 'delete' ? '🗑️ Permintaan HAPUS' : k.pendingAction === 'update' ? '✏️ Permintaan EDIT' : '➕ Permintaan INPUT BARU'}
                           </span>
-                          <span className="font-extrabold text-white text-xs">
+                          <span className="font-extrabold text-[#07261e] text-xs">
                             {k.keterangan}
                           </span>
-                          <span className="text-[10px] text-slate-400 font-mono bg-slate-800 px-1.5 py-0.5 rounded">
+                          <span className="text-[10px] text-slate-700 font-mono bg-emerald-950/5 px-1.5 py-0.5 rounded border border-[#082d23]/10">
                             [KAS {k.bukuKas.toUpperCase()}]
                           </span>
-                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-500/20 text-indigo-300 border border-indigo-500/30">
+                          <span className="text-[10px] font-bold px-2 py-0.5 rounded bg-indigo-50 text-indigo-700 border border-indigo-200">
                             {reqRoleTag}
                           </span>
                         </div>
-                        <div className="text-[11px] text-slate-300">
-                          Nominal: <span className="font-mono font-bold text-amber-400">{formatRupiah(k.nominal)}</span> ({k.tipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}) • Kategori: {k.kategori} • Tanggal: {k.tanggal}
+                        <div className="text-[11px] text-slate-700">
+                          Nominal: <span className="font-mono font-bold text-amber-700">{formatRupiah(k.nominal)}</span> ({k.tipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}) • Kategori: {k.kategori} • Tanggal: {k.tanggal}
                         </div>
-                        <div className="text-[10px] text-slate-400">
-                          Diajukan oleh: <b className="text-slate-300">{k.requestedBy || k.inputBy}</b> ({reqRoleTag}) pada {new Date(k.createdAt).toLocaleString('id-ID')}
+                        <div className="text-[10px] text-slate-500">
+                          Diajukan oleh: <b className="text-slate-700">{k.requestedBy || k.inputBy}</b> ({reqRoleTag}) pada {new Date(k.createdAt).toLocaleString('id-ID')}
                         </div>
                       </div>
                       <div className="flex items-center gap-2 shrink-0 self-end md:self-center">
                         <button
                           type="button"
                           onClick={() => handleApproveKasAction(k, false)}
-                          className="px-3.5 py-1.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-colors cursor-pointer"
+                          className="px-3.5 py-1.5 bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] font-bold rounded-xl text-xs transition-colors cursor-pointer shadow-sm"
                         >
                           Tolak
                         </button>
                         <button
                           type="button"
                           onClick={() => handleApproveKasAction(k, true)}
-                          className={`px-4 py-1.5 font-black rounded-xl text-xs shadow-lg transition-all cursor-pointer flex items-center gap-1.5 ${
+                          className={`px-4 py-1.5 font-black rounded-xl text-xs shadow-md transition-all cursor-pointer flex items-center gap-1.5 text-white ${
                             k.pendingAction === 'delete'
-                              ? 'bg-rose-600 hover:bg-rose-500 text-white shadow-rose-600/30'
-                              : 'bg-emerald-500 hover:bg-emerald-400 text-slate-950 shadow-emerald-500/30'
+                              ? 'bg-rose-600 hover:bg-rose-500'
+                              : 'bg-emerald-600 hover:bg-emerald-500'
                           }`}
                         >
                           <CheckCircle className="w-3.5 h-3.5" />
@@ -2284,9 +2284,9 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
           {/* PENDING KAS INFO BOX FOR SUBMITTERS WAITING HIGHER APPROVAL */}
           {(isWriter || isApproval || isPembukuan) && waitingForHigherKas.length > 0 && (
-            <div className="mb-5 bg-sky-950/30 border border-sky-500/30 rounded-3xl p-4 shadow-xl space-y-2">
-              <div className="flex items-center gap-2 text-sky-300 text-xs font-bold">
-                <Clock className="w-4 h-4 text-sky-400 animate-spin" />
+            <div className="mb-5 bg-sky-50/85 border border-sky-200 rounded-3xl p-4 shadow-sm space-y-2">
+              <div className="flex items-center gap-2 text-sky-800 text-xs font-bold">
+                <Clock className="w-4 h-4 text-sky-600 animate-spin" />
                 <span>
                   {isWriter
                     ? `Pengajuan Transaksi Buku Kas (${waitingForHigherKas.length} Menunggu Persetujuan Admin Approval / Super Admin)`
@@ -2295,15 +2295,15 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
               </div>
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
                 {waitingForHigherKas.map((k) => (
-                  <div key={k.id} className="p-3 bg-slate-900/80 rounded-2xl border border-slate-800 flex justify-between items-center gap-2">
+                  <div key={k.id} className="p-3 hws-glass-subcard rounded-2xl flex justify-between items-center gap-2">
                     <div className="truncate">
-                      <div className="font-extrabold text-white text-xs truncate">{k.keterangan}</div>
-                      <div className="text-[10px] text-slate-400 font-mono">
+                      <div className="font-extrabold text-[#07261e] text-xs truncate">{k.keterangan}</div>
+                      <div className="text-[10px] text-slate-600 font-mono">
                         {formatRupiah(k.nominal)} • [kas {k.bukuKas}] • Oleh {k.requestedBy || k.inputBy}
                       </div>
                     </div>
-                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 ${
-                      k.pendingAction === 'delete' ? 'bg-rose-500/20 text-rose-300 border border-rose-500/30' : 'bg-sky-500/20 text-sky-300 border border-sky-500/30'
+                    <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md shrink-0 border ${
+                      k.pendingAction === 'delete' ? 'bg-rose-50 text-rose-700 border-rose-200' : 'bg-sky-50 text-sky-700 border-sky-200'
                     }`}>
                       {k.pendingAction === 'delete' ? 'Hapus' : k.pendingAction === 'update' ? 'Edit' : 'Input'} ➔ {getRequiredApproverLabel(k.requestedByRole)}
                     </span>
@@ -2313,29 +2313,29 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
             </div>
           )}
 
-          <div className="flex items-center justify-between mb-3 text-xs text-slate-400">
-            <span>Klik baris mana saja pada riwayat untuk mencetak / melihat <b>Tanda Terima Pembayaran</b> resmi.</span>
-            <span className="text-[11px] text-amber-400 font-bold flex items-center gap-1">
-              <Receipt className="w-3.5 h-3.5" />
+          <div className="flex items-center justify-between mb-3 text-xs text-slate-600">
+            <span>Klik baris mana saja pada riwayat untuk mencetak / melihat <b className="text-[#07261e]">Tanda Terima Pembayaran</b> resmi.</span>
+            <span className="text-[11px] text-amber-700 font-bold flex items-center gap-1">
+              <Receipt className="w-3.5 h-3.5 text-amber-600" />
               Terintegrasi Tanda Terima
             </span>
           </div>
           <div className="overflow-x-auto">
             <table className="w-full text-left border-collapse text-xs">
               <thead>
-                <tr className="border-b border-slate-700 bg-slate-800/40 text-slate-400 font-bold uppercase text-[10px]">
+                <tr className="border-b border-slate-200 bg-emerald-950/5 text-slate-700 font-bold uppercase text-[10px]">
                   <th className="py-2.5 px-3">Tanggal</th>
                   {!isLaporan && <th className="py-2.5 px-3">Kategori</th>}
                   <th className="py-2.5 px-3">Keterangan</th>
                   <th className="py-2.5 px-3">Penerima / Penyetor</th>
                   <th className="py-2.5 px-3 text-right">Mutasi Masuk (CR)</th>
                   <th className="py-2.5 px-3 text-right">Mutasi Keluar (DB)</th>
-                  <th className="py-2.5 px-3 text-right text-amber-400">Saldo Berjalan</th>
+                  <th className="py-2.5 px-3 text-right text-amber-700">Saldo Berjalan</th>
                   <th className="py-2.5 px-3">Petugas</th>
                   <th className="py-2.5 px-3 text-right">Aksi</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-slate-800">
+              <tbody className="divide-y divide-slate-200/80">
                 {currentList.map((entry) => {
                   const isMasuk = entry.tipe === 'masuk';
                   const namaPihak = entry.namaPenerima || (isMasuk ? 'Kasir / Penyetor' : 'Pihak Penerima');
@@ -2343,49 +2343,49 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                     <tr
                       key={entry.id}
                       onClick={() => setSelectedReceiptKas(entry)}
-                      className="hover:bg-slate-800/60 cursor-pointer transition-colors group"
+                      className="hover:bg-emerald-950/5 cursor-pointer transition-colors group"
                       title="Klik untuk membuka & mencetak Tanda Terima Pembayaran"
                     >
-                      <td className="py-3 px-3 font-mono text-slate-300">{entry.tanggal}</td>
+                      <td className="py-3 px-3 font-mono text-slate-700">{entry.tanggal}</td>
                       {!isLaporan && (
                         <td className="py-3 px-3">
-                          <span className="font-semibold text-slate-200 bg-slate-800 px-2 py-0.5 rounded-lg border border-slate-700">
+                          <span className="font-semibold text-[#07261e] bg-emerald-950/5 px-2 py-0.5 rounded-lg border border-[#082d23]/12">
                             {entry.kategori}
                           </span>
                         </td>
                       )}
                       <td className="py-3 px-3">
-                        <div className="font-bold text-white group-hover:text-amber-300 transition-colors">
+                        <div className="font-bold text-[#07261e] group-hover:text-amber-700 transition-colors">
                           {entry.keterangan}
                         </div>
                         {entry.status === 'pending_approval' && (
-                          <span className="text-[10px] text-amber-400 font-semibold">
+                          <span className="text-[10px] text-amber-700 font-semibold">
                             ⏳ Menunggu Persetujuan ({entry.pendingAction || 'create'})
                           </span>
                         )}
                       </td>
-                      <td className="py-3 px-3 font-bold text-sky-300">
+                      <td className="py-3 px-3 font-bold text-sky-700">
                         {namaPihak}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-bold text-emerald-400">
+                      <td className="py-3 px-3 text-right font-mono font-bold text-emerald-700">
                         {isMasuk ? formatRupiah(entry.nominal) : '-'}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-bold text-red-400">
+                      <td className="py-3 px-3 text-right font-mono font-bold text-rose-700">
                         {!isMasuk ? formatRupiah(entry.nominal) : '-'}
                       </td>
-                      <td className="py-3 px-3 text-right font-mono font-black text-amber-300">
+                      <td className="py-3 px-3 text-right font-mono font-black text-amber-700">
                         {formatRupiah(runningSaldoMap.get(entry.id) ?? (entry.saldoKasSetelah || 0))}
                       </td>
-                      <td className="py-3 px-3 text-slate-400">{entry.inputBy}</td>
+                      <td className="py-3 px-3 text-slate-600">{entry.inputBy}</td>
                       <td className="py-3 px-3 text-right" onClick={(e) => e.stopPropagation()}>
                         <div className="flex items-center justify-end gap-1.5">
                           <button
                             type="button"
                             onClick={() => setSelectedReceiptKas(entry)}
-                            className="px-2 py-1 bg-amber-500/20 hover:bg-amber-500/40 text-amber-300 border border-amber-500/40 rounded-lg flex items-center gap-1 text-[11px] font-bold transition-all"
+                            className="px-2 py-1 bg-amber-50 hover:bg-amber-100 text-amber-800 border border-amber-200 rounded-lg flex items-center gap-1 text-[11px] font-bold transition-all cursor-pointer"
                             title="Buka & Cetak Tanda Terima Pembayaran"
                           >
-                            <Receipt className="w-3.5 h-3.5 text-amber-400" />
+                            <Receipt className="w-3.5 h-3.5 text-amber-600" />
                             Kuitansi
                           </button>
 
@@ -2396,7 +2396,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleApproveKasAction(entry, true)}
-                                    className="px-2.5 py-1 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-lg text-[10px] flex items-center gap-1 shadow-md transition-all active:scale-95 cursor-pointer"
+                                    className="px-2.5 py-1 bg-emerald-600 hover:bg-emerald-500 text-white font-black rounded-lg text-[10px] flex items-center gap-1 shadow-sm transition-all active:scale-95 cursor-pointer"
                                     title={`Setujui ${entry.pendingAction === 'delete' ? 'Penghapusan' : entry.pendingAction === 'update' ? 'Perubahan' : 'Pencatatan'} Kas`}
                                   >
                                     <CheckCircle className="w-3.5 h-3.5" />
@@ -2405,7 +2405,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                                   <button
                                     type="button"
                                     onClick={() => handleApproveKasAction(entry, false)}
-                                    className="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg text-[10px] flex items-center gap-1 shadow-md transition-all active:scale-95 cursor-pointer"
+                                    className="px-2.5 py-1 bg-rose-600 hover:bg-rose-500 text-white font-bold rounded-lg text-[10px] flex items-center gap-1 shadow-sm transition-all active:scale-95 cursor-pointer"
                                     title={`Tolak ${entry.pendingAction === 'delete' ? 'Penghapusan' : entry.pendingAction === 'update' ? 'Perubahan' : 'Pencatatan'} Kas`}
                                   >
                                     <XCircle className="w-3.5 h-3.5" />
@@ -2416,10 +2416,10 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                                 <span
                                   className={`px-2 py-1 rounded-lg text-[10px] font-bold border inline-flex items-center gap-1 ${
                                     entry.pendingAction === 'delete'
-                                      ? 'bg-rose-500/20 text-rose-300 border-rose-500/40'
+                                      ? 'bg-rose-50 text-rose-700 border-rose-200'
                                       : entry.pendingAction === 'update'
-                                      ? 'bg-sky-500/20 text-sky-300 border-sky-500/40'
-                                      : 'bg-amber-500/20 text-amber-300 border-amber-500/40'
+                                      ? 'bg-sky-50 text-sky-700 border-sky-200'
+                                      : 'bg-amber-50 text-amber-800 border-amber-200'
                                   }`}
                                 >
                                   <Clock className="w-3 h-3 animate-spin" />
@@ -2434,19 +2434,19 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                               <button
                                 type="button"
                                 onClick={() => handleDeleteKas(entry)}
-                                className="px-2 py-1 bg-red-950/50 hover:bg-red-900/80 text-rose-300 border border-red-500/50 rounded-lg flex items-center gap-1 text-[11px] font-bold transition-all cursor-pointer"
+                                className="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg flex items-center gap-1 text-[11px] font-bold transition-all cursor-pointer"
                                 title={
                                   isDirectExec
                                     ? 'Super Admin: Hapus Catatan Buku Kas Anggota'
                                     : `Ajukan Penghapusan Buku Kas Anggota ke ${getRequiredApproverLabel(currentAdmin.role)}`
                                 }
                               >
-                                <Trash2 className="w-3.5 h-3.5 text-rose-400" />
+                                <Trash2 className="w-3.5 h-3.5 text-rose-600" />
                                 {isDirectExec ? 'Hapus' : 'Ajukan Hapus'}
                               </button>
                             ) : (
                               <span
-                                className="px-2 py-1 bg-slate-900 border border-slate-750 text-slate-400 rounded-lg text-[10px] font-bold"
+                                className="px-2 py-1 bg-emerald-950/5 border border-[#082d23]/12 text-slate-600 rounded-lg text-[10px] font-bold"
                                 title="Buku Kas Anggota hanya dapat dihapus oleh Admin berwenang"
                               >
                                 🔒 Kas Anggota
@@ -2458,14 +2458,14 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleOpenEditKas(entry)}
-                                  className="px-2 py-1 bg-sky-500/20 hover:bg-sky-500/40 text-sky-300 border border-sky-500/40 rounded-lg flex items-center gap-1 text-[11px] font-bold transition-all cursor-pointer"
+                                  className="px-2 py-1 bg-sky-50 hover:bg-sky-100 text-sky-700 border border-sky-200 rounded-lg flex items-center gap-1 text-[11px] font-bold transition-all cursor-pointer"
                                   title={
                                     isDirectExec
                                       ? 'Edit Transaksi Kas Koperasi'
                                       : `Ajukan Edit Transaksi Kas ke ${getRequiredApproverLabel(currentAdmin.role)}`
                                   }
                                 >
-                                  <Edit className="w-3.5 h-3.5 text-sky-400" />
+                                  <Edit className="w-3.5 h-3.5 text-sky-600" />
                                   Edit
                                 </button>
                               )}
@@ -2474,14 +2474,14 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                                 <button
                                   type="button"
                                   onClick={() => handleDeleteKas(entry)}
-                                  className="px-2 py-1 bg-red-950/40 hover:bg-red-900/60 text-red-300 border border-red-500/40 rounded-lg flex items-center gap-1 text-[11px] font-bold transition-all cursor-pointer"
+                                  className="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg flex items-center gap-1 text-[11px] font-bold transition-all cursor-pointer"
                                   title={
                                     isDirectExec
                                       ? 'Hapus Transaksi Buku Kas Koperasi'
                                       : `Ajukan Penghapusan Transaksi ke ${getRequiredApproverLabel(currentAdmin.role)}`
                                   }
                                 >
-                                  <Trash2 className="w-3.5 h-3.5 text-red-400" />
+                                  <Trash2 className="w-3.5 h-3.5 text-rose-600" />
                                   {isDirectExec ? 'Hapus' : 'Ajukan Hapus'}
                                 </button>
                               )}
@@ -2506,353 +2506,355 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
       {/* ================= MODAL INPUT TRANSAKSI KAS (KOPERASI & ANGGOTA) ================= */}
       {isInputModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-lg rounded-3xl p-5 shadow-2xl my-4 max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-700 mb-4">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-lg rounded-3xl shadow-2xl my-4 max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white shrink-0">
               <div>
                 <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                  <PlusCircle className="w-4 h-4 text-emerald-400" />
+                  <PlusCircle className="w-4 h-4 text-emerald-300" />
                   Input Transaksi Buku Kas
                 </h3>
-                <p className="text-[11px] text-slate-400">Pilih buku kas tujuan dan lengkapi rincian transaksi</p>
+                <p className="text-[11px] text-white/75">Pilih buku kas tujuan dan lengkapi rincian transaksi</p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsInputModalOpen(false)}
-                className="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Tab Pilihan: Kas Koperasi vs Kas Anggota */}
-            <div className="grid grid-cols-2 gap-2 mb-4 p-1 bg-slate-900 rounded-2xl border border-slate-800">
-              <button
-                type="button"
-                onClick={() => setFormBukuKas('koperasi')}
-                className={`py-2 px-3 rounded-xl text-xs font-black transition-all ${
-                  formBukuKas === 'koperasi'
-                    ? 'bg-amber-500 text-slate-950 shadow-md'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                🏢 Kas Koperasi
-              </button>
-              <button
-                type="button"
-                onClick={() => setFormBukuKas('anggota')}
-                className={`py-2 px-3 rounded-xl text-xs font-black transition-all ${
-                  formBukuKas === 'anggota'
-                    ? 'bg-sky-500 text-slate-950 shadow-md'
-                    : 'text-slate-400 hover:text-white'
-                }`}
-              >
-                👥 Kas Anggota
-              </button>
-            </div>
-
-            <form onSubmit={handleInputKasSubmit} className="space-y-3.5 text-xs">
-              {/* Tipe Transaksi */}
-              <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">Jenis Mutasi Transaksi *</label>
-                <div className="grid grid-cols-2 gap-2">
-                  <button
-                    type="button"
-                    onClick={() => setFormTipe('masuk')}
-                    className={`py-2 rounded-xl text-xs font-bold border transition-all ${
-                      formTipe === 'masuk'
-                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 shadow-sm'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
-                    }`}
-                  >
-                    + {formBukuKas === 'anggota' ? 'Setoran Masuk (CR)' : 'Pemasukan Kas (CR)'}
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setFormTipe('keluar')}
-                    className={`py-2 rounded-xl text-xs font-bold border transition-all ${
-                      formTipe === 'keluar'
-                        ? 'bg-rose-500/20 border-rose-500 text-rose-300 shadow-sm'
-                        : 'bg-slate-800 border-slate-700 text-slate-400'
-                    }`}
-                  >
-                    - {formBukuKas === 'anggota' ? 'Penarikan Keluar (DB)' : 'Pengeluaran Kas (DB)'}
-                  </button>
-                </div>
+            <div className="p-5 overflow-y-auto flex-1">
+              {/* Tab Pilihan: Kas Koperasi vs Kas Anggota */}
+              <div className="grid grid-cols-2 gap-2 mb-4 p-1 bg-emerald-950/5 rounded-2xl border border-[#082d23]/12">
+                <button
+                  type="button"
+                  onClick={() => setFormBukuKas('koperasi')}
+                  className={`py-2 px-3 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                    formBukuKas === 'koperasi'
+                      ? 'hws-navy-pattern-header text-white shadow-md'
+                      : 'text-slate-600 hover:text-[#07261e]'
+                  }`}
+                >
+                  🏢 Kas Koperasi
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFormBukuKas('anggota')}
+                  className={`py-2 px-3 rounded-xl text-xs font-black transition-all cursor-pointer ${
+                    formBukuKas === 'anggota'
+                      ? 'hws-navy-pattern-header text-white shadow-md'
+                      : 'text-slate-600 hover:text-[#07261e]'
+                  }`}
+                >
+                  👥 Kas Anggota
+                </button>
               </div>
 
-              {/* Form Khusus Buku Kas Anggota */}
-              {formBukuKas === 'anggota' ? (
-                <>
-                  <div>
-                    <label className="block text-[11px] font-bold text-slate-300 mb-1">Pilih Anggota *</label>
-                    <select
-                      required
-                      value={formMemberId}
-                      onChange={(e) => {
-                        const mId = e.target.value;
-                        setFormMemberId(mId);
-                        const mem = state.members.find((m) => m.id === mId);
-                        if (mem) setFormNamaPenerima(mem.nama);
-                      }}
-                      className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+              <form onSubmit={handleInputKasSubmit} className="space-y-3.5 text-xs">
+                {/* Tipe Transaksi */}
+                <div>
+                  <label className="block text-[11px] font-bold text-[#07261e] mb-1">Jenis Mutasi Transaksi *</label>
+                  <div className="grid grid-cols-2 gap-2">
+                    <button
+                      type="button"
+                      onClick={() => setFormTipe('masuk')}
+                      className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        formTipe === 'masuk'
+                          ? 'bg-emerald-50 border-emerald-400 text-emerald-800 shadow-sm'
+                          : 'bg-white/90 border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
+                      }`}
                     >
-                      <option value="">-- Pilih Anggota Koperasi --</option>
-                      {sortMembersDesc(state.members).map((m) => (
-                        <option key={m.id} value={m.id}>
-                          {m.nama} ({m.nomorRekening || m.nomorAnggota || m.id})
-                        </option>
+                      + {formBukuKas === 'anggota' ? 'Setoran Masuk (CR)' : 'Pemasukan Kas (CR)'}
+                    </button>
+                    <button
+                      type="button"
+                      onClick={() => setFormTipe('keluar')}
+                      className={`py-2 rounded-xl text-xs font-bold border transition-all cursor-pointer ${
+                        formTipe === 'keluar'
+                          ? 'bg-rose-50 border-rose-400 text-rose-800 shadow-sm'
+                          : 'bg-white/90 border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
+                      }`}
+                    >
+                      - {formBukuKas === 'anggota' ? 'Penarikan Keluar (DB)' : 'Pengeluaran Kas (DB)'}
+                    </button>
+                  </div>
+                </div>
+
+                {/* Form Khusus Buku Kas Anggota */}
+                {formBukuKas === 'anggota' ? (
+                  <>
+                    <div>
+                      <label className="block text-[11px] font-bold text-[#07261e] mb-1">Pilih Anggota *</label>
+                      <select
+                        required
+                        value={formMemberId}
+                        onChange={(e) => {
+                          const mId = e.target.value;
+                          setFormMemberId(mId);
+                          const mem = state.members.find((m) => m.id === mId);
+                          if (mem) setFormNamaPenerima(mem.nama);
+                        }}
+                        className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
+                      >
+                        <option value="">-- Pilih Anggota Koperasi --</option>
+                        {sortMembersDesc(state.members).map((m) => (
+                          <option key={m.id} value={m.id}>
+                            {m.nama} ({m.nomorRekening || m.nomorAnggota || m.id})
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+
+                    <div>
+                      <label className="block text-[11px] font-bold text-[#07261e] mb-1">Peruntukan Transaksi *</label>
+                      <div className="grid grid-cols-3 gap-1.5">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setFormSubKategoriAnggota('pokok');
+                            const nom = (Number(formJumlahHari) || 1) * 2000;
+                            setFormNominal(String(nom));
+                          }}
+                          className={`py-2 px-1 text-center rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                            formSubKategoriAnggota === 'pokok'
+                              ? 'bg-amber-50 border-amber-400 text-amber-800'
+                              : 'bg-white/90 border-[#082d23]/15 text-slate-600'
+                          }`}
+                        >
+                          Pokok (50/25/25)
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFormSubKategoriAnggota('umum')}
+                          className={`py-2 px-1 text-center rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                            formSubKategoriAnggota === 'umum'
+                              ? 'bg-sky-50 border-sky-400 text-sky-800'
+                              : 'bg-white/90 border-[#082d23]/15 text-slate-600'
+                          }`}
+                        >
+                          Tabungan Bebas
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setFormSubKategoriAnggota('sedekah')}
+                          className={`py-2 px-1 text-center rounded-xl text-[11px] font-bold border transition-all cursor-pointer ${
+                            formSubKategoriAnggota === 'sedekah'
+                              ? 'bg-emerald-50 border-emerald-400 text-emerald-800'
+                              : 'bg-white/90 border-[#082d23]/15 text-slate-600'
+                          }`}
+                        >
+                          Sedekah Berbagi
+                        </button>
+                      </div>
+                    </div>
+
+                    {formSubKategoriAnggota === 'pokok' && (
+                      <div className="p-3 bg-amber-50/90 border border-amber-200 rounded-2xl space-y-2">
+                        <div className="flex justify-between items-center text-[11px]">
+                          <span className="font-bold text-amber-900">Kelipatan Hari (Rp 2.000 / hari):</span>
+                          <span className="font-mono text-amber-800 font-extrabold">{formJumlahHari} Hari</span>
+                        </div>
+                        <div className="flex flex-wrap gap-1.5">
+                          {[1, 5, 10, 15, 30].map((hari) => (
+                            <button
+                              key={hari}
+                              type="button"
+                              onClick={() => {
+                                setFormJumlahHari(String(hari));
+                                setFormNominal(String(hari * 2000));
+                              }}
+                              className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
+                                formJumlahHari === String(hari)
+                                  ? 'hws-navy-pattern-header text-white border-[#072a21]'
+                                  : 'bg-white/90 text-[#07261e] border-amber-200 hover:border-amber-400'
+                              }`}
+                            >
+                              {hari} Hari ({formatRupiah(hari * 2000)})
+                            </button>
+                          ))}
+                        </div>
+
+                        {/* Split Breakdown Preview */}
+                        <div className="pt-2 border-t border-amber-200 grid grid-cols-3 gap-1.5 text-[10px] text-center">
+                          <div className="p-1.5 rounded-xl bg-white/90 border border-emerald-200">
+                            <div className="text-slate-600">50% Pokok</div>
+                            <div className="font-mono font-bold text-emerald-700 text-xs">
+                              {formatRupiah(Math.floor((Number(formNominal) || 0) * 0.5))}
+                            </div>
+                          </div>
+                          <div className="p-1.5 rounded-xl bg-white/90 border border-amber-200">
+                            <div className="text-slate-600">25% Qurban</div>
+                            <div className="font-mono font-bold text-amber-700 text-xs">
+                              {formatRupiah(Math.floor((Number(formNominal) || 0) * 0.25))}
+                            </div>
+                          </div>
+                          <div className="p-1.5 rounded-xl bg-white/90 border border-sky-200">
+                            <div className="text-slate-600">25% Zakat</div>
+                            <div className="font-mono font-bold text-sky-700 text-xs">
+                              {formatRupiah(
+                                (Number(formNominal) || 0) -
+                                  Math.floor((Number(formNominal) || 0) * 0.5) -
+                                  Math.floor((Number(formNominal) || 0) * 0.25)
+                              )}
+                            </div>
+                          </div>
+                        </div>
+                      </div>
+                    )}
+                  </>
+                ) : (
+                  /* Form Khusus Buku Kas Koperasi */
+                  <div>
+                    <div className="flex justify-between items-center mb-1">
+                      <label className="text-[11px] font-bold text-[#07261e]">Kategori Kas Koperasi *</label>
+                      <button
+                        type="button"
+                        onClick={() => setIsAddCatModalOpen(true)}
+                        className="text-[10px] text-amber-700 font-bold hover:underline cursor-pointer"
+                      >
+                        + Tambah Kategori
+                      </button>
+                    </div>
+                    <select
+                      value={formKategori}
+                      onChange={(e) => setFormKategori(e.target.value)}
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
+                    >
+                      <option value="">Pilih Kategori</option>
+                      {(formTipe === 'masuk'
+                        ? state.categoriesKasKoperasi.pemasukan
+                        : state.categoriesKasKoperasi.pengeluaran
+                      ).map((c) => (
+                        <option key={c} value={c}>{c}</option>
                       ))}
                     </select>
                   </div>
+                )}
 
+                {/* Tanggal & Nominal */}
+                <div className="grid grid-cols-2 gap-2">
                   <div>
-                    <label className="block text-[11px] font-bold text-slate-300 mb-1">Peruntukan Transaksi *</label>
-                    <div className="grid grid-cols-3 gap-1.5">
-                      <button
-                        type="button"
-                        onClick={() => {
-                          setFormSubKategoriAnggota('pokok');
-                          const nom = (Number(formJumlahHari) || 1) * 2000;
-                          setFormNominal(String(nom));
-                        }}
-                        className={`py-2 px-1 text-center rounded-xl text-[11px] font-bold border transition-all ${
-                          formSubKategoriAnggota === 'pokok'
-                            ? 'bg-amber-500/20 border-amber-500 text-amber-300'
-                            : 'bg-slate-800 border-slate-700 text-slate-400'
-                        }`}
-                      >
-                        Pokok (50/25/25)
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFormSubKategoriAnggota('umum')}
-                        className={`py-2 px-1 text-center rounded-xl text-[11px] font-bold border transition-all ${
-                          formSubKategoriAnggota === 'umum'
-                            ? 'bg-sky-500/20 border-sky-500 text-sky-300'
-                            : 'bg-slate-800 border-slate-700 text-slate-400'
-                        }`}
-                      >
-                        Tabungan Bebas
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => setFormSubKategoriAnggota('sedekah')}
-                        className={`py-2 px-1 text-center rounded-xl text-[11px] font-bold border transition-all ${
-                          formSubKategoriAnggota === 'sedekah'
-                            ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300'
-                            : 'bg-slate-800 border-slate-700 text-slate-400'
-                        }`}
-                      >
-                        Sedekah Berbagi
-                      </button>
-                    </div>
+                    <label className="block text-[11px] font-bold text-[#07261e] mb-1">Tanggal Transaksi *</label>
+                    <input
+                      type="date"
+                      required
+                      value={formTanggal}
+                      onChange={(e) => setFormTanggal(e.target.value)}
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] font-mono focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
+                    />
                   </div>
+                  <div>
+                    <label className="block text-[11px] font-bold text-[#07261e] mb-1">Nominal (Rp) *</label>
+                    <input
+                      type="number"
+                      required
+                      min={1}
+                      value={formNominal}
+                      onChange={(e) => {
+                        const val = e.target.value;
+                        setFormNominal(val);
+                        if (formBukuKas === 'anggota' && formSubKategoriAnggota === 'pokok') {
+                          setFormJumlahHari(String(Math.max(1, Math.round((Number(val) || 0) / 2000))));
+                        }
+                      }}
+                      placeholder="Nominal rupiah"
+                      className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] font-mono placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
+                    />
+                  </div>
+                </div>
 
-                  {formSubKategoriAnggota === 'pokok' && (
-                    <div className="p-3 bg-amber-500/10 border border-amber-500/30 rounded-2xl space-y-2">
-                      <div className="flex justify-between items-center text-[11px]">
-                        <span className="font-bold text-amber-300">Kelipatan Hari (Rp 2.000 / hari):</span>
-                        <span className="font-mono text-amber-400 font-extrabold">{formJumlahHari} Hari</span>
-                      </div>
-                      <div className="flex flex-wrap gap-1.5">
-                        {[1, 5, 10, 15, 30].map((hari) => (
-                          <button
-                            key={hari}
-                            type="button"
-                            onClick={() => {
-                              setFormJumlahHari(String(hari));
-                              setFormNominal(String(hari * 2000));
-                            }}
-                            className={`px-2.5 py-1 rounded-lg text-xs font-bold border transition-all cursor-pointer ${
-                              formJumlahHari === String(hari)
-                                ? 'bg-amber-500 text-slate-950 border-amber-400'
-                                : 'bg-slate-800 text-slate-300 border-slate-700 hover:border-amber-500/50'
-                            }`}
-                          >
-                            {hari} Hari ({formatRupiah(hari * 2000)})
-                          </button>
-                        ))}
-                      </div>
-
-                      {/* Split Breakdown Preview */}
-                      <div className="pt-2 border-t border-amber-500/20 grid grid-cols-3 gap-1.5 text-[10px] text-center">
-                        <div className="p-1.5 rounded-xl bg-slate-900/90 border border-emerald-500/20">
-                          <div className="text-slate-400">50% Pokok</div>
-                          <div className="font-mono font-bold text-emerald-400 text-xs">
-                            {formatRupiah(Math.floor((Number(formNominal) || 0) * 0.5))}
-                          </div>
-                        </div>
-                        <div className="p-1.5 rounded-xl bg-slate-900/90 border border-amber-500/20">
-                          <div className="text-slate-400">25% Qurban</div>
-                          <div className="font-mono font-bold text-amber-400 text-xs">
-                            {formatRupiah(Math.floor((Number(formNominal) || 0) * 0.25))}
-                          </div>
-                        </div>
-                        <div className="p-1.5 rounded-xl bg-slate-900/90 border border-sky-500/20">
-                          <div className="text-slate-400">25% Zakat</div>
-                          <div className="font-mono font-bold text-sky-400 text-xs">
-                            {formatRupiah(
-                              (Number(formNominal) || 0) -
-                                Math.floor((Number(formNominal) || 0) * 0.5) -
-                                Math.floor((Number(formNominal) || 0) * 0.25)
-                            )}
-                          </div>
-                        </div>
-                      </div>
-                    </div>
-                  )}
-                </>
-              ) : (
-                /* Form Khusus Buku Kas Koperasi */
+                {/* Penerima / Penyetor */}
                 <div>
-                  <div className="flex justify-between items-center mb-1">
-                    <label className="text-[11px] font-bold text-slate-300">Kategori Kas Koperasi *</label>
-                    <button
-                      type="button"
-                      onClick={() => setIsAddCatModalOpen(true)}
-                      className="text-[10px] text-amber-400 hover:underline cursor-pointer"
-                    >
-                      + Tambah Kategori
-                    </button>
-                  </div>
-                  <select
-                    value={formKategori}
-                    onChange={(e) => setFormKategori(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                  <label className="block text-[11px] font-bold text-[#07261e] mb-1">
+                    Nama Penerima / Penyetor *
+                  </label>
+                  <input
+                    type="text"
+                    required
+                    value={formNamaPenerima}
+                    onChange={(e) => setFormNamaPenerima(e.target.value)}
+                    placeholder={formTipe === 'masuk' ? 'Nama pihak penyetor' : 'Nama pihak penerima'}
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
+                  />
+                </div>
+
+                {/* Keterangan */}
+                <div>
+                  <label className="block text-[11px] font-bold text-[#07261e] mb-1">Keterangan Transaksi *</label>
+                  <textarea
+                    required
+                    rows={2}
+                    value={formKeterangan}
+                    onChange={(e) => setFormKeterangan(e.target.value)}
+                    placeholder="Rincian peruntukan transaksi..."
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
+                  />
+                </div>
+
+                <div className="flex gap-2 pt-2">
+                  <button
+                    type="button"
+                    onClick={() => setIsInputModalOpen(false)}
+                    className="flex-1 py-2.5 bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
                   >
-                    <option value="">Pilih Kategori</option>
-                    {(formTipe === 'masuk'
-                      ? state.categoriesKasKoperasi.pemasukan
-                      : state.categoriesKasKoperasi.pengeluaran
-                    ).map((c) => (
-                      <option key={c} value={c}>{c}</option>
-                    ))}
-                  </select>
+                    Batal
+                  </button>
+                  <button
+                    type="submit"
+                    className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl text-xs shadow-lg transition-all cursor-pointer"
+                  >
+                    {formBukuKas === 'anggota' ? 'Simpan ke Kas Anggota' : 'Simpan Transaksi Kas'}
+                  </button>
                 </div>
-              )}
-
-              {/* Tanggal & Nominal */}
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Tanggal Transaksi *</label>
-                  <input
-                    type="date"
-                    required
-                    value={formTanggal}
-                    onChange={(e) => setFormTanggal(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white font-mono"
-                  />
-                </div>
-                <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Nominal (Rp) *</label>
-                  <input
-                    type="number"
-                    required
-                    min={1}
-                    value={formNominal}
-                    onChange={(e) => {
-                      const val = e.target.value;
-                      setFormNominal(val);
-                      if (formBukuKas === 'anggota' && formSubKategoriAnggota === 'pokok') {
-                        setFormJumlahHari(String(Math.max(1, Math.round((Number(val) || 0) / 2000))));
-                      }
-                    }}
-                    placeholder="Nominal rupiah"
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white font-mono"
-                  />
-                </div>
-              </div>
-
-              {/* Penerima / Penyetor */}
-              <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">
-                  Nama Penerima / Penyetor *
-                </label>
-                <input
-                  type="text"
-                  required
-                  value={formNamaPenerima}
-                  onChange={(e) => setFormNamaPenerima(e.target.value)}
-                  placeholder={formTipe === 'masuk' ? 'Nama pihak penyetor' : 'Nama pihak penerima'}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
-                />
-              </div>
-
-              {/* Keterangan */}
-              <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">Keterangan Transaksi *</label>
-                <textarea
-                  required
-                  rows={2}
-                  value={formKeterangan}
-                  onChange={(e) => setFormKeterangan(e.target.value)}
-                  placeholder="Rincian peruntukan transaksi..."
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
-                />
-              </div>
-
-              <div className="flex gap-2 pt-2">
-                <button
-                  type="button"
-                  onClick={() => setIsInputModalOpen(false)}
-                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all cursor-pointer"
-                >
-                  Batal
-                </button>
-                <button
-                  type="submit"
-                  className="flex-1 py-2.5 bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-black rounded-xl text-xs shadow-lg transition-all cursor-pointer"
-                >
-                  {formBukuKas === 'anggota' ? 'Simpan ke Kas Anggota' : 'Simpan Transaksi Kas'}
-                </button>
-              </div>
-            </form>
+              </form>
+            </div>
           </div>
         </div>
       )}
 
       {/* ================= MODAL EDIT BUKU KAS (Req 6) ================= */}
       {editingKasEntry && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-700 mb-4">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-md rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white shrink-0">
               <div>
                 <h3 className="text-sm font-extrabold text-white flex items-center gap-2">
-                  <Edit className="w-4 h-4 text-sky-400" />
+                  <Edit className="w-4 h-4 text-sky-300" />
                   Edit Transaksi Buku Kas
                 </h3>
-                <p className="text-[11px] text-slate-400">
+                <p className="text-[11px] text-white/75">
                   Ubah rincian tanggal, kategori, penerima, atau nominal kas
                 </p>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingKasEntry(null)}
-                className="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveEditKas} className="space-y-3.5 text-xs">
+            <form onSubmit={handleSaveEditKas} className="p-5 space-y-3.5 text-xs overflow-y-auto flex-1">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">Tanggal</label>
+                  <label className="block text-xs font-bold text-[#07261e] mb-1">Tanggal</label>
                   <input
                     type="date"
                     required
                     value={editTanggal}
                     onChange={(e) => setEditTanggal(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">Buku Kas</label>
+                  <label className="block text-xs font-bold text-[#07261e] mb-1">Buku Kas</label>
                   <select
                     value={editBukuKas}
                     onChange={(e) => setEditBukuKas(e.target.value as any)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   >
                     <option value="koperasi">Kas Koperasi</option>
                     <option value="anggota">Kas Anggota</option>
@@ -2862,32 +2864,32 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">Tipe Mutasi</label>
+                  <label className="block text-xs font-bold text-[#07261e] mb-1">Tipe Mutasi</label>
                   <select
                     value={editTipe}
                     onChange={(e) => setEditTipe(e.target.value as any)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   >
                     <option value="masuk">Masuk (CR) - Pemasukan</option>
                     <option value="keluar">Keluar (DB) - Pengeluaran</option>
                   </select>
                 </div>
                 <div>
-                  <label className="block text-xs font-bold text-slate-300 mb-1">Kategori</label>
+                  <label className="block text-xs font-bold text-[#07261e] mb-1">Kategori</label>
                   <input
                     type="text"
                     required
                     value={editKategori}
                     onChange={(e) => setEditKategori(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Nominal (Rp) *</label>
+                <label className="block text-xs font-bold text-[#07261e] mb-1">Nominal (Rp) *</label>
                 <div className="relative">
-                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-400 font-bold text-xs">
+                  <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 font-bold text-xs">
                     Rp
                   </span>
                   <input
@@ -2896,13 +2898,13 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                     required
                     value={editNominal}
                     onChange={(e) => setEditNominal(e.target.value)}
-                    className="w-full pl-9 pr-3 py-2.5 bg-slate-800 border border-slate-700 rounded-xl font-mono text-sm font-bold text-white focus:outline-none focus:ring-1 focus:ring-sky-500"
+                    className="w-full pl-9 pr-3 py-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl font-mono text-sm font-bold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">
+                <label className="block text-xs font-bold text-[#07261e] mb-1">
                   Nama Penerima / Penyetor (Kuitansi) *
                 </label>
                 <input
@@ -2911,18 +2913,18 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   value={editNamaPenerima}
                   onChange={(e) => setEditNamaPenerima(e.target.value)}
                   placeholder="Nama anggota / vendor / pihak penerima"
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                 />
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-slate-300 mb-1">Keterangan Transaksi *</label>
+                <label className="block text-xs font-bold text-[#07261e] mb-1">Keterangan Transaksi *</label>
                 <textarea
                   required
                   rows={2}
                   value={editKeterangan}
                   onChange={(e) => setEditKeterangan(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                 />
               </div>
 
@@ -2930,13 +2932,13 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditingKasEntry(null)}
-                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl text-xs font-bold transition-all"
+                  className="flex-1 py-2.5 bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] rounded-xl text-xs font-bold transition-all cursor-pointer shadow-sm"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 bg-sky-500 hover:bg-sky-400 text-slate-950 font-black rounded-xl text-xs shadow-lg transition-all"
+                  className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl text-xs shadow-lg transition-all cursor-pointer"
                 >
                   Simpan Perubahan
                 </button>
@@ -2946,148 +2948,150 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
         </div>
       )}
       {isAddCatModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/80 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-md rounded-3xl p-5 shadow-2xl max-h-[85vh] overflow-y-auto">
-            <div className="flex items-center justify-between pb-3 border-b border-slate-700 mb-4">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-md rounded-3xl shadow-2xl max-h-[85vh] flex flex-col overflow-hidden">
+            <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white shrink-0">
               <div>
                 <h4 className="text-sm font-extrabold text-white">Kelola Kategori Kas Koperasi</h4>
-                <p className="text-[11px] text-slate-400">Tambah atau kurangi daftar kategori buku kas</p>
+                <p className="text-[11px] text-white/75">Tambah atau kurangi daftar kategori buku kas</p>
               </div>
               <button
                 type="button"
                 onClick={() => setIsAddCatModalOpen(false)}
-                className="w-7 h-7 rounded-lg bg-slate-800 text-slate-400 hover:text-white flex items-center justify-center"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* List Kategori Pemasukan */}
-            <div className="space-y-2 mb-4">
-              <div className="text-[11px] font-bold text-emerald-400 uppercase tracking-wider">
-                Kategori Pemasukan ({state.categoriesKasKoperasi.pemasukan.length})
-              </div>
-              <div className="space-y-1.5 max-h-36 overflow-y-auto p-1">
-                {state.categoriesKasKoperasi.pemasukan.map((cat) => (
-                  <div
-                    key={cat}
-                    className="flex items-center justify-between p-2 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs"
-                  >
-                    <span className="text-slate-200">{cat}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteCategory('pemasukan', cat)}
-                      className="p-1 rounded-lg text-red-400 hover:bg-red-950/50 hover:text-red-300 transition-colors"
-                      title="Hapus Kategori"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* List Kategori Pengeluaran */}
-            <div className="space-y-2 mb-5">
-              <div className="text-[11px] font-bold text-red-400 uppercase tracking-wider">
-                Kategori Pengeluaran ({state.categoriesKasKoperasi.pengeluaran.length})
-              </div>
-              <div className="space-y-1.5 max-h-36 overflow-y-auto p-1">
-                {state.categoriesKasKoperasi.pengeluaran.map((cat) => (
-                  <div
-                    key={cat}
-                    className="flex items-center justify-between p-2 rounded-xl bg-slate-800/80 border border-slate-700/60 text-xs"
-                  >
-                    <span className="text-slate-200">{cat}</span>
-                    <button
-                      type="button"
-                      onClick={() => handleDeleteCategory('pengeluaran', cat)}
-                      className="p-1 rounded-lg text-red-400 hover:bg-red-950/50 hover:text-red-300 transition-colors"
-                      title="Hapus Kategori"
-                    >
-                      <Trash2 className="w-3.5 h-3.5" />
-                    </button>
-                  </div>
-                ))}
-              </div>
-            </div>
-
-            {/* Form Tambah Kategori Baru */}
-            <form onSubmit={handleAddCategory} className="p-3 bg-slate-900/90 rounded-2xl border border-slate-700/80 space-y-3">
-              <div className="text-xs font-black text-amber-400">+ Tambah Kategori Baru</div>
-              <div className="grid grid-cols-2 gap-2">
-                <div>
-                  <label className="block text-[10px] text-slate-400 mb-1">Tipe Transaksi</label>
-                  <select
-                    value={newCatTipe}
-                    onChange={(e) => setNewCatTipe(e.target.value as any)}
-                    className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
-                  >
-                    <option value="pemasukan">Pemasukan (+)</option>
-                    <option value="pengeluaran">Pengeluaran (-)</option>
-                  </select>
+            <div className="p-5 overflow-y-auto flex-1">
+              {/* List Kategori Pemasukan */}
+              <div className="space-y-2 mb-4">
+                <div className="text-[11px] font-bold text-emerald-700 uppercase tracking-wider">
+                  Kategori Pemasukan ({state.categoriesKasKoperasi.pemasukan.length})
                 </div>
-                <div>
-                  <label className="block text-[10px] text-slate-400 mb-1">Nama Kategori</label>
-                  <input
-                    type="text"
-                    required
-                    value={newCatName}
-                    onChange={(e) => setNewCatName(e.target.value)}
-                    className="w-full px-2.5 py-1.5 bg-slate-800 border border-slate-700 rounded-xl text-xs text-white"
-                  />
+                <div className="space-y-1.5 max-h-36 overflow-y-auto p-1">
+                  {state.categoriesKasKoperasi.pemasukan.map((cat) => (
+                    <div
+                      key={cat}
+                      className="flex items-center justify-between p-2 rounded-xl hws-glass-subcard text-xs"
+                    >
+                      <span className="text-[#07261e] font-medium">{cat}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCategory('pemasukan', cat)}
+                        className="p-1 rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer"
+                        title="Hapus Kategori"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
                 </div>
               </div>
-              <button
-                type="submit"
-                className="w-full py-2 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black text-xs rounded-xl transition-all"
-              >
-                + Simpan Kategori Baru
-              </button>
-            </form>
+
+              {/* List Kategori Pengeluaran */}
+              <div className="space-y-2 mb-5">
+                <div className="text-[11px] font-bold text-rose-700 uppercase tracking-wider">
+                  Kategori Pengeluaran ({state.categoriesKasKoperasi.pengeluaran.length})
+                </div>
+                <div className="space-y-1.5 max-h-36 overflow-y-auto p-1">
+                  {state.categoriesKasKoperasi.pengeluaran.map((cat) => (
+                    <div
+                      key={cat}
+                      className="flex items-center justify-between p-2 rounded-xl hws-glass-subcard text-xs"
+                    >
+                      <span className="text-[#07261e] font-medium">{cat}</span>
+                      <button
+                        type="button"
+                        onClick={() => handleDeleteCategory('pengeluaran', cat)}
+                        className="p-1 rounded-lg text-rose-600 hover:bg-rose-50 hover:text-rose-700 transition-colors cursor-pointer"
+                        title="Hapus Kategori"
+                      >
+                        <Trash2 className="w-3.5 h-3.5" />
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* Form Tambah Kategori Baru */}
+              <form onSubmit={handleAddCategory} className="p-3 hws-glass-subcard rounded-2xl space-y-3">
+                <div className="text-xs font-black text-amber-700">+ Tambah Kategori Baru</div>
+                <div className="grid grid-cols-2 gap-2">
+                  <div>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">Tipe Transaksi</label>
+                    <select
+                      value={newCatTipe}
+                      onChange={(e) => setNewCatTipe(e.target.value as any)}
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
+                    >
+                      <option value="pemasukan">Pemasukan (+)</option>
+                      <option value="pengeluaran">Pengeluaran (-)</option>
+                    </select>
+                  </div>
+                  <div>
+                    <label className="block text-[10px] text-slate-600 font-bold mb-1">Nama Kategori</label>
+                    <input
+                      type="text"
+                      required
+                      value={newCatName}
+                      onChange={(e) => setNewCatName(e.target.value)}
+                      className="w-full px-2.5 py-1.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
+                    />
+                  </div>
+                </div>
+                <button
+                  type="submit"
+                  className="w-full py-2 hws-navy-pattern-header hover:brightness-110 text-white font-black text-xs rounded-xl transition-all cursor-pointer shadow"
+                >
+                  + Simpan Kategori Baru
+                </button>
+              </form>
+            </div>
           </div>
         </div>
       )}
 
       {/* ================= MODAL EDIT TRANSAKSI BUKU KAS (REQ 6) ================= */}
       {editingKasEntry && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4 overflow-y-auto">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-lg rounded-3xl p-5 shadow-2xl my-4">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-700 mb-4">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4 overflow-y-auto">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-lg rounded-3xl shadow-2xl my-4 flex flex-col overflow-hidden">
+            <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white shrink-0">
               <div className="flex items-center gap-2">
-                <Edit className="w-5 h-5 text-sky-400" />
+                <Edit className="w-5 h-5 text-sky-300" />
                 <div>
                   <h3 className="text-sm font-extrabold text-white">Edit Transaksi Buku Kas</h3>
-                  <p className="text-[11px] text-slate-400">ID: {editingKasEntry.id}</p>
+                  <p className="text-[11px] text-white/75">ID: {editingKasEntry.id}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={() => setEditingKasEntry(null)}
-                className="text-slate-400 hover:text-white"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleSaveEditKas} className="space-y-3.5 text-xs">
+            <form onSubmit={handleSaveEditKas} className="p-5 space-y-3.5 text-xs overflow-y-auto flex-1">
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Tanggal *</label>
+                  <label className="block text-[11px] font-bold text-[#07261e] mb-1">Tanggal *</label>
                   <input
                     type="date"
                     required
                     value={editTanggal}
                     onChange={(e) => setEditTanggal(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Buku Kas Tujuan *</label>
+                  <label className="block text-[11px] font-bold text-[#07261e] mb-1">Buku Kas Tujuan *</label>
                   <select
                     value={editBukuKas}
                     onChange={(e) => setEditBukuKas(e.target.value as any)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   >
                     <option value="koperasi">Buku Kas Koperasi</option>
                     <option value="anggota">Buku Kas Anggota</option>
@@ -3097,15 +3101,15 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
               <div className="grid grid-cols-2 gap-2">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Tipe Mutasi (Masuk / Keluar) *</label>
+                  <label className="block text-[11px] font-bold text-[#07261e] mb-1">Tipe Mutasi (Masuk / Keluar) *</label>
                   <div className="grid grid-cols-2 gap-1.5">
                     <button
                       type="button"
                       onClick={() => setEditTipe('masuk')}
-                      className={`py-2 px-2 rounded-xl text-[11px] font-black border transition-all ${
+                      className={`py-2 px-2 rounded-xl text-[11px] font-black border transition-all cursor-pointer ${
                         editTipe === 'masuk'
-                          ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 shadow-sm'
-                          : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                          ? 'bg-emerald-50 border-emerald-400 text-emerald-800 shadow-sm'
+                          : 'bg-white/90 border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
                       }`}
                     >
                       + Masuk (CR)
@@ -3113,10 +3117,10 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                     <button
                       type="button"
                       onClick={() => setEditTipe('keluar')}
-                      className={`py-2 px-2 rounded-xl text-[11px] font-black border transition-all ${
+                      className={`py-2 px-2 rounded-xl text-[11px] font-black border transition-all cursor-pointer ${
                         editTipe === 'keluar'
-                          ? 'bg-rose-500/20 border-rose-500 text-rose-300 shadow-sm'
-                          : 'bg-slate-800 border-slate-700 text-slate-400 hover:text-white'
+                          ? 'bg-rose-50 border-rose-400 text-rose-800 shadow-sm'
+                          : 'bg-white/90 border-[#082d23]/15 text-slate-600 hover:text-[#07261e]'
                       }`}
                     >
                       - Keluar (DB)
@@ -3124,14 +3128,14 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   </div>
                 </div>
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">Nominal (Rp) *</label>
+                  <label className="block text-[11px] font-bold text-[#07261e] mb-1">Nominal (Rp) *</label>
                   <input
                     type="number"
                     required
                     min={1}
                     value={editNominal}
                     onChange={(e) => setEditNominal(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono font-bold"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono font-bold focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
               </div>
@@ -3139,7 +3143,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
               {/* Edit Kategori Transaksi (Pilih Kategori, Tambah / Kurang) */}
               <div>
                 <div className="flex justify-between items-center mb-1">
-                  <label className="block text-[11px] font-bold text-slate-300">
+                  <label className="block text-[11px] font-bold text-[#07261e]">
                     Kategori Transaksi ({editTipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}) *
                   </label>
                   <button
@@ -3148,7 +3152,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                       setNewCatTipe(editTipe === 'masuk' ? 'pemasukan' : 'pengeluaran');
                       setIsAddCatModalOpen(true);
                     }}
-                    className="text-[10px] text-amber-400 hover:underline font-bold flex items-center gap-1"
+                    className="text-[10px] text-amber-700 hover:underline font-bold flex items-center gap-1 cursor-pointer"
                   >
                     <span>+ Tambah / Kurang Kategori</span>
                   </button>
@@ -3166,7 +3170,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                     onChange={(e) => {
                       if (e.target.value) setEditKategori(e.target.value);
                     }}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   >
                     <option value="">-- Pilih dari Daftar --</option>
                     {(editTipe === 'masuk'
@@ -3184,30 +3188,30 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                     placeholder="Nama Kategori..."
                     value={editKategori}
                     onChange={(e) => setEditKategori(e.target.value)}
-                    className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                    className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">Keterangan Transaksi *</label>
+                <label className="block text-[11px] font-bold text-[#07261e] mb-1">Keterangan Transaksi *</label>
                 <input
                   type="text"
                   required
                   value={editKeterangan}
                   onChange={(e) => setEditKeterangan(e.target.value)}
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                 />
               </div>
 
               <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">Nama Pihak Penerima / Penyetor</label>
+                <label className="block text-[11px] font-bold text-[#07261e] mb-1">Nama Pihak Penerima / Penyetor</label>
                 <input
                   type="text"
                   value={editNamaPenerima}
                   onChange={(e) => setEditNamaPenerima(e.target.value)}
                   placeholder="Contoh: Budi Santoso / PT Mitra"
-                  className="w-full px-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white"
+                  className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                 />
               </div>
 
@@ -3215,13 +3219,13 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setEditingKasEntry(null)}
-                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold transition-all"
+                  className="flex-1 py-2.5 bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] rounded-xl font-bold transition-all cursor-pointer shadow-sm"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
-                  className="flex-1 py-2.5 bg-gradient-to-r from-sky-500 to-sky-400 hover:from-sky-400 hover:to-sky-300 text-slate-950 font-black rounded-xl shadow-lg transition-all"
+                  className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl shadow-lg transition-all cursor-pointer"
                 >
                   {isDirectExec
                     ? 'Simpan & Setujui Transaksi'
@@ -3235,121 +3239,123 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
       {/* ================= MODAL TANDA TERIMA PEMBAYARAN KAS (REQ 1 & REQ 15) ================= */}
       {selectedReceiptKas && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-lg rounded-3xl p-5 shadow-2xl max-h-[90vh] overflow-y-auto">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-700 mb-4">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-lg rounded-3xl shadow-2xl max-h-[90vh] flex flex-col overflow-hidden">
+            <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white shrink-0">
               <div className="flex items-center gap-2">
-                <Receipt className="w-5 h-5 text-amber-400" />
+                <Receipt className="w-5 h-5 text-amber-300" />
                 <div>
                   <h3 className="text-sm font-extrabold text-white">
                     Tanda Terima Kas Koperasi Resmi
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-white/75">
                     Bukti transaksi sah terintegrasi otomatis dengan sistem pembukuan
                   </p>
                 </div>
               </div>
               <button
                 onClick={() => setSelectedReceiptKas(null)}
-                className="text-slate-400 hover:text-white"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            {/* Preview Kuitansi dengan Watermark Visual */}
-            <div className="relative bg-slate-900 border border-slate-700/80 rounded-2xl p-4 text-xs space-y-3 overflow-hidden">
-              {/* Visual Watermark Stamp on Preview Modal */}
-              <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-0 opacity-10">
-                <div className="text-3xl font-black text-amber-400 rotate-[-25deg] uppercase tracking-widest text-center border-4 border-amber-400 p-4 rounded-2xl">
-                  WATERMARK RESMI<br/>KOPERASI HWS
-                </div>
-              </div>
-
-              <div className="relative z-10 flex justify-between items-start pb-2 border-b border-slate-800">
-                <div>
-                  <div className="font-extrabold text-white text-xs">
-                    {state.profile.nama}
-                  </div>
-                  <div className="text-[10px] text-slate-400">
-                    {state.profile.badanHukum}
+            <div className="p-5 overflow-y-auto flex-1">
+              {/* Preview Kuitansi dengan Watermark Visual */}
+              <div className="relative bg-white/95 border border-[#082d23]/15 rounded-2xl p-4 text-xs space-y-3 overflow-hidden shadow-inner">
+                {/* Visual Watermark Stamp on Preview Modal */}
+                <div className="absolute inset-0 pointer-events-none flex items-center justify-center z-0 opacity-10">
+                  <div className="text-3xl font-black text-[#072a21] rotate-[-25deg] uppercase tracking-widest text-center border-4 border-[#072a21] p-4 rounded-2xl">
+                    WATERMARK RESMI<br/>KOPERASI HWS
                   </div>
                 </div>
-                <div className="text-right flex flex-col items-end gap-1">
-                  <span
-                    className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase ${
-                      selectedReceiptKas.tipe === 'masuk'
-                        ? 'bg-emerald-500/20 text-emerald-300 border border-emerald-500/30'
-                        : 'bg-red-500/20 text-red-300 border border-red-500/30'
-                    }`}
-                  >
-                    {selectedReceiptKas.tipe === 'masuk' ? 'Kas Masuk (BKM)' : 'Kas Keluar (BKK)'}
-                  </span>
-                  <span className="text-[9px] font-bold text-amber-400 bg-amber-500/10 px-1.5 py-0.5 rounded border border-amber-500/30">
-                    🛡️ Ber-Watermark Resmi
+
+                <div className="relative z-10 flex justify-between items-start pb-2 border-b border-slate-200">
+                  <div>
+                    <div className="font-extrabold text-[#07261e] text-xs">
+                      {state.profile.nama}
+                    </div>
+                    <div className="text-[10px] text-slate-600">
+                      {state.profile.badanHukum}
+                    </div>
+                  </div>
+                  <div className="text-right flex flex-col items-end gap-1">
+                    <span
+                      className={`px-2 py-0.5 rounded-full text-[10px] font-black uppercase border ${
+                        selectedReceiptKas.tipe === 'masuk'
+                          ? 'bg-emerald-50 text-emerald-700 border-emerald-200'
+                          : 'bg-rose-50 text-rose-700 border-rose-200'
+                      }`}
+                    >
+                      {selectedReceiptKas.tipe === 'masuk' ? 'Kas Masuk (BKM)' : 'Kas Keluar (BKK)'}
+                    </span>
+                    <span className="text-[9px] font-bold text-amber-800 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200">
+                      🛡️ Ber-Watermark Resmi
+                    </span>
+                  </div>
+                </div>
+
+                <div className="relative z-10 space-y-2 text-slate-700">
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Nomor Transaksi:</span>
+                    <span className="font-mono font-bold text-[#07261e]">{selectedReceiptKas.id}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Tanggal:</span>
+                    <span className="font-bold text-[#07261e]">{selectedReceiptKas.tanggal}</span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">
+                      {selectedReceiptKas.tipe === 'masuk' ? 'Diterima Dari:' : 'Dibayarkan Kepada:'}
+                    </span>
+                    <span className="font-extrabold text-amber-700">
+                      {selectedReceiptKas.namaPenerima || (selectedReceiptKas.tipe === 'masuk' ? 'Penyetor / Anggota' : 'Pihak Penerima Kas')}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Kategori Kas:</span>
+                    <span className="text-sky-700 font-semibold">{selectedReceiptKas.kategori}</span>
+                  </div>
+                  <div className="flex justify-between items-start">
+                    <span className="text-slate-500">Keterangan:</span>
+                    <span className="font-semibold text-[#07261e] text-right max-w-[65%]">
+                      {selectedReceiptKas.keterangan}
+                    </span>
+                  </div>
+                  <div className="flex justify-between">
+                    <span className="text-slate-500">Petugas Input:</span>
+                    <span className="text-slate-700 font-medium">{selectedReceiptKas.inputBy}</span>
+                  </div>
+                </div>
+
+                <div className="relative z-10 p-3 bg-emerald-950/5 rounded-xl border border-[#082d23]/12 flex justify-between items-center">
+                  <span className="font-bold text-[#07261e]">Total Nominal:</span>
+                  <span className="text-base font-black font-mono text-emerald-700">
+                    {formatRupiah(selectedReceiptKas.nominal)}
                   </span>
                 </div>
               </div>
 
-              <div className="relative z-10 space-y-2 text-slate-300">
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Nomor Transaksi:</span>
-                  <span className="font-mono font-bold text-white">{selectedReceiptKas.id}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Tanggal:</span>
-                  <span className="font-bold text-white">{selectedReceiptKas.tanggal}</span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">
-                    {selectedReceiptKas.tipe === 'masuk' ? 'Diterima Dari:' : 'Dibayarkan Kepada:'}
-                  </span>
-                  <span className="font-extrabold text-amber-400">
-                    {selectedReceiptKas.namaPenerima || (selectedReceiptKas.tipe === 'masuk' ? 'Penyetor / Anggota' : 'Pihak Penerima Kas')}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Kategori Kas:</span>
-                  <span className="text-sky-300 font-semibold">{selectedReceiptKas.kategori}</span>
-                </div>
-                <div className="flex justify-between items-start">
-                  <span className="text-slate-400">Keterangan:</span>
-                  <span className="font-semibold text-white text-right max-w-[65%]">
-                    {selectedReceiptKas.keterangan}
-                  </span>
-                </div>
-                <div className="flex justify-between">
-                  <span className="text-slate-400">Petugas Input:</span>
-                  <span className="text-slate-200">{selectedReceiptKas.inputBy}</span>
-                </div>
+              <div className="pt-4 flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setSelectedReceiptKas(null)}
+                  className="flex-1 py-2.5 bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] rounded-xl font-bold text-xs transition-all cursor-pointer shadow-sm"
+                >
+                  Tutup
+                </button>
+                <button
+                  type="button"
+                  onClick={() => {
+                    printTandaTerimaKas(selectedReceiptKas, state.profile);
+                  }}
+                  className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg transition-all cursor-pointer"
+                >
+                  <Printer className="w-4 h-4 text-amber-300" />
+                  Cetak / Unduh PDF Tanda Terima
+                </button>
               </div>
-
-              <div className="p-3 bg-slate-800 rounded-xl border border-slate-700 flex justify-between items-center">
-                <span className="font-bold text-slate-300">Total Nominal:</span>
-                <span className="text-base font-black font-mono text-emerald-400">
-                  {formatRupiah(selectedReceiptKas.nominal)}
-                </span>
-              </div>
-            </div>
-
-            <div className="pt-4 flex gap-2">
-              <button
-                type="button"
-                onClick={() => setSelectedReceiptKas(null)}
-                className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 rounded-xl font-bold text-xs transition-all"
-              >
-                Tutup
-              </button>
-              <button
-                type="button"
-                onClick={() => {
-                  printTandaTerimaKas(selectedReceiptKas, state.profile);
-                }}
-                className="flex-1 py-2.5 bg-amber-500 hover:bg-amber-400 text-slate-950 font-black rounded-xl text-xs flex items-center justify-center gap-2 shadow-lg transition-all"
-              >
-                <Printer className="w-4 h-4" />
-                Cetak / Unduh PDF Tanda Terima
-              </button>
             </div>
           </div>
         </div>
@@ -3357,18 +3363,18 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
       {/* ================= MODAL TRANSFER ANTAR BUKU KAS (REQ 2: KAS ANGGOTA ⇄ KAS KOPERASI) ================= */}
       {isTransferModalOpen && (
-        <div className="fixed inset-0 z-50 bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-lg rounded-3xl p-5 shadow-2xl max-h-[92vh] overflow-y-auto space-y-4 animate-in fade-in zoom-in-95 duration-150">
-            <div className="flex justify-between items-center pb-3 border-b border-slate-700">
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-lg rounded-3xl shadow-2xl max-h-[92vh] flex flex-col overflow-hidden animate-in fade-in zoom-in-95 duration-150">
+            <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex justify-between items-center text-white shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-xl bg-indigo-500/20 text-indigo-400 border border-indigo-500/30">
-                  <ArrowLeftRight className="w-5 h-5 text-indigo-400" />
+                <div className="p-2 rounded-xl bg-white/15 text-amber-300 border border-white/20">
+                  <ArrowLeftRight className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-sm font-extrabold text-white">
                     Transfer Antar Buku Kas Koperasi
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-white/75">
                     Pencatatan Pinjaman Kas & Pengembalian Kas ganda otomatis
                   </p>
                 </div>
@@ -3376,16 +3382,16 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
               <button
                 type="button"
                 onClick={() => setIsTransferModalOpen(false)}
-                className="text-slate-400 hover:text-white"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <form onSubmit={handleTransferBukuKasSubmit} className="space-y-3.5 text-xs">
+            <form onSubmit={handleTransferBukuKasSubmit} className="p-5 space-y-3.5 text-xs overflow-y-auto flex-1">
               {/* Petunjuk Sistem */}
-              <div className="p-3 rounded-xl bg-indigo-950/40 border border-indigo-500/30 text-indigo-200 text-[11px] space-y-1">
-                <div className="font-bold flex items-center gap-1.5 text-indigo-300">
+              <div className="p-3 rounded-xl bg-indigo-50 border border-indigo-200 text-indigo-900 text-[11px] space-y-1">
+                <div className="font-bold flex items-center gap-1.5 text-indigo-800">
                   <span>ℹ️</span> Ketentuan Pencatatan Transfer Kas:
                 </div>
                 <div>• <b>Pinjaman Kas:</b> Dicatat dalam kategori <i>Pinjaman Kas</i> pada kas penerima & pengeluaran kas sumber.</div>
@@ -3394,17 +3400,17 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
               {/* Tipe Transfer: Pinjaman Kas vs Pengembalian Kas */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1.5">
+                <label className="block text-[11px] font-bold text-[#07261e] mb-1.5">
                   Jenis Transaksi Antar Kas: *
                 </label>
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
                     onClick={() => setTfJenis('pinjaman_kas')}
-                    className={`p-2.5 rounded-xl border text-left transition-all ${
+                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                       tfJenis === 'pinjaman_kas'
-                        ? 'bg-amber-500/20 border-amber-500 text-amber-300 font-extrabold shadow-sm'
-                        : 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-750'
+                        ? 'bg-amber-50 border-amber-400 text-amber-900 font-extrabold shadow-sm'
+                        : 'bg-white/90 border-[#082d23]/15 text-slate-600 hover:bg-white'
                     }`}
                   >
                     <div className="font-bold text-xs">1. Pinjaman Kas</div>
@@ -3413,10 +3419,10 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   <button
                     type="button"
                     onClick={() => setTfJenis('pengembalian_kas')}
-                    className={`p-2.5 rounded-xl border text-left transition-all ${
+                    className={`p-2.5 rounded-xl border text-left transition-all cursor-pointer ${
                       tfJenis === 'pengembalian_kas'
-                        ? 'bg-emerald-500/20 border-emerald-500 text-emerald-300 font-extrabold shadow-sm'
-                        : 'bg-slate-800 border-slate-700 text-slate-400 hover:bg-slate-750'
+                        ? 'bg-emerald-50 border-emerald-400 text-emerald-900 font-extrabold shadow-sm'
+                        : 'bg-white/90 border-[#082d23]/15 text-slate-600 hover:bg-white'
                     }`}
                   >
                     <div className="font-bold text-xs">2. Pengembalian Kas</div>
@@ -3426,9 +3432,9 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
               </div>
 
               {/* Pemilihan Sumber dan Tujuan Kas */}
-              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 bg-slate-900 rounded-2xl border border-slate-800">
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 p-3 hws-glass-subcard rounded-2xl">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-bold text-[#07261e] mb-1">
                     Dari Buku Kas (Sumber):
                   </label>
                   <select
@@ -3438,7 +3444,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                       setTfDariKas(val);
                       setTfKeKas(val === 'anggota' ? 'koperasi' : 'anggota');
                     }}
-                    className="w-full py-2 px-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold text-xs focus:ring-1 focus:ring-amber-400"
+                    className="w-full py-2 px-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold text-xs focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   >
                     <option value="anggota">Buku Kas Anggota (Saldo: {formatRupiah(saldoKasAnggota)})</option>
                     <option value="koperasi">Buku Kas Koperasi (Saldo: {formatRupiah(saldoKasKoperasi)})</option>
@@ -3446,23 +3452,23 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-bold text-[#07261e] mb-1">
                     Ke Buku Kas (Tujuan Penerima):
                   </label>
-                  <div className="w-full py-2 px-2.5 bg-slate-800/80 border border-slate-700/80 rounded-xl text-amber-400 font-bold text-xs flex items-center justify-between">
+                  <div className="w-full py-2 px-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 font-bold text-xs flex items-center justify-between">
                     <span>{tfKeKas === 'anggota' ? 'Buku Kas Anggota' : 'Buku Kas Koperasi'}</span>
-                    <span className="text-[10px] text-slate-400 font-mono">Tujuan</span>
+                    <span className="text-[10px] text-amber-700 font-mono">Tujuan</span>
                   </div>
                 </div>
               </div>
 
               {/* Nominal Transfer */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                <label className="block text-[11px] font-bold text-[#07261e] mb-1">
                   Nominal Transfer Kas (Rp): *
                 </label>
                 <div className="relative">
-                  <span className="absolute left-3 top-2.5 text-slate-400 font-bold text-xs">Rp</span>
+                  <span className="absolute left-3 top-2.5 text-slate-500 font-bold text-xs">Rp</span>
                   <input
                     type="number"
                     required
@@ -3471,11 +3477,11 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                     placeholder="Contoh: 1000000"
                     value={tfNominal}
                     onChange={(e) => setTfNominal(e.target.value)}
-                    className="w-full pl-10 pr-3 py-2 bg-slate-800 border border-slate-700 rounded-xl text-white font-mono font-bold text-sm focus:ring-1 focus:ring-amber-400"
+                    className="w-full pl-10 pr-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-mono font-bold text-sm placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
                 {tfNominal && Number(tfNominal) > 0 && (
-                  <div className="text-[11px] text-amber-400 font-bold mt-1">
+                  <div className="text-[11px] text-amber-700 font-bold mt-1">
                     Terbilang: {formatRupiah(Number(tfNominal))}
                   </div>
                 )}
@@ -3484,7 +3490,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
               {/* Tanggal & Petugas */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-bold text-[#07261e] mb-1">
                     Tanggal Transaksi: *
                   </label>
                   <input
@@ -3492,26 +3498,26 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                     required
                     value={tfTanggal}
                     onChange={(e) => setTfTanggal(e.target.value)}
-                    className="w-full py-2 px-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold text-xs focus:ring-1 focus:ring-amber-400"
+                    className="w-full py-2 px-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold text-xs focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
 
                 <div>
-                  <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                  <label className="block text-[11px] font-bold text-[#07261e] mb-1">
                     Petugas Input:
                   </label>
                   <input
                     type="text"
                     value={tfNamaPetugas || currentAdmin.nama}
                     onChange={(e) => setTfNamaPetugas(e.target.value)}
-                    className="w-full py-2 px-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white font-bold text-xs focus:ring-1 focus:ring-amber-400"
+                    className="w-full py-2 px-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold text-xs focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   />
                 </div>
               </div>
 
               {/* Catatan / Keterangan */}
               <div>
-                <label className="block text-[11px] font-bold text-slate-300 mb-1">
+                <label className="block text-[11px] font-bold text-[#07261e] mb-1">
                   Catatan / Berita Transfer Kas:
                 </label>
                 <input
@@ -3519,7 +3525,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   placeholder="Contoh: Pinjaman kas sementara likuiditas pos operasional koperasi"
                   value={tfKeterangan}
                   onChange={(e) => setTfKeterangan(e.target.value)}
-                  className="w-full py-2 px-2.5 bg-slate-800 border border-slate-700 rounded-xl text-white text-xs focus:ring-1 focus:ring-amber-400"
+                  className="w-full py-2 px-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                 />
               </div>
 
@@ -3528,16 +3534,16 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                 <button
                   type="button"
                   onClick={() => setIsTransferModalOpen(false)}
-                  className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 text-slate-300 font-bold rounded-xl text-xs transition-all"
+                  className="flex-1 py-2.5 bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] font-bold rounded-xl text-xs transition-all cursor-pointer shadow-sm"
                 >
                   Batal
                 </button>
                 <button
                   type="submit"
                   disabled={!tfNominal || Number(tfNominal) <= 0}
-                  className="flex-1 py-2.5 bg-gradient-to-r from-indigo-500 to-indigo-600 hover:from-indigo-400 hover:to-indigo-500 disabled:opacity-50 text-white font-black rounded-xl text-xs shadow-lg transition-all flex items-center justify-center gap-1.5"
+                  className="flex-1 py-2.5 hws-navy-pattern-header hover:brightness-110 disabled:opacity-50 text-white font-black rounded-xl text-xs shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer"
                 >
-                  <ArrowLeftRight className="w-3.5 h-3.5" />
+                  <ArrowLeftRight className="w-3.5 h-3.5 text-amber-300" />
                   Eksekusi Transfer Antar Kas
                 </button>
               </div>
@@ -3548,18 +3554,18 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
       {/* ================= MODAL KONFIRMASI HAPUS BUKU KAS (IN-APP) ================= */}
       {deleteKasConfirm && (
-        <div className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-rose-500/40 w-full max-w-md rounded-3xl p-5 shadow-2xl space-y-4">
-            <div className="flex items-start justify-between gap-3 pb-3 border-b border-slate-800">
+        <div className="fixed inset-0 z-[70] bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-md rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+            <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex items-start justify-between gap-3 text-white shrink-0">
               <div className="flex items-center gap-2.5">
-                <div className="p-2 rounded-2xl bg-rose-500/20 border border-rose-500/40 text-rose-400">
+                <div className="p-2 rounded-2xl bg-rose-500/25 border border-rose-300/40 text-rose-200">
                   <Trash2 className="w-5 h-5" />
                 </div>
                 <div>
                   <h3 className="text-sm font-black text-white">
                     {deleteKasConfirm.mode === 'direct' ? 'Konfirmasi Hapus Transaksi Kas' : 'Ajukan Hapus Transaksi Kas'}
                   </h3>
-                  <p className="text-[11px] text-slate-400">
+                  <p className="text-[11px] text-white/75">
                     {deleteKasConfirm.entry.bukuKas === 'anggota' ? 'Buku Kas Anggota' : 'Buku Kas Koperasi'}
                   </p>
                 </div>
@@ -3568,59 +3574,61 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                 type="button"
                 disabled={isDeletingKas}
                 onClick={() => setDeleteKasConfirm(null)}
-                className="text-slate-400 hover:text-white disabled:opacity-50"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-colors disabled:opacity-50"
               >
                 <X className="w-4 h-4" />
               </button>
             </div>
 
-            <div className="bg-slate-900/90 border border-slate-800 rounded-2xl p-3.5 space-y-1.5 text-xs">
-              <div className="font-bold text-white">{deleteKasConfirm.entry.keterangan}</div>
-              <div className="flex items-center justify-between text-[11px] text-slate-400">
-                <span>Tanggal: <b className="text-slate-200 font-mono">{deleteKasConfirm.entry.tanggal}</b></span>
-                <span>Nominal: <b className="text-amber-300 font-mono">{formatRupiah(deleteKasConfirm.entry.nominal)}</b></span>
-              </div>
-              {deleteKasConfirm.entry.namaPenerima && (
-                <div className="text-[11px] text-sky-300 font-semibold">
-                  Pihak / Anggota: {deleteKasConfirm.entry.namaPenerima}
+            <div className="p-5 space-y-4">
+              <div className="hws-glass-subcard rounded-2xl p-3.5 space-y-1.5 text-xs">
+                <div className="font-bold text-[#07261e]">{deleteKasConfirm.entry.keterangan}</div>
+                <div className="flex items-center justify-between text-[11px] text-slate-600">
+                  <span>Tanggal: <b className="text-[#07261e] font-mono">{deleteKasConfirm.entry.tanggal}</b></span>
+                  <span>Nominal: <b className="text-amber-700 font-mono">{formatRupiah(deleteKasConfirm.entry.nominal)}</b></span>
                 </div>
-              )}
-            </div>
+                {deleteKasConfirm.entry.namaPenerima && (
+                  <div className="text-[11px] text-sky-700 font-semibold">
+                    Pihak / Anggota: {deleteKasConfirm.entry.namaPenerima}
+                  </div>
+                )}
+              </div>
 
-            <p className="text-xs text-slate-300 leading-relaxed">
-              {deleteKasConfirm.mode === 'direct' ? (
-                deleteKasConfirm.entry.bukuKas === 'anggota'
-                  ? 'Transaksi ini akan langsung dihapus dari Buku Kas Anggota, serta otomatis menyesuaikan Mutasi Rekening Anggota dan saldo simpanan pada Daftar Anggota.'
-                  : 'Transaksi ini akan langsung dihapus dari Buku Kas Koperasi dan saldo kas berjalan dikoreksi otomatis.'
-              ) : (
-                `Pengajuan penghapusan ini akan dikirim ke ${getRequiredApproverLabel(currentAdmin.role)} untuk disetujui sebelum saldo & mutasi disesuaikan.`
-              )}
-            </p>
+              <p className="text-xs text-slate-700 leading-relaxed">
+                {deleteKasConfirm.mode === 'direct' ? (
+                  deleteKasConfirm.entry.bukuKas === 'anggota'
+                    ? 'Transaksi ini akan langsung dihapus dari Buku Kas Anggota, serta otomatis menyesuaikan Mutasi Rekening Anggota dan saldo simpanan pada Daftar Anggota.'
+                    : 'Transaksi ini akan langsung dihapus dari Buku Kas Koperasi dan saldo kas berjalan dikoreksi otomatis.'
+                ) : (
+                  `Pengajuan penghapusan ini akan dikirim ke ${getRequiredApproverLabel(currentAdmin.role)} untuk disetujui sebelum saldo & mutasi disesuaikan.`
+                )}
+              </p>
 
-            <div className="flex gap-2 pt-1">
-              <button
-                type="button"
-                disabled={isDeletingKas}
-                onClick={() => setDeleteKasConfirm(null)}
-                className="flex-1 py-2.5 bg-slate-800 hover:bg-slate-700 disabled:opacity-50 text-slate-200 font-bold rounded-xl text-xs transition-all cursor-pointer"
-              >
-                Batal
-              </button>
-              <button
-                type="button"
-                disabled={isDeletingKas}
-                onClick={executeConfirmedDeleteKas}
-                className="flex-1 py-2.5 bg-gradient-to-r from-rose-600 to-red-600 hover:from-rose-500 hover:to-red-500 disabled:opacity-60 text-white font-black rounded-xl text-xs shadow-lg shadow-rose-600/25 transition-all flex items-center justify-center gap-1.5 cursor-pointer"
-              >
-                <Trash2 className="w-3.5 h-3.5" />
-                <span>
-                  {isDeletingKas
-                    ? 'Memproses...'
-                    : deleteKasConfirm.mode === 'direct'
-                    ? 'Ya, Hapus & Sinkronkan'
-                    : 'Kirim Pengajuan Hapus'}
-                </span>
-              </button>
+              <div className="flex gap-2 pt-1">
+                <button
+                  type="button"
+                  disabled={isDeletingKas}
+                  onClick={() => setDeleteKasConfirm(null)}
+                  className="flex-1 py-2.5 bg-white/90 hover:bg-white border border-[#082d23]/15 disabled:opacity-50 text-[#07261e] font-bold rounded-xl text-xs transition-all cursor-pointer shadow-sm"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  disabled={isDeletingKas}
+                  onClick={executeConfirmedDeleteKas}
+                  className="flex-1 py-2.5 bg-rose-600 hover:bg-rose-500 disabled:opacity-60 text-white font-black rounded-xl text-xs shadow-lg transition-all flex items-center justify-center gap-1.5 cursor-pointer"
+                >
+                  <Trash2 className="w-3.5 h-3.5" />
+                  <span>
+                    {isDeletingKas
+                      ? 'Memproses...'
+                      : deleteKasConfirm.mode === 'direct'
+                      ? 'Ya, Hapus & Sinkronkan'
+                      : 'Kirim Pengajuan Hapus'}
+                  </span>
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -3628,32 +3636,38 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
 
       {/* ================= MODAL KONFIRMASI HAPUS KATEGORI (IN-APP) ================= */}
       {deleteCatConfirm && (
-        <div className="fixed inset-0 z-[70] bg-black/85 backdrop-blur-sm flex items-center justify-center p-4">
-          <div className="bg-[#0f172a] border border-slate-700 w-full max-w-sm rounded-3xl p-5 shadow-2xl space-y-4">
-            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+        <div className="fixed inset-0 z-[70] bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-4">
+          <div className="bg-white/92 backdrop-blur-2xl border border-white text-[#07261e] w-full max-w-sm rounded-3xl shadow-2xl overflow-hidden flex flex-col">
+            <div className="p-4 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white shrink-0">
               <h3 className="text-sm font-black text-white">Hapus Kategori Kas</h3>
-              <button type="button" onClick={() => setDeleteCatConfirm(null)} className="text-slate-400 hover:text-white">
-                <X className="w-4 h-4" />
-              </button>
-            </div>
-            <p className="text-xs text-slate-300">
-              Hapus kategori <b className="text-amber-300">"{deleteCatConfirm.catName}"</b> dari daftar kategori kas koperasi?
-            </p>
-            <div className="flex gap-2">
               <button
                 type="button"
                 onClick={() => setDeleteCatConfirm(null)}
-                className="flex-1 py-2 bg-slate-800 hover:bg-slate-700 text-slate-200 font-bold rounded-xl text-xs"
+                className="w-8 h-8 rounded-xl bg-white/15 hover:bg-white/25 text-white flex items-center justify-center cursor-pointer transition-colors"
               >
-                Batal
+                <X className="w-4 h-4" />
               </button>
-              <button
-                type="button"
-                onClick={executeDeleteCategory}
-                className="flex-1 py-2 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl text-xs"
-              >
-                Hapus
-              </button>
+            </div>
+            <div className="p-5 space-y-4">
+              <p className="text-xs text-slate-700">
+                Hapus kategori <b className="text-amber-700">"{deleteCatConfirm.catName}"</b> dari daftar kategori kas koperasi?
+              </p>
+              <div className="flex gap-2">
+                <button
+                  type="button"
+                  onClick={() => setDeleteCatConfirm(null)}
+                  className="flex-1 py-2 bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] font-bold rounded-xl text-xs cursor-pointer shadow-sm"
+                >
+                  Batal
+                </button>
+                <button
+                  type="button"
+                  onClick={executeDeleteCategory}
+                  className="flex-1 py-2 bg-rose-600 hover:bg-rose-500 text-white font-black rounded-xl text-xs cursor-pointer"
+                >
+                  Hapus
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -3663,19 +3677,19 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
       {kasToast && (
         <div className="fixed bottom-4 right-4 left-4 sm:left-auto sm:max-w-md z-[80]">
           <div
-            className={`px-4 py-3 rounded-2xl border shadow-2xl flex items-start gap-2.5 text-xs font-bold ${
+            className={`px-4 py-3 rounded-2xl border shadow-2xl backdrop-blur-xl flex items-start gap-2.5 text-xs font-bold ${
               kasToast.type === 'success'
-                ? 'bg-emerald-950/95 border-emerald-500/60 text-emerald-200'
-                : 'bg-rose-950/95 border-rose-500/60 text-rose-200'
+                ? 'bg-emerald-50/95 border-emerald-300 text-emerald-900'
+                : 'bg-rose-50/95 border-rose-300 text-rose-900'
             }`}
           >
             {kasToast.type === 'success' ? (
-              <CheckCircle className="w-4 h-4 text-emerald-400 shrink-0 mt-0.5" />
+              <CheckCircle className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
             ) : (
-              <XCircle className="w-4 h-4 text-rose-400 shrink-0 mt-0.5" />
+              <XCircle className="w-4 h-4 text-rose-700 shrink-0 mt-0.5" />
             )}
             <span className="flex-1 leading-relaxed">{kasToast.message}</span>
-            <button type="button" onClick={() => setKasToast(null)} className="opacity-70 hover:opacity-100">
+            <button type="button" onClick={() => setKasToast(null)} className="opacity-70 hover:opacity-100 cursor-pointer">
               <X className="w-3.5 h-3.5" />
             </button>
           </div>
