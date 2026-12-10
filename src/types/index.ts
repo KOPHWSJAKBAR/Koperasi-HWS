@@ -135,6 +135,17 @@ export interface AdminUser {
   };
   status?: 'aktif' | 'nonaktif' | 'dibekukan' | 'pending_freeze';
   freezeRequest?: FreezeRequest;
+  themePreference?: UserThemePreference;
+}
+
+export interface UserThemePreference {
+  presetId: string; // 'default' | 'theme-1' .. 'theme-20' | 'custom'
+  color60: string; // 60% Latar belakang utama
+  color30: string; // 30% Kartu konten & panel
+  color10: string; // 10% Tombol utama, header & ikon aktif
+  backgroundImageUrl?: string; // URL atau data URL terkompresi foto background
+  backgroundOpacity?: number; // 0 - 100 transparansi foto background
+  updatedAt?: string;
 }
 
 export interface MemberNotificationPreferences {
@@ -198,6 +209,7 @@ export interface MemberUser {
     requestedAt: string;
   };
   notificationPreferences?: MemberNotificationPreferences;
+  themePreference?: UserThemePreference;
   terdaftarSejak: string;
   createdAt?: string;
   updatedAt?: string;

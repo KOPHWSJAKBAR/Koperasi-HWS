@@ -9047,6 +9047,85 @@ async function startServer() {
     }
   });
 
+  // Upload Foto Background Tema Custom Pengguna (Anggota & Semua Admin)
+  app.post('/api/theme/upload-bg', (req: Request, res: Response) => {
+    try {
+      const { userType, userId, imageDataUrl } = req.body || {};
+      if (!imageDataUrl || typeof imageDataUrl !== 'string' || !imageDataUrl.startsWith('data:image/')) {
+        return res.status(400).json({ error: 'Data gambar tidak valid' });
+      }
+      const matches = imageDataUrl.match(/^data:image\/([a-zA-Z0-9+.-]+);base64,(.+)$/);
+      if (!matches) {
+        return res.status(400).json({ error: 'Format gambar tidak dikenali' });
+      }
+      let ext = 'jpg';
+      const subtype = matches[1].toLowerCase();
+      if (subtype.includes('png')) ext = 'png';
+      else if (subtype.includes('webp')) ext = 'webp';
+
+      const safeType = userType === 'admin' ? 'admin' : 'member';
+      const safeId = String(userId || 'user').replace(/[^a-zA-Z0-9_-]/g, '_').slice(0, 40);
+      const hash = crypto.createHash('md5').update(matches[2]).digest('hex').slice(0, 12);
+      const filename = `theme_bg_${safeType}_${safeId}_${hash}.${ext}`;
+      const targetPath = path.join(UPLOADS_DIR, filename);
+
+      if (!fs.existsSync(targetPath)) {
+        fs.writeFileSync(targetPath, Buffer.from(matches[2], 'base64'));
+      }
+
+      res.json({ success: true, url: `/api/uploads/${filename}` });
+    } catch (err: any) {
+      console.error('Error in /api/theme/upload-bg:', err);
+      res.status(500).json({ error: 'Gagal menyimpan foto background tema: ' + (err.message || 'Server error') });
+    }
+  });
+
+  // Simpan Preferensi Tema Per Pengguna (Berlaku untuk Setiap Anggota & Semua Admin)
+  app.post('/api/theme/save', (req: Request, res: Response) => {
+    try {
+      const { userType, userId, themePreference } = req.body || {};
+      if (!userId || !themePreference || typeof themePreference !== 'object') {
+        return res.status(400).json({ error: 'Data tema pengguna tidak lengkap' });
+      }
+
+      const now = new Date().toISOString();
+      const normalizedTheme = {
+        ...themePreference,
+        updatedAt: themePreference.updatedAt || now,
+      };
+
+      if (userType === 'admin') {
+        currentState.admins = currentState.admins || [];
+        const idx = currentState.admins.findIndex((a: any) => a.id === userId);
+        if (idx === -1) {
+          return res.status(404).json({ error: 'Akun admin tidak ditemukan' });
+        }
+        currentState.admins[idx] = {
+          ...currentState.admins[idx],
+          themePreference: normalizedTheme,
+        };
+      } else {
+        currentState.members = currentState.members || [];
+        const idx = currentState.members.findIndex((m: any) => m.id === userId);
+        if (idx === -1) {
+          return res.status(404).json({ error: 'Akun anggota tidak ditemukan' });
+        }
+        currentState.members[idx] = {
+          ...currentState.members[idx],
+          themePreference: normalizedTheme,
+          updatedAt: now,
+        };
+      }
+
+      saveDatabase(currentState);
+      broadcastStatePulse('updated');
+      res.json({ success: true, themePreference: normalizedTheme });
+    } catch (err: any) {
+      console.error('Error in /api/theme/save:', err);
+      res.status(500).json({ error: 'Gagal menyimpan pengaturan tema pengguna: ' + (err.message || 'Server error') });
+    }
+  });
+
   // Endpoint: Hapus History Log Admin (Khusus Super Admin)
   app.post('/api/audit-logs/clear', (req: Request, res: Response) => {
     try {

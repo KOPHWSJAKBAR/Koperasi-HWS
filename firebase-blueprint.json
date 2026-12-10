@@ -34,6 +34,7 @@
         "saldoZakat": { "type": "number" },
         "saldoQurban": { "type": "number" },
         "status": { "type": "string" },
+        "themePreference": { "type": "object" },
         "updatedAt": { "type": "string" }
       },
       "required": ["id", "nomorAnggota", "nama"]
@@ -144,6 +145,7 @@
         "email": { "type": "string" },
         "whatsapp": { "type": "string" },
         "wilayahKantor": { "type": "string" },
+        "themePreference": { "type": "object" },
         "createdAt": { "type": "string" }
       },
       "required": ["id", "username", "nama", "role"]

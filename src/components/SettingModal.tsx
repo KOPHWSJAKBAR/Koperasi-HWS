@@ -66,8 +66,10 @@ import {
   ChevronLeft,
   ChevronRight,
   LayoutGrid,
+  Palette,
 } from 'lucide-react';
 import { registerBiometricCredentials, clearBiometricData } from '../lib/webauthn';
+import { ThemeSettingsPanel } from './ThemeSettingsPanel';
 
 interface SettingModalProps {
   state: AppState;
@@ -88,7 +90,8 @@ interface SettingModalProps {
     | 'install_pwa'
     | 'analisis_error'
     | 'pengaturan_berbagi'
-    | 'realtime_analytics';
+    | 'realtime_analytics'
+    | 'tema_tampilan';
   onClose: () => void;
   onLogout: () => void;
   onOpenKta?: () => void;
@@ -154,6 +157,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
     | 'upload_backup'
     | 'kelola_setoran'
     | 'realtime_analytics'
+    | 'tema_tampilan'
   >(initialSubModal || null);
 
   // Firebase Realtime Analytics & Sinkronisasi Lintas Perangkat (Khusus Super Admin)
@@ -318,7 +322,14 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
   useEffect(() => {
     if (initialSubModal) {
-      if (!isSuperAdmin && !isMember && initialSubModal !== 'profil_koperasi' && initialSubModal !== 'pengaturan_berbagi') {
+      if (
+        !isSuperAdmin &&
+        !isMember &&
+        initialSubModal !== 'profil_koperasi' &&
+        initialSubModal !== 'pengaturan_berbagi' &&
+        initialSubModal !== 'tema_tampilan' &&
+        initialSubModal !== 'edit_profile'
+      ) {
         setSubModal('profil_koperasi');
       } else {
         setSubModal(initialSubModal);
@@ -2375,6 +2386,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
   const isInlineSubModal =
     (subModal === 'edit_profile' && (isMember || !!currentAdmin)) ||
+    (subModal === 'tema_tampilan' && (isMember || !!currentAdmin)) ||
     (subModal === 'daftar_admin' && isSuperAdmin) ||
     subModal === 'profil_koperasi' ||
     (subModal === 'tambah_admin' && isSuperAdmin) ||
@@ -2392,6 +2404,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
       ? isMember
         ? 'Ubah Data Diri & Password'
         : 'Ubah Profil & Password Pengurus'
+      : subModal === 'tema_tampilan'
+      ? 'Pengaturan Warna & Tema Dashboard'
       : subModal === 'daftar_admin'
       ? 'Kelola Administrator & Pengurus'
       : subModal === 'tambah_admin'
@@ -2539,6 +2553,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                   Edit2,
                   'text-sky-700',
                   () => setSubModal('edit_profile')
+                )}
+                {renderDesktopSidebarBtn(
+                  subModal === 'tema_tampilan',
+                  'Warna & Tema Dashboard',
+                  Palette,
+                  'text-amber-600',
+                  () => setSubModal('tema_tampilan')
                 )}
               </div>
 
@@ -2974,6 +2995,23 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
                     <button
                       type="button"
+                      onClick={() => setSubModal('tema_tampilan')}
+                      className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl hover:border-amber-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+                          <Palette className="w-4 h-4" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-extrabold text-[#07261e]">Pengaturan Warna & Tema</div>
+                          <div className="text-[10px] text-slate-600 font-normal">20 preset warna, custom 60/30/10 & foto background</div>
+                        </div>
+                      </div>
+                      <span className="text-amber-600 shrink-0">›</span>
+                    </button>
+
+                    <button
+                      type="button"
                       onClick={() => {
                         onClose();
                         onOpenKta?.();
@@ -3035,7 +3073,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     <button
                       type="button"
                       onClick={() => setSubModal('install_pwa')}
-                      className="md:col-span-2 w-full p-3.5 bg-emerald-50/90 hover:bg-emerald-50 rounded-2xl border border-emerald-300 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left shadow-xs"
+                      className="w-full p-3.5 bg-emerald-50/90 hover:bg-emerald-50 rounded-2xl border border-emerald-300 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left shadow-xs"
                     >
                       <div className="flex items-center gap-3 min-w-0">
                         <div className="w-9 h-9 rounded-xl bg-emerald-100 border border-emerald-300 text-emerald-700 flex items-center justify-center shrink-0">
@@ -3432,6 +3470,25 @@ export const SettingModal: React.FC<SettingModalProps> = ({
 
                       <button
                         type="button"
+                        onClick={() => setSubModal('tema_tampilan')}
+                        className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl hover:border-amber-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
+                      >
+                        <div className="flex items-center gap-2.5 min-w-0">
+                          <div className="w-9 h-9 rounded-xl bg-amber-100 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0">
+                            <Palette className="w-4 h-4" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-extrabold text-[#07261e]">Pengaturan Warna & Tema</div>
+                            <div className="text-[10px] text-slate-600 font-normal">
+                              20 preset warna, custom 60/30/10 & foto background
+                            </div>
+                          </div>
+                        </div>
+                        <span className="text-slate-400 shrink-0">›</span>
+                      </button>
+
+                      <button
+                        type="button"
                         onClick={() => setSubModal('install_pwa')}
                         className="w-full p-3.5 bg-emerald-50/90 hover:bg-emerald-50 rounded-2xl border border-emerald-300 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer text-left"
                       >
@@ -3521,6 +3578,27 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       </button>
                     )}
 
+                    <button
+                      type="button"
+                      onClick={() => setSubModal('tema_tampilan')}
+                      className="w-full p-4 hws-glass-card hover:bg-white rounded-2xl border-amber-200 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer group text-left"
+                    >
+                      <div className="flex items-center gap-3 min-w-0">
+                        <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200">
+                          <Palette className="w-5 h-5" />
+                        </div>
+                        <div className="min-w-0">
+                          <div className="font-extrabold text-[#07261e] text-xs group-hover:text-amber-700 transition-colors">
+                            Pengaturan Warna & Tema Dashboard
+                          </div>
+                          <div className="text-[10px] text-slate-600 font-normal mt-0.5">
+                            Ubah 20 preset warna, custom 60/30/10 & background foto pribadi
+                          </div>
+                        </div>
+                      </div>
+                      <span className="text-amber-700 text-sm font-bold shrink-0">›</span>
+                    </button>
+
                     {canRequestHapusMutasi && (
                       <button
                         type="button"
@@ -3562,6 +3640,21 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               </button>
             </div>
           </div>
+
+      {/* ================= SUB-MODAL: PENGATURAN WARNA & TEMA PENGGUNA ================= */}
+      {subModal === 'tema_tampilan' && (isMember || currentAdmin) && (
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto lg:max-w-none lg:max-h-none lg:overflow-visible">
+            <ThemeSettingsPanel
+              state={state}
+              updateState={updateState}
+              currentAdmin={currentAdmin}
+              currentMember={currentMember}
+              onCloseMobile={() => setSubModal(null)}
+            />
+          </div>
+        </div>
+      )}
 
       {/* ================= SUB-MODAL: EDIT PROFIL ANGGOTA ATAU ADMIN ================= */}
       {subModal === 'edit_profile' && (isMember || currentAdmin) && (

@@ -57,6 +57,7 @@ import {
   SlidersHorizontal,
   Sparkles,
   Wallet,
+  Palette,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -94,7 +95,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
   });
 
   const [showSettings, setShowSettings] = useState(false);
-  const [settingsInitialSubModal, setSettingsInitialSubModal] = useState<null | 'edit_profile'>(null);
+  const [settingsInitialSubModal, setSettingsInitialSubModal] = useState<null | 'edit_profile' | 'tema_tampilan'>(null);
   const [showKtaModal, setShowKtaModal] = useState(false);
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [copiedRekening, setCopiedRekening] = useState(false);
@@ -998,7 +999,10 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
               <button
                 type="button"
-                onClick={() => setShowSettings(true)}
+                onClick={() => {
+                  setSettingsInitialSubModal(null);
+                  setShowSettings(true);
+                }}
                 className="py-1.5 px-3 rounded-xl bg-white/90 hover:bg-white text-[#07261e] border border-white text-xs font-extrabold flex items-center gap-1.5 transition-all shadow-sm cursor-pointer"
               >
                 <Settings className="w-4 h-4 text-[#0b4233]" />
@@ -1062,7 +1066,10 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
 
             <button
               type="button"
-              onClick={() => setShowSettings(true)}
+              onClick={() => {
+                setSettingsInitialSubModal(null);
+                setShowSettings(true);
+              }}
               className="w-8 h-8 rounded-xl bg-white/90 hover:bg-white text-[#07261e] border border-white flex items-center justify-center transition-all shadow-sm shrink-0"
               title="Pengaturan Koperasi"
             >
@@ -1269,7 +1276,24 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
             <div className="p-3 border-t border-[#082d23]/10 space-y-2 bg-white/60">
               <button
                 type="button"
-                onClick={() => setShowSettings(true)}
+                onClick={() => {
+                  setSettingsInitialSubModal('tema_tampilan');
+                  setShowSettings(true);
+                }}
+                className="w-full py-2 px-3 rounded-xl bg-amber-50/90 hover:bg-amber-50 border border-amber-200 text-[#07261e] text-xs font-extrabold flex items-center justify-between transition-colors shadow-sm cursor-pointer"
+              >
+                <span className="flex items-center gap-2">
+                  <Palette className="w-3.5 h-3.5 text-amber-600" />
+                  <span>Tema & Warna Dashboard</span>
+                </span>
+                <ChevronRight className="w-3.5 h-3.5 text-amber-700" />
+              </button>
+              <button
+                type="button"
+                onClick={() => {
+                  setSettingsInitialSubModal(null);
+                  setShowSettings(true);
+                }}
                 className="w-full py-2 px-3 rounded-xl bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] text-xs font-extrabold flex items-center justify-between transition-colors shadow-sm cursor-pointer"
               >
                 <span className="flex items-center gap-2">
@@ -1860,8 +1884,11 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 {/* 9. Pengaturan Keamanan (Security Settings - Biometrik) */}
                 <button
                   type="button"
-                  onClick={() => setShowSettings(true)}
-                  className="p-3.5 sm:p-4 rounded-2xl hws-glass-card hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all group col-span-1 md:col-span-2 cursor-pointer"
+                  onClick={() => {
+                    setSettingsInitialSubModal(null);
+                    setShowSettings(true);
+                  }}
+                  className="p-3.5 sm:p-4 rounded-2xl hws-glass-card hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all group cursor-pointer"
                 >
                   <div className="flex items-center gap-3">
                     <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#082d23]/10 text-[#082d23] flex items-center justify-center shrink-0 border border-[#082d23]/20 group-hover:scale-105 transition-transform">
@@ -1869,17 +1896,45 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     </div>
                     <div>
                       <div className="text-xs sm:text-sm font-extrabold flex flex-wrap items-center gap-1.5 text-[#07261e]">
-                        <span>9. Pengaturan Keamanan (Biometrik Device)</span>
+                        <span>9. Pengaturan Keamanan</span>
                         <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-[10px] font-bold">
-                          Fingerprint / Face ID
+                          Biometrik
                         </span>
                       </div>
                       <div className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
-                        Aktifkan / nonaktifkan masuk via sensor sidik jari & wajah pada perangkat ini
+                        Aktifkan / nonaktifkan sidik jari & wajah pada perangkat ini
                       </div>
                     </div>
                   </div>
                   <span className="text-slate-400 text-lg">›</span>
+                </button>
+
+                {/* 10. Pengaturan Tema & Warna Dashboard Anggota */}
+                <button
+                  type="button"
+                  onClick={() => {
+                    setSettingsInitialSubModal('tema_tampilan');
+                    setShowSettings(true);
+                  }}
+                  className="p-3.5 sm:p-4 rounded-2xl hws-glass-card hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all group cursor-pointer"
+                >
+                  <div className="flex items-center gap-3">
+                    <div className="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200 group-hover:scale-105 transition-transform">
+                      <Palette className="w-4 h-4 sm:w-5 sm:h-5 text-amber-700" />
+                    </div>
+                    <div>
+                      <div className="text-xs sm:text-sm font-extrabold flex flex-wrap items-center gap-1.5 text-[#07261e]">
+                        <span>10. Pengaturan Tema & Warna</span>
+                        <span className="px-2 py-0.5 rounded-full bg-amber-100 text-amber-800 text-[10px] font-bold">
+                          Tampilan
+                        </span>
+                      </div>
+                      <div className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                        20 preset warna, custom 60/30/10 & foto background
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-amber-600 text-lg">›</span>
                 </button>
               </div>
             </div>

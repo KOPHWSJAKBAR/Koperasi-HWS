@@ -21,6 +21,11 @@ import {
   setStoredPushIdentity,
   StoredPushIdentity,
 } from './lib/firebase-init';
+import {
+  applyDashboardThemeToDocument,
+  getUserThemeLocal,
+  resolveEffectiveTheme,
+} from './lib/themePresets';
 
 const SESSION_KEY = 'koperasi_hws_active_session';
 const LAST_ACTIVITY_KEY = 'koperasi_hws_last_activity';
@@ -270,6 +275,30 @@ export default function App() {
     activeSession?.type === 'admin'
       ? state.admins.find((a) => a.id === activeSession.id) || null
       : null;
+
+  // Terapkan tema warna per pengguna HANYA pada dashboard setelah login (LoginView selalu default)
+  useEffect(() => {
+    if (currentMember) {
+      const effective = resolveEffectiveTheme(
+        currentMember.themePreference || null,
+        getUserThemeLocal('member', currentMember.id)
+      );
+      applyDashboardThemeToDocument(effective);
+    } else if (currentAdmin) {
+      const effective = resolveEffectiveTheme(
+        currentAdmin.themePreference || null,
+        getUserThemeLocal('admin', currentAdmin.id)
+      );
+      applyDashboardThemeToDocument(effective);
+    } else {
+      applyDashboardThemeToDocument(null);
+    }
+  }, [
+    currentMember?.id,
+    currentMember?.themePreference,
+    currentAdmin?.id,
+    currentAdmin?.themePreference,
+  ]);
 
   // Pastikan koperasi_hws_push_identity terisi bila sesi aktif dipulihkan dari localStorage
   useEffect(() => {
