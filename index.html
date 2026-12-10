@@ -9,10 +9,10 @@
     <meta property="og:description" content="Aplikasi Resmi Koperasi HWS - Tabungan Pokok, Tabungan Umum Bebas, Zakat & Qurban, Buku Kas, Verifikasi Setoran, dan Mutasi Rekening Digital" />
     <meta property="og:type" content="website" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="theme-color" content="#0d1424" />
+    <meta name="theme-color" content="#f4f8f6" />
     <meta name="mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="default" />
     <meta name="apple-mobile-web-app-title" content="Koperasi HWS" />
     <link rel="manifest" href="/manifest.json" />
     <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
@@ -142,8 +142,19 @@
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
   </head>
-  <body class="bg-[#0b1120] text-slate-100 antialiased font-sans select-none">
-    <div id="root"></div>
+  <body class="hws-glass-canvas text-[#07261e] antialiased font-sans select-none">
+    <div id="root">
+      <div class="min-h-screen hws-glass-canvas text-[#07261e] flex flex-col items-center justify-center p-4 relative overflow-hidden">
+        <div class="fixed inset-0 hws-navy-pattern-overlay opacity-75 pointer-events-none"></div>
+        <div class="relative z-10 flex flex-col items-center">
+          <div class="w-24 h-24 rounded-3xl p-2 bg-white/85 backdrop-blur-xl border border-white shadow-[0_12px_32px_rgba(7,38,30,0.12)] flex items-center justify-center mb-3 overflow-hidden">
+            <img src="/assets/aistudio/1796880324205_da883f9d.jpg" alt="Logo Koperasi HWS" class="w-full h-full object-contain rounded-2xl" />
+          </div>
+          <div class="text-xl font-black tracking-tight text-[#07261e]">KOPERASI HWS</div>
+          <div class="text-xs text-slate-600 font-semibold mt-1">Koperasi Himpunan Wirausaha Sejahtera</div>
+        </div>
+      </div>
+    </div>
     <script type="module" src="/src/main.tsx"></script>
   </body>
 </html>

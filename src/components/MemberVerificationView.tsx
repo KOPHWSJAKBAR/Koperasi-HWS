@@ -1853,8 +1853,8 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       <rect x="75" y="75" width="15" height="15" fill="#000" />
                     </svg>
                     <div className="absolute inset-0 flex items-center justify-center">
-                      <div className="w-10 h-10 bg-white rounded-full p-1 shadow">
-                        <LogoHws className="w-full h-full" />
+                      <div className="w-10 h-10 bg-white rounded-full p-1 shadow overflow-hidden">
+                        <LogoHws className="w-full h-full rounded-full" />
                       </div>
                     </div>
                   </div>

@@ -63,6 +63,8 @@ export function printDocumentHtml(htmlContent: string, title: string = 'Dokumen 
           opacity: 0.085;
           width: 480px;
           height: 480px;
+          object-fit: contain;
+          mix-blend-mode: multiply;
           pointer-events: none;
           z-index: 0;
         }
@@ -326,12 +328,7 @@ export function generateMutasiRekeningPdf(
   const html = `
     <div class="watermark-container">
       <!-- Watermark Logo Anti Pemalsuan -->
-      <svg class="watermark-bg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="98" fill="#FEE024" stroke="#000000" stroke-width="2" />
-        <rect x="42" y="58" width="18" height="30" fill="#2E9E44" />
-        <path d="M30 96 L100 28 L170 96 L154 96 L100 44 L46 96 Z" fill="#D62828" />
-        <polygon points="100,54 124,68 124,106 100,120 76,106 76,68" fill="#007ACC" />
-      </svg>
+      <img class="watermark-bg" src="/assets/aistudio/1796880324205_da883f9d.jpg" alt="Watermark Logo HWS" />
       <div class="watermark-security-stamp">
         DOKUMEN RESMI KOPERASI HWS • ASLI
       </div>
@@ -342,12 +339,7 @@ export function generateMutasiRekeningPdf(
           <tr>
             <td style="width: 28%; vertical-align: middle;">
               <div style="display: flex; align-items: center; gap: 8px;">
-                <svg width="44" height="44" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-                  <circle cx="100" cy="100" r="98" fill="#FEE024" stroke="#000000" stroke-width="2" />
-                  <rect x="42" y="58" width="18" height="30" fill="#2E9E44" />
-                  <path d="M30 96 L100 28 L170 96 L154 96 L100 44 L46 96 Z" fill="#D62828" />
-                  <polygon points="100,54 124,68 124,106 100,120 76,106 76,68" fill="#007ACC" />
-                </svg>
+                <img src="/assets/aistudio/1796880324205_da883f9d.jpg" width="46" height="46" style="width: 46px; height: 46px; object-fit: contain; border-radius: 10px; background: #fff;" alt="Logo HWS" />
                 <div>
                   <div style="font-weight: 900; font-size: 15px; color: #0f172a; letter-spacing: 0.5px;">KOPERASI HWS</div>
                   <div style="font-size: 9px; color: #475569; font-weight: 700; text-transform: uppercase;">KCP ${member.wilayah.toUpperCase()}</div>
@@ -639,12 +631,7 @@ export function exportAnggotaPdf(
   const html = `
     <div class="watermark-container">
       <!-- Watermark Logo -->
-      <svg class="watermark-bg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-        <circle cx="100" cy="100" r="98" fill="#FEE024" stroke="#000000" stroke-width="2" />
-        <rect x="42" y="58" width="18" height="30" fill="#2E9E44" />
-        <path d="M30 96 L100 28 L170 96 L154 96 L100 44 L46 96 Z" fill="#D62828" />
-        <polygon points="100,54 124,68 124,106 100,120 76,106 76,68" fill="#007ACC" />
-      </svg>
+      <img class="watermark-bg" src="/assets/aistudio/1796880324205_da883f9d.jpg" alt="Watermark Logo HWS" />
       <div class="watermark-security-stamp">
         DOKUMEN RESMI KOPERASI HWS • ASLI
       </div>
@@ -802,12 +789,7 @@ export function printTandaTerimaKas(entry: KasEntry, profile: any) {
       </div>
 
       <!-- Watermark Logo Besar di Tengah -->
-      <svg class="watermark-bg" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg" style="position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%); opacity: 0.12; width: 380px; height: 380px; pointer-events: none; z-index: 2;">
-        <circle cx="100" cy="100" r="98" fill="#FEE024" stroke="#000000" stroke-width="2" />
-        <rect x="42" y="58" width="18" height="30" fill="#2E9E44" />
-        <path d="M30 96 L100 28 L170 96 L154 96 L100 44 L46 96 Z" fill="#D62828" />
-        <polygon points="100,54 124,68 124,106 100,120 76,106 76,68" fill="#007ACC" />
-      </svg>
+      <img class="watermark-bg" src="/assets/aistudio/1796880324205_da883f9d.jpg" alt="Watermark Logo HWS" style="position: absolute; top: 46%; left: 50%; transform: translate(-50%, -50%); opacity: 0.12; width: 380px; height: 380px; object-fit: contain; mix-blend-mode: multiply; pointer-events: none; z-index: 2;" />
       <div class="watermark-security-stamp" style="position: absolute; top: 48%; left: 50%; transform: translate(-50%, -50%) rotate(-25deg); border: 3px dashed rgba(180, 83, 9, 0.28); padding: 12px 30px; border-radius: 12px; font-size: 18px; font-weight: 900; letter-spacing: 3px; color: rgba(180, 83, 9, 0.25); text-transform: uppercase; pointer-events: none; z-index: 3; white-space: nowrap;">
         WATERMARK RESMI KOPERASI HWS • DIVERIFIKASI SAH
       </div>
@@ -1835,7 +1817,7 @@ export function exportLaporanBerbagiPdf(payload: LaporanBerbagiExportPayload) {
 
   const html = `
     <div class="header">
-      <div class="logo-box">HWS</div>
+      <div class="logo-box" style="background: #ffffff; padding: 3px;"><img src="/assets/aistudio/1796880324205_da883f9d.jpg" style="width: 100%; height: 100%; object-fit: contain;" alt="Logo HWS" /></div>
       <div class="header-text">
         <h2>KOPERASI SIMPAN PINJAM HARAPAN WARGA SEJAHTERA (HWS)</h2>
         <p>Layanan Program Sosial & Keumatan • Unit Pengelola Dana Berbagi Syariah</p>

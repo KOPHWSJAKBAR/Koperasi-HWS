@@ -111,7 +111,7 @@ async function updateFaviconWithBadge(count: number) {
 
     ctx.beginPath();
     ctx.arc(cx, cy, radius + 2, 0, Math.PI * 2);
-    ctx.fillStyle = '#0b1120';
+    ctx.fillStyle = '#072a21';
     ctx.fill();
 
     ctx.beginPath();

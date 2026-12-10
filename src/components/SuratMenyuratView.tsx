@@ -511,12 +511,7 @@ export const SuratMenyuratView: React.FC<SuratMenyuratViewProps> = ({
         <table style="width: 100%; border-bottom: 3px double #000; padding-bottom: 12px; margin-bottom: 20px;">
           <tr>
             <td style="width: 70px; vertical-align: middle;">
-              <svg width="65" height="65" viewBox="0 0 200 200" fill="none">
-                <circle cx="100" cy="100" r="98" fill="#FEE024" stroke="#000" stroke-width="2" />
-                <rect x="42" y="58" width="18" height="30" fill="#2E9E44" />
-                <path d="M30 96 L100 28 L170 96 L154 96 L100 44 L46 96 Z" fill="#D62828" />
-                <polygon points="100,54 124,68 124,106 100,120 76,106 76,68" fill="#007ACC" />
-              </svg>
+              <img src="/assets/aistudio/1796880324205_da883f9d.jpg" width="65" height="65" style="width: 65px; height: 65px; object-fit: contain; border-radius: 10px; background: #fff;" alt="Logo HWS" />
             </td>
             <td style="text-align: center; vertical-align: middle;">
               <h1 style="font-size: 18px; font-weight: 900; margin: 0; letter-spacing: 0.5px;">KOPERASI HIMPUNAN WIRAUSAHA SEJAHTERA</h1>

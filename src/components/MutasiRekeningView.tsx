@@ -484,7 +484,7 @@ export const MutasiRekeningView: React.FC<MutasiRekeningViewProps> = ({ state, m
         {/* Header Preview */}
         <div className="flex flex-col sm:flex-row sm:items-center justify-between pb-4 border-b-2 border-slate-900 gap-3">
           <div className="flex items-center gap-3">
-            <div className="w-12 h-12 bg-white rounded-xl shadow flex items-center justify-center p-1 border">
+            <div className="w-12 h-12 bg-white rounded-xl shadow flex items-center justify-center p-1 border overflow-hidden">
               <LogoHws className="w-full h-full" />
             </div>
             <div>

@@ -241,15 +241,11 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
       const html = `
         <div style="position: relative; padding: 20px;">
           <!-- Multiple Repeated Small Watermark per req D1 -->
-          <div style="position: absolute; inset: 0; pointer-events: none; opacity: 0.04; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; align-items: center; justify-items: center; z-index: 0;">
+          <div style="position: absolute; inset: 0; pointer-events: none; opacity: 0.05; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px; align-items: center; justify-items: center; z-index: 0;">
             ${Array.from({ length: 16 })
               .map(
                 () => `
-              <svg width="80" height="80" viewBox="0 0 200 200" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <circle cx="100" cy="100" r="98" fill="#FEE024" stroke="#000" stroke-width="2" />
-                <rect x="42" y="58" width="18" height="30" fill="#2E9E44" />
-                <path d="M30 96 L100 28 L170 96 L154 96 L100 44 L46 96 Z" fill="#D62828" />
-              </svg>
+              <img src="/assets/aistudio/1796880324205_da883f9d.jpg" width="80" height="80" style="width: 80px; height: 80px; object-fit: contain; mix-blend-mode: multiply;" alt="Watermark HWS" />
             `
               )
               .join('')}
@@ -258,10 +254,7 @@ export const ZakatQurbanView: React.FC<ZakatQurbanViewProps> = ({
           <div style="position: relative; z-index: 10;">
             <div style="display: flex; align-items: center; justify-content: space-between; border-bottom: 2px solid #000; padding-bottom: 8px;">
               <div style="display: flex; align-items: center; gap: 10px;">
-                <svg width="45" height="45" viewBox="0 0 200 200" fill="none">
-                  <circle cx="100" cy="100" r="98" fill="#FEE024" stroke="#000" stroke-width="2" />
-                  <path d="M30 96 L100 28 L170 96 L154 96 L100 44 L46 96 Z" fill="#D62828" />
-                </svg>
+                <img src="/assets/aistudio/1796880324205_da883f9d.jpg" width="46" height="46" style="width: 46px; height: 46px; object-fit: contain; border-radius: 10px; background: #fff;" alt="Logo HWS" />
                 <div>
                   <h2 style="font-size: 15px; font-weight: 900; margin: 0;">KOPERASI HIMPUNAN WIRAUSAHA SEJAHTERA</h2>
                   <div style="font-size: 11px; font-weight: 700; color: #b45309;">Laporan Resmi Penyaluran Zakat Fitrah & Tabungan Qurban</div>

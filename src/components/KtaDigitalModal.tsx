@@ -29,14 +29,14 @@ export const KtaDigitalModal: React.FC<KtaDigitalModalProps> = ({ member, onClos
         <div className="p-6 flex flex-col items-center">
           <div className="w-full aspect-[85.6/53.98] rounded-2xl bg-gradient-to-br from-[#072a21] via-[#0c3c2f] to-[#041d17] border-2 border-amber-400/50 p-4 relative shadow-2xl overflow-hidden flex flex-col justify-between text-white">
             {/* Background Watermark */}
-            <div className="absolute right-[-20px] bottom-[-20px] opacity-10 pointer-events-none">
-              <LogoHws className="w-48 h-48" />
+            <div className="absolute right-[-20px] bottom-[-20px] opacity-[0.08] pointer-events-none rounded-full overflow-hidden">
+              <LogoHws className="w-48 h-48 rounded-full" />
             </div>
 
             {/* Header KTA */}
             <div className="flex items-center justify-between border-b border-amber-500/30 pb-2 relative z-10">
               <div className="flex items-center gap-2.5">
-                <div className="w-9 h-9 rounded-xl bg-white p-1 shadow flex items-center justify-center">
+                <div className="w-9 h-9 rounded-xl bg-white p-0.5 shadow flex items-center justify-center overflow-hidden">
                   <LogoHws className="w-full h-full" />
                 </div>
                 <div>

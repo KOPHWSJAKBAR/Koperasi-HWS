@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useLayoutEffect, useRef } from 'react';
 import {
   AppState,
   AdminUser,
@@ -85,6 +85,80 @@ interface AdminDashboardProps {
   admin: AdminUser;
   onLogout: (reason?: string) => void;
 }
+
+const FIT_TEXT_STEPS = [
+  'text-lg',
+  'text-base',
+  'text-[15px]',
+  'text-sm',
+  'text-[13px]',
+  'text-xs',
+  'text-[11px]',
+  'text-[10.5px]',
+  'text-[10px]',
+  'text-[9.5px]',
+  'text-[9px]',
+  'text-[8.5px]',
+  'text-[8px]',
+] as const;
+
+const getInitialFitStep = (text: string, minStepIndex: number): number => {
+  const len = text.length;
+  let step = minStepIndex;
+  if (len <= 10) step = minStepIndex;
+  else if (len <= 12) step = Math.max(minStepIndex, 3);
+  else if (len <= 14) step = Math.max(minStepIndex, 5);
+  else if (len <= 16) step = Math.max(minStepIndex, 6);
+  else if (len <= 18) step = Math.max(minStepIndex, 8);
+  else step = Math.max(minStepIndex, 10);
+  return Math.min(step, FIT_TEXT_STEPS.length - 1);
+};
+
+const AutoFitAmount: React.FC<{
+  text: string;
+  className?: string;
+  minStepIndex?: number;
+}> = ({ text, className = '', minStepIndex = 1 }) => {
+  const ref = useRef<HTMLDivElement>(null);
+  const [stepIndex, setStepIndex] = useState(() => getInitialFitStep(text, minStepIndex));
+
+  useLayoutEffect(() => {
+    setStepIndex(getInitialFitStep(text, minStepIndex));
+  }, [text, minStepIndex]);
+
+  useLayoutEffect(() => {
+    const el = ref.current;
+    if (!el) return;
+    if (el.scrollWidth > el.clientWidth + 1 && stepIndex < FIT_TEXT_STEPS.length - 1) {
+      setStepIndex((prev) => Math.min(prev + 1, FIT_TEXT_STEPS.length - 1));
+    }
+  }, [stepIndex, text]);
+
+  useEffect(() => {
+    const el = ref.current;
+    if (!el || typeof ResizeObserver === 'undefined') return;
+    let lastWidth = el.clientWidth;
+    const ro = new ResizeObserver(() => {
+      const nextWidth = el.clientWidth;
+      if (Math.abs(nextWidth - lastWidth) >= 2) {
+        lastWidth = nextWidth;
+        setStepIndex(getInitialFitStep(text, minStepIndex));
+      }
+    });
+    ro.observe(el);
+    return () => ro.disconnect();
+  }, [text, minStepIndex]);
+
+  return (
+    <div
+      ref={ref}
+      title={text}
+      className={`${FIT_TEXT_STEPS[stepIndex]} font-black font-mono tabular-nums tracking-tight whitespace-nowrap overflow-hidden w-full leading-tight ${className}`}
+    >
+      {text}
+    </div>
+  );
+};
 
 export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   state,
@@ -880,8 +954,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             className="flex items-center gap-2 sm:gap-3 min-w-0 text-left cursor-pointer group"
             title="Kembali ke Dashboard Admin"
           >
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white p-0.5 shadow-md ring-2 ring-white/40 flex items-center justify-center shrink-0">
-              <LogoHws className="w-full h-full" />
+            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white p-0.5 shadow-md ring-2 ring-white/40 flex items-center justify-center shrink-0 overflow-hidden">
+              <LogoHws className="w-full h-full rounded-full" />
             </div>
             <div className="min-w-0">
               <div className="flex items-center gap-1.5 flex-wrap">
@@ -1616,12 +1690,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span className="text-[10px] text-slate-600 font-bold uppercase tracking-wider block break-words">
                   TOTAL SIMPANAN POKOK
                 </span>
-                <div
-                  className="text-base font-black text-amber-700 mt-1.5 font-mono tabular-nums tracking-tight break-all"
-                  title={formatRupiah(totalPokok)}
-                >
-                  {formatRupiah(totalPokok)}
-                </div>
+                <AutoFitAmount
+                  text={formatRupiah(totalPokok)}
+                  className="text-amber-700 mt-1.5"
+                />
                 <div className="text-[10px] text-slate-600 mt-1 break-words leading-tight">
                   Rp1.000 / hari • Terkunci
                 </div>
@@ -1638,12 +1710,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </span>
                   <Wallet className="w-4 h-4 text-sky-700 shrink-0" />
                 </div>
-                <div
-                  className="text-base font-black text-sky-700 mt-1.5 font-mono tabular-nums tracking-tight break-all"
-                  title={formatRupiah(totalUmum)}
-                >
-                  {formatRupiah(totalUmum)}
-                </div>
+                <AutoFitAmount
+                  text={formatRupiah(totalUmum)}
+                  className="text-sky-700 mt-1.5"
+                />
                 <div className="text-[10px] text-slate-600 mt-1 flex items-center justify-between gap-1 leading-tight">
                   <span className="truncate">Setor & tarik bebas</span>
                   <span className="text-sky-700 font-bold shrink-0">Lihat ›</span>
@@ -1655,14 +1725,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <span className="text-[10px] text-slate-600 font-bold uppercase tracking-wider block break-words">
                   DANA ZAKAT & QURBAN
                 </span>
-                <div
-                  className="text-base font-black text-emerald-700 mt-1.5 font-mono tabular-nums tracking-tight break-all"
-                  title={formatRupiah(totalZakat + totalQurban)}
-                >
-                  {formatRupiah(totalZakat + totalQurban)}
-                </div>
-                <div className="text-[10px] text-slate-600 mt-1 break-words leading-tight">
-                  Fitrah: {formatRupiah(totalZakat)} • Qurban: {formatRupiah(totalQurban)}
+                <AutoFitAmount
+                  text={formatRupiah(totalZakat + totalQurban)}
+                  className="text-emerald-700 mt-1.5"
+                />
+                <div className="text-[10px] text-slate-600 mt-1 leading-tight flex flex-wrap gap-x-1.5">
+                  <span className="whitespace-nowrap">Fitrah: {formatRupiah(totalZakat)}</span>
+                  <span className="whitespace-nowrap">• Qurban: {formatRupiah(totalQurban)}</span>
                 </div>
               </div>
 
@@ -1680,12 +1749,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </span>
                   <Heart className="w-4 h-4 text-rose-600 fill-rose-600/20 shrink-0" />
                 </div>
-                <div
-                  className="text-base font-black text-rose-700 mt-1.5 font-mono tabular-nums tracking-tight break-all"
-                  title={formatRupiah(saldoSedekahTersedia)}
-                >
-                  {formatRupiah(saldoSedekahTersedia)}
-                </div>
+                <AutoFitAmount
+                  text={formatRupiah(saldoSedekahTersedia)}
+                  className="text-rose-700 mt-1.5"
+                />
                 <div className="text-[10px] text-slate-600 mt-1 flex items-center justify-between gap-1 min-w-0">
                   <span>Saldo Tersedia</span>
                   <span className="text-rose-700 font-bold underline shrink-0">Kelola ›</span>
@@ -1703,9 +1770,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     Konsolidasi
                   </span>
                 </div>
-                <div className="text-lg font-black text-[#07261e] mt-1.5 font-mono tabular-nums tracking-tight break-all">
-                  {formatRupiah(saldoKasBerjalan)}
-                </div>
+                <AutoFitAmount
+                  text={formatRupiah(saldoKasBerjalan)}
+                  className="text-[#07261e] mt-1.5"
+                  minStepIndex={0}
+                />
                 <div className="text-[10px] text-slate-600 mt-1 leading-tight font-medium">
                   Total Saldo Anggota (Pokok + Umum + Zakat + Qurban) + Kas Koperasi
                 </div>

@@ -157,8 +157,8 @@ export const InstallAppModal: React.FC<InstallAppModalProps> = ({ isOpen, onClos
         {/* Header */}
         <div className="p-4 sm:p-5 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between text-white shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-11 h-11 rounded-2xl bg-white p-1.5 shrink-0 shadow flex items-center justify-center">
-              <LogoHws className="w-8 h-8" />
+            <div className="w-11 h-11 rounded-2xl bg-white p-1 shrink-0 shadow flex items-center justify-center overflow-hidden">
+              <LogoHws className="w-9 h-9" />
             </div>
             <div>
               <h3 className="text-sm sm:text-base font-extrabold text-white">

@@ -1008,7 +1008,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
       {/* Container */}
       <div className="w-full max-w-[430px] flex flex-col items-center relative z-10">
         {/* Logo Badge */}
-        <div className="w-24 h-24 rounded-3xl p-2 bg-white/80 backdrop-blur-xl border border-white shadow-[0_12px_32px_rgba(7,38,30,0.12)] flex items-center justify-center mb-3">
+        <div className="w-24 h-24 rounded-3xl p-1.5 bg-white backdrop-blur-xl border border-white shadow-[0_12px_32px_rgba(7,38,30,0.12)] flex items-center justify-center mb-3 overflow-hidden">
           <LogoHws className="w-full h-full" />
         </div>
 

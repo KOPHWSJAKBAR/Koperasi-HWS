@@ -923,8 +923,8 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
           {/* Top Row: Logo & Member Info */}
           <div className="flex items-center justify-between sm:justify-start gap-3">
             <div className="flex items-center gap-2.5 sm:gap-3">
-              <div className="w-10 h-10 rounded-full bg-white p-0.5 shadow-md ring-2 ring-white/40 flex items-center justify-center shrink-0">
-                <LogoHws className="w-full h-full" />
+              <div className="w-10 h-10 rounded-full bg-white p-0.5 shadow-md ring-2 ring-white/40 flex items-center justify-center shrink-0 overflow-hidden">
+                <LogoHws className="w-full h-full rounded-full" />
               </div>
               <div>
                 <div className="flex items-center gap-1.5 sm:gap-2">
@@ -1359,8 +1359,8 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
             <div className="w-full hws-glass-card rounded-3xl p-5 sm:p-7 relative overflow-hidden">
               {/* Subtle Navy Pattern Accent Ribbon & Logo Watermark */}
               <div className="absolute top-0 inset-x-0 h-1.5 hws-navy-pattern-header opacity-90 pointer-events-none" />
-              <div className="absolute -right-6 -bottom-6 opacity-[0.06] pointer-events-none hidden sm:block">
-                <LogoHws className="w-64 h-64" />
+              <div className="absolute -right-6 -bottom-6 opacity-[0.07] pointer-events-none hidden sm:block">
+                <LogoHws className="w-64 h-64" variant="watermark" />
               </div>
 
               {/* Title & Copyable Account Number */}

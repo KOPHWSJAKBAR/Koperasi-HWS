@@ -9973,17 +9973,19 @@ async function startServer() {
   <meta http-equiv="refresh" content="0;url=${hostUrl}" />
   <title>Koperasi HWS - Launcher Resmi Android</title>
   <style>
-    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:#0b1120;color:#f8fafc;font-family:system-ui,-apple-system,sans-serif;padding:20px;text-align:center}
-    .card{max-width:420px;background:#111c33;border:1px solid #334155;border-radius:20px;padding:24px}
-    .btn{display:inline-block;margin-top:16px;padding:12px 20px;background:#f59e0b;color:#0f172a;font-weight:800;border-radius:12px;text-decoration:none}
+    body{margin:0;min-height:100vh;display:flex;align-items:center;justify-content:center;background:linear-gradient(135deg,#ffffff 0%,#f1f7f4 52%,#e6f0eb 100%);color:#07261e;font-family:system-ui,-apple-system,sans-serif;padding:20px;text-align:center}
+    .card{max-width:420px;background:rgba(255,255,255,0.88);border:1px solid #ffffff;box-shadow:0 12px 36px rgba(6,41,32,0.1);border-radius:24px;padding:24px}
+    .logo{width:84px;height:84px;border-radius:20px;background:#ffffff;padding:6px;margin:0 auto 12px;box-shadow:0 6px 20px rgba(6,41,32,0.12);object-fit:contain;display:block}
+    .btn{display:inline-block;margin-top:16px;padding:12px 20px;background:#072a21;color:#ffffff;font-weight:800;border-radius:12px;text-decoration:none}
   </style>
 </head>
 <body>
   <div class="card">
+    <img class="logo" src="/assets/aistudio/1796880324205_da883f9d.jpg" alt="Logo Koperasi HWS" />
     <h2>Koperasi Himpunan Wirausaha Sejahtera</h2>
     <p>Membuka portal resmi Koperasi HWS yang terhubung langsung ke Cloud Firestore...</p>
     <a class="btn" href="${hostUrl}">Buka Aplikasi Koperasi HWS</a>
-    <p style="font-size:12px;color:#94a3b8;margin-top:14px">Setelah terbuka di Chrome Android, ketuk menu titik tiga (⋮) &gt; <b>Instal Aplikasi</b> atau <b>Tambahkan ke Layar Utama</b>.</p>
+    <p style="font-size:12px;color:#475569;margin-top:14px">Setelah terbuka di Chrome Android, ketuk menu titik tiga (⋮) &gt; <b>Instal Aplikasi</b> atau <b>Tambahkan ke Layar Utama</b>.</p>
   </div>
   <script>window.location.replace(${JSON.stringify(hostUrl)});</script>
 </body>
@@ -10165,8 +10167,8 @@ exit
       start_url: "/",
       scope: "/",
       display: "standalone",
-      background_color: "#0b1120",
-      theme_color: "#0d1424",
+      background_color: "#f4f8f6",
+      theme_color: "#f4f8f6",
       description: "Aplikasi Resmi Koperasi HWS - Tabungan Pokok, Umum, Zakat & Qurban",
       icons: [
         {

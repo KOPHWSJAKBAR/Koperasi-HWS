@@ -1,8 +1,10 @@
 // Service Worker for Koperasi HWS PWA (Android, iOS, Web, PC, AI Studio)
-const CACHE_NAME = 'koperasi-hws-v2.14.0';
+const CACHE_NAME = 'koperasi-hws-v2.15.0';
 const STATIC_ASSETS = [
   '/',
   '/manifest.json',
+  '/assets/aistudio/1796880324205_da883f9d.jpg',
+  '/logo-khws.jpg',
   '/icon-192.png',
   '/icon-512.png',
   '/apple-touch-icon.png'
