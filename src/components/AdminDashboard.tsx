@@ -945,7 +945,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       <div className="fixed -bottom-28 -right-24 w-[480px] h-[480px] rounded-full bg-[#072e24]/15 pointer-events-none blur-3xl"></div>
 
       {/* ================= HEADER (Fixed Sticky Top, Hijau Navy Bercorak Glass) ================= */}
-      <header className="sticky top-0 z-50 hws-navy-pattern-header border-b border-white/25 px-3 sm:px-6 py-1.5 sm:py-2.5 shadow-xl text-white">
+      <header className="sticky top-0 z-50 hws-navy-pattern-header border-b border-white/25 px-3 sm:px-6 py-1.5 sm:py-2 shadow-xl text-white">
         <div className={`${activeTab === 'dashboard' ? 'max-w-7xl' : 'max-w-[1440px]'} mx-auto flex items-center justify-between gap-2 sm:gap-3`}>
           {/* Left Brand & Admin Badge */}
           <button
@@ -983,7 +983,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               <button
                 type="button"
                 onClick={() => setShowNotifCenter(!showNotifCenter)}
-                className={`relative min-w-[40px] min-h-[40px] sm:min-h-[36px] py-1.5 px-2 sm:px-2.5 rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border transition-all shadow-sm flex items-center justify-center gap-1.5 cursor-pointer ${
+                className={`relative min-w-[32px] min-h-[32px] py-1 px-1.5 sm:px-2 rounded-xl bg-white/15 hover:bg-white/25 text-white backdrop-blur-md border transition-all shadow-sm flex items-center justify-center gap-1 cursor-pointer ${
                   isBellShaking
                     ? 'border-amber-300 ring-2 ring-amber-300/50 shadow-amber-500/30'
                     : 'border-white/25'
@@ -992,12 +992,12 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
               >
                 <Bell
                   key={bellShakeKey}
-                  className={`w-4 h-4 ${
+                  className={`w-3.5 h-3.5 ${
                     isBellShaking ? 'text-amber-300 animate-bell-shake' : 'text-amber-300'
                   }`}
                 />
                 {totalNotifCount > 0 ? (
-                  <span className="min-w-[18px] h-[18px] px-1 rounded-full bg-red-500 text-white text-[10px] font-black flex items-center justify-center shadow tabular-nums">
+                  <span className="min-w-[15px] h-[15px] px-1 rounded-full bg-red-500 text-white text-[9px] font-black flex items-center justify-center shadow tabular-nums">
                     {totalNotifCount}
                   </span>
                 ) : (
@@ -1254,10 +1254,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 setSettingSubModal(null);
                 setShowSettings(true);
               }}
-              className="min-h-[40px] sm:min-h-[36px] py-1.5 px-2.5 sm:px-3.5 rounded-xl bg-white/92 hover:bg-white text-[#07261e] border border-white text-[11px] sm:text-xs font-black flex items-center gap-1.5 sm:gap-2 transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
+              className="min-h-[32px] py-1 px-2 sm:px-2.5 rounded-xl bg-white/92 hover:bg-white text-[#07261e] border border-white text-[10px] sm:text-[11px] font-black flex items-center gap-1 sm:gap-1.5 transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
               title="Menu Pengaturan (Kelola Admin, Keamanan Biometrik, Pasang Aplikasi, Profil Koperasi)"
             >
-              <Settings className="w-4 h-4 text-[#0b4233] shrink-0" />
+              <Settings className="w-3.5 h-3.5 text-[#0b4233] shrink-0" />
               <span>Menu Setting</span>
             </button>
           </div>
@@ -1268,19 +1268,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'dashboard' && (
         <nav
           aria-label="Menu Utama Admin Desktop"
-          className="hidden lg:block bg-white/70 backdrop-blur-xl border-b border-white/85 px-6 py-2.5 relative z-20 shadow-sm"
+          className="hidden lg:block bg-white/70 backdrop-blur-xl border-b border-white/85 px-6 py-2 relative z-20 shadow-sm"
         >
-          <div className="max-w-7xl mx-auto flex items-stretch [&>button]:flex-1 [&>button]:min-w-0 gap-1.5">
+          <div className="max-w-7xl mx-auto flex items-stretch [&>button]:flex-1 [&>button]:min-w-0 gap-1">
             <button
               type="button"
               onClick={() => setActiveTab('dashboard')}
               title="Dashboard"
-              className="group relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition-all cursor-pointer min-h-[60px] hws-navy-pattern-header border-white/30 text-white shadow-md"
+              className="group relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border transition-all cursor-pointer min-h-[48px] hws-navy-pattern-header border-white/30 text-white shadow-md"
             >
-              <div className="w-7 h-7 rounded-lg flex items-center justify-center bg-white/15 border border-white/25 text-amber-300">
-                <Layers className="w-4 h-4" />
+              <div className="w-5 h-5 rounded-md flex items-center justify-center bg-white/15 border border-white/25 text-amber-300">
+                <Layers className="w-3 h-3" />
               </div>
-              <span className="text-[10px] font-bold leading-tight text-center line-clamp-2">
+              <span className="text-[9px] font-bold leading-tight text-center line-clamp-2">
                 Dashboard
               </span>
             </button>
@@ -1293,7 +1293,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   type="button"
                   onClick={item.onClick}
                   title={item.label}
-                  className={`group relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl border transition-all cursor-pointer min-h-[60px] ${
+                  className={`group relative flex flex-col items-center justify-center gap-0.5 py-1.5 px-1 rounded-xl border transition-all cursor-pointer min-h-[48px] ${
                     item.active
                       ? 'hws-navy-pattern-header border-white/30 text-white shadow-md'
                       : 'bg-white/75 border-[#082d23]/12 text-[#07261e] hover:bg-white hover:border-[#082d23]/25 shadow-sm'
@@ -1301,21 +1301,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 >
                   {item.badge !== null && (
                     <span
-                      className={`absolute top-1 right-1 min-w-[16px] h-4 px-1 rounded-full text-[9px] font-black flex items-center justify-center font-mono tabular-nums ${item.badgeColor}`}
+                      className={`absolute top-0.5 right-0.5 min-w-[14px] h-3.5 px-1 rounded-full text-[8px] font-black flex items-center justify-center font-mono tabular-nums ${item.badgeColor}`}
                     >
                       {item.badge}
                     </span>
                   )}
                   <div
-                    className={`w-7 h-7 rounded-lg flex items-center justify-center border ${
+                    className={`w-5 h-5 rounded-md flex items-center justify-center border ${
                       item.active
                         ? 'bg-white/20 border-white/25 text-amber-300'
                         : `${item.badgeBgClass} ${item.iconClass}`
                     }`}
                   >
-                    <IconComp className="w-4 h-4" />
+                    <IconComp className="w-3 h-3" />
                   </div>
-                  <span className="text-[10px] font-bold leading-tight text-center line-clamp-2">
+                  <span className="text-[9px] font-bold leading-tight text-center line-clamp-2">
                     {item.label}
                   </span>
                 </button>
@@ -1329,22 +1329,22 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       {activeTab === 'dashboard' && (
         <section
           aria-label="Menu Dashboard Mobile Admin"
-          className="lg:hidden px-3 pt-3 pb-1 relative z-10"
+          className="lg:hidden px-3 pt-2.5 pb-1 relative z-10"
         >
-          <div className="hws-glass-card rounded-2xl p-3">
-            <div className="flex items-center justify-between gap-2 pb-2.5 mb-2.5 border-b border-[#082d23]/10">
+          <div className="hws-glass-card rounded-2xl p-2.5">
+            <div className="flex items-center justify-between gap-2 pb-2 mb-2 border-b border-[#082d23]/10">
               <div className="flex items-center gap-1.5">
-                <Layers className="w-3.5 h-3.5 text-[#0b4233]" />
-                <span className="text-[11px] font-extrabold uppercase tracking-wider text-[#07261e]">
+                <Layers className="w-3 h-3 text-[#0b4233]" />
+                <span className="text-[10px] font-extrabold uppercase tracking-wider text-[#07261e]">
                   Menu Layanan Admin
                 </span>
               </div>
-              <span className="text-[10px] font-mono tabular-nums text-emerald-700 font-bold">
+              <span className="text-[9.5px] font-mono tabular-nums text-emerald-700 font-bold">
                 {wibTime} WIB
               </span>
             </div>
 
-            <div className="grid grid-cols-3 sm:grid-cols-4 gap-2">
+            <div className="grid grid-cols-3 sm:grid-cols-4 gap-1.5">
               {logoMenuItems.map((item) => {
                 const IconComp = item.icon;
                 return (
@@ -1353,21 +1353,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     type="button"
                     onClick={item.onClick}
                     title={item.label}
-                    className="relative flex flex-col items-center justify-center gap-1.5 py-2.5 px-1.5 rounded-2xl hws-glass-subcard hover:bg-white active:scale-[0.97] transition-all cursor-pointer min-h-[84px]"
+                    className="relative flex flex-col items-center justify-center gap-1 py-2 px-1 rounded-xl hws-glass-subcard hover:bg-white active:scale-[0.97] transition-all cursor-pointer min-h-[62px]"
                   >
                     {item.badge !== null && (
                       <span
-                        className={`absolute top-1.5 right-1.5 min-w-[17px] h-[17px] px-1 rounded-full text-[9px] font-black flex items-center justify-center font-mono tabular-nums ${item.badgeColor}`}
+                        className={`absolute top-1 right-1 min-w-[14px] h-[14px] px-1 rounded-full text-[8px] font-black flex items-center justify-center font-mono tabular-nums ${item.badgeColor}`}
                       >
                         {item.badge}
                       </span>
                     )}
                     <div
-                      className={`w-10 h-10 rounded-xl border flex items-center justify-center ${item.badgeBgClass} ${item.iconClass}`}
+                      className={`w-7 h-7 rounded-lg border flex items-center justify-center ${item.badgeBgClass} ${item.iconClass}`}
                     >
-                      <IconComp className="w-5 h-5" />
+                      <IconComp className="w-3.5 h-3.5" />
                     </div>
-                    <span className="text-[10.5px] font-bold leading-tight text-center text-[#07261e] line-clamp-2">
+                    <span className="text-[9px] font-bold leading-tight text-center text-[#07261e] line-clamp-2">
                       {item.label}
                     </span>
                   </button>
@@ -1399,18 +1399,18 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
           <nav
             aria-label="Navigasi Cepat Mobile Admin"
-            className="bg-white/70 backdrop-blur-xl border-b border-white/80 px-3 py-2"
+            className="bg-white/70 backdrop-blur-xl border-b border-white/80 px-3 py-1.5"
           >
-            <div className="flex items-stretch gap-1.5 overflow-x-auto pb-0.5">
+            <div className="flex items-stretch gap-1 overflow-x-auto pb-0.5">
               <button
                 type="button"
                 onClick={() => setActiveTab('dashboard')}
-                className="shrink-0 w-[68px] min-h-[56px] flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border bg-white/85 border-[#082d23]/15 text-[#07261e] active:scale-95 transition-all cursor-pointer"
+                className="shrink-0 w-[56px] min-h-[46px] flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-xl border bg-white/85 border-[#082d23]/15 text-[#07261e] active:scale-95 transition-all cursor-pointer"
               >
-                <div className="w-7 h-7 rounded-lg bg-[#082d23]/10 text-[#082d23] flex items-center justify-center">
-                  <Layers className="w-4 h-4" />
+                <div className="w-5 h-5 rounded-md bg-[#082d23]/10 text-[#082d23] flex items-center justify-center">
+                  <Layers className="w-3 h-3" />
                 </div>
-                <span className="text-[9.5px] font-bold leading-tight text-center line-clamp-1">
+                <span className="text-[8.5px] font-bold leading-tight text-center line-clamp-1">
                   Dashboard
                 </span>
               </button>
@@ -1421,7 +1421,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     key={`mob-strip-${item.id}`}
                     type="button"
                     onClick={item.onClick}
-                    className={`relative shrink-0 w-[72px] min-h-[56px] flex flex-col items-center justify-center gap-1 py-1.5 px-1 rounded-xl border active:scale-95 transition-all cursor-pointer ${
+                    className={`relative shrink-0 w-[60px] min-h-[46px] flex flex-col items-center justify-center gap-0.5 py-1 px-1 rounded-xl border active:scale-95 transition-all cursor-pointer ${
                       item.active
                         ? 'hws-navy-pattern-header border-white/30 text-white shadow-sm'
                         : 'bg-white/85 border-[#082d23]/15 text-[#07261e]'
@@ -1429,21 +1429,21 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   >
                     {item.badge !== null && (
                       <span
-                        className={`absolute top-1 right-1 min-w-[15px] h-[15px] px-1 rounded-full text-[8.5px] font-black flex items-center justify-center font-mono tabular-nums ${item.badgeColor}`}
+                        className={`absolute top-0.5 right-0.5 min-w-[13px] h-[13px] px-1 rounded-full text-[7.5px] font-black flex items-center justify-center font-mono tabular-nums ${item.badgeColor}`}
                       >
                         {item.badge}
                       </span>
                     )}
                     <div
-                      className={`w-7 h-7 rounded-lg flex items-center justify-center border ${
+                      className={`w-5 h-5 rounded-md flex items-center justify-center border ${
                         item.active
                           ? 'bg-white/20 border-white/25 text-amber-300'
                           : `${item.badgeBgClass} ${item.iconClass}`
                       }`}
                     >
-                      <IconComp className="w-4 h-4" />
+                      <IconComp className="w-3 h-3" />
                     </div>
-                    <span className="text-[9.5px] font-bold leading-tight text-center line-clamp-2">
+                    <span className="text-[8.5px] font-bold leading-tight text-center line-clamp-2">
                       {item.label}
                     </span>
                   </button>
@@ -1484,27 +1484,27 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     key={`pc-side-${item.id}`}
                     type="button"
                     onClick={item.onClick}
-                    className={`w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 text-xs font-bold transition-colors cursor-pointer ${
+                    className={`w-full px-2.5 py-1.5 rounded-xl border flex items-center justify-between gap-2 text-[11px] font-bold transition-colors cursor-pointer ${
                       item.active
                         ? 'hws-navy-pattern-header border-white/30 text-white font-extrabold shadow-md'
                         : 'bg-transparent border-transparent text-slate-700 hover:bg-white/90 hover:border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
-                    <div className="flex items-center gap-2.5 min-w-0">
+                    <div className="flex items-center gap-2 min-w-0">
                       <div
-                        className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 border ${
+                        className={`w-6 h-6 rounded-lg flex items-center justify-center shrink-0 border ${
                           item.active
                             ? 'bg-white/20 border-white/25 text-amber-300'
                             : `${item.badgeBgClass} ${item.iconClass}`
                         }`}
                       >
-                        <IconComp className="w-3.5 h-3.5" />
+                        <IconComp className="w-3 h-3" />
                       </div>
                       <span className="truncate">{item.label}</span>
                     </div>
                     {item.badge !== null && (
                       <span
-                        className={`min-w-[20px] h-5 px-1.5 rounded-full text-[10px] font-black flex items-center justify-center font-mono tabular-nums shrink-0 ${item.badgeColor}`}
+                        className={`min-w-[18px] h-4 px-1 rounded-full text-[9px] font-black flex items-center justify-center font-mono tabular-nums shrink-0 ${item.badgeColor}`}
                       >
                         {item.badge}
                       </span>
@@ -1521,20 +1521,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   setSettingSubModal(null);
                   setShowSettings(true);
                 }}
-                className="w-full py-2 px-3 rounded-xl bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] text-xs font-extrabold flex items-center justify-between transition-colors shadow-sm cursor-pointer"
+                className="w-full py-1.5 px-2.5 rounded-xl bg-white/90 hover:bg-white border border-[#082d23]/15 text-[#07261e] text-[11px] font-extrabold flex items-center justify-between transition-colors shadow-sm cursor-pointer"
               >
-                <span className="flex items-center gap-2">
-                  <Settings className="w-3.5 h-3.5 text-[#0b4233]" />
+                <span className="flex items-center gap-1.5">
+                  <Settings className="w-3 h-3 text-[#0b4233]" />
                   <span>Menu Setting Web</span>
                 </span>
-                <ChevronRight className="w-3.5 h-3.5 text-slate-400" />
+                <ChevronRight className="w-3 h-3 text-slate-400" />
               </button>
               <button
                 type="button"
                 onClick={() => onLogout()}
-                className="w-full py-2 px-3 rounded-xl bg-rose-50/90 hover:bg-rose-100 border border-rose-200 text-rose-700 text-xs font-bold flex items-center justify-center gap-2 transition-colors cursor-pointer"
+                className="w-full py-1.5 px-2.5 rounded-xl bg-rose-50/90 hover:bg-rose-100 border border-rose-200 text-rose-700 text-[11px] font-bold flex items-center justify-center gap-1.5 transition-colors cursor-pointer"
               >
-                <LogOut className="w-3.5 h-3.5" />
+                <LogOut className="w-3 h-3" />
                 <span>Keluar Akun</span>
               </button>
             </div>
