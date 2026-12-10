@@ -945,31 +945,31 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       <div className="fixed -bottom-28 -right-24 w-[480px] h-[480px] rounded-full bg-[#072e24]/15 pointer-events-none blur-3xl"></div>
 
       {/* ================= HEADER (Fixed Sticky Top, Hijau Navy Bercorak Glass) ================= */}
-      <header className="sticky top-0 z-50 hws-navy-pattern-header border-b border-white/25 px-3 sm:px-6 py-2 sm:py-3 shadow-xl text-white">
+      <header className="sticky top-0 z-50 hws-navy-pattern-header border-b border-white/25 px-3 sm:px-6 py-1.5 sm:py-2.5 shadow-xl text-white">
         <div className={`${activeTab === 'dashboard' ? 'max-w-7xl' : 'max-w-[1440px]'} mx-auto flex items-center justify-between gap-2 sm:gap-3`}>
           {/* Left Brand & Admin Badge */}
           <button
             type="button"
             onClick={() => setActiveTab('dashboard')}
-            className="flex items-center gap-2 sm:gap-3 min-w-0 text-left cursor-pointer group"
+            className="flex items-center gap-1.5 sm:gap-2 min-w-0 text-left cursor-pointer group"
             title="Kembali ke Dashboard Admin"
           >
-            <div className="w-8 h-8 sm:w-10 sm:h-10 rounded-full bg-white p-0.5 shadow-md ring-2 ring-white/40 flex items-center justify-center shrink-0 overflow-hidden">
+            <div className="w-6 h-6 sm:w-8 sm:h-8 rounded-full bg-white p-0.5 shadow-sm ring-1 ring-white/40 flex items-center justify-center shrink-0 overflow-hidden">
               <LogoHws className="w-full h-full rounded-full" />
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5 flex-wrap">
-                <span className="font-black text-xs sm:text-base tracking-wide text-white truncate group-hover:text-amber-300 transition-colors">
+              <div className="flex items-center gap-1 sm:gap-1.5 flex-wrap">
+                <span className="font-black text-[10px] sm:text-sm tracking-wide text-white truncate group-hover:text-amber-300 transition-colors">
                   KOPERASI HWS
                 </span>
-                <span className="hidden sm:inline-block bg-sky-300 text-[#07261e] font-black text-[8px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase shrink-0 shadow-sm">
+                <span className="hidden sm:inline-block bg-sky-300 text-[#07261e] font-black text-[7px] sm:text-[9px] px-1 sm:px-1.5 py-0.5 rounded-md uppercase shrink-0 shadow-sm">
                   ADMIN
                 </span>
-                <span className="bg-amber-400 text-[#07261e] font-black text-[8px] sm:text-[10px] px-1.5 sm:px-2 py-0.5 rounded-md uppercase shrink-0 shadow-sm">
+                <span className="bg-amber-400 text-[#07261e] font-black text-[7px] sm:text-[9px] px-1 sm:px-1.5 py-0.5 rounded-md uppercase shrink-0 shadow-sm">
                   {currentAdmin.role.replace('_', ' ')}
                 </span>
               </div>
-              <div className="text-[10px] sm:text-xs text-emerald-100/85 font-medium truncate">
+              <div className="text-[9px] sm:text-[11px] text-emerald-100/85 font-medium truncate">
                 {currentAdmin.nama} • {currentAdmin.wilayahKantor}
               </div>
             </div>
