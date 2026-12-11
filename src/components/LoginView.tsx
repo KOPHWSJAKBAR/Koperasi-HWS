@@ -33,17 +33,7 @@ import {
   Monitor,
   CheckSquare,
   Square,
-  Bell,
 } from 'lucide-react';
-import {
-  getStoredPushIdentity,
-  isIosDevice,
-  isStandalonePwaMode,
-  registerDevicePushAndFCM,
-  sendTestDevicePush,
-  unregisterDevicePushAndIdentity,
-  StoredPushIdentity,
-} from '../lib/firebase-init';
 
 interface LoginViewProps {
   state: AppState;
@@ -86,28 +76,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
   const [errorMessage, setErrorMessage] = useState('');
   const [successMessage, setSuccessMessage] = useState('');
   const [liveMaintenanceLock, setLiveMaintenanceLock] = useState(state.maintenanceLock);
-  const [pushIdentity, setPushIdentity] = useState<StoredPushIdentity | null>(() => getStoredPushIdentity());
-  const [notifPerm, setNotifPerm] = useState<NotificationPermission | 'unsupported'>(() =>
-    typeof window !== 'undefined' && 'Notification' in window ? Notification.permission : 'unsupported'
-  );
-  const [pushBannerMsg, setPushBannerMsg] = useState<string | null>(null);
-  const [isTestingPush, setIsTestingPush] = useState(false);
-
-  useEffect(() => {
-    const syncPushUi = () => {
-      setPushIdentity(getStoredPushIdentity());
-      if (typeof window !== 'undefined' && 'Notification' in window) {
-        setNotifPerm(Notification.permission);
-      }
-    };
-    syncPushUi();
-    window.addEventListener('focus', syncPushUi);
-    window.addEventListener('hws:push_identity_changed', syncPushUi);
-    return () => {
-      window.removeEventListener('focus', syncPushUi);
-      window.removeEventListener('hws:push_identity_changed', syncPushUi);
-    };
-  }, []);
 
   useEffect(() => {
     setLiveMaintenanceLock(state.maintenanceLock);
@@ -1434,7 +1402,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
             </form>
           )}
 
-          {/* Tombol Pasang / Instal Aplikasi & Notifikasi (Frosted Glass) */}
+          {/* Tombol Pasang / Instal Aplikasi (Frosted Glass) */}
           <div className="mt-5 pt-4 border-t border-[#082d23]/15 space-y-2.5">
             <button
               type="button"
@@ -1452,99 +1420,6 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 Pasang
               </span>
             </button>
-
-            {/* Status & Aktivasi Notifikasi Device + Badge Ikon */}
-            {(() => {
-              const iosNeedsInstall = isIosDevice() && !isStandalonePwaMode();
-              const isGranted = notifPerm === 'granted';
-              return (
-                <div className="w-full px-3.5 py-2.5 bg-white/70 backdrop-blur-md text-slate-800 border border-[#082d23]/15 rounded-2xl flex flex-col gap-1.5 shadow-sm">
-                  <div className="flex items-center justify-between gap-2">
-                    <div className="flex items-center gap-2 min-w-0">
-                      <Bell className={`w-4 h-4 shrink-0 ${isGranted ? 'text-emerald-600' : 'text-amber-600'}`} />
-                      <div className="min-w-0">
-                        <div className="text-[11px] font-extrabold text-[#07261e] truncate">
-                          {iosNeedsInstall
-                            ? 'Notifikasi iOS: Buka dari Layar Utama'
-                            : isGranted && pushIdentity
-                            ? `Notif & Badge Aktif (${pushIdentity.nama || (pushIdentity.type === 'admin' ? 'Admin' : 'Anggota')})`
-                            : isGranted
-                            ? 'Izin Notifikasi Device Aktif'
-                            : 'Notifikasi Realtime Android & iOS'}
-                        </div>
-                        <div className="text-[10px] text-slate-600 leading-tight">
-                          {iosNeedsInstall
-                            ? 'Tap Share ⬆ di Safari lalu "Add to Home Screen" agar notif & angka ikon jalan saat logout/tertutup.'
-                            : isGranted && pushIdentity
-                            ? 'Tetap menerima notif setoran, approval, chat & surat walau logout/tertutup.'
-                            : 'Aktifkan agar notif & angka ikon tetap muncul walau aplikasi ditutup.'}
-                        </div>
-                      </div>
-                    </div>
-
-                    {!iosNeedsInstall && notifPerm !== 'denied' && (
-                      <button
-                        type="button"
-                        disabled={isTestingPush}
-                        onClick={async () => {
-                          setIsTestingPush(true);
-                          setPushBannerMsg(null);
-                          try {
-                            if (pushIdentity) {
-                              const res = await sendTestDevicePush(pushIdentity.id, pushIdentity.type);
-                              setNotifPerm(res.permission);
-                              setPushBannerMsg(
-                                res.pushSubscribed
-                                  ? 'Notifikasi & badge ikon terhubung untuk mode tertutup/logout.'
-                                  : res.permission === 'denied'
-                                  ? 'Izin notifikasi ditolak di pengaturan browser perangkat.'
-                                  : 'Izin notifikasi berhasil diminta.'
-                              );
-                            } else if ('Notification' in window) {
-                              const perm = await Notification.requestPermission();
-                              setNotifPerm(perm);
-                              setPushBannerMsg(
-                                perm === 'granted'
-                                  ? 'Izin notifikasi aktif! Silakan login 1x agar akun tertaut ke perangkat ini.'
-                                  : 'Silakan izinkan notifikasi saat diminta oleh browser.'
-                              );
-                            }
-                          } catch {}
-                          setIsTestingPush(false);
-                        }}
-                        className="px-2.5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 disabled:opacity-60 text-slate-950 font-black text-[10px] shrink-0 cursor-pointer transition-colors shadow-sm"
-                      >
-                        {isTestingPush ? 'Memproses...' : isGranted && pushIdentity ? 'Tes Push' : 'Aktifkan'}
-                      </button>
-                    )}
-                  </div>
-
-                  {pushBannerMsg && (
-                    <div className="text-[10px] font-semibold text-emerald-800 bg-emerald-500/15 border border-emerald-500/30 rounded-lg px-2 py-1">
-                      {pushBannerMsg}
-                    </div>
-                  )}
-
-                  {pushIdentity && (
-                    <div className="flex items-center justify-between pt-1 border-t border-slate-200 text-[10px] text-slate-600">
-                      <span>Tautan device: {pushIdentity.type === 'admin' ? 'Admin/Pengurus' : 'Anggota'}</span>
-                      <button
-                        type="button"
-                        onClick={async () => {
-                          await unregisterDevicePushAndIdentity();
-                          setPushIdentity(null);
-                          setPushBannerMsg('Tautan notifikasi perangkat dilepas.');
-                          window.dispatchEvent(new CustomEvent('hws:push_identity_changed'));
-                        }}
-                        className="text-rose-600 hover:text-rose-700 underline font-semibold cursor-pointer"
-                      >
-                        Putuskan Notif
-                      </button>
-                    </div>
-                  )}
-                </div>
-              );
-            })()}
           </div>
         </div>
       </div>
