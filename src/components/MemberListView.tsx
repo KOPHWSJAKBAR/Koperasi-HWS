@@ -417,15 +417,15 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
       auditLogs: [
         createAuditLog(
           currentAdmin,
-          newLockedStatus ? 'Persetujuan Kunci Tabungan Pokok' : 'Persetujuan Buka Kunci Tabungan Pokok',
-          `${currentAdmin.nama} (${currentAdmin.role}) menyetujui ${newLockedStatus ? 'penguncian' : 'pembukaan kunci'} tabungan pokok untuk ${member.nama} (${member.nomorAnggota}). Alasan pengajuan: ${req.reason}`,
+          newLockedStatus ? 'Persetujuan Kunci Simpanan Wajib' : 'Persetujuan Buka Kunci Simpanan Wajib',
+          `${currentAdmin.nama} (${currentAdmin.role}) menyetujui ${newLockedStatus ? 'penguncian' : 'pembukaan kunci'} simpanan wajib untuk ${member.nama} (${member.nomorAnggota}). Alasan pengajuan: ${req.reason}`,
           member.id
         ),
         ...prev.auditLogs,
       ],
     }));
 
-    alert(`✓ Permintaan ${newLockedStatus ? 'Kunci' : 'Buka Kunci'} Tabungan Pokok untuk ${member.nama} berhasil disetujui!`);
+    alert(`✓ Permintaan ${newLockedStatus ? 'Kunci' : 'Buka Kunci'} Simpanan Wajib untuk ${member.nama} berhasil disetujui!`);
     if (lockPokokModalMember?.id === member.id) {
       setLockPokokModalMember(null);
     }
@@ -453,8 +453,8 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
       auditLogs: [
         createAuditLog(
           currentAdmin,
-          'Penolakan Kunci/Buka Tabungan Pokok',
-          `${currentAdmin.nama} (${currentAdmin.role}) menolak pengajuan ${req.action === 'lock' ? 'kunci' : 'buka kunci'} tabungan pokok untuk ${member.nama} (${member.nomorAnggota})`,
+          'Penolakan Kunci/Buka Simpanan Wajib',
+          `${currentAdmin.nama} (${currentAdmin.role}) menolak pengajuan ${req.action === 'lock' ? 'kunci' : 'buka kunci'} simpanan wajib untuk ${member.nama} (${member.nomorAnggota})`,
           member.id
         ),
         ...prev.auditLogs,
@@ -498,15 +498,15 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
         auditLogs: [
           createAuditLog(
             currentAdmin,
-            newLockedStatus ? 'Kunci Tabungan Pokok' : 'Buka Kunci Tabungan Pokok',
-            `Super Admin ${currentAdmin.nama} langsung ${newLockedStatus ? 'mengunci' : 'membuka kunci'} tabungan pokok untuk ${member.nama} (${member.nomorAnggota}). Alasan: ${lockPokokReason.trim()}`,
+            newLockedStatus ? 'Kunci Simpanan Wajib' : 'Buka Kunci Simpanan Wajib',
+            `Super Admin ${currentAdmin.nama} langsung ${newLockedStatus ? 'mengunci' : 'membuka kunci'} simpanan wajib untuk ${member.nama} (${member.nomorAnggota}). Alasan: ${lockPokokReason.trim()}`,
             member.id
           ),
           ...prev.auditLogs,
         ],
       }));
 
-      alert(`✓ Status Tabungan Pokok untuk ${member.nama} berhasil diubah menjadi ${newLockedStatus ? 'Terkunci' : 'Terbuka'}!`);
+      alert(`✓ Status Simpanan Wajib untuk ${member.nama} berhasil diubah menjadi ${newLockedStatus ? 'Terkunci' : 'Terbuka'}!`);
       setLockPokokModalMember(null);
       setLockPokokReason('');
       return;
@@ -534,15 +534,15 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
       auditLogs: [
         createAuditLog(
           currentAdmin,
-          'Pengajuan Kunci/Buka Tabungan Pokok',
-          `${currentAdmin.nama} (${currentAdmin.role}) mengajukan ${targetAction === 'lock' ? 'kunci' : 'buka kunci'} tabungan pokok untuk ${member.nama} (${member.nomorAnggota}). Alasan: ${lockPokokReason.trim()}`,
+          'Pengajuan Kunci/Buka Simpanan Wajib',
+          `${currentAdmin.nama} (${currentAdmin.role}) mengajukan ${targetAction === 'lock' ? 'kunci' : 'buka kunci'} simpanan wajib untuk ${member.nama} (${member.nomorAnggota}). Alasan: ${lockPokokReason.trim()}`,
           member.id
         ),
         ...prev.auditLogs,
       ],
     }));
 
-    alert(`✓ Pengajuan ${targetAction === 'lock' ? 'penguncian' : 'pembukaan'} tabungan pokok untuk ${member.nama} berhasil dikirim ke ${getRequiredApproverLabel(currentAdmin.role)}!`);
+    alert(`✓ Pengajuan ${targetAction === 'lock' ? 'penguncian' : 'pembukaan'} simpanan wajib untuk ${member.nama} berhasil dikirim ke ${getRequiredApproverLabel(currentAdmin.role)}!`);
     setLockPokokModalMember(null);
     setLockPokokReason('');
   };
@@ -1110,11 +1110,11 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                       </>
                     ) : req.actionType === 'adjust_balance' ? (
                       <>
-                        {req.tipe === 'masuk' ? 'Penambahan (+)' : 'Pengurangan (-)'} Tabungan {req.jenisTabungan === 'pokok' ? 'Pokok' : 'Umum'} • Nominal: <b className="font-mono text-amber-700">{formatRupiah(req.nominal || 0)}</b> • {(req.targetIds || []).length} Anggota
+                        {req.tipe === 'masuk' ? 'Penambahan (+)' : 'Pengurangan (-)'} {req.jenisTabungan === 'pokok' ? 'Simpanan Wajib' : 'Tabungan Umum'} • Nominal: <b className="font-mono text-amber-700">{formatRupiah(req.nominal || 0)}</b> • {(req.targetIds || []).length} Anggota
                       </>
                     ) : (
                       <>
-                        Bagi Hasil {req.persen}% • Tujuan: Tabungan {req.tujuanKredit === 'pokok' ? 'Pokok' : 'Umum'} • Sumber: Kas {req.bukuKasSumber} • Estimasi: <b className="font-mono text-emerald-700">{formatRupiah(req.nominal || 0)}</b>
+                        Bagi Hasil {req.persen}% • Tujuan: {req.tujuanKredit === 'pokok' ? 'Simpanan Wajib' : 'Tabungan Umum'} • Sumber: Kas {req.bukuKasSumber} • Estimasi: <b className="font-mono text-emerald-700">{formatRupiah(req.nominal || 0)}</b>
                       </>
                     )}
                   </div>
@@ -1187,7 +1187,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
               </div>
               <div>
                 <h4 className="font-black text-sm text-[#07261e]">
-                  Permintaan Kunci / Buka Tabungan Pokok Menunggu Persetujuan Anda ({actionableLockPokokMembers.length} Anggota)
+                  Permintaan Kunci / Buka Simpanan Wajib Menunggu Persetujuan Anda ({actionableLockPokokMembers.length} Anggota)
                 </h4>
                 <p className="text-[11px] text-slate-600">
                   Pengajuan dari Admin Write disetujui Admin Approval / Super Admin; pengajuan dari Admin Approval disetujui Super Admin.
@@ -1226,7 +1226,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                       </span>
                     </div>
                     <div className="text-[11px] text-slate-600">
-                      Saldo Pokok: <span className="font-mono font-bold text-amber-700">{formatRupiah(m.saldoPokok)}</span> • Status Saat Ini: <span className={m.isPokokLocked ? 'text-rose-700 font-bold' : 'text-emerald-700 font-bold'}>{m.isPokokLocked ? 'Terkunci' : 'Terbuka'}</span> • Wilayah: <span className="text-[#07261e] font-semibold">{m.wilayah}</span>
+                      Saldo Simpanan Wajib: <span className="font-mono font-bold text-amber-700">{formatRupiah(m.saldoPokok)}</span> • Status Saat Ini: <span className={m.isPokokLocked ? 'text-rose-700 font-bold' : 'text-emerald-700 font-bold'}>{m.isPokokLocked ? 'Terkunci' : 'Terbuka'}</span> • Wilayah: <span className="text-[#07261e] font-semibold">{m.wilayah}</span>
                     </div>
                     <div className="p-2.5 bg-white/85 rounded-xl border border-slate-200 text-[11px] text-slate-700 mt-1 space-y-1">
                       <div>
@@ -1270,7 +1270,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
         <div className="hws-glass-card border border-sky-300 rounded-3xl p-4 shadow-xl space-y-2">
           <div className="flex items-center gap-2 text-sky-800 text-xs font-bold">
             <Clock className="w-4 h-4 text-sky-600 animate-spin" />
-            <span>Pengajuan Kunci / Buka Tabungan Pokok Menunggu Otoritas Lebih Tinggi ({waitingLockPokokMembers.length})</span>
+            <span>Pengajuan Kunci / Buka Simpanan Wajib Menunggu Otoritas Lebih Tinggi ({waitingLockPokokMembers.length})</span>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 pt-1 text-xs">
             {waitingLockPokokMembers.map((m) => (
@@ -1591,10 +1591,10 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                 <th className="py-2.5 px-3">No. Rekening / Anggota</th>
                 <th className="py-2.5 px-3">Nama & Kontak</th>
                 <th className="py-2.5 px-3">Wilayah</th>
-                <th className="py-2.5 px-3 text-right">Tab. Pokok</th>
+                <th className="py-2.5 px-3 text-right">Simp. Wajib</th>
                 <th className="py-2.5 px-3 text-right">Tab. Umum</th>
                 <th className="py-2.5 px-3 text-right">Zakat & Qurban</th>
-                <th className="py-2.5 px-3 text-center">Lock Pokok</th>
+                <th className="py-2.5 px-3 text-center">Lock Wajib</th>
                 <th className="py-2.5 px-3 text-right">Aksi</th>
               </tr>
             </thead>
@@ -1994,7 +1994,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                   </div>
                   <div className="grid grid-cols-2 gap-2">
                     <div>
-                      <label className="block text-[10px] text-slate-600">Saldo Pokok (Rp)</label>
+                      <label className="block text-[10px] text-slate-600">Simpanan Wajib (Rp)</label>
                       <input
                         type="number"
                         value={editingMember.saldoPokok}
@@ -2452,7 +2452,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
 
                 <div className="grid grid-cols-3 gap-2 pt-2 border-t border-slate-200 text-[11px]">
                   <div>
-                    <span className="text-[10px] text-slate-500 block">Tabungan Pokok</span>
+                    <span className="text-[10px] text-slate-500 block">Simpanan Wajib</span>
                     <span className="font-mono font-bold text-amber-700">{formatRupiah(viewingMemberProfile.saldoPokok)}</span>
                   </div>
                   <div>
@@ -2816,13 +2816,13 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                 <div>
                   <h3 className="text-sm font-black text-white">
                     {lockPokokModalMember.lockPokokRequest
-                      ? 'Persetujuan Kunci / Buka Tabungan Pokok'
+                      ? 'Persetujuan Kunci / Buka Simpanan Wajib'
                       : isWriter
-                      ? 'Pengajuan Kunci / Buka Tabungan Pokok'
-                      : 'Kelola Status Tabungan Pokok'}
+                      ? 'Pengajuan Kunci / Buka Simpanan Wajib'
+                      : 'Kelola Status Simpanan Wajib'}
                   </h3>
                   <p className="text-[11px] text-white/75">
-                    Otoritas Penarikan Saldo Pokok Anggota
+                    Otoritas Penarikan Saldo Simpanan Wajib Anggota
                   </p>
                 </div>
               </div>
@@ -2855,7 +2855,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                   </span>
                 </div>
                 <div className="pt-2 border-t border-slate-200 flex justify-between text-[11px]">
-                  <span className="text-slate-600">Saldo Tabungan Pokok:</span>
+                  <span className="text-slate-600">Saldo Simpanan Wajib:</span>
                   <span className="font-mono font-extrabold text-amber-700">{formatRupiah(lockPokokModalMember.saldoPokok)}</span>
                 </div>
               </div>
@@ -2873,7 +2873,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                           ? 'bg-rose-50 text-rose-700 border border-rose-200'
                           : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
                       }`}>
-                        {lockPokokModalMember.lockPokokRequest.action === 'lock' ? '🔒 Kunci Pokok' : '🔓 Buka Kunci Pokok'}
+                        {lockPokokModalMember.lockPokokRequest.action === 'lock' ? '🔒 Kunci Wajib' : '🔓 Buka Kunci Wajib'}
                       </span>
                     </div>
                     <div>
@@ -2890,7 +2890,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                   {canApproveByRole(lockPokokModalMember.lockPokokRequest.requestedByRole, currentAdmin.role) ? (
                     <div className="space-y-2 pt-2">
                       <div className="p-2.5 bg-amber-50 border border-amber-200 rounded-xl text-[10px] text-amber-800">
-                        ℹ️ Sebagai <b>{isSuperAdmin ? 'Super Admin' : 'Admin Approval'}</b>, Anda berwenang mengesahkan atau menolak permohonan pembukaan/penguncian tabungan pokok ini.
+                        ℹ️ Sebagai <b>{isSuperAdmin ? 'Super Admin' : 'Admin Approval'}</b>, Anda berwenang mengesahkan atau menolak permohonan pembukaan/penguncian simpanan wajib ini.
                       </div>
                       <div className="flex gap-2">
                         <button
@@ -2964,7 +2964,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                           Buka Kunci (Unlock)
                         </div>
                         <div className="text-[10px] text-slate-500 mt-1">
-                          Izinkan anggota menarik saldo pokok
+                          Izinkan anggota menarik simpanan wajib
                         </div>
                       </button>
 
@@ -2982,7 +2982,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                           Kunci (Lock)
                         </div>
                         <div className="text-[10px] text-slate-500 mt-1">
-                          Kunci penarikan saldo pokok
+                          Kunci penarikan simpanan wajib
                         </div>
                       </button>
                     </div>
@@ -2997,7 +2997,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                       rows={3}
                       value={lockPokokReason}
                       onChange={(e) => setLockPokokReason(e.target.value)}
-                      placeholder="Ketik alasan mengapa penarikan tabungan pokok ini dibuka atau dikunci..."
+                      placeholder="Ketik alasan mengapa penarikan simpanan wajib ini dibuka atau dikunci..."
                       className="w-full p-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e] placeholder:text-slate-400"
                     />
                     <p className="text-[10px] text-slate-500 mt-1">
@@ -3007,8 +3007,8 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
 
                   <div className="p-2.5 bg-sky-50 border border-sky-200 rounded-xl text-[10px] text-sky-800">
                     {!isSuperAdmin
-                      ? `ℹ️ Alur Persetujuan: Pengajuan Anda akan diteruskan ke ${getRequiredApproverLabel(currentAdmin.role)} untuk disahkan sebelum status tabungan pokok berubah.`
-                      : 'ℹ️ Eksekusi: Sebagai Super Admin, tindakan ini akan langsung mengubah status kunci tabungan pokok anggota.'}
+                      ? `ℹ️ Alur Persetujuan: Pengajuan Anda akan diteruskan ke ${getRequiredApproverLabel(currentAdmin.role)} untuk disahkan sebelum status simpanan wajib berubah.`
+                      : 'ℹ️ Eksekusi: Sebagai Super Admin, tindakan ini akan langsung mengubah status kunci simpanan wajib anggota.'}
                   </div>
 
                   <div className="flex gap-2 pt-2">

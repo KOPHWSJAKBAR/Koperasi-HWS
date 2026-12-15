@@ -108,7 +108,7 @@ export const ChatOnlineView: React.FC<ChatOnlineViewProps> = ({
   const QUICK_PROMPTS = [
     'Mohon bantu verifikasi setoran saya',
     'Bagaimana cara pembayaran setor via QRIS resmi?',
-    'Bagaimana cara permohonan buka kunci simpanan pokok?',
+    'Bagaimana cara permohonan buka kunci simpanan wajib?',
     'Apakah jam operasional layanan pengurus hari ini?',
   ];
 

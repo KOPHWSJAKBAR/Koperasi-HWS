@@ -238,13 +238,20 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
     .reduce((acc, e) => acc + e.nominal, 0);
   const saldoSedekahKoperasi = Math.max(0, totalSedekahMasuk - totalSedekahSalur);
 
+  const formatKasKategoriLabel = (kat?: string) => {
+    const k = String(kat || '').trim();
+    if (k === 'Tabungan Pokok' || k === 'Simpanan Pokok') return 'Simpanan Wajib';
+    if (k === 'Penarikan Tabungan Pokok' || k === 'Penarikan Simpanan Pokok') return 'Penarikan Simpanan Wajib';
+    return k;
+  };
+
   // 4. Filter current displayed list (Hanya transaksi aktif, urutan kas terakhir masuk ada di atas)
   const currentList = activeKasList
     .filter((k) => {
       if (activeKasTab !== 'neraca' && k.bukuKas !== activeKasTab) return false;
       if (filterStartDate && k.tanggal < filterStartDate) return false;
       if (filterEndDate && k.tanggal > filterEndDate) return false;
-      if (filterKategori !== 'semua' && k.kategori !== filterKategori) return false;
+      if (filterKategori !== 'semua' && formatKasKategoriLabel(k.kategori) !== filterKategori && k.kategori !== filterKategori) return false;
       return true;
     })
     .sort((a, b) => {
@@ -331,8 +338,8 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
               bukuKas: 'anggota',
               tanggal: formTanggal,
               jam,
-              kategori: 'Tabungan Pokok',
-              keterangan: `${formTipe === 'masuk' ? 'Setoran' : 'Penarikan'} Tabungan Pokok 50% ${mName} (${jlhHari} Hari): ${formKeterangan || 'Transaksi Kas Anggota'}`,
+              kategori: 'Simpanan Wajib',
+              keterangan: `${formTipe === 'masuk' ? 'Setoran' : 'Penarikan'} Simpanan Wajib 50% ${mName} (${jlhHari} Hari): ${formKeterangan || 'Transaksi Kas Anggota'}`,
               namaPenerima: mName,
               memberId: mId,
               referensiId: refId,
@@ -403,7 +410,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
               memberId: mId,
               tanggal: formTanggal,
               jam,
-              keterangan: `${formTipe === 'masuk' ? 'SETORAN' : 'PENARIKAN'} TABUNGAN POKOK (${jlhHari} HARI • 50% POKOK, 25% QURBAN, 25% ZAKAT): ${formKeterangan || ''}`,
+              keterangan: `${formTipe === 'masuk' ? 'SETORAN' : 'PENARIKAN'} SIMPANAN WAJIB (${jlhHari} HARI • 50% WAJIB, 25% QURBAN, 25% ZAKAT): ${formKeterangan || ''}`,
               cbg: `KCP ${(selectedMember.wilayah || 'CENGKARENG').toUpperCase()}`,
               tipe: formTipe,
               nominal,
@@ -963,7 +970,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
     }
 
     if (targetTxIdx === -1 && matchedMemberIds.size > 0) {
-      const isPokokKat = katLower.includes('pokok') || katLower.includes('qurban') || katLower.includes('zakat');
+      const isPokokKat = katLower.includes('pokok') || katLower.includes('wajib') || katLower.includes('qurban') || katLower.includes('zakat');
       targetTxIdx = updatedTransactions.findIndex((tx) => {
         if (!matchedMemberIds.has(tx.memberId)) return false;
         if (tx.tanggal !== deletedEntry.tanggal || tx.tipe !== deletedEntry.tipe) return false;
@@ -991,7 +998,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
           zakat: txNominal - Math.floor(txNominal * 0.5) - Math.floor(txNominal * 0.25),
         };
         const nextSplit = { ...baseSplit };
-        if (katLower.includes('pokok') || delIdStr.startsWith('kas-adj-p-') || delIdStr.startsWith('kas-ang-p-') || delIdStr.startsWith('kas-ang-pokok-')) {
+        if (katLower.includes('pokok') || katLower.includes('wajib') || delIdStr.startsWith('kas-adj-p-') || delIdStr.startsWith('kas-ang-p-') || delIdStr.startsWith('kas-ang-pokok-')) {
           nextSplit.pokok = Math.max(0, (Number(nextSplit.pokok) || 0) - delNominal);
         } else if (katLower.includes('qurban') || delIdStr.startsWith('kas-adj-q-') || delIdStr.startsWith('kas-ang-q-') || delIdStr.startsWith('kas-ang-qurban-')) {
           nextSplit.qurban = Math.max(0, (Number(nextSplit.qurban) || 0) - delNominal);
@@ -1058,7 +1065,8 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
             t.kategori === 'pokok' ||
             String(t.id).startsWith('tx-wajib-') ||
             String(t.keterangan || '').toUpperCase().includes('KEWAJIBAN') ||
-            String(t.keterangan || '').includes('50% Pokok');
+            String(t.keterangan || '').includes('50% Pokok') ||
+            String(t.keterangan || '').includes('50% Wajib');
           if (t.tipe === 'masuk') {
             if (isKewajibanSplit) {
               const pPart = t.splitOverride ? (Number(t.splitOverride.pokok) || 0) : Math.floor(nom * 0.5);
@@ -1094,12 +1102,12 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
         z = Number(m.saldoZakatFitrah) || 0;
         q = Number(m.saldoQurban) || 0;
         if (deletedEntry.tipe === 'masuk') {
-          if (katLower.includes('pokok')) p = Math.max(0, p - perMemberNominal);
+          if (katLower.includes('pokok') || katLower.includes('wajib')) p = Math.max(0, p - perMemberNominal);
           else if (katLower.includes('qurban')) q = Math.max(0, q - perMemberNominal);
           else if (katLower.includes('zakat')) z = Math.max(0, z - perMemberNominal);
           else if (!isSedekah) u = Math.max(0, u - perMemberNominal);
         } else {
-          if (katLower.includes('pokok')) p += perMemberNominal;
+          if (katLower.includes('pokok') || katLower.includes('wajib')) p += perMemberNominal;
           else if (katLower.includes('qurban')) q += perMemberNominal;
           else if (katLower.includes('zakat')) z += perMemberNominal;
           else if (!isSedekah) u += perMemberNominal;
@@ -1423,7 +1431,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                       memberId: targetMember.id,
                       tanggal: entry.tanggal,
                       jam: jamNow,
-                      keterangan: `${entry.tipe === 'masuk' ? 'SETORAN' : 'PENARIKAN'} TABUNGAN POKOK (${jlhHari} HARI • 50% POKOK, 25% QURBAN, 25% ZAKAT)`,
+                      keterangan: `${entry.tipe === 'masuk' ? 'SETORAN' : 'PENARIKAN'} SIMPANAN WAJIB (${jlhHari} HARI • 50% WAJIB, 25% QURBAN, 25% ZAKAT)`,
                       cbg: `KCP ${(targetMember.wilayah || 'CENGKARENG').toUpperCase()}`,
                       tipe: entry.tipe,
                       nominal: totalNom,
@@ -1763,8 +1771,8 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
               <div className={`text-2xl sm:text-3xl font-black font-mono tracking-tight break-all ${activeKasTab === 'anggota' ? 'text-amber-300' : 'text-amber-700'}`}>
                 {formatRupiah(saldoKasAnggota)}
               </div>
-              <div className={`text-[10px] sm:text-[11px] font-medium break-words leading-tight ${activeKasTab === 'anggota' ? 'text-white/75' : 'text-slate-500'}`} title="Total Simpanan Pokok Anggota + Total Tabungan Umum + Tabungan Zakat Fitrah + Tabungan Qurban">
-                Total Simpanan Pokok Anggota + Total Tabungan Umum + Tabungan Zakat Fitrah + Tabungan Qurban
+              <div className={`text-[10px] sm:text-[11px] font-medium break-words leading-tight ${activeKasTab === 'anggota' ? 'text-white/75' : 'text-slate-500'}`} title="Total Simpanan Wajib Anggota + Total Tabungan Umum + Tabungan Zakat Fitrah + Tabungan Qurban">
+                Total Simpanan Wajib Anggota + Total Tabungan Umum + Tabungan Zakat Fitrah + Tabungan Qurban
               </div>
             </div>
           </button>
@@ -1855,7 +1863,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                 {formatRupiah(saldoKasBerjalan)}
               </div>
               <div className={`text-[10px] sm:text-[11px] font-medium break-words leading-tight ${activeKasTab === 'neraca' ? 'text-white/75' : 'text-slate-500'}`} title={`Total Saldo Anggota (${formatRupiah(totalSaldoAnggota)}) + Saldo Buku Kas Koperasi (${formatRupiah(saldoKasKoperasi)}) = ${formatRupiah(saldoKasBerjalan)}`}>
-                Total Saldo Anggota (Pokok + Umum + Zakat + Qurban) + Kas Koperasi
+                Total Saldo Anggota (Wajib + Umum + Zakat + Qurban) + Kas Koperasi
               </div>
             </div>
           </button>
@@ -1958,7 +1966,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                     </>
                   ) : (
                     <>
-                      <option value="Tabungan Pokok">Tabungan Pokok</option>
+                      <option value="Simpanan Wajib">Simpanan Wajib</option>
                       <option value="Tabungan Zakat">Tabungan Zakat</option>
                       <option value="Tabungan Qurban">Tabungan Qurban</option>
                       <option value="Tabungan Bebas">Tabungan Bebas</option>
@@ -2164,7 +2172,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                 <div className="font-bold text-sky-700 mb-1">KOMPONEN SALDO KAS BERJALAN (KEWAJIBAN & EKUITAS):</div>
                 <div className="space-y-1.5 pl-2">
                   <div className="flex justify-between text-slate-700">
-                    <span>1. Total Simpanan Pokok</span>
+                    <span>1. Total Simpanan Wajib</span>
                     <span className="font-mono font-semibold text-[#07261e]">{formatRupiah(totalSimpananPokok)}</span>
                   </div>
                   <div className="flex justify-between text-slate-700">
@@ -2248,7 +2256,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                           </span>
                         </div>
                         <div className="text-[11px] text-slate-700">
-                          Nominal: <span className="font-mono font-bold text-amber-700">{formatRupiah(k.nominal)}</span> ({k.tipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}) • Kategori: {k.kategori} • Tanggal: {k.tanggal}
+                          Nominal: <span className="font-mono font-bold text-amber-700">{formatRupiah(k.nominal)}</span> ({k.tipe === 'masuk' ? 'Pemasukan' : 'Pengeluaran'}) • Kategori: {formatKasKategoriLabel(k.kategori)} • Tanggal: {k.tanggal}
                         </div>
                         <div className="text-[10px] text-slate-500">
                           Diajukan oleh: <b className="text-slate-700">{k.requestedBy || k.inputBy}</b> ({reqRoleTag}) pada {new Date(k.createdAt).toLocaleString('id-ID')}
@@ -2350,7 +2358,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                       {!isLaporan && (
                         <td className="py-3 px-3">
                           <span className="font-semibold text-[#07261e] bg-emerald-950/5 px-2 py-0.5 rounded-lg border border-[#082d23]/12">
-                            {entry.kategori}
+                            {formatKasKategoriLabel(entry.kategori)}
                           </span>
                         </td>
                       )}
@@ -2623,7 +2631,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                               : 'bg-white/90 border-[#082d23]/15 text-slate-600'
                           }`}
                         >
-                          Pokok (50/25/25)
+                          Wajib (50/25/25)
                         </button>
                         <button
                           type="button"
@@ -2679,7 +2687,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                         {/* Split Breakdown Preview */}
                         <div className="pt-2 border-t border-amber-200 grid grid-cols-3 gap-1.5 text-[10px] text-center">
                           <div className="p-1.5 rounded-xl bg-white/90 border border-emerald-200">
-                            <div className="text-slate-600">50% Pokok</div>
+                            <div className="text-slate-600">50% Wajib</div>
                             <div className="font-mono font-bold text-emerald-700 text-xs">
                               {formatRupiah(Math.floor((Number(formNominal) || 0) * 0.5))}
                             </div>
@@ -3315,7 +3323,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   </div>
                   <div className="flex justify-between">
                     <span className="text-slate-500">Kategori Kas:</span>
-                    <span className="text-sky-700 font-semibold">{selectedReceiptKas.kategori}</span>
+                    <span className="text-sky-700 font-semibold">{formatKasKategoriLabel(selectedReceiptKas.kategori)}</span>
                   </div>
                   <div className="flex justify-between items-start">
                     <span className="text-slate-500">Keterangan:</span>

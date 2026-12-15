@@ -2081,7 +2081,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
           Math.max(1, Math.round(amount / (state.profile?.biayaWajibHarian || 2000)))
         : undefined;
 
-    const labelKategori = adjKategoriTabungan === 'pokok' ? 'Tabungan Pokok' : 'Tabungan Umum';
+    const labelKategori = adjKategoriTabungan === 'pokok' ? 'Simpanan Wajib' : 'Tabungan Umum';
     const ketClean = adjKeterangan.trim() || `Penyesuaian ${labelKategori}`;
     const effectiveKasTarget: 'anggota' | 'koperasi' | 'keduanya' =
       adjKategoriTabungan === 'pokok'
@@ -2140,8 +2140,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               bukuKas: 'anggota',
               tanggal: tgl,
               jam,
-              kategori: 'Tabungan Pokok',
-              keterangan: `Koreksi Tabungan Pokok 50% ${targetMember.nama} (${hariNum} Hari): ${ketClean}`,
+              kategori: 'Simpanan Wajib',
+              keterangan: `Koreksi Simpanan Wajib 50% ${targetMember.nama} (${hariNum} Hari): ${ketClean}`,
               namaPenerima: targetMember.nama,
               memberId: targetMember.id,
               referensiId: refId,
@@ -2269,7 +2269,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
             jam,
             keterangan:
               adjKategoriTabungan === 'pokok'
-                ? `KOREKSI TABUNGAN POKOK (${hariNum} Hari • 50% Pokok, 25% Qurban, 25% Zakat): ${ketClean}`
+                ? `KOREKSI SIMPANAN WAJIB (${hariNum} Hari • 50% Wajib, 25% Qurban, 25% Zakat): ${ketClean}`
                 : `KOREKSI SALDO UMUM: ${ketClean}`,
             cbg: adjKategoriTabungan === 'pokok' ? '93907' : '93740',
             tipe: tipeVal,
@@ -5547,7 +5547,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                 >
                   {sortMembersDesc(state.members).map((m) => (
                     <option key={m.id} value={m.id}>
-                      {m.nama} ({m.nomorRekening || m.nomorAnggota}) • Pokok: {formatRupiah(m.saldoPokok)} • Umum: {formatRupiah(m.saldoUmum)}
+                      {m.nama} ({m.nomorRekening || m.nomorAnggota}) • Wajib: {formatRupiah(m.saldoPokok)} • Umum: {formatRupiah(m.saldoUmum)}
                     </option>
                   ))}
                 </select>
@@ -5579,9 +5579,9 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         : 'bg-white border-[#082d23]/15 text-slate-700 hover:bg-emerald-50/50'
                     }`}
                   >
-                    <div>Tabungan Pokok (Kelipatan Rp 2.000/hari)</div>
+                    <div>Simpanan Wajib (Kelipatan Rp 2.000/hari)</div>
                     <div className={`text-[10px] font-normal ${adjKategoriTabungan === 'pokok' ? 'text-amber-700' : 'text-slate-500'}`}>
-                      Otomatis 50% Pokok, 25% Zakat, 25% Qurban
+                      Otomatis 50% Wajib, 25% Zakat, 25% Qurban
                     </div>
                   </button>
                 </div>
@@ -5589,7 +5589,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                 {adjKategoriTabungan === 'pokok' && (
                   <div className="mt-2.5 p-3 bg-amber-50/85 border border-amber-200 rounded-xl space-y-2 text-xs">
                     <div className="flex items-center justify-between">
-                      <span className="font-bold text-amber-800">Preset Hari Simpanan Pokok:</span>
+                      <span className="font-bold text-amber-800">Preset Hari Simpanan Wajib:</span>
                       <span className="text-[10px] text-amber-700">Rp 2.000 per Hari</span>
                     </div>
                     <div className="flex flex-wrap gap-1.5">
@@ -5600,7 +5600,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                           onClick={() => {
                             setAdjNominal(String(hari * 2000));
                             if (!adjKeterangan) {
-                              setAdjKeterangan(`Penyesuaian Tabungan Pokok ${hari} Hari`);
+                              setAdjKeterangan(`Penyesuaian Simpanan Wajib ${hari} Hari`);
                             }
                           }}
                           className="px-2.5 py-1 bg-white hover:bg-[#072a21] hover:text-white text-amber-800 border border-amber-300 rounded-lg text-[11px] font-bold transition-all cursor-pointer"
@@ -5612,7 +5612,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     {Number(adjNominal) > 0 && (
                       <div className="grid grid-cols-3 gap-1.5 pt-1 text-[10px] text-center">
                         <div className="p-1.5 bg-white rounded-lg border border-amber-200">
-                          <div className="text-slate-500">50% Pokok</div>
+                          <div className="text-slate-500">50% Wajib</div>
                           <div className="font-mono font-bold text-amber-700">
                             Rp {Math.floor(Number(adjNominal) * 0.5).toLocaleString('id-ID')}
                           </div>
@@ -5640,7 +5640,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                 {adjKategoriTabungan === 'pokok' ? (
                   <div className="p-2.5 rounded-xl bg-amber-50 border border-amber-200 flex items-center justify-between text-xs">
                     <span className="text-slate-700 font-bold">Pencatatan Buku Kas:</span>
-                    <span className="font-bold text-amber-800">✓ Buku Kas Anggota (50% Pokok, 25% Zakat, 25% Qurban)</span>
+                    <span className="font-bold text-amber-800">✓ Buku Kas Anggota (50% Wajib, 25% Zakat, 25% Qurban)</span>
                   </div>
                 ) : (
                   <div>
@@ -5721,7 +5721,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         const hNum = parseInt(h, 10) || 0;
                         setAdjNominal(hNum > 0 ? String(hNum * 2000) : '');
                         if (!adjKeterangan && hNum > 0) {
-                          setAdjKeterangan(`Penyesuaian Tabungan Pokok ${hNum} Hari`);
+                          setAdjKeterangan(`Penyesuaian Simpanan Wajib ${hNum} Hari`);
                         }
                       }}
                       placeholder="Contoh: 10 hari"

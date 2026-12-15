@@ -359,7 +359,7 @@ export const MutasiRekeningView: React.FC<MutasiRekeningViewProps> = ({ state, m
               className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-xs text-[#07261e] font-semibold"
             >
               <option value="semua">Semua Tabungan & Sedekah (Konsolidasi)</option>
-              <option value="pokok">Tabungan Pokok / Kewajiban (Rp1.000/hr)</option>
+              <option value="pokok">Simpanan Wajib / Kewajiban (Rp1.000/hr)</option>
               <option value="umum">Tabungan Umum Bebas</option>
               <option value="zakat">Tabungan Zakat Fitrah (Rp500/hr)</option>
               <option value="qurban">Tabungan Qurban (Rp500/hr)</option>

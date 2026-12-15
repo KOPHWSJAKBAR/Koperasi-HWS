@@ -273,7 +273,7 @@ export function generateMutasiRekeningPdf(
   const saldoAkhir = runningSaldo;
 
   let kategoriTitle = 'SEMUA TABUNGAN & SEDEKAH';
-  if (options.kategori === 'pokok') kategoriTitle = 'TABUNGAN POKOK / WAJIB';
+  if (options.kategori === 'pokok') kategoriTitle = 'SIMPANAN WAJIB';
   if (options.kategori === 'umum') kategoriTitle = 'TABUNGAN UMUM BEBAS';
   if (options.kategori === 'zakat') kategoriTitle = 'SIMPANAN ZAKAT FITRAH';
   if (options.kategori === 'qurban') kategoriTitle = 'TABUNGAN QURBAN';
@@ -531,10 +531,10 @@ export function exportAnggotaExcel(
           <th style="padding: 8px; border: 1px solid #000; text-align: left; width: 220px;">NAMA ANGGOTA</th>
           <th style="padding: 8px; border: 1px solid #000; text-align: center; width: 150px;">NO. REK / ANGGOTA</th>
           <th style="padding: 8px; border: 1px solid #000; text-align: center; width: 120px;">WILAYAH</th>
-          <th style="padding: 8px; border: 1px solid #000; text-align: right; width: 130px;">TAB. POKOK</th>
+          <th style="padding: 8px; border: 1px solid #000; text-align: right; width: 130px;">SIMP. WAJIB</th>
           <th style="padding: 8px; border: 1px solid #000; text-align: right; width: 120px;">TAB. ZAKAT</th>
           <th style="padding: 8px; border: 1px solid #000; text-align: right; width: 120px;">TAB. QURBAN</th>
-          <th style="padding: 8px; border: 1px solid #000; text-align: right; width: 160px;">TOTAL (POKOK+ZAKAT+QURBAN)</th>
+          <th style="padding: 8px; border: 1px solid #000; text-align: right; width: 160px;">TOTAL (WAJIB+ZAKAT+QURBAN)</th>
         </tr>
       </thead>
       <tbody>
@@ -557,7 +557,7 @@ export function exportAnggotaExcel(
         <th colspan="2" style="padding: 8px 12px; font-size: 10pt; text-align: left;">RINGKASAN TOTAL REKAPITULASI DATA ANGGOTA</th>
       </tr>
       <tr>
-        <td style="padding: 6px 12px; border: 1px solid #cbd5e1;">1. Total Simpanan Pokok (50%):</td>
+        <td style="padding: 6px 12px; border: 1px solid #cbd5e1;">1. Total Simpanan Wajib (50%):</td>
         <td class="num" style="padding: 6px 12px; border: 1px solid #cbd5e1; font-weight: bold; color: #b45309;">${totalPokok}</td>
       </tr>
       <tr>
@@ -573,7 +573,7 @@ export function exportAnggotaExcel(
         <td class="num" style="padding: 6px 12px; border: 1px solid #cbd5e1; font-weight: bold; color: #065f46;">${totalZakatQurban}</td>
       </tr>
       <tr style="background-color: #0f172a; color: #fbbf24; font-weight: bold; font-size: 11pt;">
-        <td style="padding: 8px 12px; border: 1px solid #000;">TOTAL REKAPITULASI (POKOK + ZAKAT + QURBAN):</td>
+        <td style="padding: 8px 12px; border: 1px solid #000;">TOTAL REKAPITULASI (WAJIB + ZAKAT + QURBAN):</td>
         <td class="num" style="padding: 8px 12px; border: 1px solid #000; font-size: 12pt; color: #fbbf24;">${totalKeseluruhan}</td>
       </tr>
     </table>
@@ -654,10 +654,10 @@ export function exportAnggotaPdf(
               <th style="padding: 6px; text-align: left;">NAMA ANGGOTA</th>
               <th style="padding: 6px 4px; text-align: center; width: 14%;">NO. REK / ANGGOTA</th>
               <th style="padding: 6px 4px; text-align: center; width: 12%;">WILAYAH</th>
-              <th style="padding: 6px; text-align: right; width: 15%;">TAB. POKOK</th>
+              <th style="padding: 6px; text-align: right; width: 15%;">SIMP. WAJIB</th>
               <th style="padding: 6px; text-align: right; width: 14%;">TAB. ZAKAT</th>
               <th style="padding: 6px; text-align: right; width: 14%;">TAB. QURBAN</th>
-              <th style="padding: 6px; text-align: right; width: 20%;">TOTAL (POKOK+ZAKAT+QURBAN)</th>
+              <th style="padding: 6px; text-align: right; width: 20%;">TOTAL (WAJIB+ZAKAT+QURBAN)</th>
             </tr>
           </thead>
           <tbody>
@@ -683,10 +683,10 @@ export function exportAnggotaPdf(
           </tbody>
         </table>
 
-        <!-- Ringkasan Rincian Kas Tabungan Anggota (Pokok, Zakat, Qurban) -->
+        <!-- Ringkasan Rincian Kas Tabungan Anggota (Wajib, Zakat, Qurban) -->
         <div style="margin-top: 14px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; font-size: 10px;">
           <div style="background: #fef3c7; border: 1px solid #f59e0b; border-radius: 6px; padding: 8px 10px;">
-            <div style="font-size: 8px; font-weight: 800; color: #b45309; text-transform: uppercase;">1. Simpanan Pokok (50%)</div>
+            <div style="font-size: 8px; font-weight: 800; color: #b45309; text-transform: uppercase;">1. Simpanan Wajib (50%)</div>
             <div style="font-size: 13px; font-weight: 900; color: #92400e; font-family: 'JetBrains Mono', monospace; margin-top: 2px;">${formatRupiah(totalPokok)}</div>
           </div>
           <div style="background: #ecfdf5; border: 1px solid #10b981; border-radius: 6px; padding: 8px 10px;">
@@ -707,7 +707,7 @@ export function exportAnggotaPdf(
             </span>
           </div>
           <div style="font-size: 12px; color: #fbbf24; font-family: 'JetBrains Mono', monospace;">
-            TOTAL (POKOK + ZAKAT + QURBAN): ${formatRupiah(totalKeseluruhan)}
+            TOTAL (WAJIB + ZAKAT + QURBAN): ${formatRupiah(totalKeseluruhan)}
           </div>
         </div>
 
@@ -987,7 +987,6 @@ export function getBukuKasCategoryMaps(
 
   if (bukuKasType === 'anggota') {
     const defaultAnggotaMasuk = [
-      'Simpanan Pokok Anggota',
       'Simpanan Wajib Anggota',
       'Simpanan Sukarela Anggota',
       'Simpanan Umum Anggota',
@@ -996,7 +995,6 @@ export function getBukuKasCategoryMaps(
       'Pemasukan Kas Anggota Lainnya',
     ];
     const defaultAnggotaKeluar = [
-      'Penarikan Simpanan Pokok',
       'Penarikan Simpanan Wajib',
       'Penarikan Simpanan Sukarela / Umum',
       'Penyaluran Zakat Fitrah',
@@ -1043,14 +1041,23 @@ export function getBukuKasCategoryMaps(
 
   // Masukkan kas entries ke kategori masing-masing
   kasEntries.forEach((k) => {
+    const rawCat = String(k.kategori || '').trim();
+    const normCat =
+      rawCat === 'Tabungan Pokok' || rawCat === 'Simpanan Pokok' || rawCat === 'Simpanan Pokok Anggota'
+        ? (bukuKasType === 'anggota' ? 'Simpanan Wajib Anggota' : 'Simpanan Wajib')
+        : rawCat === 'Simpanan Wajib' && bukuKasType === 'anggota'
+        ? 'Simpanan Wajib Anggota'
+        : rawCat === 'Penarikan Tabungan Pokok' || rawCat === 'Penarikan Simpanan Pokok'
+        ? 'Penarikan Simpanan Wajib'
+        : rawCat;
     if (k.tipe === 'masuk') {
-      const cat = k.kategori || (bukuKasType === 'neraca' ? 'Penerimaan Operasional Lainnya' : 'Pemasukan Lainnya');
+      const cat = normCat || (bukuKasType === 'neraca' ? 'Penerimaan Operasional Lainnya' : 'Pemasukan Lainnya');
       const curr = catMasukMap.get(cat) || { total: 0, entries: [] };
       curr.total += k.nominal;
       curr.entries.push(k);
       catMasukMap.set(cat, curr);
     } else if (k.tipe === 'keluar') {
-      const cat = k.kategori || (bukuKasType === 'neraca' ? 'Beban Pengeluaran Overhead Lainnya' : 'Pengeluaran Lainnya');
+      const cat = normCat || (bukuKasType === 'neraca' ? 'Beban Pengeluaran Overhead Lainnya' : 'Pengeluaran Lainnya');
       const curr = catKeluarMap.get(cat) || { total: 0, entries: [] };
       curr.total += k.nominal;
       curr.entries.push(k);
@@ -1247,7 +1254,7 @@ export function exportBukuKasPdf(payload: BukuKasExportPayload) {
           <div style="padding: 10px 14px;">
             <div style="font-weight: 800; font-size: 11px; color: #0369a1; margin-bottom: 6px;">KOMPONEN SALDO KAS BERJALAN:</div>
             <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
-              <span>1. Total Simpanan Pokok</span>
+              <span>1. Total Simpanan Wajib</span>
               <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">${formatRupiah(totalSimpananPokok)}</span>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
@@ -1602,7 +1609,7 @@ export function exportBukuKasExcel(payload: BukuKasExportPayload) {
         <tr>
           <td>Kas di Bank (Kas Anggota)</td>
           <td class="num">${formatRupiah(saldoKasAnggota)}</td>
-          <td>Simpanan Pokok Anggota</td>
+          <td>Simpanan Wajib Anggota</td>
           <td class="num">${formatRupiah(totalSimpananPokok)}</td>
         </tr>
         <tr>

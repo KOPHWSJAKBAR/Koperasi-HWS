@@ -2141,7 +2141,7 @@ export function getRedUnpostedMutasiEntries(
       jam,
       keterangan:
         s.jenis === 'kewajiban'
-          ? `SETORAN KEWAJIBAN ${s.jumlahHari || Math.round((Number(s.nominal) || 0) / 2000) || 1} HARI (POKOK, ZAKAT, QURBAN)`
+          ? `SETORAN KEWAJIBAN ${s.jumlahHari || Math.round((Number(s.nominal) || 0) / 2000) || 1} HARI (WAJIB, ZAKAT, QURBAN)`
           : isSedekah
           ? `${isTftu ? 'TFTU ' : ''}Sedekah dari ${resolvedM?.nama || s.memberNama || 'Anggota'}`
           : `Setoran Tunai ${resolvedM?.nama || s.memberNama || 'Anggota'}`,
@@ -2638,7 +2638,7 @@ export function reconcileBalancesWithDeposits(state: AppState): AppState {
         acc.zakat += Number(linkedTx.splitOverride.zakat) || 0;
       } else if (activeKasForDep.length > 0) {
         const pSum = activeKasForDep
-          .filter((k) => k.kategori === 'Tabungan Pokok')
+          .filter((k) => k.kategori === 'Tabungan Pokok' || k.kategori === 'Simpanan Wajib')
           .reduce((a, k) => a + (Number(k.nominal) || 0), 0);
         const qSum = activeKasForDep
           .filter((k) => k.kategori === 'Tabungan Qurban')
@@ -2694,7 +2694,8 @@ export function reconcileBalancesWithDeposits(state: AppState): AppState {
       tx.kategori === 'pokok' ||
       String(tx.id).startsWith('tx-wajib-') ||
       String(tx.keterangan || '').toUpperCase().includes('KEWAJIBAN') ||
-      String(tx.keterangan || '').includes('50% Pokok');
+      String(tx.keterangan || '').includes('50% Pokok') ||
+      String(tx.keterangan || '').includes('50% Wajib');
 
     if (tx.tipe === 'masuk') {
       if (isKewajibanSplit) {
@@ -2813,7 +2814,7 @@ export function reconcileBalancesWithDeposits(state: AppState): AppState {
           tanggal: tgl,
           jam,
           keterangan: s.jenis === 'kewajiban'
-            ? `SETORAN KEWAJIBAN ${s.jumlahHari || Math.round(s.nominal / 2000) || 1} HARI (POKOK, ZAKAT, QURBAN)`
+            ? `SETORAN KEWAJIBAN ${s.jumlahHari || Math.round(s.nominal / 2000) || 1} HARI (WAJIB, ZAKAT, QURBAN)`
             : `Setoran Tunai ${m.nama}`,
           cbg: s.jenis === 'kewajiban' ? '53732' : '53745',
           tipe: 'masuk',
@@ -2849,7 +2850,8 @@ export function reconcileBalancesWithDeposits(state: AppState): AppState {
           t.kategori === 'pokok' ||
           String(t.id).startsWith('tx-wajib-') ||
           String(t.keterangan || '').toUpperCase().includes('KEWAJIBAN') ||
-          String(t.keterangan || '').includes('50% Pokok');
+          String(t.keterangan || '').includes('50% Pokok') ||
+          String(t.keterangan || '').includes('50% Wajib');
         if (t.tipe === 'masuk') {
           if (isKewajibanSplit) {
             const pPart = t.splitOverride ? (Number(t.splitOverride.pokok) || 0) : Math.floor(nom * 0.5);
@@ -3045,8 +3047,8 @@ export function reconcileBalancesWithDeposits(state: AppState): AppState {
           bukuKas: 'anggota',
           tanggal: tgl,
           jam,
-          kategori: 'Tabungan Pokok',
-          keterangan: `Setoran Tabungan Pokok ${m.nama} (${jlhHari} Hari)`,
+          kategori: 'Simpanan Wajib',
+          keterangan: `Setoran Simpanan Wajib ${m.nama} (${jlhHari} Hari)`,
           namaPenerima: m.nama,
           memberId: m.id,
           tipe: 'masuk',
@@ -3143,7 +3145,9 @@ export function reconcileBalancesWithDeposits(state: AppState): AppState {
     const isPokokSplit =
       tx.kategori === 'pokok' ||
       String(tx.keterangan || '').toLowerCase().includes('tabungan pokok') ||
-      String(tx.keterangan || '').includes('50% Pokok');
+      String(tx.keterangan || '').toLowerCase().includes('simpanan wajib') ||
+      String(tx.keterangan || '').includes('50% Pokok') ||
+      String(tx.keterangan || '').includes('50% Wajib');
 
     let matchedKasRows = nextKasList.filter(
       (k) =>
@@ -3164,7 +3168,7 @@ export function reconcileBalancesWithDeposits(state: AppState): AppState {
             k.memberId === m.id &&
             k.tanggal === tx.tanggal &&
             k.tipe === tx.tipe &&
-            k.kategori === 'Tabungan Pokok' &&
+            (k.kategori === 'Tabungan Pokok' || k.kategori === 'Simpanan Wajib') &&
             Number(k.nominal) === Math.floor(nom * 0.5)
         );
         if (leg) matchedKasRows = [leg];
@@ -3238,6 +3242,7 @@ export function reconcileBalancesWithDeposits(state: AppState): AppState {
     const createdIso = `${tgl}T${jam}:00.000Z`;
     const cleanKet = String(tx.keterangan || 'Penyesuaian Saldo')
       .replace(/^KOREKSI TABUNGAN POKOK\s*\([^)]*\)\s*:\s*/i, '')
+      .replace(/^KOREKSI SIMPANAN WAJIB\s*\([^)]*\)\s*:\s*/i, '')
       .replace(/^KOREKSI SALDO UMUM\s*:\s*/i, '')
       .trim() || 'Penyesuaian Saldo';
     const hari = tx.jumlahHari || Math.max(1, Math.round(nom / (state.profile?.biayaWajibHarian || 2000)));
@@ -3248,7 +3253,7 @@ export function reconcileBalancesWithDeposits(state: AppState): AppState {
       const qPart = tx.splitOverride ? (Number(tx.splitOverride.qurban) || 0) : Math.floor(nom * 0.25);
       const zPart = tx.splitOverride ? (Number(tx.splitOverride.zakat) || 0) : (nom - pPart - qPart);
       const hasPokok = matchedKasRows.some(
-        (k) => k.kategori === 'Tabungan Pokok' || String(k.id || '').startsWith('kas-adj-p-')
+        (k) => k.kategori === 'Tabungan Pokok' || k.kategori === 'Simpanan Wajib' || String(k.id || '').startsWith('kas-adj-p-')
       );
       const hasQurban = matchedKasRows.some(
         (k) => k.kategori === 'Tabungan Qurban' || String(k.id || '').startsWith('kas-adj-q-')
@@ -3264,8 +3269,8 @@ export function reconcileBalancesWithDeposits(state: AppState): AppState {
           bukuKas: 'anggota',
           tanggal: tgl,
           jam,
-          kategori: 'Tabungan Pokok',
-          keterangan: `Koreksi Tabungan Pokok 50% ${m.nama} (${hari} Hari): ${cleanKet}`,
+          kategori: 'Simpanan Wajib',
+          keterangan: `Koreksi Simpanan Wajib 50% ${m.nama} (${hari} Hari): ${cleanKet}`,
           namaPenerima: m.nama,
           memberId: m.id,
           referensiId: refId,
@@ -6062,8 +6067,8 @@ export function syncMemberBalancesWithBukuKasAnggota(prev: AppState): AppState {
               id: `kas-sync-p-${dep.id}`,
               bukuKas: 'anggota',
               tanggal: tgl,
-              kategori: 'Tabungan Pokok',
-              keterangan: `Setoran Tabungan Pokok ${member.nama} (${jlhHari} Hari)${dep.periode ? ` - Periode: ${dep.periode}` : ''}`,
+              kategori: 'Simpanan Wajib',
+              keterangan: `Setoran Simpanan Wajib ${member.nama} (${jlhHari} Hari)${dep.periode ? ` - Periode: ${dep.periode}` : ''}`,
               namaPenerima: member.nama,
               memberId: member.id,
               referensiId: dep.id,
@@ -6157,7 +6162,8 @@ export function syncMemberBalancesWithBukuKasAnggota(prev: AppState): AppState {
           tx.kategori === 'pokok' ||
           String(tx.id).startsWith('tx-wajib-') ||
           String(tx.keterangan || '').toUpperCase().includes('KEWAJIBAN') ||
-          String(tx.keterangan || '').includes('50% Pokok');
+          String(tx.keterangan || '').includes('50% Pokok') ||
+          String(tx.keterangan || '').includes('50% Wajib');
         if (tx.tipe === 'masuk') {
           if (isKewajibanSplit) {
             const pPart = tx.splitOverride ? (Number(tx.splitOverride.pokok) || 0) : Math.floor(nom * 0.5);
@@ -6231,7 +6237,7 @@ export function syncMemberBalancesWithBukuKasAnggota(prev: AppState): AppState {
       const kat = (k.kategori || '').toLowerCase();
       const sign = k.tipe === 'masuk' ? 1 : -1;
       if (k.periode) latestPeriode = k.periode;
-      if (kat.includes('pokok')) {
+      if (kat.includes('pokok') || kat.includes('wajib')) {
         p = Math.max(0, p + sign * k.nominal);
       } else if (kat.includes('qurban')) {
         q = Math.max(0, q + sign * k.nominal);
@@ -6248,7 +6254,7 @@ export function syncMemberBalancesWithBukuKasAnggota(prev: AppState): AppState {
         const kat = (k.kategori || '').toLowerCase();
         const sign = k.tipe === 'masuk' ? 1 : -1;
         if (k.periode) latestPeriode = k.periode;
-        if (kat.includes('pokok')) p = Math.max(0, p + sign * perMem);
+        if (kat.includes('pokok') || kat.includes('wajib')) p = Math.max(0, p + sign * perMem);
         else if (kat.includes('qurban')) q = Math.max(0, q + sign * perMem);
         else if (kat.includes('zakat')) z = Math.max(0, z + sign * perMem);
         else u = Math.max(0, u + sign * perMem);
@@ -6416,7 +6422,7 @@ export function resolveMutasiCbgCode(
     ketLower.startsWith('koreksi ') ||
     ketLower.startsWith('penyesuaian ')
   ) {
-    if (tx.kategori === 'pokok' || ketLower.includes('tabungan pokok')) {
+    if (tx.kategori === 'pokok' || ketLower.includes('tabungan pokok') || ketLower.includes('simpanan wajib')) {
       return '93907';
     }
     if (tx.kategori === 'umum' || ketLower.includes('saldo umum') || ketLower.includes('tabungan umum')) {

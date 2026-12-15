@@ -750,10 +750,10 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
     }
 
     const availableBalance = tarikJenisTabungan === 'pokok' ? currentMember.saldoPokok : currentMember.saldoUmum;
-    const labelTabungan = tarikJenisTabungan === 'pokok' ? 'Tabungan Pokok' : 'Tabungan Umum';
+    const labelTabungan = tarikJenisTabungan === 'pokok' ? 'Simpanan Wajib' : 'Tabungan Umum';
 
     if (tarikJenisTabungan === 'pokok' && currentMember.isPokokLocked) {
-      setTarikError('Penarikan Tabungan Pokok sedang dikunci oleh Koperasi. Pembukaan kunci harus diajukan oleh Admin Write dan disahkan oleh Admin Approval.');
+      setTarikError('Penarikan Simpanan Wajib sedang dikunci oleh Koperasi. Pembukaan kunci harus diajukan oleh Admin Write dan disahkan oleh Admin Approval.');
       return;
     }
 
@@ -1414,12 +1414,12 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 </button>
               </div>
 
-              {/* 5 Sub-Cards Grid: Pokok, Fitrah, Qurban, Umum, Saldo Sedekah */}
+              {/* 5 Sub-Cards Grid: Wajib, Fitrah, Qurban, Umum, Saldo Sedekah */}
               <div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-3 sm:gap-4 mt-5 relative z-10">
-                {/* 1. Tabungan Pokok */}
+                {/* 1. Simpanan Wajib */}
                 <div className="hws-glass-subcard rounded-2xl p-3 sm:p-4 min-w-0 overflow-hidden flex flex-col justify-between">
                   <span className="text-[10px] sm:text-xs text-slate-700 font-bold block break-words leading-tight">
-                    Tabungan Pokok (Rp1rb/hr)
+                    Simpanan Wajib (Rp1rb/hr)
                   </span>
                   <div
                     className="text-sm sm:text-base font-black text-amber-700 mt-1 break-all font-mono tracking-tight"
@@ -1523,7 +1523,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                   className="py-3 px-4 bg-white/85 hover:bg-white text-sky-800 border border-sky-200 font-extrabold rounded-2xl flex items-center justify-center gap-2 shadow-sm active:scale-[0.98] transition-all text-xs sm:text-sm cursor-pointer"
                 >
                   <ArrowDownLeft className="w-4 h-4 text-sky-600" />
-                  <span>Tarik Tabungan (Umum / Pokok)</span>
+                  <span>Tarik Tabungan (Umum / Wajib)</span>
                 </button>
 
                 <button
@@ -1576,7 +1576,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       Grafik Ringkasan Mutasi Saldo Tabungan (30 Hari Terakhir)
                     </h4>
                     <p className="text-[10px] sm:text-[11px] text-slate-600">
-                      Visualisasi perkembangan saldo Tabungan Pokok, Tabungan Umum, & Total Simpanan
+                      Visualisasi perkembangan saldo Simpanan Wajib, Tabungan Umum, & Total Simpanan
                     </p>
                   </div>
                 </div>
@@ -2310,7 +2310,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               <div className="flex items-center gap-2">
                 <ArrowDownLeft className="w-5 h-5 text-sky-300" />
                 <h3 className="text-sm font-extrabold text-white">
-                  Penarikan Saldo Tabungan (Umum / Pokok)
+                  Penarikan Saldo Tabungan (Umum / Wajib)
                 </h3>
               </div>
               <button
@@ -2359,7 +2359,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     }`}
                   >
                     <div className="flex items-center justify-between gap-1">
-                      <div className="font-extrabold text-xs">Tabungan Pokok</div>
+                      <div className="font-extrabold text-xs">Simpanan Wajib</div>
                       {currentMember.isPokokLocked ? (
                         <span className="text-[10px] bg-red-100 text-red-700 border border-red-200 px-1.5 py-0.5 rounded-md font-bold flex items-center gap-1">
                           <Lock className="w-2.5 h-2.5" /> Terkunci
@@ -2389,19 +2389,19 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                     {currentMember.isPokokLocked ? (
                       <>
                         <Lock className="w-4 h-4 text-red-600" />
-                        <span>Tabungan Pokok Sedang Dikunci (Locked)</span>
+                        <span>Simpanan Wajib Sedang Dikunci (Locked)</span>
                       </>
                     ) : (
                       <>
                         <Unlock className="w-4 h-4 text-emerald-600" />
-                        <span>Tabungan Pokok Terbuka (Unlocked)</span>
+                        <span>Simpanan Wajib Terbuka (Unlocked)</span>
                       </>
                     )}
                   </div>
                   <p className="text-[11px] opacity-90 leading-relaxed">
                     {currentMember.isPokokLocked
-                      ? 'Penarikan simpanan pokok saat ini dikunci. Pembukaan kunci harus diajukan oleh Admin Write dengan mengetik alasan resmi dan disahkan oleh Admin Approval.'
-                      : 'Pembukaan kunci penarikan simpanan pokok telah disetujui oleh pengurus koperasi. Anda dapat mencairkan dana ini ke rekening bank pribadi Anda.'}
+                      ? 'Penarikan simpanan wajib saat ini dikunci. Pembukaan kunci harus diajukan oleh Admin Write dengan mengetik alasan resmi dan disahkan oleh Admin Approval.'
+                      : 'Pembukaan kunci penarikan simpanan wajib telah disetujui oleh pengurus koperasi. Anda dapat mencairkan dana ini ke rekening bank pribadi Anda.'}
                   </p>
                 </div>
               )}

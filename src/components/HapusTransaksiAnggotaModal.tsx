@@ -484,7 +484,9 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
                 String(tx.id).startsWith('tx-wajib-') ||
                 String(tx.keterangan || '').toUpperCase().includes('KEWAJIBAN') ||
                 String(tx.keterangan || '').toUpperCase().includes('POKOK') ||
-                String(tx.keterangan || '').includes('50% Pokok');
+                String(tx.keterangan || '').toUpperCase().includes('WAJIB') ||
+                String(tx.keterangan || '').includes('50% Pokok') ||
+                String(tx.keterangan || '').includes('50% Wajib');
 
               if (tx.tipe === 'masuk') {
                 if (isKewajibanSplit) {
@@ -878,7 +880,7 @@ export const HapusTransaksiAnggotaModal: React.FC<HapusTransaksiAnggotaModalProp
                 Reset Saldo Simpanan Anggota ke Rp 0 (Mulai Dari 0)
               </div>
               <div className="text-[10px] text-slate-600 leading-relaxed">
-                Jika dicentang: Seluruh saldo simpanan (pokok, umum, zakat, qurban) anggota terkait akan kembali ke Rp 0. Jika tidak dicentang: Saldo anggota akan dihitung ulang secara akurat dari mutasi tersisa.
+                Jika dicentang: Seluruh saldo simpanan (wajib, umum, zakat, qurban) anggota terkait akan kembali ke Rp 0. Jika tidak dicentang: Saldo anggota akan dihitung ulang secara akurat dari mutasi tersisa.
               </div>
             </div>
           </label>

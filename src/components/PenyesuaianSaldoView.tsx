@@ -221,7 +221,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
               tanggal: tgl,
               jam,
               keterangan: jenis === 'pokok'
-                ? `KOREKSI TABUNGAN POKOK (${hari} Hari • 50% Pokok, 25% Qurban, 25% Zakat): ${reqItem.keterangan || reqItem.alasan}`
+                ? `KOREKSI SIMPANAN WAJIB (${hari} Hari • 50% Wajib, 25% Qurban, 25% Zakat): ${reqItem.keterangan || reqItem.alasan}`
                 : `KOREKSI SALDO UMUM: ${reqItem.keterangan || reqItem.alasan}`,
               cbg: jenis === 'pokok' ? '93907' : '93740',
               tipe,
@@ -233,7 +233,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
             });
             if (jenis === 'pokok') {
               newKas.push(
-                { id: `kas-adj-p-${baseTs}-${mSuffix}`, bukuKas: 'anggota', tanggal: tgl, jam, kategori: 'Tabungan Pokok', keterangan: `Koreksi Tabungan Pokok 50% ${m.nama} (${hari} Hari): ${reqItem.alasan}`, namaPenerima: m.nama, memberId: m.id, referensiId: refId, jumlahHari: hari, tipe, nominal: pPart, saldoKasSetelah: 0, inputBy: reqItem.requestedBy, approvedBy: currentAdmin.nama, status: 'approved', createdAt: createdAtIso },
+                { id: `kas-adj-p-${baseTs}-${mSuffix}`, bukuKas: 'anggota', tanggal: tgl, jam, kategori: 'Simpanan Wajib', keterangan: `Koreksi Simpanan Wajib 50% ${m.nama} (${hari} Hari): ${reqItem.alasan}`, namaPenerima: m.nama, memberId: m.id, referensiId: refId, jumlahHari: hari, tipe, nominal: pPart, saldoKasSetelah: 0, inputBy: reqItem.requestedBy, approvedBy: currentAdmin.nama, status: 'approved', createdAt: createdAtIso },
                 { id: `kas-adj-q-${baseTs + 1}-${mSuffix}`, bukuKas: 'anggota', tanggal: tgl, jam, kategori: 'Tabungan Qurban', keterangan: `Koreksi Tabungan Qurban 25% ${m.nama} (${hari} Hari): ${reqItem.alasan}`, namaPenerima: m.nama, memberId: m.id, referensiId: refId, jumlahHari: hari, tipe, nominal: qPart, saldoKasSetelah: 0, inputBy: reqItem.requestedBy, approvedBy: currentAdmin.nama, status: 'approved', createdAt: createdAtIso },
                 { id: `kas-adj-z-${baseTs + 2}-${mSuffix}`, bukuKas: 'anggota', tanggal: tgl, jam, kategori: 'Tabungan Zakat', keterangan: `Koreksi Tabungan Zakat 25% ${m.nama} (${hari} Hari): ${reqItem.alasan}`, namaPenerima: m.nama, memberId: m.id, referensiId: refId, jumlahHari: hari, tipe, nominal: zPart, saldoKasSetelah: 0, inputBy: reqItem.requestedBy, approvedBy: currentAdmin.nama, status: 'approved', createdAt: createdAtIso }
               );
@@ -276,7 +276,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
               memberId: m.id,
               tanggal: tgl,
               jam,
-              keterangan: `BAGI HASIL ${pct}% DARI POKOK (${formatRupiah(m.saldoPokok)}): ${reqItem.keterangan || reqItem.alasan}`,
+              keterangan: `BAGI HASIL ${pct}% DARI SIMPANAN WAJIB (${formatRupiah(m.saldoPokok)}): ${reqItem.keterangan || reqItem.alasan}`,
               cbg: cbgCode,
               tipe: 'masuk',
               nominal: part,
@@ -304,7 +304,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                 tanggal: tgl,
                 jam,
                 kategori: 'Penyaluran Bagi Hasil / SHU',
-                keterangan: `Pembagian Hasil ${pct}% Tabungan Pokok ke ${newTxs.length} Anggota: ${reqItem.keterangan || reqItem.alasan}`,
+                keterangan: `Pembagian Hasil ${pct}% Simpanan Wajib ke ${newTxs.length} Anggota: ${reqItem.keterangan || reqItem.alasan}`,
                 namaPenerima: `Bagi Hasil ${newTxs.length} Anggota Koperasi`,
                 referensiId: shuRefId,
                 tipe: 'keluar',
@@ -412,7 +412,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
       `Konfirmasi ${isDirectApproval ? 'Koreksi Saldo' : `Pengajuan Koreksi Saldo (${isApproval ? 'Admin Approval' : 'Admin Write'})`}:\n` +
       `- Tanggal Transaksi: ${formatWibDateShort(tgl)}\n` +
       `- Tipe: ${koreksiTipe === 'masuk' ? 'Penambahan / Pemasukan (+)' : 'Pengurangan / Pengeluaran (-)'}\n` +
-      `- Tabungan: ${koreksiJenisTabungan === 'pokok' ? `Tabungan Pokok (50% Pokok, 25% Qurban, 25% Zakat)` : 'Tabungan Umum'}\n` +
+      `- Tabungan: ${koreksiJenisTabungan === 'pokok' ? `Simpanan Wajib (50% Wajib, 25% Qurban, 25% Zakat)` : 'Tabungan Umum'}\n` +
       (koreksiJenisTabungan === 'pokok' ? `- Jumlah Hari: ${hariNum} Hari\n` : '') +
       `- Nominal per Anggota: ${formatRupiah(nominalNum)}\n` +
       `- Target: ${targetMembersKoreksi.length} Anggota\n` +
@@ -576,7 +576,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
               tanggal: tgl,
               jam,
               keterangan: koreksiJenisTabungan === 'pokok'
-                ? `KOREKSI TABUNGAN POKOK (${hariNum} Hari • 50% Pokok, 25% Qurban, 25% Zakat): ${koreksiKeterangan}`
+                ? `KOREKSI SIMPANAN WAJIB (${hariNum} Hari • 50% Wajib, 25% Qurban, 25% Zakat): ${koreksiKeterangan}`
                 : `KOREKSI SALDO UMUM: ${koreksiKeterangan}`,
               cbg: koreksiJenisTabungan === 'pokok' ? '93907' : '93740',
               tipe: koreksiTipe === 'masuk' ? 'masuk' : 'keluar',
@@ -594,8 +594,8 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   bukuKas: 'anggota',
                   tanggal: tgl,
                   jam,
-                  kategori: 'Tabungan Pokok',
-                  keterangan: `Koreksi Tabungan Pokok 50% ${m.nama} (${hariNum} Hari): ${koreksiKeterangan}`,
+                  kategori: 'Simpanan Wajib',
+                  keterangan: `Koreksi Simpanan Wajib 50% ${m.nama} (${hariNum} Hari): ${koreksiKeterangan}`,
                   namaPenerima: m.nama,
                   memberId: m.id,
                   referensiId: refId,
@@ -717,7 +717,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
           recipientId: m.id,
           recipientNama: m.nama,
           title: `💳 Penyesuaian Saldo: ${koreksiTipe === 'masuk' ? 'Penambahan (+)' : 'Pengurangan (-)'}`,
-          body: `Transaksi ${koreksiJenisTabungan === 'pokok' ? `Tabungan Pokok (${hariNum} Hari)` : 'Tabungan Umum'} sebesar ${formatRupiah(nominalNum)} telah diproses. Ket: ${koreksiKeterangan}.`,
+          body: `Transaksi ${koreksiJenisTabungan === 'pokok' ? `Simpanan Wajib (${hariNum} Hari)` : 'Tabungan Umum'} sebesar ${formatRupiah(nominalNum)} telah diproses. Ket: ${koreksiKeterangan}.`,
           type: 'mutasi_baru',
           data: { nominal: nominalNum, tipe: koreksiTipe },
         }).catch(() => {});
@@ -768,7 +768,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
     }
 
     if (targetMembersBagiHasil.length === 0) {
-      alert('Tidak ada anggota dengan saldo tabungan pokok aktif untuk dibagikan hasil.');
+      alert('Tidak ada anggota dengan saldo simpanan wajib aktif untuk dibagikan hasil.');
       return;
     }
 
@@ -786,12 +786,12 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
     const confirmMsg =
       `Konfirmasi ${isDirectApproval ? 'Pembagian Hasil (Bagi Hasil / SHU)' : `Pengajuan Pembagian Hasil (${isApproval ? 'Admin Approval' : 'Admin Write'})`}:\n` +
       `- Tanggal Transaksi: ${formatWibDateShort(tgl)}\n` +
-      `- Persentase: ${persenNum}% dari Tabungan Pokok\n` +
+      `- Persentase: ${persenNum}% dari Simpanan Wajib\n` +
       `- Jumlah Anggota Penerima: ${targetMembersBagiHasil.length} Anggota\n` +
-      `- Total Tabungan Pokok Dasar: ${formatRupiah(totalPokokTarget)}\n` +
+      `- Total Simpanan Wajib Dasar: ${formatRupiah(totalPokokTarget)}\n` +
       `- Total Estimasi Bagi Hasil: ${formatRupiah(totalBagiHasilEstimasi)}\n` +
       `- Buku Kas Sumber Beban: Buku Kas ${bagiHasilBukuKas.toUpperCase()}\n` +
-      `- Tujuan Kredit Saldo: ${bagiHasilTujuanKredit === 'umum' ? 'Tabungan Umum (Bebas Ditarik)' : 'Tabungan Pokok'}\n` +
+      `- Tujuan Kredit Saldo: ${bagiHasilTujuanKredit === 'umum' ? 'Tabungan Umum (Bebas Ditarik)' : 'Simpanan Wajib'}\n` +
       `- Keterangan: ${bagiHasilKeterangan}\n\n` +
       (isDirectApproval
         ? 'Apakah Anda yakin ingin memproses pembagian hasil ini ke seluruh anggota target?'
@@ -930,7 +930,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
               memberId: m.id,
               tanggal: tgl,
               jam,
-              keterangan: `BAGI HASIL ${persenNum}% DARI POKOK (${formatRupiah(m.saldoPokok)}): ${bagiHasilKeterangan}`,
+              keterangan: `BAGI HASIL ${persenNum}% DARI SIMPANAN WAJIB (${formatRupiah(m.saldoPokok)}): ${bagiHasilKeterangan}`,
               cbg: bagiHasilCbgCode,
               tipe: 'masuk',
               nominal: bagianAnggota,
@@ -968,7 +968,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
             tanggal: tgl,
             jam,
             kategori: 'Penyaluran Bagi Hasil / SHU',
-            keterangan: `Pembagian Hasil ${persenNum}% Tabungan Pokok ke ${targetMembersBagiHasil.length} Anggota: ${bagiHasilKeterangan}`,
+            keterangan: `Pembagian Hasil ${persenNum}% Simpanan Wajib ke ${targetMembersBagiHasil.length} Anggota: ${bagiHasilKeterangan}`,
             namaPenerima: `Bagi Hasil ${targetMembersBagiHasil.length} Anggota Koperasi`,
             referensiId: shuRefId,
             tipe: 'keluar',
@@ -983,7 +983,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
           const audit = createAuditLog(
             currentAdmin,
             'Pembagian Hasil Anggota',
-            `Memproses pembagian hasil ${persenNum}% tabungan pokok ke ${targetMembersBagiHasil.length} anggota senilai ${formatRupiah(totalBagiHasilTerkredit)} dibebankan pada Buku Kas ${bagiHasilBukuKas.toUpperCase()} (Tgl: ${tgl}). Tujuan kredit: Tabungan ${bagiHasilTujuanKredit.toUpperCase()}`,
+            `Memproses pembagian hasil ${persenNum}% simpanan wajib ke ${targetMembersBagiHasil.length} anggota senilai ${formatRupiah(totalBagiHasilTerkredit)} dibebankan pada Buku Kas ${bagiHasilBukuKas.toUpperCase()} (Tgl: ${tgl}). Tujuan kredit: ${bagiHasilTujuanKredit === 'umum' ? 'Tabungan Umum' : 'Simpanan Wajib'}`,
             kasEntryId
           );
 
@@ -1005,7 +1005,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
             recipientId: m.id,
             recipientNama: m.nama,
             title: `🎉 Pembagian Hasil Koperasi Masuk!`,
-            body: `Selamat! Anda menerima Bagi Hasil ${persenNum}% senilai ${formatRupiah(bagian)} yang dikreditkan ke ${bagiHasilTujuanKredit === 'umum' ? 'Tabungan Umum' : 'Tabungan Pokok'} Anda.`,
+            body: `Selamat! Anda menerima Bagi Hasil ${persenNum}% senilai ${formatRupiah(bagian)} yang dikreditkan ke ${bagiHasilTujuanKredit === 'umum' ? 'Tabungan Umum' : 'Simpanan Wajib'} Anda.`,
             type: 'mutasi_baru',
             data: { nominal: bagian, persen: persenNum },
           }).catch(() => {});
@@ -1059,7 +1059,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
               </span>
             </div>
             <p className="text-xs text-slate-600 mt-0.5">
-              Koreksi saldo anggota (masuk/keluar), pembagian otomatis Tabungan Pokok (50% Pokok, 25% Qurban, 25% Zakat) + Periode Dashboard
+              Koreksi saldo anggota (masuk/keluar), pembagian otomatis Simpanan Wajib (50% Wajib, 25% Qurban, 25% Zakat) + Periode Dashboard
             </p>
           </div>
         </div>
@@ -1360,18 +1360,18 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                           : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                       }`}
                     >
-                      Tabungan Pokok
+                      Simpanan Wajib
                     </button>
                   </div>
                 </div>
               </div>
 
-              {/* Input Hari & Pilih Periode (Khusus Tabungan Pokok - Penambahan / Pengurangan) */}
+              {/* Input Hari & Pilih Periode (Khusus Simpanan Wajib - Penambahan / Pengurangan) */}
               {koreksiJenisTabungan === 'pokok' && (
                 <div className="space-y-3 p-3.5 rounded-2xl bg-amber-50/90 border border-amber-300">
                   <div className="flex items-center justify-between gap-2 flex-wrap">
                     <label className="block font-bold text-amber-900 text-xs">
-                      Aturan {koreksiTipe === 'masuk' ? 'Penambahan (+)' : 'Pengurangan (-)'} Tabungan Pokok: Input Jumlah Hari *
+                      Aturan {koreksiTipe === 'masuk' ? 'Penambahan (+)' : 'Pengurangan (-)'} Simpanan Wajib: Input Jumlah Hari *
                     </label>
                     <span className="text-[11px] text-amber-800 font-bold bg-amber-100 px-2 py-0.5 rounded-lg border border-amber-300">
                       Rp {(state.profile?.biayaWajibHarian || 2000).toLocaleString('id-ID')} / Hari
@@ -1418,17 +1418,17 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
 
                   {/* Info Otomatis Hari & Nominal */}
                   <div className="p-2.5 bg-white/90 border border-amber-200 rounded-xl flex items-center justify-between text-[11px]">
-                    <span className="text-slate-600">Aturan Tabungan Pokok:</span>
+                    <span className="text-slate-600">Aturan Simpanan Wajib:</span>
                     <span className="font-bold text-amber-800">
                       {koreksiJumlahHari ? `${koreksiJumlahHari} Hari (${koreksiNominal ? `Rp ${koreksiNominal}` : 'Rp 0'})` : 'Input hari atau nominal'}
                     </span>
                   </div>
 
-                  {/* Pembagian Sesuai Aturan Koperasi: 50% Pokok, 25% Qurban, 25% Zakat */}
+                  {/* Pembagian Sesuai Aturan Koperasi: 50% Wajib, 25% Qurban, 25% Zakat */}
                   {parseInt(koreksiNominal.replace(/\D/g, ''), 10) > 0 && (
                     <div className="mt-2 grid grid-cols-3 gap-2 text-center text-[11px] pt-2 border-t border-amber-200">
                       <div className="p-2 bg-white/90 rounded-xl border border-emerald-200">
-                        <div className="text-slate-600 font-medium">50% Tabungan Pokok</div>
+                        <div className="text-slate-600 font-medium">50% Simpanan Wajib</div>
                         <div className={`font-bold font-mono mt-0.5 ${koreksiTipe === 'masuk' ? 'text-emerald-700' : 'text-rose-700'}`}>
                           {koreksiTipe === 'masuk' ? '+' : '-'}
                           {formatRupiah(Math.floor(parseInt(koreksiNominal.replace(/\D/g, ''), 10) * 0.5))}
@@ -1522,7 +1522,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                 <textarea
                   required
                   rows={2}
-                  placeholder="Contoh: Penyesuaian setoran tabungan pokok atau koreksi administrasi..."
+                  placeholder="Contoh: Penyesuaian setoran simpanan wajib atau koreksi administrasi..."
                   value={koreksiKeterangan}
                   onChange={(e) => setKoreksiKeterangan(e.target.value)}
                   className="w-full px-3 py-2 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] text-xs focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
@@ -1601,7 +1601,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   <div className="flex justify-between items-center text-slate-700">
                     <span>Ekuivalen Hari:</span>
                     <span className="font-mono font-bold text-emerald-700 text-[11px]">
-                      {koreksiJumlahHari} Hari Tabungan Pokok
+                      {koreksiJumlahHari} Hari Simpanan Wajib
                     </span>
                   </div>
                 )}
@@ -1632,11 +1632,11 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                           {m.nomorRekening || m.nomorAnggota} • KCP {m.wilayah}
                         </div>
                         <div className="text-[10px] text-amber-700 font-medium mt-0.5">
-                          Ekuivalen: {Math.floor((m.saldoPokok || 0) / (state.profile?.pembagianPokokHarian || 1000))} Hari Pokok Terkumpul
+                          Ekuivalen: {Math.floor((m.saldoPokok || 0) / (state.profile?.pembagianPokokHarian || 1000))} Hari Wajib Terkumpul
                         </div>
                       </div>
                       <div className="text-right">
-                        <div className="text-[10px] text-slate-500">Pokok / Total:</div>
+                        <div className="text-[10px] text-slate-500">Wajib / Total:</div>
                         <div className="font-mono text-[11px] text-amber-700 font-bold">
                           {formatRupiah(m.saldoPokok)} / {formatRupiah(m.saldoPokok + m.saldoUmum + (m.saldoQurban || 0) + (m.saldoZakatFitrah || 0))}
                         </div>
@@ -1670,7 +1670,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                 <div>
                   <h3 className="text-sm font-extrabold text-[#07261e]">Formulir Pembagian Hasil (Bagi Hasil / SHU)</h3>
                   <p className="text-[11px] text-slate-600">
-                    Jumlah saldo tabungan pokok dikalikan persentase yang di-input secara otomatis
+                    Jumlah saldo simpanan wajib dikalikan persentase yang di-input secara otomatis
                   </p>
                 </div>
               </div>
@@ -1763,7 +1763,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                     <option value="">-- Pilih Anggota Penerima --</option>
                     {filteredSearchMembers.map((m) => (
                       <option key={m.id} value={m.id}>
-                        {m.nama} (Pokok: {formatRupiah(m.saldoPokok)}) - Rek: {m.nomorRekening}
+                        {m.nama} (Wajib: {formatRupiah(m.saldoPokok)}) - Rek: {m.nomorRekening}
                       </option>
                     ))}
                   </select>
@@ -1792,7 +1792,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   </span>
                 </div>
                 <p className="text-[11px] text-slate-600 italic">
-                  Rumus: Bagian per Anggota = Saldo Tabungan Pokok Anggota × ({persenNum || 0} ÷ 100)
+                  Rumus: Bagian per Anggota = Saldo Simpanan Wajib Anggota × ({persenNum || 0} ÷ 100)
                 </p>
               </div>
 
@@ -1836,11 +1836,11 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                           : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                       }`}
                     >
-                      Tabungan Pokok
+                      Simpanan Wajib
                     </button>
                   </div>
                   <p className="text-[10px] text-slate-500">
-                    {bagiHasilTujuanKredit === 'umum' ? '✓ Masuk tabungan umum (bebas ditarik anggota)' : '✓ Menambah simpanan pokok'}
+                    {bagiHasilTujuanKredit === 'umum' ? '✓ Masuk tabungan umum (bebas ditarik anggota)' : '✓ Menambah simpanan wajib'}
                   </p>
                 </div>
               </div>
@@ -1954,7 +1954,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   </span>
                 </div>
                 <div className="flex justify-between items-center text-slate-700">
-                  <span>Total Tabungan Pokok Dasar:</span>
+                  <span>Total Simpanan Wajib Dasar:</span>
                   <span className="font-mono font-bold text-[#07261e]">
                     {formatRupiah(totalPokokTarget)}
                   </span>
@@ -1984,7 +1984,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                         <div>
                           <div className="font-extrabold text-[#07261e] text-[11px]">{m.nama}</div>
                           <div className="text-[10px] text-slate-500 font-mono">
-                            Pokok: {formatRupiah(m.saldoPokok)}
+                            Simp. Wajib: {formatRupiah(m.saldoPokok)}
                           </div>
                         </div>
                         <div className="text-right">
@@ -1998,7 +1998,7 @@ export const PenyesuaianSaldoView: React.FC<PenyesuaianSaldoViewProps> = ({
                   })}
                   {targetMembersBagiHasil.length === 0 && (
                     <div className="text-center py-6 text-slate-500 text-xs">
-                      Tidak ada anggota dengan saldo pokok aktif untuk pembagian hasil.
+                      Tidak ada anggota dengan saldo simpanan wajib aktif untuk pembagian hasil.
                     </div>
                   )}
                 </div>

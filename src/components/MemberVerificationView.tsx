@@ -226,11 +226,11 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
       return;
     }
 
-    // User Req 3: Bukti setoran wajib di upload saat anggota melakukan setoran tabungan pokok, tabungan umum, dan sedekah
+    // User Req 3: Bukti setoran wajib di upload saat anggota melakukan setoran simpanan wajib, tabungan umum, dan sedekah
     if (!buktiUrl || !buktiUrl.trim()) {
       setMsg({
         type: 'error',
-        text: 'Bukti pembayaran / resi QRIS wajib di-upload saat melakukan setoran tabungan pokok maupun tabungan umum.',
+        text: 'Bukti pembayaran / resi QRIS wajib di-upload saat melakukan setoran simpanan wajib maupun tabungan umum.',
       });
       return;
     }
@@ -586,7 +586,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     drawRow(
       'Jenis Setoran:',
       deposit.jenis === 'kewajiban'
-        ? 'Kewajiban Pokok Anggota'
+        ? 'Kewajiban Simpanan Wajib Anggota'
         : deposit.jenis === 'sedekah'
         ? 'Setoran Sedekah / Berbagi'
         : 'Tabungan Umum Bebas',
@@ -686,11 +686,11 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
       }
     } else {
       if (currentMember.isPokokLocked) {
-        setTarikError('Tabungan Pokok masih terkunci oleh sistem/admin.');
+        setTarikError('Simpanan Wajib masih terkunci oleh sistem/admin.');
         return;
       }
       if (amount > currentMember.saldoPokok) {
-        setTarikError(`Saldo Tabungan Pokok tidak mencukupi (Tersedia: ${formatRupiah(currentMember.saldoPokok)})`);
+        setTarikError(`Saldo Simpanan Wajib tidak mencukupi (Tersedia: ${formatRupiah(currentMember.saldoPokok)})`);
         return;
       }
     }
@@ -701,7 +701,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     const refTarikId = `TRK-${Date.now().toString().slice(-6)}`;
 
     // Keterangan penarikan tabungan umum per req 42: "Tarikan Tunai [nama anggota]"
-    const ket = tipeTarik === 'umum' ? `Tarikan Tunai ${currentMember.nama}` : `Tarikan Tabungan Pokok ${currentMember.nama}`;
+    const ket = tipeTarik === 'umum' ? `Tarikan Tunai ${currentMember.nama}` : `Tarikan Simpanan Wajib ${currentMember.nama}`;
 
     const newPokok = tipeTarik === 'pokok' ? Math.max(0, currentMember.saldoPokok - amount) : currentMember.saldoPokok;
     const newUmum = tipeTarik === 'umum' ? Math.max(0, currentMember.saldoUmum - amount) : currentMember.saldoUmum;
@@ -727,7 +727,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
       bukuKas: 'anggota',
       tanggal: tgl,
       jam,
-      kategori: tipeTarik === 'umum' ? 'Penarikan Tabungan Umum' : 'Penarikan Tabungan Pokok',
+      kategori: tipeTarik === 'umum' ? 'Penarikan Tabungan Umum' : 'Penarikan Simpanan Wajib',
       keterangan: ket,
       namaPenerima: currentMember.nama,
       memberId: currentMember.id,
@@ -841,7 +841,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
           title: '✅ Verifikasi Setoran Disetujui',
           body: `Setoran ${
             dep.jenis === 'kewajiban'
-              ? 'Kewajiban Pokok'
+              ? 'Kewajiban Simpanan Wajib'
               : dep.jenis === 'sedekah'
               ? 'Sedekah / Berbagi'
               : 'Tabungan Umum'
@@ -928,7 +928,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
             memberId: targetMember.id,
             tanggal: tgl,
             jam,
-            keterangan: `SETORAN KEWAJIBAN ${jlhHari} HARI (POKOK, ZAKAT, QURBAN)`,
+            keterangan: `SETORAN KEWAJIBAN ${jlhHari} HARI (WAJIB, ZAKAT, QURBAN)`,
             cbg: '53732',
             tipe: 'masuk',
             nominal: dep.nominal,
@@ -942,14 +942,14 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
             const idP = `kas-ang-pokok-${dep.id}`;
             const idZ = `kas-ang-zakat-${dep.id}`;
             const idQ = `kas-ang-qurban-${dep.id}`;
-            // 1. Catat Tabungan Pokok di Buku Kas Anggota (Req 6)
+            // 1. Catat Simpanan Wajib di Buku Kas Anggota (Req 6)
             if (!existingKasSet.has(idP)) {
               newKasList.push({
                 id: idP,
                 bukuKas: 'anggota',
                 tanggal: tgl,
-                kategori: 'Tabungan Pokok',
-                keterangan: `Setoran Tabungan Pokok ${targetMember.nama} (${jlhHari} Hari)`,
+                kategori: 'Simpanan Wajib',
+                keterangan: `Setoran Simpanan Wajib ${targetMember.nama} (${jlhHari} Hari)`,
                 namaPenerima: targetMember.nama,
                 referensiId: dep.id,
                 tipe: 'masuk',
@@ -1196,7 +1196,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
         title: '✅ Verifikasi Setoran Disetujui',
         body: `Setoran ${
           dep.jenis === 'kewajiban'
-            ? 'Kewajiban Pokok'
+            ? 'Kewajiban Simpanan Wajib'
             : dep.jenis === 'sedekah'
             ? 'Sedekah / Berbagi'
             : 'Tabungan Umum'
@@ -1466,7 +1466,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   Formulir Setoran Simpanan
                 </h3>
                 <p className="text-xs text-slate-600">
-                  Setor tabungan pokok harian atau tabungan umum bebas
+                  Setor simpanan wajib harian atau tabungan umum bebas
                 </p>
               </div>
               <button
@@ -1518,7 +1518,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       <span>1. Tabungan Kewajiban</span>
                     </div>
                     <div className={`text-[10px] mt-0.5 ${jenisSetoran === 'kewajiban' ? 'text-emerald-100/90' : 'text-slate-500'}`}>
-                      Rp 2.000 / hari (Pokok + Zakat + Qurban)
+                      Rp 2.000 / hari (Wajib + Zakat + Qurban)
                     </div>
                   </button>
 
@@ -1564,7 +1564,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
                   <div className="pt-2 border-t border-slate-200/80 grid grid-cols-3 gap-2 text-center text-[10px]">
                     <div className="bg-white/90 border border-slate-200 p-2 rounded-xl">
-                      <div className="text-slate-500">Tab. Pokok (Rp1rb)</div>
+                      <div className="text-slate-500">Simp. Wajib (Rp1rb)</div>
                       <div className="font-bold text-amber-700 text-xs mt-0.5 font-mono">
                         {formatRupiah(porsiPokok)}
                       </div>
@@ -1858,7 +1858,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                         : 'bg-white/90 border-[#082d23]/15 text-slate-600'
                     }`}
                   >
-                    <div>Tabungan Pokok</div>
+                    <div>Simpanan Wajib</div>
                     <div className="text-[10px] font-normal text-slate-500 mt-0.5">
                       {currentMember.isPokokLocked ? '🔒 Terkunci Admin' : `Tersedia: ${formatRupiah(currentMember.saldoPokok)}`}
                     </div>
@@ -2106,7 +2106,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                         : 'bg-white/85 text-slate-600 border-[#082d23]/15 hover:text-[#07261e]'
                     }`}
                   >
-                    Kewajiban Pokok
+                    Kewajiban Simpanan Wajib
                   </button>
                   <button
                     type="button"
@@ -2392,7 +2392,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                     <span className="text-slate-500">Jenis Setoran:</span>
                     <span className="font-semibold text-slate-800">
                       {buktiSetorSuccess.jenis === 'kewajiban'
-                        ? `Kewajiban Pokok (${buktiSetorSuccess.jumlahHari || 1} Hari)`
+                        ? `Kewajiban Simpanan Wajib (${buktiSetorSuccess.jumlahHari || 1} Hari)`
                         : buktiSetorSuccess.jenis === 'sedekah'
                         ? 'Setoran Sedekah / Berbagi'
                         : 'Tabungan Umum Bebas'}

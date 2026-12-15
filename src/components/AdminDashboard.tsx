@@ -735,7 +735,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div style="font-size: 10px; text-align: right;">Dicetak: ${new Date().toLocaleDateString('id-ID')}</div>
         </div>
         <table style="width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12px;">
-          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 8px;">Total Simpanan Pokok:</td><td style="text-align: right; font-weight: 700;">${formatRupiah(totalPokok)}</td></tr>
+          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 8px;">Total Simpanan Wajib:</td><td style="text-align: right; font-weight: 700;">${formatRupiah(totalPokok)}</td></tr>
           <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 8px;">Total Tabungan Umum:</td><td style="text-align: right; font-weight: 700;">${formatRupiah(totalUmum)}</td></tr>
           <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 8px;">Dana Zakat dan Qurban:</td><td style="text-align: right; font-weight: 700;">${formatRupiah(totalDanaZakatQurban)}</td></tr>
           <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 8px;">Saldo Sedekah Koperasi:</td><td style="text-align: right; font-weight: 700; color: #e11d48;">${formatRupiah(saldoSedekahTersedia)}</td></tr>
@@ -1597,7 +1597,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   <div>
                     <div className="flex items-center gap-2 flex-wrap">
                       <h4 className="text-sm font-extrabold text-sky-950">
-                        Ada {pendingLockPokokCount} Pengajuan Kunci / Buka Tabungan Pokok Menunggu Persetujuan
+                        Ada {pendingLockPokokCount} Pengajuan Kunci / Buka Simpanan Wajib Menunggu Persetujuan
                       </h4>
                       <span className="text-[10px] font-black bg-sky-600 text-white px-2 py-0.5 rounded-full animate-pulse">
                         Perlu Disahkan
@@ -1685,10 +1685,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
             {/* ================= MOBILE KPI GRID (< lg) ================= */}
             <div className="grid grid-cols-2 lg:hidden gap-2.5">
-              {/* 1. Total Simpanan Pokok */}
+              {/* 1. Total Simpanan Wajib */}
               <div className="hws-glass-card rounded-2xl p-3.5 min-w-0 overflow-hidden flex flex-col justify-between">
                 <span className="text-[10px] text-slate-600 font-bold uppercase tracking-wider block break-words">
-                  TOTAL SIMPANAN POKOK
+                  TOTAL SIMPANAN WAJIB
                 </span>
                 <AutoFitAmount
                   text={formatRupiah(totalPokok)}
@@ -1776,7 +1776,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   minStepIndex={0}
                 />
                 <div className="text-[10px] text-slate-600 mt-1 leading-tight font-medium">
-                  Total Saldo Anggota (Pokok + Umum + Zakat + Qurban) + Kas Koperasi
+                  Total Saldo Anggota (Wajib + Umum + Zakat + Qurban) + Kas Koperasi
                 </div>
               </div>
             </div>
@@ -1838,11 +1838,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
               {/* 4 Sub-Balance KPI Tiles */}
               <div className="col-span-7 grid grid-cols-2 gap-3.5">
-                {/* 1. Simpanan Pokok */}
+                {/* 1. Simpanan Wajib */}
                 <div className="hws-glass-card rounded-2xl p-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between gap-2">
                     <span className="text-[11px] text-slate-600 font-bold uppercase tracking-wider">
-                      Total Simpanan Pokok
+                      Total Simpanan Wajib
                     </span>
                     <span className="text-[10px] font-mono font-bold text-amber-800 bg-amber-100 border border-amber-200 px-2 py-0.5 rounded">
                       50%
@@ -1957,14 +1957,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       {formatRupiah(saldoKasAnggota)}
                     </div>
                     <div className="text-[10px] text-slate-600 mt-0.5">
-                      Pokok + Tabungan Umum + Zakat Fitrah + Qurban
+                      Simpanan Wajib + Tabungan Umum + Zakat Fitrah + Qurban
                     </div>
                   </div>
 
                   {/* Aligned Ledger Breakdown */}
                   <div className="divide-y divide-slate-200/80 text-xs">
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
-                      <span className="text-slate-700 font-medium leading-tight">Simpanan Pokok Anggota (50%)</span>
+                      <span className="text-slate-700 font-medium leading-tight">Simpanan Wajib Anggota (50%)</span>
                       <span className="font-bold text-amber-700 font-mono tabular-nums shrink-0">{formatRupiah(totalPokok)}</span>
                     </div>
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
