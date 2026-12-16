@@ -128,7 +128,7 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data?.error || 'Gagal menganalisa QRIS statis dengan AI.');
+        throw new Error(data?.error || 'Gagal menganalisa QRIS statis.');
       }
 
       const nextPayload = data.staticPayload || decodedFromClient;
@@ -140,13 +140,13 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
       if (data.aiAnalysis?.recommendedHeaderTitle && !existingCfg?.customHeaderTitle) {
         setCustomHeaderTitle(data.aiAnalysis.recommendedHeaderTitle);
       }
-      setAiSummary(data.aiAnalysis?.aiVerificationSummary || 'QRIS statis terverifikasi AI.');
+      setAiSummary(data.aiAnalysis?.aiVerificationSummary || 'QRIS statis terverifikasi.');
       setAiLastVerifiedAt(new Date().toISOString());
       setEnabled(true);
 
       setStatusMsg({
         type: 'success',
-        text: `✓ AI berhasil mengekstrak & memverifikasi QRIS statis (${data.aiAnalysis?.merchantName || 'Merchant QRIS'}). Klik "Simpan Pengaturan QRIS Dinamis" untuk mengaktifkan bagi anggota.`,
+        text: `✓ Berhasil mengekstrak & memverifikasi QRIS statis (${data.aiAnalysis?.merchantName || 'Merchant QRIS'}). Klik "Simpan Pengaturan QRIS Dinamis" untuk mengaktifkan bagi anggota.`,
       });
     } catch (err: any) {
       setStatusMsg({
@@ -222,7 +222,7 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
     } catch (err: any) {
       setStatusMsg({
         type: 'error',
-        text: err?.message || 'Gagal menjalankan uji konversi QRIS dinamis AI.',
+        text: err?.message || 'Gagal menjalankan uji konversi QRIS dinamis.',
       });
     } finally {
       setIsTesting(false);
@@ -256,7 +256,7 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
     if (enabled && !staticPayload.trim()) {
       setStatusMsg({
         type: 'error',
-        text: 'Untuk mengaktifkan QRIS Dinamis, upload gambar QRIS statis atau tempel payload EMVCo lalu analisa dengan AI terlebih dahulu.',
+        text: 'Untuk mengaktifkan QRIS Dinamis, upload gambar QRIS statis atau tempel payload EMVCo lalu ekstrak & validasi terlebih dahulu.',
       });
       return;
     }
@@ -322,7 +322,7 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
 
       setStatusMsg({
         type: 'success',
-        text: `✓ Pengaturan QRIS Dinamis AI berhasil disimpan oleh ${currentAdmin.nama} (${roleLabel}) dan langsung aktif pada menu Setoran Anggota${applyToSedekah ? ' & Berbagi Sedekah' : ''}!`,
+        text: `✓ Pengaturan QRIS Dinamis berhasil disimpan oleh ${currentAdmin.nama} (${roleLabel}) dan langsung aktif pada menu Setoran Anggota${applyToSedekah ? ' & Berbagi Sedekah' : ''}!`,
       });
     } catch (err: any) {
       setStatusMsg({
@@ -342,11 +342,11 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
       <div className="px-5 py-4 hws-navy-pattern-header border-b border-white/15 flex items-center justify-between shrink-0 text-white">
         <div className="flex items-center gap-3">
           <div className="w-10 h-10 rounded-2xl bg-white/15 text-amber-300 border border-white/25 flex items-center justify-center shrink-0">
-            <Sparkles className="w-5 h-5" />
+            <QrCode className="w-5 h-5" />
           </div>
           <div>
             <h3 className="text-sm sm:text-base font-black text-white">
-              Pengaturan QRIS Dinamis AI (Setoran & Berbagi Sedekah)
+              Pengaturan QRIS Dinamis (Setoran & Berbagi Sedekah)
             </h3>
             <p className="text-[11px] text-emerald-100/85">
               Otoritas Penuh: Super Admin, Admin Write & Admin Approval • Login: {currentAdmin.nama} ({roleLabel})
@@ -383,12 +383,12 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
           </div>
         )}
 
-        {/* 1. Toggle Aktifkan QRIS Dinamis AI */}
+        {/* 1. Toggle Aktifkan QRIS Dinamis */}
         <div className="p-4 rounded-2xl border border-emerald-200 bg-emerald-50/70 flex items-center justify-between gap-3">
           <div>
             <div className="font-extrabold text-[#07261e] text-xs flex items-center gap-1.5">
               <QrCode className="w-4 h-4 text-emerald-700" />
-              <span>Aktifkan Konversi QRIS Dinamis Otomatis (AI)</span>
+              <span>Aktifkan Konversi QRIS Dinamis Otomatis</span>
             </div>
             <p className="text-[10px] text-slate-600 mt-0.5">
               Saat aktif, barcode QRIS di menu Setoran Anggota &amp; Berbagi Sedekah otomatis berisi nominal tepat sesuai transaksi tanpa merubah ketentuan lainnya.
@@ -407,12 +407,12 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
           </button>
         </div>
 
-        {/* 2. Sumber QRIS Statis & Analisa AI */}
+        {/* 2. Sumber QRIS Statis & Ekstraksi */}
         <div className="hws-glass-subcard p-4 rounded-2xl border border-amber-200 space-y-3">
           <div className="flex items-center justify-between gap-2 flex-wrap">
             <div className="font-extrabold text-amber-800 flex items-center gap-1.5">
-              <Sparkles className="w-4 h-4 text-amber-600" />
-              <span>1. Sumber QRIS Statis & Ekstraksi AI</span>
+              <QrCode className="w-4 h-4 text-amber-600" />
+              <span>1. Sumber QRIS Statis & Ekstraksi Payload</span>
             </div>
             {parsedPreview?.isValidQris && (
               <span className="px-2 py-0.5 rounded-lg bg-emerald-100 text-emerald-800 border border-emerald-200 text-[10px] font-bold">
@@ -437,7 +437,7 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
               <div className="flex flex-wrap gap-2">
                 <label className="py-2 px-3 bg-[#072a21] hover:bg-[#0a3b2e] text-white font-bold rounded-xl text-[11px] cursor-pointer inline-flex items-center gap-1.5 shadow-sm">
                   <Upload className="w-3.5 h-3.5" />
-                  <span>Upload Gambar QRIS Statis & Ekstrak AI</span>
+                  <span>Upload Gambar QRIS Statis & Ekstrak</span>
                   <input
                     type="file"
                     accept="image/*"
@@ -454,12 +454,12 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
                     className="py-2 px-3 bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 font-bold rounded-xl text-[11px] cursor-pointer inline-flex items-center gap-1.5 disabled:opacity-50"
                   >
                     <RefreshCw className={`w-3.5 h-3.5 ${isAnalyzing ? 'animate-spin' : ''}`} />
-                    <span>{isAnalyzing ? 'Menganalisa AI...' : 'Analisa Ulang QRIS Terpasang'}</span>
+                    <span>{isAnalyzing ? 'Menganalisa...' : 'Analisa Ulang QRIS Terpasang'}</span>
                   </button>
                 )}
               </div>
               <p className="text-[10px] text-slate-600">
-                AI akan membaca payload QRIS statis dari poster QRIS koperasi dan memverifikasi Merchant Name, NMID, serta struktur tag EMVCo.
+                Sistem akan membaca payload QRIS statis dari poster QRIS koperasi dan memverifikasi Merchant Name, NMID, serta struktur tag EMVCo.
               </p>
             </div>
           </div>
@@ -476,7 +476,7 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
                   onClick={() => runAiAnalyzeStatic({ rawPayload: staticPayload })}
                   className="text-[10px] font-bold text-emerald-700 hover:underline cursor-pointer"
                 >
-                  Validasi Payload dengan AI
+                  Validasi Payload QRIS
                 </button>
               )}
             </div>
@@ -493,7 +493,7 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
             <div className="p-2.5 rounded-xl bg-white border border-emerald-200 text-[11px] text-emerald-800 flex items-start gap-2">
               <ShieldCheck className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
               <div>
-                <span className="font-bold">Analisa AI: </span>
+                <span className="font-bold">Hasil Verifikasi: </span>
                 <span>{aiSummary}</span>
               </div>
             </div>
@@ -625,20 +625,20 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
                 className="rounded border-rose-300"
               />
               <span className="font-bold text-[#07261e] text-[11px]">
-                Gunakan juga QRIS Dinamis AI di Menu Berbagi / Sedekah
+                Gunakan juga QRIS Dinamis di Menu Berbagi / Sedekah
               </span>
             </label>
             <p className="text-[10px] text-slate-600 pl-6">
-              Jika Menu Berbagi memiliki QRIS khusus sendiri pada Pengaturan Menu Berbagi, AI akan mengonversi QRIS khusus tersebut; jika belum diisi, sistem otomatis menggunakan QRIS statis utama di atas.
+              Jika Menu Berbagi memiliki QRIS khusus sendiri pada Pengaturan Menu Berbagi, sistem akan mengonversi QRIS khusus tersebut; jika belum diisi, sistem otomatis menggunakan QRIS statis utama di atas.
             </p>
           </div>
         </div>
 
-        {/* 4. Simulasi & Uji Konversi AI */}
+        {/* 4. Simulasi & Uji Konversi */}
         <div className="hws-glass-subcard p-4 rounded-2xl border border-sky-200 space-y-3">
           <div className="font-extrabold text-sky-800 flex items-center gap-1.5">
             <QrCode className="w-4 h-4 text-sky-600" />
-            <span>3. Simulasi Konversi QRIS Dinamis AI</span>
+            <span>3. Simulasi Konversi QRIS Dinamis</span>
           </div>
           <div className="flex flex-col sm:flex-row gap-2">
             <div className="relative flex-1">
@@ -659,8 +659,8 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
               onClick={handleTestDynamicConversion}
               className="py-2 px-4 bg-sky-600 hover:bg-sky-500 text-white font-extrabold rounded-xl shadow-sm inline-flex items-center justify-center gap-1.5 cursor-pointer disabled:opacity-50"
             >
-              <Sparkles className={`w-3.5 h-3.5 ${isTesting ? 'animate-spin' : ''}`} />
-              <span>{isTesting ? 'Mengonversi AI...' : 'Uji Konversi AI'}</span>
+              <QrCode className={`w-3.5 h-3.5 ${isTesting ? 'animate-spin' : ''}`} />
+              <span>{isTesting ? 'Mengonversi...' : 'Uji Konversi QRIS'}</span>
             </button>
           </div>
 
@@ -668,7 +668,7 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
             <div className="p-3 bg-white rounded-2xl border border-sky-200 flex flex-col sm:flex-row items-center gap-3">
               <img
                 src={testResult.qrDataUrl}
-                alt="Preview QRIS Dinamis AI"
+                alt="Preview QRIS Dinamis"
                 className="w-32 h-32 object-contain border border-slate-200 rounded-xl p-1 shrink-0"
               />
               <div className="flex-1 space-y-1.5 min-w-0 w-full">
@@ -706,7 +706,7 @@ export const QrisDinamisSettingsPanel: React.FC<QrisDinamisSettingsPanelProps> =
           className="w-full py-3 hws-navy-pattern-header hover:brightness-110 text-white font-black rounded-xl shadow-lg transition-all flex items-center justify-center gap-2 cursor-pointer disabled:opacity-50"
         >
           <Check className="w-4 h-4" />
-          <span>{isSaving ? 'Menyimpan Pengaturan...' : 'Simpan Pengaturan QRIS Dinamis AI'}</span>
+          <span>{isSaving ? 'Menyimpan Pengaturan...' : 'Simpan Pengaturan QRIS Dinamis'}</span>
         </button>
       </form>
     </div>

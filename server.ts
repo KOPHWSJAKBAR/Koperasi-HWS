@@ -9309,7 +9309,7 @@ Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang t
       console.error('Error in /api/qris/ai-analyze-static:', err);
       const status = Number(err?.status) || 500;
       res.status(status >= 400 && status < 600 ? status : 500).json({
-        error: 'Gagal menganalisa QRIS statis dengan AI: ' + (err?.message || 'Terjadi kesalahan pada layanan AI.'),
+        error: 'Gagal menganalisa QRIS statis: ' + (err?.message || 'Terjadi kesalahan saat memproses QRIS.'),
       });
     }
   });
@@ -9498,10 +9498,10 @@ Pastikan Tag 01 sudah berubah dari 11 (Statis) ke 12 (Dinamis), Tag 54 berisi no
         } catch (aiErr: any) {
           console.warn('QRIS dynamic AI verification fallback:', aiErr?.message || aiErr);
           aiVerified = false;
-          aiSummary = `QRIS Dinamis EMVCo aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Tag 01=12, CRC ${converted.crc}). Verifikasi AI sementara dilewati karena layanan AI sedang sibuk.`;
+          aiSummary = `QRIS Dinamis EMVCo aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Tag 01=12, CRC ${converted.crc}).`;
         }
       } else {
-        aiSummary = `QRIS Dinamis EMVCo aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Tag 01=12, CRC ${converted.crc}). Verifikasi AI tidak aktif karena kunci API AI belum diatur di server.`;
+        aiSummary = `QRIS Dinamis EMVCo aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Tag 01=12, CRC ${converted.crc}).`;
       }
 
       const resultObj = {
@@ -9598,8 +9598,8 @@ Pastikan Tag 01 sudah berubah dari 11 (Statis) ke 12 (Dinamis), Tag 54 berisi no
         adminId: caller.id,
         adminNama: caller.nama || adminName || 'Admin Koperasi',
         adminRole: caller.role,
-        action: 'Update Pengaturan QRIS Dinamis AI',
-        detail: `${caller.nama} (${caller.role}) ${nextConfig.enabled ? 'mengaktifkan' : 'menonaktifkan'} QRIS Dinamis AI${nextConfig.merchantName ? ` untuk merchant ${nextConfig.merchantName}` : ''}.`,
+        action: 'Update Pengaturan QRIS Dinamis',
+        detail: `${caller.nama} (${caller.role}) ${nextConfig.enabled ? 'mengaktifkan' : 'menonaktifkan'} QRIS Dinamis${nextConfig.merchantName ? ` untuk merchant ${nextConfig.merchantName}` : ''}.`,
         targetId: 'profile',
       });
 

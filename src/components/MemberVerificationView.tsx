@@ -233,7 +233,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (!res.ok) {
-          throw new Error(data?.error || 'Gagal mengonversi QRIS statis ke QRIS dinamis dengan AI.');
+          throw new Error(data?.error || 'Gagal mengonversi QRIS statis ke QRIS dinamis.');
         }
         setDynamicQrData({
           qrDataUrl: data.qrDataUrl,
@@ -279,7 +279,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
         } catch (fallbackErr: any) {
           if (!cancelled) {
             setDynamicQrData(null);
-            setDynamicQrisError(fallbackErr?.message || err?.message || 'Gagal memproses QRIS Dinamis AI.');
+            setDynamicQrisError(fallbackErr?.message || err?.message || 'Gagal memproses QRIS Dinamis.');
           }
         }
       } finally {
@@ -1792,7 +1792,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       <div className="text-xs font-black text-white flex items-center gap-1.5 flex-wrap">
                         <span>Metode Pembayaran: QRIS Resmi Koperasi</span>
                         <span className="text-[9px] px-2 py-0.5 bg-amber-400 text-[#07261e] font-extrabold rounded-full">
-                          {isDynamicQrisActive ? 'QRIS Dinamis AI' : 'Khusus QRIS'}
+                          {isDynamicQrisActive ? 'QRIS Dinamis' : 'Khusus QRIS'}
                         </span>
                       </div>
                       <div className="text-[10px] text-emerald-100/85">
@@ -1812,11 +1812,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               {/* Tampilkan Barcode QRIS & Tombol Unduh */}
               <div className="hws-glass-subcard p-3.5 rounded-2xl border border-emerald-300/80 space-y-2 text-center">
                 <div className="font-extrabold text-[#07261e] text-xs flex items-center justify-center gap-1.5 flex-wrap">
-                  {isDynamicQrisActive ? (
-                    <Sparkles className="w-4 h-4 text-amber-600" />
-                  ) : (
-                    <QrCode className="w-4 h-4 text-emerald-700" />
-                  )}
+                  <QrCode className="w-4 h-4 text-emerald-700" />
                   <span>
                     {isDynamicQrisActive
                       ? qrisDinamisCfg?.customHeaderTitle || 'QRIS Dinamis Resmi Koperasi HWS'
@@ -1827,13 +1823,13 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                 {isDynamicQrisActive ? (
                   nominalFinal <= 0 ? (
                     <div className="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-[11px] text-amber-900 font-semibold">
-                      Isi jumlah hari / nominal setoran di atas terlebih dahulu agar AI membuat barcode QRIS Dinamis sesuai nominal Anda.
+                      Isi jumlah hari / nominal setoran di atas terlebih dahulu agar barcode QRIS Dinamis dibuat otomatis sesuai nominal Anda.
                     </div>
                   ) : isGeneratingDynamicQris ? (
                     <div className="w-40 h-40 mx-auto bg-white p-3 rounded-2xl shadow-md border border-emerald-200 flex flex-col items-center justify-center gap-2">
                       <RefreshCw className="w-7 h-7 text-emerald-600 animate-spin" />
                       <span className="text-[10px] font-bold text-emerald-800">
-                        AI membuat QRIS Dinamis...
+                        Membuat QRIS Dinamis...
                       </span>
                     </div>
                   ) : dynamicQrisError ? (
@@ -1847,7 +1843,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                         onClick={() => setDynamicQrisTrigger((c) => c + 1)}
                         className="px-3 py-1 bg-rose-600 text-white rounded-lg text-[10px] font-bold cursor-pointer"
                       >
-                        Coba Konversi AI Ulang
+                        Coba Konversi Ulang
                       </button>
                     </div>
                   ) : dynamicQrData ? (

@@ -2212,7 +2212,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 </div>
               </div>
 
-              {/* Opsional: Setoran Awal via QRIS Dinamis AI Saat Mendaftar */}
+              {/* Opsional: Setoran Awal via QRIS Dinamis Saat Mendaftar */}
               {isRegQrisAvailable && (
                 <div className="hws-glass-subcard p-3.5 rounded-2xl border border-emerald-300/80 space-y-3">
                   <label className="flex items-start gap-2.5 cursor-pointer select-none">
@@ -2230,8 +2230,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
                         <span>Sertakan Setoran Simpanan Awal via QRIS Dinamis (Opsional)</span>
                         {isRegDynamicQrisActive && (
                           <span className="text-[9px] px-2 py-0.5 bg-amber-400 text-[#07261e] font-extrabold rounded-full inline-flex items-center gap-1">
-                            <Sparkles className="w-2.5 h-2.5" />
-                            QRIS Dinamis AI
+                            <QrCode className="w-2.5 h-2.5" />
+                            QRIS Dinamis
                           </span>
                         )}
                       </div>

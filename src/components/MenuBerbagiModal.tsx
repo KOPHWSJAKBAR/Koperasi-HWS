@@ -250,7 +250,7 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
         const data = await res.json().catch(() => ({}));
         if (cancelled) return;
         if (!res.ok) {
-          throw new Error(data?.error || 'Gagal mengonversi QRIS statis ke QRIS dinamis dengan AI.');
+          throw new Error(data?.error || 'Gagal mengonversi QRIS statis ke QRIS dinamis.');
         }
         setSedekahDynamicQrData({
           qrDataUrl: data.qrDataUrl,
@@ -296,7 +296,7 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
         } catch (fallbackErr: any) {
           if (!cancelled) {
             setSedekahDynamicQrData(null);
-            setSedekahQrError(fallbackErr?.message || err?.message || 'Gagal memproses QRIS Dinamis AI untuk sedekah.');
+            setSedekahQrError(fallbackErr?.message || err?.message || 'Gagal memproses QRIS Dinamis untuk sedekah.');
           }
         }
       } finally {
@@ -1879,7 +1879,7 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                           </div>
                           <span className="text-xs font-extrabold text-[#07261e]">
                             {isSedekahDynamicQrisActive
-                              ? 'QRIS Dinamis AI Kas Berbagi'
+                              ? 'QRIS Dinamis Kas Berbagi'
                               : 'QRIS Resmi Kas Berbagi Koperasi'}
                           </span>
                         </div>
@@ -1919,13 +1919,13 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                         {isSedekahDynamicQrisActive ? (
                           sedekahNominalNum < 1000 ? (
                             <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold">
-                              Isi nominal sedekah minimal Rp 1.000 di atas terlebih dahulu agar AI membuat barcode QRIS Dinamis sesuai nominal Anda.
+                              Isi nominal sedekah minimal Rp 1.000 di atas terlebih dahulu agar barcode QRIS Dinamis dibuat otomatis sesuai nominal Anda.
                             </div>
                           ) : isGeneratingSedekahQr ? (
                             <div className="w-48 h-48 mx-auto bg-slate-50 rounded-xl p-3 border-2 border-emerald-200 flex flex-col items-center justify-center gap-2">
                               <RefreshCw className="w-7 h-7 text-emerald-600 animate-spin" />
                               <span className="text-[10px] font-bold text-emerald-800">
-                                AI membuat QRIS Dinamis...
+                                Membuat QRIS Dinamis...
                               </span>
                             </div>
                           ) : sedekahQrError ? (
@@ -1939,7 +1939,7 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                                 onClick={() => setSedekahQrTrigger((c) => c + 1)}
                                 className="px-3 py-1 bg-rose-600 text-white rounded-lg text-[10px] font-bold cursor-pointer"
                               >
-                                Coba Konversi AI Ulang
+                                Coba Konversi Ulang
                               </button>
                             </div>
                           ) : sedekahDynamicQrData ? (

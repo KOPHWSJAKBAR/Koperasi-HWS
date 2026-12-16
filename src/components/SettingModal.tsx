@@ -2139,7 +2139,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
       });
       const data = await res.json().catch(() => ({}));
       if (!res.ok) {
-        throw new Error(data?.error || 'Gagal menganalisa QRIS Berbagi dengan AI.');
+        throw new Error(data?.error || 'Gagal menganalisa QRIS Berbagi.');
       }
 
       const nextPayload = data.staticPayload || payloadStr;
@@ -2167,11 +2167,11 @@ export const SettingModal: React.FC<SettingModalProps> = ({
       }));
 
       setBerbagiSaveMsg(
-        `✓ AI memverifikasi QRIS Sedekah (${nextMerchant}) & QRIS Dinamis Sedekah langsung aktif!`
+        `✓ QRIS Sedekah (${nextMerchant}) terverifikasi & QRIS Dinamis Sedekah langsung aktif!`
       );
       setTimeout(() => setBerbagiSaveMsg(''), 4500);
     } catch (err: any) {
-      alert(err?.message || 'Gagal memproses QRIS Sedekah dengan AI.');
+      alert(err?.message || 'Gagal memproses QRIS Sedekah.');
     } finally {
       setIsAnalyzingBerbagiQris(false);
     }
@@ -2213,7 +2213,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
         setBerbagiSaveMsg(
           decodedPayload
             ? '✓ Barcode QRIS Sedekah & payload QRIS Dinamis berhasil diekstrak dan langsung aktif untuk anggota!'
-            : '✓ Barcode QRIS Sedekah berhasil diunggah! Klik "Ekstrak & Validasi AI" jika ingin mengonversi ke QRIS Dinamis.'
+            : '✓ Barcode QRIS Sedekah berhasil diunggah! Klik "Ekstrak & Validasi QRIS" jika ingin mengonversi ke QRIS Dinamis.'
         );
         setTimeout(() => setBerbagiSaveMsg(''), 4500);
       } catch (err: any) {
@@ -2586,7 +2586,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
       : subModal === 'profil_koperasi'
       ? 'Biodata & QRIS Resmi Koperasi'
       : subModal === 'qris_dinamis'
-      ? 'Pengaturan QRIS Dinamis AI'
+      ? 'Pengaturan QRIS Dinamis'
       : subModal === 'pengaturan_berbagi'
       ? 'Pengaturan Menu Berbagi'
       : subModal === 'kelola_setoran'
@@ -2792,8 +2792,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     {canManageQrisDinamis &&
                       renderDesktopSidebarBtn(
                         subModal === 'qris_dinamis',
-                        'QRIS Dinamis AI (Setoran)',
-                        Sparkles,
+                        'QRIS Dinamis (Setoran)',
+                        QrCode,
                         'text-amber-600',
                         () => setSubModal('qris_dinamis'),
                         state.profile?.qrisDinamisConfig?.enabled ? 'ON' : undefined
@@ -2925,8 +2925,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                   {canManageQrisDinamis &&
                     renderDesktopSidebarBtn(
                       subModal === 'qris_dinamis',
-                      'QRIS Dinamis AI (Setoran)',
-                      Sparkles,
+                      'QRIS Dinamis (Setoran)',
+                      QrCode,
                       'text-amber-600',
                       () => setSubModal('qris_dinamis'),
                       state.profile?.qrisDinamisConfig?.enabled ? 'ON' : undefined
@@ -3417,13 +3417,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                             </div>
                             <div className="min-w-0">
                               <div className="font-extrabold text-[#07261e] group-hover:text-amber-700 transition-colors flex items-center gap-1.5">
-                                <span>Pengaturan QRIS Dinamis AI</span>
+                                <span>Pengaturan QRIS Dinamis</span>
                                 {state.profile?.qrisDinamisConfig?.enabled && (
                                   <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-black">AKTIF</span>
                                 )}
                               </div>
                               <div className="text-[10px] text-amber-700 font-normal truncate">
-                                Konversi AI QRIS Statis ke Dinamis Setoran Anggota
+                                Konversi Otomatis QRIS Statis ke Dinamis Setoran Anggota
                               </div>
                             </div>
                           </div>
@@ -3745,7 +3745,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       </div>
                       <div className="text-[11px] text-emerald-800 mt-0.5">
                         Sesuai wewenang sistem, Anda dapat <strong>merubah Biodata Koperasi</strong>
-                        {canManageQrisDinamis ? ', mengatur QRIS Dinamis AI Setoran Anggota,' : ''} serta{' '}
+                        {canManageQrisDinamis ? ', mengatur QRIS Dinamis Setoran Anggota,' : ''} serta{' '}
                         <strong>Nama & QRIS Menu Berbagi</strong>.
                       </div>
                     </div>
@@ -3785,13 +3785,13 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                           </div>
                           <div className="min-w-0">
                             <div className="font-extrabold text-[#07261e] text-xs group-hover:text-amber-700 transition-colors flex items-center gap-1.5">
-                              <span>Pengaturan QRIS Dinamis AI</span>
+                              <span>Pengaturan QRIS Dinamis</span>
                               {state.profile?.qrisDinamisConfig?.enabled && (
                                 <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-black">AKTIF</span>
                               )}
                             </div>
                             <div className="text-[10px] text-amber-700 font-normal mt-0.5">
-                              Konversi AI QRIS Statis ke Dinamis (Setoran Anggota)
+                              Konversi Otomatis QRIS Statis ke Dinamis (Setoran Anggota)
                             </div>
                           </div>
                         </div>
@@ -4930,8 +4930,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       <Sparkles className="w-3 h-3" />
                       <span>
                         {state.profile?.qrisDinamisConfig?.enabled
-                          ? 'QRIS Dinamis AI Aktif • Kelola'
-                          : 'Aktifkan QRIS Dinamis AI →'}
+                          ? 'QRIS Dinamis Aktif • Kelola'
+                          : 'Aktifkan QRIS Dinamis →'}
                       </span>
                     </button>
                   )}
@@ -6852,12 +6852,12 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     </label>
                   )}
 
-                  {/* 3. Opsi QRIS Dinamis AI untuk Berbagi Sedekah */}
+                  {/* 3. Opsi QRIS Dinamis untuk Berbagi Sedekah */}
                   <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200 space-y-2">
                     <div className="flex items-center justify-between gap-2">
                       <div className="flex items-center gap-1.5 font-extrabold text-amber-900 text-[11px]">
-                        <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
-                        <span>QRIS Dinamis AI untuk Berbagi Sedekah</span>
+                        <QrCode className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <span>QRIS Dinamis untuk Berbagi Sedekah</span>
                       </div>
                       <button
                         type="button"
@@ -6878,7 +6878,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         onClick={() => setSubModal('qris_dinamis')}
                         className="font-bold text-amber-800 underline cursor-pointer"
                       >
-                        QRIS Dinamis AI
+                        QRIS Dinamis
                       </button>
                       .
                     </p>
@@ -6889,8 +6889,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         onClick={() => handleAnalyzeBerbagiQrisAi()}
                         className="py-1.5 px-3 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-lg text-[10px] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
                       >
-                        <Sparkles className={`w-3 h-3 ${isAnalyzingBerbagiQris ? 'animate-spin' : ''}`} />
-                        <span>{isAnalyzingBerbagiQris ? 'Menganalisa AI...' : 'Ekstrak & Validasi AI'}</span>
+                        <QrCode className={`w-3 h-3 ${isAnalyzingBerbagiQris ? 'animate-spin' : ''}`} />
+                        <span>{isAnalyzingBerbagiQris ? 'Memvalidasi...' : 'Ekstrak & Validasi QRIS'}</span>
                       </button>
                       {berbagiQrisMerchantName && (
                         <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
