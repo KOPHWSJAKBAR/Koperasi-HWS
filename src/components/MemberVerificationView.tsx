@@ -47,7 +47,12 @@ import {
   Trash2,
   Sparkles,
 } from 'lucide-react';
-import { generateDynamicQrisPosterJpg } from '../lib/qrisClient';
+import { convertStaticToDynamicQris } from '../lib/qris';
+import {
+  decodeQrisFromImageClient,
+  generateDynamicQrisPosterJpg,
+  generateQrCodeDataUrl,
+} from '../lib/qrisClient';
 
 interface MemberVerificationViewProps {
   state: AppState;
@@ -209,16 +214,20 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     setDynamicQrisError('');
 
     const timer = setTimeout(async () => {
+      const refId = qrisDinamisCfg?.includeRefTag62
+        ? `${qrisDinamisCfg.refPrefix || 'HWS'}-${(currentMember?.nomorAnggota || currentMember?.id || '').replace(/[^a-zA-Z0-9]/g, '').slice(-12)}`
+        : '';
       try {
-        const refId = qrisDinamisCfg?.includeRefTag62
-          ? `${qrisDinamisCfg.refPrefix || 'HWS'}-${(currentMember?.nomorAnggota || currentMember?.id || '').replace(/[^a-zA-Z0-9]/g, '').slice(-12)}`
-          : '';
         const res = await fetch('/api/qris/ai-convert-dynamic', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             nominal: nominalFinal,
             referenceId: refId || undefined,
+            staticPayload: qrisDinamisCfg?.staticPayload || undefined,
+            feeType: qrisDinamisCfg?.feeType,
+            feeValue: qrisDinamisCfg?.feeValue,
+            customMerchantName: qrisDinamisCfg?.merchantName || undefined,
           }),
         });
         const data = await res.json().catch(() => ({}));
@@ -238,9 +247,40 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
           aiSummary: data.aiSummary,
         });
       } catch (err: any) {
-        if (!cancelled) {
-          setDynamicQrData(null);
-          setDynamicQrisError(err?.message || 'Gagal memproses QRIS Dinamis AI.');
+        if (cancelled) return;
+        try {
+          let localStatic = String(qrisDinamisCfg?.staticPayload || '').trim();
+          if (!localStatic && state.profile?.qrisImageUrl) {
+            localStatic = (await decodeQrisFromImageClient(state.profile.qrisImageUrl)) || '';
+          }
+          if (!localStatic) {
+            throw new Error(err?.message || 'Payload QRIS statis belum tersedia.');
+          }
+          const converted = convertStaticToDynamicQris(localStatic, nominalFinal, {
+            feeType: qrisDinamisCfg?.feeType || 'none',
+            feeValue: qrisDinamisCfg?.feeValue || 0,
+            referenceId: refId || undefined,
+            customMerchantName: qrisDinamisCfg?.merchantName || undefined,
+          });
+          const qrDataUrl = await generateQrCodeDataUrl(converted.dynamicPayload);
+          if (cancelled) return;
+          setDynamicQrData({
+            qrDataUrl,
+            dynamicPayload: converted.dynamicPayload,
+            crc: converted.crc,
+            nominal: converted.nominal,
+            merchantName: converted.merchantName,
+            merchantCity: converted.merchantCity,
+            nmid: converted.nmid,
+            acquirerName: qrisDinamisCfg?.acquirerName || 'QRIS Nasional',
+            aiSummary: `QRIS Dinamis EMVCo aktif untuk nominal ${formatRupiah(converted.nominal)} (Tag 01=12, CRC ${converted.crc}).`,
+          });
+          setDynamicQrisError('');
+        } catch (fallbackErr: any) {
+          if (!cancelled) {
+            setDynamicQrData(null);
+            setDynamicQrisError(fallbackErr?.message || err?.message || 'Gagal memproses QRIS Dinamis AI.');
+          }
         }
       } finally {
         if (!cancelled) {

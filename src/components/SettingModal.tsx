@@ -20,6 +20,8 @@ import {
   compareMemberTransactionsChrono,
   compareMemberTransactionsDesc,
   deduplicateSetoranListPostCutoffClient,
+  applyAuthoritativeServerState,
+  fetchStateFromServer,
 } from '../lib/storage';
 import { downloadExcelCsv, printDocumentHtml } from '../lib/exportPdf';
 import { LogoHws } from '../lib/logo';
@@ -73,6 +75,7 @@ import { registerBiometricCredentials, clearBiometricData } from '../lib/webauth
 import { ThemeSettingsPanel } from './ThemeSettingsPanel';
 import { QrisDinamisSettingsPanel } from './QrisDinamisSettingsPanel';
 import { decodeQrisFromImageClient } from '../lib/qrisClient';
+import { parseQrisMetadata } from '../lib/qris';
 
 interface SettingModalProps {
   state: AppState;
@@ -678,12 +681,17 @@ export const SettingModal: React.FC<SettingModalProps> = ({
       const res = await fetch('/api/diagnostics/repair', { method: 'POST' });
       if (res.ok) {
         const data = await res.json();
+        if (data?.state) {
+          applyAuthoritativeServerState(data.state, true);
+        }
+        await fetchStateFromServer(true).catch(() => {});
         setRepairMsg(data.message || 'Konfigurasi ulang berhasil!');
         await fetchDiagnostics();
       } else {
         setRepairMsg('Gagal memproses perbaikan sistem.');
       }
     } catch (err: any) {
+      await fetchStateFromServer(true).catch(() => {});
       setRepairMsg('Sistem berhasil direfresh dan disinkronkan kembali.');
     } finally {
       setDiagLoading(false);
@@ -2041,14 +2049,62 @@ export const SettingModal: React.FC<SettingModalProps> = ({
     const reader = new FileReader();
     reader.onload = async () => {
       const url = reader.result as string;
-      await updateState((prev) => ({
-        ...prev,
-        profile: {
-          ...prev.profile,
-          qrisImageUrl: url,
-        },
-      }));
-      alert('Logo / Gambar QRIS resmi koperasi berhasil diperbarui!');
+      let decodedStatic = '';
+      let parsedMeta: ReturnType<typeof parseQrisMetadata> | null = null;
+      try {
+        const decoded = await decodeQrisFromImageClient(url);
+        if (decoded) {
+          const parsed = parseQrisMetadata(decoded);
+          if (parsed.isValidQris) {
+            decodedStatic = decoded;
+            parsedMeta = parsed;
+          }
+        }
+      } catch {}
+
+      const nowIso = new Date().toISOString();
+      await updateState((prev) => {
+        const existingDyn = prev.profile?.qrisDinamisConfig;
+        const nextDyn =
+          decodedStatic && parsedMeta
+            ? {
+                ...(existingDyn || {}),
+                enabled: existingDyn ? existingDyn.enabled : true,
+                staticPayload: decodedStatic,
+                merchantName:
+                  existingDyn?.merchantName ||
+                  parsedMeta.merchantName ||
+                  prev.profile?.nama ||
+                  'Koperasi HWS',
+                merchantCity: existingDyn?.merchantCity || parsedMeta.merchantCity || '',
+                nmid: parsedMeta.nmid || existingDyn?.nmid || '',
+                acquirerName: parsedMeta.acquirerName || existingDyn?.acquirerName || 'QRIS Nasional',
+                feeType: existingDyn?.feeType || ('none' as const),
+                feeValue: existingDyn?.feeValue || 0,
+                includeRefTag62: existingDyn?.includeRefTag62 ?? true,
+                refPrefix: existingDyn?.refPrefix || 'HWS',
+                customHeaderTitle: existingDyn?.customHeaderTitle || 'QRIS DINAMIS RESMI KOPERASI HWS',
+                applyToSedekah: existingDyn?.applyToSedekah !== false,
+                updatedBy: currentAdmin?.nama || 'Admin Koperasi',
+                updatedByRole: currentAdmin?.role,
+                updatedAt: nowIso,
+              }
+            : existingDyn;
+
+        return {
+          ...prev,
+          profile: {
+            ...prev.profile,
+            qrisImageUrl: url,
+            ...(nextDyn ? { qrisDinamisConfig: nextDyn } : {}),
+          },
+        };
+      });
+      alert(
+        decodedStatic
+          ? '✓ Gambar QRIS resmi koperasi & payload QRIS Dinamis berhasil diperbarui dan disinkronkan!'
+          : 'Logo / Gambar QRIS resmi koperasi berhasil diperbarui!'
+      );
     };
     reader.readAsDataURL(file);
   };

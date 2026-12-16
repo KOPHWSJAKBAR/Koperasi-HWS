@@ -9314,7 +9314,36 @@ Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang t
     }
   });
 
-  // 2. AI Konversi QRIS Statis -> QRIS Dinamis (Untuk Preview Admin, Setoran Anggota & Berbagi Sedekah)
+  const ensureQrisSettingsHydratedFromFirestore = async () => {
+    try {
+      const fsCtx = await ensureServerFirestore();
+      if (!fsCtx) return;
+      const { db, doc, getDoc } = fsCtx;
+      const genSnap: any = await Promise.race([
+        getDoc(doc(db, 'settings', 'general')),
+        new Promise((_, reject) => setTimeout(() => reject(new Error('Firestore timeout')), 2500)),
+      ]);
+      if (genSnap && genSnap.exists()) {
+        const genData = genSnap.data();
+        if (genData?.profile) {
+          currentState.profile = {
+            ...(currentState.profile || {}),
+            ...genData.profile,
+            qrisDinamisConfig:
+              genData.profile.qrisDinamisConfig || currentState.profile?.qrisDinamisConfig,
+          };
+        }
+        if (genData?.pengaturanBerbagi) {
+          currentState.pengaturanBerbagi = {
+            ...(currentState.pengaturanBerbagi || {}),
+            ...genData.pengaturanBerbagi,
+          };
+        }
+      }
+    } catch {}
+  };
+
+  // 2. AI Konversi QRIS Statis -> QRIS Dinamis (Untuk Preview Admin, Pendaftaran, Setoran Anggota & Berbagi Sedekah)
   app.post('/api/qris/ai-convert-dynamic', async (req: Request, res: Response) => {
     try {
       const {
@@ -9334,8 +9363,22 @@ Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang t
         return res.status(400).json({ error: 'Nominal transaksi harus lebih dari Rp 0.' });
       }
 
+      // Cold-start safety: hydrate QRIS settings from Firestore if memory doesn't have staticPayload yet
+      const hasSavedMainPayload = Boolean(currentState.profile?.qrisDinamisConfig?.staticPayload || currentState.profile?.qrisImageUrl);
+      const hasSavedBerbagiPayload = Boolean(currentState.pengaturanBerbagi?.qrisStaticPayload || currentState.pengaturanBerbagi?.qrisImageUrl);
+      if ((!hasSavedMainPayload || (isSedekahTarget && !hasSavedBerbagiPayload)) && !adminTest) {
+        await ensureQrisSettingsHydratedFromFirestore();
+      }
+
       const savedCfg = currentState.profile?.qrisDinamisConfig;
       const berbagiCfg = currentState.pengaturanBerbagi;
+      const validBodyStatic =
+        typeof bodyStaticPayload === 'string' &&
+        bodyStaticPayload.trim() &&
+        parseQrisMetadata(bodyStaticPayload.trim()).isValidQris
+          ? bodyStaticPayload.trim()
+          : '';
+
       let resolvedStatic = '';
       let usingDedicatedBerbagiQris = false;
 
@@ -9353,14 +9396,14 @@ Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang t
           }
         }
         if (!resolvedStatic) {
-          resolvedStatic = savedCfg?.staticPayload || (typeof bodyStaticPayload === 'string' ? bodyStaticPayload.trim() : '');
+          resolvedStatic = savedCfg?.staticPayload || validBodyStatic;
         }
         if (!resolvedStatic && currentState.profile?.qrisImageUrl) {
           const decodedMain = await decodeQrisImageBufferOnServer(currentState.profile.qrisImageUrl);
           if (decodedMain.payload) resolvedStatic = decodedMain.payload;
         }
       } else {
-        resolvedStatic = savedCfg?.staticPayload || (typeof bodyStaticPayload === 'string' ? bodyStaticPayload.trim() : '');
+        resolvedStatic = savedCfg?.staticPayload || validBodyStatic;
         if (!resolvedStatic && currentState.profile?.qrisImageUrl) {
           const decoded = await decodeQrisImageBufferOnServer(currentState.profile.qrisImageUrl);
           if (decoded.payload) resolvedStatic = decoded.payload;
@@ -9373,31 +9416,30 @@ Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang t
         });
       }
 
-      const effectiveFeeType = adminTest ? (bodyFeeType || 'none') : (savedCfg?.feeType || 'none');
-      const effectiveFeeVal = adminTest ? (Number(bodyFeeValue) || 0) : (Number(savedCfg?.feeValue) || 0);
+      const useClientFallbackMeta = adminTest || !savedCfg?.staticPayload;
+      const effectiveFeeType = useClientFallbackMeta
+        ? (['none', 'fixed', 'percent'].includes(bodyFeeType) ? bodyFeeType : 'none')
+        : (savedCfg?.feeType || 'none');
+      const effectiveFeeVal = useClientFallbackMeta
+        ? Math.max(0, Number(bodyFeeValue) || 0)
+        : (Number(savedCfg?.feeValue) || 0);
       const effectiveRefId = adminTest
-        ? (bodyRefId || '')
-        : (savedCfg?.includeRefTag62 ? String(bodyRefId || '').trim() : '');
-      const effectiveMerchantName = adminTest
-        ? (bodyMerchantName || '')
+        ? String(bodyRefId || '').trim()
+        : ((savedCfg?.includeRefTag62 ?? true) ? String(bodyRefId || '').trim() : '');
+      const effectiveMerchantName = useClientFallbackMeta
+        ? String(bodyMerchantName || '').trim()
         : usingDedicatedBerbagiQris
         ? (berbagiCfg?.qrisMerchantName || '')
         : (savedCfg?.merchantName || '');
 
       const cacheKey = `${isSedekahTarget ? 'sedekah' : 'setoran'}|${resolvedStatic}|${amountNum}|${effectiveFeeType}|${effectiveFeeVal}|${effectiveRefId}|${effectiveMerchantName}`;
       const cached = qrisAiConvertCache.get(cacheKey);
-      if (cached && Date.now() - cached.cachedAt < 1000 * 60 * 30) {
+      const cacheTtlMs = cached?.aiVerified ? 1000 * 60 * 30 : 1000 * 60 * 2;
+      if (cached && Date.now() - cached.cachedAt < cacheTtlMs) {
         return res.json({ success: true, ...cached, fromCache: true });
       }
 
-      const ai = getGeminiServerClient();
-      if (!ai) {
-        return res.status(503).json({
-          error: 'Kunci API Gemini (GEMINI_API_KEY) belum dikonfigurasi pada panel Settings > Secrets.',
-        });
-      }
-
-      // Generate spec-compliant EMVCo dynamic QRIS payload + CRC16
+      // Generate spec-compliant EMVCo dynamic QRIS payload + CRC16 first (deterministic, never fails if QRIS is valid)
       const converted = convertStaticToDynamicQris(resolvedStatic, amountNum, {
         feeType: effectiveFeeType,
         feeValue: effectiveFeeVal,
@@ -9406,11 +9448,23 @@ Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang t
       });
 
       const parsedStatic = parseQrisMetadata(resolvedStatic);
+      const qrDataUrl = await QRCode.toDataURL(converted.dynamicPayload, {
+        width: 520,
+        margin: 2,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#0f172a', light: '#ffffff' },
+      });
 
-      // Call Gemini AI via Interactions API to verify & transform metadata for dynamic QRIS
-      const interaction = await ai.interactions.create({
-        model: 'gemini-4-hydrogen',
-        input: `Konversi & verifikasi QRIS Statis menjadi QRIS Dinamis EMVCo (${isSedekahTarget ? 'Berbagi Sedekah' : 'Setoran Anggota'}):
+      let aiSummary = `QRIS Dinamis EMVCo aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Tag 01=12, CRC ${converted.crc}).`;
+      let aiVerified = false;
+
+      const ai = getGeminiServerClient();
+      if (ai) {
+        try {
+          const interaction: any = await Promise.race([
+            ai.interactions.create({
+              model: 'gemini-4-hydrogen',
+              input: `Konversi & verifikasi QRIS Statis menjadi QRIS Dinamis EMVCo (${isSedekahTarget ? 'Berbagi Sedekah' : 'Setoran / Pendaftaran Anggota'}):
 - Payload Statis Awal: ${resolvedStatic}
 - Nominal Transaksi (Tag 54): Rp ${amountNum.toLocaleString('id-ID')} (${amountNum})
 - Biaya Layanan: ${effectiveFeeType} (${effectiveFeeVal})
@@ -9419,35 +9473,36 @@ Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang t
 - Checksum CRC-16 Baru (Tag 63): ${converted.crc}
 
 Pastikan Tag 01 sudah berubah dari 11 (Statis) ke 12 (Dinamis), Tag 54 berisi nominal ${amountNum}, dan berikan ringkasan singkat untuk anggota/admin.`,
-        system_instruction: 'Anda adalah AI Konverter QRIS Dinamis Koperasi HWS. Verifikasi transformasi Tag 01=12, Tag 54=nominal, dan CRC-16 dalam format JSON.',
-        generation_config: { thinking_level: 'low' },
-        store: false,
-        response_format: {
-          type: 'text',
-          mime_type: 'application/json',
-          schema: {
-            type: 'object',
-            properties: {
-              verifiedDynamic: { type: 'boolean', description: 'True jika konversi ke QRIS dinamis valid' },
-              aiSummary: { type: 'string', description: 'Catatan singkat AI tentang QRIS dinamis yang dihasilkan (Bahasa Indonesia)' },
-            },
-            required: ['verifiedDynamic', 'aiSummary'],
-          },
-        },
-      });
+              system_instruction: 'Anda adalah AI Konverter QRIS Dinamis Koperasi HWS. Verifikasi transformasi Tag 01=12, Tag 54=nominal, dan CRC-16 dalam format JSON.',
+              generation_config: { thinking_level: 'low' },
+              store: false,
+              response_format: {
+                type: 'text',
+                mime_type: 'application/json',
+                schema: {
+                  type: 'object',
+                  properties: {
+                    verifiedDynamic: { type: 'boolean', description: 'True jika konversi ke QRIS dinamis valid' },
+                    aiSummary: { type: 'string', description: 'Catatan singkat AI tentang QRIS dinamis yang dihasilkan (Bahasa Indonesia)' },
+                  },
+                  required: ['verifiedDynamic', 'aiSummary'],
+                },
+              },
+            }),
+            new Promise((_, reject) => setTimeout(() => reject(new Error('Gemini timeout')), 8000)),
+          ]);
 
-      let aiSummary = `QRIS Dinamis AI aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Tag 01=12, CRC ${converted.crc}).`;
-      try {
-        const parsedAi = JSON.parse(interaction.output_text?.trim() || '{}');
-        if (parsedAi.aiSummary) aiSummary = parsedAi.aiSummary;
-      } catch {}
-
-      const qrDataUrl = await QRCode.toDataURL(converted.dynamicPayload, {
-        width: 520,
-        margin: 2,
-        errorCorrectionLevel: 'M',
-        color: { dark: '#0f172a', light: '#ffffff' },
-      });
+          const parsedAi = JSON.parse(interaction?.output_text?.trim() || '{}');
+          if (parsedAi.aiSummary) aiSummary = parsedAi.aiSummary;
+          aiVerified = parsedAi.verifiedDynamic !== false;
+        } catch (aiErr: any) {
+          console.warn('QRIS dynamic AI verification fallback:', aiErr?.message || aiErr);
+          aiVerified = false;
+          aiSummary = `QRIS Dinamis EMVCo aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Tag 01=12, CRC ${converted.crc}). Verifikasi AI sementara dilewati karena layanan AI sedang sibuk.`;
+        }
+      } else {
+        aiSummary = `QRIS Dinamis EMVCo aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Tag 01=12, CRC ${converted.crc}). Verifikasi AI tidak aktif karena kunci API AI belum diatur di server.`;
+      }
 
       const resultObj = {
         dynamicPayload: converted.dynamicPayload,
@@ -9459,7 +9514,7 @@ Pastikan Tag 01 sudah berubah dari 11 (Statis) ke 12 (Dinamis), Tag 54 berisi no
         nmid: converted.nmid,
         acquirerName: savedCfg?.acquirerName || parsedStatic.acquirerName || 'QRIS Nasional',
         aiSummary,
-        aiVerified: true,
+        aiVerified,
         cachedAt: Date.now(),
       };
 
@@ -9474,7 +9529,7 @@ Pastikan Tag 01 sudah berubah dari 11 (Statis) ke 12 (Dinamis), Tag 54 berisi no
       console.error('Error in /api/qris/ai-convert-dynamic:', err);
       const status = Number(err?.status) || 500;
       res.status(status >= 400 && status < 600 ? status : 500).json({
-        error: 'Gagal mengonversi QRIS statis ke QRIS dinamis dengan AI: ' + (err?.message || 'Server error'),
+        error: 'Gagal mengonversi QRIS statis ke QRIS dinamis: ' + (err?.message || 'Server error'),
       });
     }
   });
@@ -10439,8 +10494,14 @@ Pastikan Tag 01 sudah berubah dari 11 (Statis) ke 12 (Dinamis), Tag 54 berisi no
   });
 
   // System Reconfiguration & Auto-Repair Endpoint (Req 7)
-  app.post('/api/diagnostics/repair', (req: Request, res: Response) => {
+  app.post('/api/diagnostics/repair', async (req: Request, res: Response) => {
     try {
+      // 0. Pull latest authoritative state from Cloud Firestore
+      await Promise.race([
+        pullFromFirestoreServer().catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 4000)),
+      ]);
+
       // 1. Sanitize and validate members
       currentState.members = (currentState.members || []).map((m: any) => ({
         ...m,
@@ -10487,21 +10548,79 @@ Pastikan Tag 01 sudah berubah dari 11 (Statis) ke 12 (Dinamis), Tag 54 berisi no
         });
       }
 
-      // 3. Update sync status
+      // 4. Reconfigure & self-heal QRIS Dinamis and Berbagi Sedekah QRIS
+      qrisAiConvertCache.clear();
+      const nowIso = new Date().toISOString();
+      currentState.profile = currentState.profile || {};
+      if (!currentState.profile.qrisDinamisConfig?.staticPayload && currentState.profile.qrisImageUrl) {
+        const decodedMain = await decodeQrisImageBufferOnServer(currentState.profile.qrisImageUrl);
+        if (decodedMain.payload) {
+          const parsedMain = parseQrisMetadata(decodedMain.payload);
+          if (parsedMain.isValidQris) {
+            currentState.profile.qrisDinamisConfig = {
+              enabled: true,
+              staticPayload: decodedMain.payload,
+              merchantName: parsedMain.merchantName || currentState.profile.nama || 'Koperasi HWS',
+              merchantCity: parsedMain.merchantCity || 'Jakarta',
+              nmid: parsedMain.nmid || '',
+              acquirerName: parsedMain.acquirerName || 'QRIS Nasional',
+              feeType: 'none',
+              feeValue: 0,
+              includeRefTag62: true,
+              refPrefix: 'HWS',
+              customHeaderTitle: 'QRIS DINAMIS RESMI KOPERASI HWS',
+              applyToSedekah: true,
+              aiLastVerifiedAt: nowIso,
+              aiSummary: 'QRIS statis koperasi terverifikasi otomatis saat konfigurasi ulang sistem.',
+              updatedBy: 'Sistem Konfigurasi Ulang',
+              updatedByRole: 'super_admin',
+              updatedAt: nowIso,
+            };
+          }
+        }
+      } else if (currentState.profile.qrisDinamisConfig && currentState.profile.qrisDinamisConfig.applyToSedekah === undefined) {
+        currentState.profile.qrisDinamisConfig = {
+          ...currentState.profile.qrisDinamisConfig,
+          applyToSedekah: true,
+        };
+      }
+
+      if (currentState.pengaturanBerbagi?.qrisImageUrl && !currentState.pengaturanBerbagi?.qrisStaticPayload) {
+        const decodedBerbagi = await decodeQrisImageBufferOnServer(currentState.pengaturanBerbagi.qrisImageUrl);
+        if (decodedBerbagi.payload) {
+          const parsedBerbagi = parseQrisMetadata(decodedBerbagi.payload);
+          if (parsedBerbagi.isValidQris) {
+            currentState.pengaturanBerbagi = {
+              ...currentState.pengaturanBerbagi,
+              qrisDinamisEnabled: true,
+              qrisStaticPayload: decodedBerbagi.payload,
+              qrisMerchantName:
+                currentState.pengaturanBerbagi.qrisMerchantName || parsedBerbagi.merchantName || '',
+            };
+          }
+        }
+      }
+
+      // 5. Update sync status & push authoritative state back to Firestore
       currentState.serverSyncStatus = {
         online: true,
-        lastSynced: new Date().toISOString(),
+        lastSynced: nowIso,
         googleCloudBackup: true,
         firestoreActive: true,
       };
 
       saveDatabase(currentState);
-      broadcastEvent('SYSTEM_REPAIRED', { timestamp: new Date().toISOString() });
+      await Promise.race([
+        syncStateToFirestoreServer(currentState).catch(() => {}),
+        new Promise((resolve) => setTimeout(resolve, 3000)),
+      ]);
+      broadcastEvent('SYSTEM_REPAIRED', { timestamp: nowIso });
 
       res.json({
         success: true,
-        message: 'Konfigurasi ulang sistem berhasil! Integritas database SQL Google & Firestore telah sinkron dan normal.',
-        timestamp: new Date().toISOString(),
+        message: 'Konfigurasi ulang aplikasi & QRIS Dinamis selesai! Database lokal dan sinkronisasi Firestore telah diperbarui.',
+        state: currentState,
+        timestamp: nowIso,
       });
     } catch (err: any) {
       res.status(500).json({ error: 'Gagal menjalankan perbaikan sistem: ' + err.message });

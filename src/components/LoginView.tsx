@@ -1,8 +1,27 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { LogoHws } from '../lib/logo';
-import { AppState, MemberUser, AdminUser, WilayahKoperasi } from '../types';
-import { generateNomorRekening, createAuditLog, registerMemberOnline, validateMemberBiodata, getWibDateStr } from '../lib/storage';
+import { AppState, MemberUser, AdminUser, WilayahKoperasi, SetoranVerifikasi } from '../types';
+import {
+  generateNomorRekening,
+  createAuditLog,
+  registerMemberOnline,
+  validateMemberBiodata,
+  getWibDateStr,
+  getWibTimeStr,
+  formatRupiah,
+  fetchStateFromServer,
+  commitLocalStatePatch,
+  scheduleShardedFirestoreSync,
+} from '../lib/storage';
 import { detectPlatform } from '../lib/activityLogger';
+import { processProofImageFile } from '../lib/imageUpload';
+import { uploadToCloudStorage } from '../lib/cloudStorage';
+import { convertStaticToDynamicQris } from '../lib/qris';
+import {
+  decodeQrisFromImageClient,
+  generateDynamicQrisPosterJpg,
+  generateQrCodeDataUrl,
+} from '../lib/qrisClient';
 import {
   authenticateBiometric,
   clearBiometricData,
@@ -33,6 +52,9 @@ import {
   Monitor,
   CheckSquare,
   Square,
+  QrCode,
+  Sparkles,
+  RefreshCw,
 } from 'lucide-react';
 
 interface LoginViewProps {
@@ -331,11 +353,206 @@ export const LoginView: React.FC<LoginViewProps> = ({
   // Register Form State
   const [regForm, setRegForm] = useState(INITIAL_REG_FORM);
 
-  // State untuk Registrasi Mandiri Anggota (Req 1)
+  // State untuk Registrasi Mandiri Anggota (Req 1) + Opsional Setoran Awal QRIS Dinamis
   const [regError, setRegError] = useState('');
   const [isRegistering, setIsRegistering] = useState(false);
   const isRegisterSubmittingRef = useRef(false);
   const [regSuccessMember, setRegSuccessMember] = useState<MemberUser | null>(null);
+
+  const [includeInitialDeposit, setIncludeInitialDeposit] = useState(false);
+  const [regDepositJenis, setRegDepositJenis] = useState<'kewajiban' | 'umum'>('kewajiban');
+  const [regJumlahHari, setRegJumlahHari] = useState<string>('30');
+  const [regNominalUmum, setRegNominalUmum] = useState<string>('50000');
+  const [regDepositCatatan, setRegDepositCatatan] = useState<string>('');
+  const [regBuktiUrl, setRegBuktiUrl] = useState<string>('');
+  const [isUploadingRegProof, setIsUploadingRegProof] = useState(false);
+  const [regDynamicQrData, setRegDynamicQrData] = useState<{
+    qrDataUrl: string;
+    dynamicPayload: string;
+    crc: string;
+    nominal: number;
+    merchantName: string;
+    merchantCity: string;
+    nmid: string;
+    acquirerName: string;
+    aiSummary: string;
+  } | null>(null);
+  const [isGeneratingRegQr, setIsGeneratingRegQr] = useState(false);
+  const [regQrError, setRegQrError] = useState<string>('');
+  const [regQrTrigger, setRegQrTrigger] = useState(0);
+
+  const regDaysCount = parseInt(regJumlahHari, 10) || 0;
+  const regBiayaWajibHarian = state.profile?.biayaWajibHarian || 2000;
+  const regNominalKewajiban = regDaysCount * regBiayaWajibHarian;
+  const regNominalFinal =
+    regDepositJenis === 'kewajiban' ? regNominalKewajiban : Math.round(Number(regNominalUmum) || 0);
+
+  const regQrisDinamisCfg = state.profile?.qrisDinamisConfig;
+  const isRegDynamicQrisActive = Boolean(
+    regQrisDinamisCfg?.enabled && (regQrisDinamisCfg?.staticPayload || state.profile?.qrisImageUrl)
+  );
+  const isRegQrisAvailable = Boolean(isRegDynamicQrisActive || state.profile?.qrisImageUrl);
+
+  useEffect(() => {
+    if (showRegisterModal) {
+      fetchStateFromServer(false).catch(() => {});
+    }
+  }, [showRegisterModal]);
+
+  useEffect(() => {
+    if (!showRegisterModal || !includeInitialDeposit || !isRegDynamicQrisActive || regNominalFinal <= 0) {
+      setRegDynamicQrData(null);
+      setRegQrError('');
+      setIsGeneratingRegQr(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsGeneratingRegQr(true);
+    setRegQrError('');
+
+    const timer = setTimeout(async () => {
+      const refId =
+        regQrisDinamisCfg?.includeRefTag62 !== false
+          ? `${regQrisDinamisCfg?.refPrefix || 'HWS'}-REG-${(regForm.whatsapp || 'BARU').replace(/\D/g, '').slice(-6) || 'BARU'}`
+          : '';
+      try {
+        const res = await fetch('/api/qris/ai-convert-dynamic', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nominal: regNominalFinal,
+            referenceId: refId || undefined,
+            staticPayload: regQrisDinamisCfg?.staticPayload || undefined,
+            feeType: regQrisDinamisCfg?.feeType,
+            feeValue: regQrisDinamisCfg?.feeValue,
+            customMerchantName: regQrisDinamisCfg?.merchantName || undefined,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        if (!res.ok) {
+          throw new Error(data?.error || 'Gagal mengonversi QRIS statis ke QRIS dinamis.');
+        }
+        setRegDynamicQrData({
+          qrDataUrl: data.qrDataUrl,
+          dynamicPayload: data.dynamicPayload,
+          crc: data.crc,
+          nominal: data.nominal,
+          merchantName: data.merchantName,
+          merchantCity: data.merchantCity,
+          nmid: data.nmid,
+          acquirerName: data.acquirerName,
+          aiSummary: data.aiSummary,
+        });
+      } catch (err: any) {
+        if (cancelled) return;
+        // Fallback EMVCo client-side agar seluruh calon anggota tetap bisa memakai QRIS Dinamis
+        try {
+          let localStatic = String(regQrisDinamisCfg?.staticPayload || '').trim();
+          if (!localStatic && state.profile?.qrisImageUrl) {
+            localStatic = (await decodeQrisFromImageClient(state.profile.qrisImageUrl)) || '';
+          }
+          if (!localStatic) {
+            throw new Error(err?.message || 'Payload QRIS statis belum tersedia.');
+          }
+          const converted = convertStaticToDynamicQris(localStatic, regNominalFinal, {
+            feeType: regQrisDinamisCfg?.feeType || 'none',
+            feeValue: regQrisDinamisCfg?.feeValue || 0,
+            referenceId: refId || undefined,
+            customMerchantName: regQrisDinamisCfg?.merchantName || undefined,
+          });
+          const qrDataUrl = await generateQrCodeDataUrl(converted.dynamicPayload);
+          if (cancelled) return;
+          setRegDynamicQrData({
+            qrDataUrl,
+            dynamicPayload: converted.dynamicPayload,
+            crc: converted.crc,
+            nominal: converted.nominal,
+            merchantName: converted.merchantName,
+            merchantCity: converted.merchantCity,
+            nmid: converted.nmid,
+            acquirerName: regQrisDinamisCfg?.acquirerName || 'QRIS Nasional',
+            aiSummary: `QRIS Dinamis EMVCo aktif untuk nominal ${formatRupiah(converted.nominal)} (Tag 01=12, CRC ${converted.crc}).`,
+          });
+          setRegQrError('');
+        } catch (fallbackErr: any) {
+          if (!cancelled) {
+            setRegDynamicQrData(null);
+            setRegQrError(fallbackErr?.message || err?.message || 'Gagal memproses QRIS Dinamis.');
+          }
+        }
+      } finally {
+        if (!cancelled) {
+          setIsGeneratingRegQr(false);
+        }
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [
+    showRegisterModal,
+    includeInitialDeposit,
+    isRegDynamicQrisActive,
+    regNominalFinal,
+    regQrTrigger,
+    regQrisDinamisCfg?.staticPayload,
+    regQrisDinamisCfg?.feeType,
+    regQrisDinamisCfg?.feeValue,
+    regQrisDinamisCfg?.includeRefTag62,
+    regQrisDinamisCfg?.refPrefix,
+    regQrisDinamisCfg?.merchantName,
+    state.profile?.qrisImageUrl,
+    regForm.whatsapp,
+  ]);
+
+  const handleRegProofUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    e.target.value = '';
+    if (!file) return;
+    setIsUploadingRegProof(true);
+    setRegError('');
+    try {
+      const compressed = await processProofImageFile(file);
+      setRegBuktiUrl(compressed);
+    } catch (err: any) {
+      setRegError(err?.message || 'Gagal memproses foto bukti transfer QRIS.');
+    } finally {
+      setIsUploadingRegProof(false);
+    }
+  };
+
+  const handleDownloadRegQrisJpg = async () => {
+    if (isRegDynamicQrisActive && regDynamicQrData && regNominalFinal > 0) {
+      try {
+        const jpgUrl = await generateDynamicQrisPosterJpg({
+          dynamicPayload: regDynamicQrData.dynamicPayload,
+          merchantName: regDynamicQrData.merchantName || state.profile?.nama || 'Koperasi HWS',
+          merchantCity: regDynamicQrData.merchantCity || regQrisDinamisCfg?.merchantCity,
+          nmid: regDynamicQrData.nmid || regQrisDinamisCfg?.nmid,
+          nominal: regDynamicQrData.nominal,
+          headerTitle: regQrisDinamisCfg?.customHeaderTitle || 'QRIS DINAMIS RESMI KOPERASI HWS',
+        });
+        const a = document.createElement('a');
+        a.href = jpgUrl;
+        a.download = `QRIS_Dinamis_Daftar_HWS_${regDynamicQrData.nominal}_${Date.now()}.jpg`;
+        document.body.appendChild(a);
+        a.click();
+        document.body.removeChild(a);
+        return;
+      } catch {}
+    }
+    if (!state.profile?.qrisImageUrl) return;
+    const a = document.createElement('a');
+    a.href = state.profile.qrisImageUrl;
+    a.download = `QRIS_Resmi_Koperasi_HWS_${Date.now()}.jpg`;
+    document.body.appendChild(a);
+    a.click();
+    document.body.removeChild(a);
+  };
 
   // Forgot Password / ID State
   const [forgotInput, setForgotInput] = useState('');
@@ -808,6 +1025,21 @@ export const LoginView: React.FC<LoginViewProps> = ({
       return;
     }
 
+    if (includeInitialDeposit) {
+      if (regDepositJenis === 'kewajiban' && regDaysCount <= 0) {
+        setRegError('Isi jumlah hari Simpanan Wajib minimal 1 hari, atau matikan opsi setoran awal.');
+        return;
+      }
+      if (regDepositJenis === 'umum' && regNominalFinal < 1000) {
+        setRegError('Nominal Tabungan Umum awal minimal Rp 1.000, atau matikan opsi setoran awal.');
+        return;
+      }
+      if (!regBuktiUrl || !regBuktiUrl.trim()) {
+        setRegError('Bukti pembayaran QRIS wajib di-upload jika menyertakan setoran awal saat mendaftar.');
+        return;
+      }
+    }
+
     isRegisterSubmittingRef.current = true;
     setIsRegistering(true);
 
@@ -872,20 +1104,105 @@ export const LoginView: React.FC<LoginViewProps> = ({
       const confirmedMember = regResult.member;
       const unifiedId = confirmedMember.nomorRekening || confirmedMember.nomorAnggota;
 
+      // Jika anggota memilih menyertakan setoran awal via QRIS Dinamis saat mendaftar, kirim otomatis ke antrean verifikasi
+      let initialDepositSubmitted = false;
+      if (includeInitialDeposit && regNominalFinal > 0 && regBuktiUrl.trim()) {
+        try {
+          let finalBukti = regBuktiUrl;
+          if (finalBukti.startsWith('data:image') && finalBukti.length > 280_000) {
+            try {
+              const cloudUrl = await uploadToCloudStorage(finalBukti, {
+                folder: 'bukti_transfer',
+                customFileName: `dep_reg_${confirmedMember.id}_${Date.now()}.jpg`,
+              });
+              if (cloudUrl && cloudUrl.startsWith('http')) {
+                finalBukti = cloudUrl;
+              }
+            } catch {}
+          }
+
+          const now = new Date();
+          const newDeposit: SetoranVerifikasi & { memberWhatsapp?: string; memberEmail?: string } = {
+            id: `dep-${Date.now()}`,
+            nomorReferensi: `REF-HWS-${Date.now().toString().slice(-6)}`,
+            memberId: confirmedMember.id,
+            memberNama: confirmedMember.nama,
+            memberRekening: confirmedMember.nomorRekening,
+            memberNomorAnggota: confirmedMember.nomorAnggota,
+            memberWilayah: confirmedMember.wilayah,
+            memberWhatsapp: confirmedMember.whatsapp,
+            memberEmail: confirmedMember.email,
+            jenis: regDepositJenis,
+            jumlahHari: regDepositJenis === 'kewajiban' ? regDaysCount : undefined,
+            nominal: regNominalFinal,
+            rekeningTujuan: 'QRIS Resmi Koperasi HWS',
+            metode: 'qris',
+            buktiTransferUrl: finalBukti,
+            catatanAnggota: regDepositCatatan.trim() || 'Setoran awal via QRIS Dinamis saat pendaftaran anggota',
+            status: 'pending',
+            tanggal: getWibDateStr(now),
+            jam: getWibTimeStr(now, false),
+            createdAt: now.toISOString(),
+          };
+
+          let serverOk = false;
+          let savedDeposit: SetoranVerifikasi = newDeposit;
+          let savedAudit: any = null;
+          try {
+            const submitRes = await fetch('/api/setoran/submit', {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/json' },
+              body: JSON.stringify({ deposit: newDeposit }),
+            });
+            if (submitRes.ok) {
+              const resData = await submitRes.json().catch(() => null);
+              serverOk = true;
+              if (resData?.deposit) savedDeposit = resData.deposit;
+              if (resData?.auditLog) savedAudit = resData.auditLog;
+            }
+          } catch {}
+
+          if (serverOk) {
+            const nextLocal = commitLocalStatePatch((prev) => ({
+              ...prev,
+              setoranList: [savedDeposit, ...(prev.setoranList || []).filter((s) => s.id !== savedDeposit.id)],
+              ...(savedAudit ? { auditLogs: [savedAudit, ...(prev.auditLogs || [])] } : {}),
+            }));
+            scheduleShardedFirestoreSync(nextLocal, 10);
+          } else {
+            await updateState((prev) => ({
+              ...prev,
+              setoranList: [newDeposit, ...(prev.setoranList || []).filter((s) => s.id !== newDeposit.id)],
+            }));
+          }
+          initialDepositSubmitted = true;
+        } catch (depErr) {
+          console.warn('Optional initial deposit notice:', depErr);
+        }
+      }
+
       // Clear registration state & close modal, then immediately direct user to Dashboard Anggota
       setMemberIdentifier(unifiedId);
       setMemberPassword(regForm.password);
       setRegForm(INITIAL_REG_FORM);
+      setIncludeInitialDeposit(false);
+      setRegBuktiUrl('');
+      setRegDepositCatatan('');
+      setRegDynamicQrData(null);
       setRegSuccessMember(null);
       setShowRegisterModal(false);
 
+      const depositSuffix = initialDepositSubmitted
+        ? ` Setoran awal QRIS Dinamis sebesar ${formatRupiah(regNominalFinal)} telah diajukan dan menunggu verifikasi admin.`
+        : '';
+
       if (state.maintenanceLock?.isLocked) {
         setSuccessMessage(
-          `✓ Pendaftaran berhasil! No. Rekening / Anggota: ${unifiedId}. Sistem sedang dalam mode maintenance.`
+          `✓ Pendaftaran berhasil! No. Rekening / Anggota: ${unifiedId}.${depositSuffix} Sistem sedang dalam mode maintenance.`
         );
       } else {
         setSuccessMessage(
-          `✓ Pendaftaran berhasil! No. Rekening / Anggota: ${unifiedId}.`
+          `✓ Pendaftaran berhasil! No. Rekening / Anggota: ${unifiedId}.${depositSuffix}`
         );
         onLoginMember(confirmedMember);
       }
@@ -1894,6 +2211,229 @@ export const LoginView: React.FC<LoginViewProps> = ({
                   />
                 </div>
               </div>
+
+              {/* Opsional: Setoran Awal via QRIS Dinamis AI Saat Mendaftar */}
+              {isRegQrisAvailable && (
+                <div className="hws-glass-subcard p-3.5 rounded-2xl border border-emerald-300/80 space-y-3">
+                  <label className="flex items-start gap-2.5 cursor-pointer select-none">
+                    <input
+                      type="checkbox"
+                      checked={includeInitialDeposit}
+                      onChange={(e) => {
+                        setIncludeInitialDeposit(e.target.checked);
+                        setRegError('');
+                      }}
+                      className="mt-0.5 w-4 h-4 rounded accent-[#0a3b2e] cursor-pointer shrink-0"
+                    />
+                    <div className="flex-1 min-w-0">
+                      <div className="text-xs font-extrabold text-[#07261e] flex items-center gap-1.5 flex-wrap">
+                        <span>Sertakan Setoran Simpanan Awal via QRIS Dinamis (Opsional)</span>
+                        {isRegDynamicQrisActive && (
+                          <span className="text-[9px] px-2 py-0.5 bg-amber-400 text-[#07261e] font-extrabold rounded-full inline-flex items-center gap-1">
+                            <Sparkles className="w-2.5 h-2.5" />
+                            QRIS Dinamis AI
+                          </span>
+                        )}
+                      </div>
+                      <p className="text-[10px] text-slate-600 mt-0.5">
+                        Tidak wajib saat mendaftar. Anda dapat langsung melakukan setoran awal Simpanan Wajib atau Tabungan Umum via QRIS Dinamis sekarang, atau lewati dan setor setelah masuk.
+                      </p>
+                    </div>
+                  </label>
+
+                  {includeInitialDeposit && (
+                    <div className="pt-2 border-t border-slate-200/80 space-y-3">
+                      <div className="grid grid-cols-2 gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setRegDepositJenis('kewajiban')}
+                          className={`p-2 rounded-xl border text-left text-[11px] font-bold transition-all cursor-pointer ${
+                            regDepositJenis === 'kewajiban'
+                              ? 'bg-amber-50 border-amber-500 text-amber-900 ring-1 ring-amber-400'
+                              : 'bg-white/90 border-slate-200 text-slate-700'
+                          }`}
+                        >
+                          <div>Simpanan Wajib</div>
+                          <div className="text-[9px] font-normal text-slate-500">
+                            {formatRupiah(regBiayaWajibHarian)} / hari
+                          </div>
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => setRegDepositJenis('umum')}
+                          className={`p-2 rounded-xl border text-left text-[11px] font-bold transition-all cursor-pointer ${
+                            regDepositJenis === 'umum'
+                              ? 'bg-emerald-50 border-emerald-500 text-emerald-900 ring-1 ring-emerald-400'
+                              : 'bg-white/90 border-slate-200 text-slate-700'
+                          }`}
+                        >
+                          <div>Tabungan Umum</div>
+                          <div className="text-[9px] font-normal text-slate-500">Bebas min. Rp 1.000</div>
+                        </button>
+                      </div>
+
+                      {regDepositJenis === 'kewajiban' ? (
+                        <div className="flex items-center justify-between gap-2 bg-white/90 p-2.5 rounded-xl border border-amber-200">
+                          <div className="flex items-center gap-2">
+                            <input
+                              type="number"
+                              min={1}
+                              max={365}
+                              value={regJumlahHari}
+                              onChange={(e) => setRegJumlahHari(e.target.value)}
+                              className="w-20 px-2 py-1.5 bg-white border border-amber-400 rounded-lg text-center text-xs font-bold text-[#07261e]"
+                            />
+                            <span className="text-[11px] text-slate-700 font-semibold">Hari</span>
+                          </div>
+                          <div className="text-right">
+                            <div className="text-[9px] text-slate-500">Total QRIS</div>
+                            <div className="text-xs font-mono font-black text-amber-700">
+                              {formatRupiah(regNominalFinal)}
+                            </div>
+                          </div>
+                        </div>
+                      ) : (
+                        <div>
+                          <label className="block text-[10px] font-bold text-slate-600 mb-1">
+                            Nominal Tabungan Umum (Rp)
+                          </label>
+                          <input
+                            type="number"
+                            min={1000}
+                            step={1000}
+                            value={regNominalUmum}
+                            onChange={(e) => setRegNominalUmum(e.target.value)}
+                            className="w-full px-3 py-1.5 bg-white border border-emerald-300 rounded-xl text-xs font-bold text-[#07261e] font-mono"
+                          />
+                        </div>
+                      )}
+
+                      {/* Preview QRIS Dinamis / Statis */}
+                      <div className="p-3 bg-white rounded-2xl border border-emerald-200 text-center space-y-2">
+                        <div className="text-[11px] font-extrabold text-[#07261e] flex items-center justify-center gap-1">
+                          <QrCode className="w-3.5 h-3.5 text-emerald-700" />
+                          <span>
+                            {isRegDynamicQrisActive
+                              ? regQrisDinamisCfg?.customHeaderTitle || 'QRIS Dinamis Resmi Koperasi HWS'
+                              : 'QRIS Resmi Koperasi HWS'}
+                          </span>
+                        </div>
+
+                        {isRegDynamicQrisActive ? (
+                          regNominalFinal <= 0 ? (
+                            <div className="text-[10px] text-amber-700 bg-amber-50 p-2 rounded-xl">
+                              Masukkan jumlah hari atau nominal setoran di atas untuk membuat barcode QRIS Dinamis.
+                            </div>
+                          ) : isGeneratingRegQr ? (
+                            <div className="w-36 h-36 mx-auto bg-slate-50 rounded-xl border border-emerald-200 flex flex-col items-center justify-center gap-1.5">
+                              <RefreshCw className="w-6 h-6 text-emerald-600 animate-spin" />
+                              <span className="text-[10px] font-bold text-emerald-800">Membuat QRIS Dinamis...</span>
+                            </div>
+                          ) : regQrError ? (
+                            <div className="p-2.5 bg-rose-50 border border-rose-200 rounded-xl text-[10px] text-rose-700 space-y-1.5">
+                              <div className="font-semibold">{regQrError}</div>
+                              <button
+                                type="button"
+                                onClick={() => setRegQrTrigger((c) => c + 1)}
+                                className="px-2.5 py-1 bg-rose-600 text-white rounded-lg text-[10px] font-bold cursor-pointer"
+                              >
+                                Coba Lagi
+                              </button>
+                            </div>
+                          ) : regDynamicQrData ? (
+                            <>
+                              <div className="w-36 h-36 mx-auto bg-white p-1.5 rounded-xl border border-emerald-300 shadow-sm flex items-center justify-center">
+                                <img
+                                  src={regDynamicQrData.qrDataUrl}
+                                  alt="QRIS Dinamis Pendaftaran Koperasi HWS"
+                                  className="w-full h-full object-contain"
+                                />
+                              </div>
+                              <div className="text-[10px] font-bold text-emerald-700">
+                                {regDynamicQrData.merchantName || 'KOPERASI HWS'} • Nominal Otomatis Terkunci
+                              </div>
+                              <div className="text-[10px] text-slate-600">{regDynamicQrData.aiSummary}</div>
+                            </>
+                          ) : null
+                        ) : (
+                          state.profile?.qrisImageUrl && (
+                            <div className="w-36 h-36 mx-auto bg-white p-1.5 rounded-xl border border-slate-200 flex items-center justify-center">
+                              <img
+                                src={state.profile.qrisImageUrl}
+                                alt="QRIS Resmi Koperasi HWS"
+                                className="w-full h-full object-contain"
+                              />
+                            </div>
+                          )
+                        )}
+
+                        <div className="font-mono text-xs font-black text-amber-700">
+                          Nominal: {formatRupiah(regNominalFinal)}
+                        </div>
+                        <div className="flex items-center justify-center gap-2 flex-wrap">
+                          <button
+                            type="button"
+                            onClick={handleDownloadRegQrisJpg}
+                            disabled={isRegDynamicQrisActive && (regNominalFinal <= 0 || isGeneratingRegQr || !regDynamicQrData)}
+                            className="inline-flex items-center gap-1 px-3 py-1.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-50 text-white text-[11px] font-bold rounded-xl cursor-pointer"
+                          >
+                            <Download className="w-3.5 h-3.5" />
+                            <span>{isRegDynamicQrisActive ? 'Unduh QRIS Dinamis (JPG)' : 'Unduh QRIS (JPG)'}</span>
+                          </button>
+                          {isRegDynamicQrisActive && regNominalFinal > 0 && !isGeneratingRegQr && (
+                            <button
+                              type="button"
+                              onClick={() => setRegQrTrigger((c) => c + 1)}
+                              className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-slate-100 hover:bg-slate-200 text-slate-700 text-[10px] font-bold rounded-xl cursor-pointer"
+                            >
+                              <RefreshCw className="w-3 h-3" />
+                              <span>Refresh</span>
+                            </button>
+                          )}
+                        </div>
+                      </div>
+
+                      {/* Upload Bukti Transfer QRIS */}
+                      <div className="bg-white/80 p-3 rounded-xl border border-dashed border-emerald-400 space-y-2">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-[#07261e]">
+                          <span>Upload Bukti Bayar QRIS *</span>
+                          <span className="text-[10px] text-emerald-700">
+                            {isUploadingRegProof ? 'Memproses...' : regBuktiUrl ? '✓ Foto Terlampir' : 'Wajib jika menyertakan setoran'}
+                          </span>
+                        </div>
+                        <div className="flex items-center gap-2">
+                          <label className="flex-1 py-2 px-3 bg-emerald-50 hover:bg-emerald-100 border border-emerald-300 rounded-xl text-[11px] font-bold text-emerald-900 flex items-center justify-center gap-1.5 cursor-pointer">
+                            <Upload className="w-3.5 h-3.5" />
+                            <span>{regBuktiUrl ? 'Ganti Bukti QRIS' : 'Pilih Foto Bukti QRIS'}</span>
+                            <input
+                              type="file"
+                              accept="image/*"
+                              onChange={handleRegProofUpload}
+                              className="hidden"
+                            />
+                          </label>
+                          {regBuktiUrl && (
+                            <button
+                              type="button"
+                              onClick={() => setRegBuktiUrl('')}
+                              className="py-2 px-2.5 bg-rose-50 hover:bg-rose-100 text-rose-700 rounded-xl text-[10px] font-bold border border-rose-200 cursor-pointer"
+                            >
+                              Hapus
+                            </button>
+                          )}
+                        </div>
+                        <input
+                          type="text"
+                          value={regDepositCatatan}
+                          onChange={(e) => setRegDepositCatatan(e.target.value)}
+                          placeholder="Catatan setoran awal (opsional)"
+                          className="w-full px-2.5 py-1.5 bg-white border border-slate-200 rounded-lg text-[11px] text-[#07261e]"
+                        />
+                      </div>
+                    </div>
+                  )}
+                </div>
+              )}
 
               <div className="pt-3 flex gap-2">
                 <button

@@ -14,7 +14,12 @@ import { uploadToCloudStorage } from '../lib/cloudStorage';
 import { processProofImageFile } from '../lib/imageUpload';
 import { exportLaporanBerbagiPdf, exportLaporanBerbagiExcel } from '../lib/exportPdf';
 import { LogoHws } from '../lib/logo';
-import { generateDynamicQrisPosterJpg } from '../lib/qrisClient';
+import { convertStaticToDynamicQris } from '../lib/qris';
+import {
+  decodeQrisFromImageClient,
+  generateDynamicQrisPosterJpg,
+  generateQrCodeDataUrl,
+} from '../lib/qrisClient';
 import {
   Heart,
   Sun,
@@ -217,10 +222,18 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
     setSedekahQrError('');
 
     const timer = setTimeout(async () => {
+      const refId = mainQrisDinamisCfg?.includeRefTag62
+        ? `${mainQrisDinamisCfg.refPrefix || 'HWS'}-SDK-${(currentMember?.nomorAnggota || currentMember?.id || 'TAMU').replace(/[^a-zA-Z0-9]/g, '').slice(-10)}`
+        : '';
+      const fallbackStatic =
+        (berbagiCfg?.qrisStaticPayload && String(berbagiCfg.qrisStaticPayload).trim()) ||
+        (mainQrisDinamisCfg?.staticPayload && String(mainQrisDinamisCfg.staticPayload).trim()) ||
+        '';
+      const fallbackMerchant =
+        (berbagiCfg?.qrisStaticPayload ? berbagiCfg?.qrisMerchantName : '') ||
+        mainQrisDinamisCfg?.merchantName ||
+        '';
       try {
-        const refId = mainQrisDinamisCfg?.includeRefTag62
-          ? `${mainQrisDinamisCfg.refPrefix || 'HWS'}-SDK-${(currentMember?.nomorAnggota || currentMember?.id || 'TAMU').replace(/[^a-zA-Z0-9]/g, '').slice(-10)}`
-          : '';
         const res = await fetch('/api/qris/ai-convert-dynamic', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
@@ -228,6 +241,10 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
             target: 'sedekah',
             nominal: sedekahNominalNum,
             referenceId: refId || undefined,
+            staticPayload: fallbackStatic || undefined,
+            feeType: mainQrisDinamisCfg?.feeType,
+            feeValue: mainQrisDinamisCfg?.feeValue,
+            customMerchantName: fallbackMerchant || undefined,
           }),
         });
         const data = await res.json().catch(() => ({}));
@@ -247,9 +264,40 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
           aiSummary: data.aiSummary,
         });
       } catch (err: any) {
-        if (!cancelled) {
-          setSedekahDynamicQrData(null);
-          setSedekahQrError(err?.message || 'Gagal memproses QRIS Dinamis AI untuk sedekah.');
+        if (cancelled) return;
+        try {
+          let localStatic = fallbackStatic;
+          if (!localStatic && sedekahQrisUrl) {
+            localStatic = (await decodeQrisFromImageClient(sedekahQrisUrl)) || '';
+          }
+          if (!localStatic) {
+            throw new Error(err?.message || 'Payload QRIS statis sedekah belum tersedia.');
+          }
+          const converted = convertStaticToDynamicQris(localStatic, sedekahNominalNum, {
+            feeType: mainQrisDinamisCfg?.feeType || 'none',
+            feeValue: mainQrisDinamisCfg?.feeValue || 0,
+            referenceId: refId || undefined,
+            customMerchantName: fallbackMerchant || undefined,
+          });
+          const qrDataUrl = await generateQrCodeDataUrl(converted.dynamicPayload);
+          if (cancelled) return;
+          setSedekahDynamicQrData({
+            qrDataUrl,
+            dynamicPayload: converted.dynamicPayload,
+            crc: converted.crc,
+            nominal: converted.nominal,
+            merchantName: converted.merchantName,
+            merchantCity: converted.merchantCity,
+            nmid: converted.nmid,
+            acquirerName: mainQrisDinamisCfg?.acquirerName || 'QRIS Nasional',
+            aiSummary: `QRIS Dinamis EMVCo aktif untuk nominal ${formatRupiah(converted.nominal)} (Tag 01=12, CRC ${converted.crc}).`,
+          });
+          setSedekahQrError('');
+        } catch (fallbackErr: any) {
+          if (!cancelled) {
+            setSedekahDynamicQrData(null);
+            setSedekahQrError(fallbackErr?.message || err?.message || 'Gagal memproses QRIS Dinamis AI untuk sedekah.');
+          }
         }
       } finally {
         if (!cancelled) {
