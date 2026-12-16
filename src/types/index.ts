@@ -69,6 +69,26 @@ export interface LockPokokRequest {
   approvedBySuperAdminName?: string;
 }
 
+export interface QrisDinamisConfig {
+  enabled: boolean;
+  staticPayload: string; // String EMVCo QRIS statis hasil scan/ekstraksi AI (mis. 000201010211...)
+  merchantName?: string;
+  merchantCity?: string;
+  nmid?: string;
+  acquirerName?: string;
+  feeType?: 'none' | 'fixed' | 'percent';
+  feeValue?: number;
+  includeRefTag62?: boolean;
+  refPrefix?: string;
+  customHeaderTitle?: string;
+  applyToSedekah?: boolean;
+  aiLastVerifiedAt?: string;
+  aiSummary?: string;
+  updatedBy?: string;
+  updatedByRole?: string;
+  updatedAt?: string;
+}
+
 export interface KoperasiProfile {
   nama: string;
   badanHukum: string;
@@ -89,6 +109,7 @@ export interface KoperasiProfile {
   daftarPengurus?: PengurusItem[];
   rekeningPenampungan: BankAccount[];
   qrisImageUrl: string;
+  qrisDinamisConfig?: QrisDinamisConfig;
   biayaWajibHarian: number; // Rp 2.000
   pembagianPokokHarian: number; // Rp 1.000
   pembagianZakatHarian: number; // Rp 500
@@ -407,6 +428,9 @@ export interface PengaturanBerbagi {
   bankName: string;
   namaPemilikRekening: string;
   qrisImageUrl?: string;
+  qrisStaticPayload?: string;
+  qrisDinamisEnabled?: boolean;
+  qrisMerchantName?: string;
 }
 
 export interface SedekahBerbagiEntry {

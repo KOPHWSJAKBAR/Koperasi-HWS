@@ -45,7 +45,9 @@ import {
   Download,
   ArrowRight,
   Trash2,
+  Sparkles,
 } from 'lucide-react';
+import { generateDynamicQrisPosterJpg } from '../lib/qrisClient';
 
 interface MemberVerificationViewProps {
   state: AppState;
@@ -173,6 +175,99 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
   const porsiQurban = daysCount * (state.profile?.pembagianQurbanHarian || 500); // 500 / hari
 
   const nominalFinal = jenisSetoran === 'kewajiban' ? nominalKewajiban : Number(nominalUmum) || 0;
+
+  // Dynamic QRIS AI state (hanya merubah QRIS menjadi dinamis sesuai nominal tanpa merubah ketentuan setoran lainnya)
+  const qrisDinamisCfg = state.profile?.qrisDinamisConfig;
+  const isDynamicQrisActive = Boolean(
+    qrisDinamisCfg?.enabled && (qrisDinamisCfg?.staticPayload || state.profile?.qrisImageUrl)
+  );
+  const [dynamicQrData, setDynamicQrData] = useState<{
+    qrDataUrl: string;
+    dynamicPayload: string;
+    crc: string;
+    nominal: number;
+    merchantName: string;
+    merchantCity: string;
+    nmid: string;
+    acquirerName: string;
+    aiSummary: string;
+  } | null>(null);
+  const [isGeneratingDynamicQris, setIsGeneratingDynamicQris] = useState(false);
+  const [dynamicQrisError, setDynamicQrisError] = useState<string>('');
+  const [dynamicQrisTrigger, setDynamicQrisTrigger] = useState(0);
+
+  useEffect(() => {
+    if (!isMember || !isDynamicQrisActive || nominalFinal <= 0) {
+      setDynamicQrData(null);
+      setDynamicQrisError('');
+      setIsGeneratingDynamicQris(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsGeneratingDynamicQris(true);
+    setDynamicQrisError('');
+
+    const timer = setTimeout(async () => {
+      try {
+        const refId = qrisDinamisCfg?.includeRefTag62
+          ? `${qrisDinamisCfg.refPrefix || 'HWS'}-${(currentMember?.nomorAnggota || currentMember?.id || '').replace(/[^a-zA-Z0-9]/g, '').slice(-12)}`
+          : '';
+        const res = await fetch('/api/qris/ai-convert-dynamic', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            nominal: nominalFinal,
+            referenceId: refId || undefined,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        if (!res.ok) {
+          throw new Error(data?.error || 'Gagal mengonversi QRIS statis ke QRIS dinamis dengan AI.');
+        }
+        setDynamicQrData({
+          qrDataUrl: data.qrDataUrl,
+          dynamicPayload: data.dynamicPayload,
+          crc: data.crc,
+          nominal: data.nominal,
+          merchantName: data.merchantName,
+          merchantCity: data.merchantCity,
+          nmid: data.nmid,
+          acquirerName: data.acquirerName,
+          aiSummary: data.aiSummary,
+        });
+      } catch (err: any) {
+        if (!cancelled) {
+          setDynamicQrData(null);
+          setDynamicQrisError(err?.message || 'Gagal memproses QRIS Dinamis AI.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsGeneratingDynamicQris(false);
+        }
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [
+    isMember,
+    isDynamicQrisActive,
+    nominalFinal,
+    qrisDinamisCfg?.staticPayload,
+    qrisDinamisCfg?.feeType,
+    qrisDinamisCfg?.feeValue,
+    qrisDinamisCfg?.includeRefTag62,
+    qrisDinamisCfg?.refPrefix,
+    qrisDinamisCfg?.merchantName,
+    qrisDinamisCfg?.updatedAt,
+    currentMember?.nomorAnggota,
+    currentMember?.id,
+    dynamicQrisTrigger,
+  ]);
 
   // State Sinkronisasi Online Realtime
   const [isSyncing, setIsSyncing] = useState(false);
@@ -386,8 +481,30 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     setJumlahHari('');
   };
 
-  // Download QRIS as JPG (Req 2: Unduh QRIS sesuai persis dengan yang tampil)
-  const handleDownloadQrisJpg = () => {
+  // Download QRIS as JPG (Req 2: Unduh QRIS sesuai persis dengan yang tampil, termasuk QRIS Dinamis AI)
+  const handleDownloadQrisJpg = async () => {
+    if (isDynamicQrisActive && dynamicQrData && nominalFinal > 0) {
+      try {
+        const dynamicJpgUrl = await generateDynamicQrisPosterJpg({
+          dynamicPayload: dynamicQrData.dynamicPayload,
+          merchantName: dynamicQrData.merchantName || qrisDinamisCfg?.merchantName || state.profile?.nama || 'KOPERASI HWS',
+          merchantCity: dynamicQrData.merchantCity || qrisDinamisCfg?.merchantCity,
+          nmid: dynamicQrData.nmid || qrisDinamisCfg?.nmid,
+          nominal: dynamicQrData.nominal,
+          headerTitle: qrisDinamisCfg?.customHeaderTitle || 'QRIS DINAMIS RESMI KOPERASI HWS',
+        });
+        const link = document.createElement('a');
+        link.href = dynamicJpgUrl;
+        link.download = `QRIS_Dinamis_Koperasi_HWS_${dynamicQrData.nominal}_${Date.now()}.jpg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return;
+      } catch {
+        // Fallback below if canvas fails
+      }
+    }
+
     const qrisSrc = state.profile?.qrisImageUrl;
 
     // Jika gambar QRIS resmi tersimpan dalam data profil koperasi
@@ -1635,7 +1752,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       <div className="text-xs font-black text-white flex items-center gap-1.5 flex-wrap">
                         <span>Metode Pembayaran: QRIS Resmi Koperasi</span>
                         <span className="text-[9px] px-2 py-0.5 bg-amber-400 text-[#07261e] font-extrabold rounded-full">
-                          Khusus QRIS
+                          {isDynamicQrisActive ? 'QRIS Dinamis AI' : 'Khusus QRIS'}
                         </span>
                       </div>
                       <div className="text-[10px] text-emerald-100/85">
@@ -1654,39 +1771,108 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
               {/* Tampilkan Barcode QRIS & Tombol Unduh */}
               <div className="hws-glass-subcard p-3.5 rounded-2xl border border-emerald-300/80 space-y-2 text-center">
-                <div className="font-extrabold text-[#07261e] text-xs flex items-center justify-center gap-1.5">
-                  <QrCode className="w-4 h-4 text-emerald-700" />
-                  <span>Scan QRIS Resmi Koperasi HWS</span>
-                </div>
-                <div className="w-36 h-36 mx-auto bg-white p-2 rounded-2xl shadow-md border border-slate-200 flex items-center justify-center">
-                  {state.profile.qrisImageUrl ? (
-                    <img
-                      src={state.profile.qrisImageUrl}
-                      alt="QRIS Resmi Koperasi HWS"
-                      className="w-full h-full object-contain"
-                    />
+                <div className="font-extrabold text-[#07261e] text-xs flex items-center justify-center gap-1.5 flex-wrap">
+                  {isDynamicQrisActive ? (
+                    <Sparkles className="w-4 h-4 text-amber-600" />
                   ) : (
-                    <div className="flex flex-col items-center justify-center text-slate-900">
-                      <QrCode className="w-20 h-20 text-slate-900" />
-                      <span className="text-[8px] font-black tracking-widest mt-0.5">QRIS NASIONAL</span>
-                    </div>
+                    <QrCode className="w-4 h-4 text-emerald-700" />
                   )}
+                  <span>
+                    {isDynamicQrisActive
+                      ? qrisDinamisCfg?.customHeaderTitle || 'QRIS Dinamis Resmi Koperasi HWS'
+                      : 'Scan QRIS Resmi Koperasi HWS'}
+                  </span>
                 </div>
+
+                {isDynamicQrisActive ? (
+                  nominalFinal <= 0 ? (
+                    <div className="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-[11px] text-amber-900 font-semibold">
+                      Isi jumlah hari / nominal setoran di atas terlebih dahulu agar AI membuat barcode QRIS Dinamis sesuai nominal Anda.
+                    </div>
+                  ) : isGeneratingDynamicQris ? (
+                    <div className="w-40 h-40 mx-auto bg-white p-3 rounded-2xl shadow-md border border-emerald-200 flex flex-col items-center justify-center gap-2">
+                      <RefreshCw className="w-7 h-7 text-emerald-600 animate-spin" />
+                      <span className="text-[10px] font-bold text-emerald-800">
+                        AI membuat QRIS Dinamis...
+                      </span>
+                    </div>
+                  ) : dynamicQrisError ? (
+                    <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-[11px] text-rose-800 space-y-2">
+                      <div className="font-bold flex items-center justify-center gap-1">
+                        <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                        <span>{dynamicQrisError}</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setDynamicQrisTrigger((c) => c + 1)}
+                        className="px-3 py-1 bg-rose-600 text-white rounded-lg text-[10px] font-bold cursor-pointer"
+                      >
+                        Coba Konversi AI Ulang
+                      </button>
+                    </div>
+                  ) : dynamicQrData ? (
+                    <>
+                      <div className="w-40 h-40 mx-auto bg-white p-2 rounded-2xl shadow-md border border-emerald-300 flex items-center justify-center">
+                        <img
+                          src={dynamicQrData.qrDataUrl}
+                          alt="QRIS Dinamis Resmi Koperasi HWS"
+                          className="w-full h-full object-contain"
+                        />
+                      </div>
+                      <div className="text-[10px] font-bold text-emerald-700 flex items-center justify-center gap-1">
+                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                        <span>
+                          {dynamicQrData.merchantName || 'KOPERASI HWS'} • Nominal Otomatis Terkunci
+                        </span>
+                      </div>
+                      <div className="text-[10px] text-slate-600 max-w-md mx-auto">
+                        {dynamicQrData.aiSummary}
+                      </div>
+                    </>
+                  ) : null
+                ) : (
+                  <div className="w-36 h-36 mx-auto bg-white p-2 rounded-2xl shadow-md border border-slate-200 flex items-center justify-center">
+                    {state.profile.qrisImageUrl ? (
+                      <img
+                        src={state.profile.qrisImageUrl}
+                        alt="QRIS Resmi Koperasi HWS"
+                        className="w-full h-full object-contain"
+                      />
+                    ) : (
+                      <div className="flex flex-col items-center justify-center text-slate-900">
+                        <QrCode className="w-20 h-20 text-slate-900" />
+                        <span className="text-[8px] font-black tracking-widest mt-0.5">QRIS NASIONAL</span>
+                      </div>
+                    )}
+                  </div>
+                )}
+
                 <div className="text-[10px] text-slate-700">
                   Scan via <b>BCA Mobile, Livin Mandiri, BRImo, BNI, GoPay, OVO, DANA, ShopeePay</b>
                 </div>
                 <div className="font-mono text-xs font-black text-amber-700">
                   Nominal QRIS: {formatRupiah(nominalFinal)}
                 </div>
-                <div className="pt-1">
+                <div className="pt-1 flex items-center justify-center gap-2 flex-wrap">
                   <button
                     type="button"
                     onClick={handleDownloadQrisJpg}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-xl shadow-md transition-all active:scale-95 cursor-pointer"
+                    disabled={isDynamicQrisActive && (nominalFinal <= 0 || isGeneratingDynamicQris || !dynamicQrData)}
+                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-xl shadow-md transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                   >
                     <Download className="w-3.5 h-3.5" />
-                    <span>Unduh QRIS (JPG)</span>
+                    <span>{isDynamicQrisActive ? 'Unduh QRIS Dinamis (JPG)' : 'Unduh QRIS (JPG)'}</span>
                   </button>
+                  {isDynamicQrisActive && nominalFinal > 0 && !isGeneratingDynamicQris && (
+                    <button
+                      type="button"
+                      onClick={() => setDynamicQrisTrigger((c) => c + 1)}
+                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-[#07261e] text-[11px] font-bold rounded-xl cursor-pointer"
+                    >
+                      <RefreshCw className="w-3 h-3" />
+                      <span>Refresh QRIS</span>
+                    </button>
+                  )}
                 </div>
               </div>
 

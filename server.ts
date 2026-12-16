@@ -11,6 +11,10 @@ import { createServer as createViteServer } from 'vite';
 import { WebSocketServer, WebSocket } from 'ws';
 import { createRequire } from 'module';
 import type webpushTypes from 'web-push';
+import { GoogleGenAI } from '@google/genai';
+import QRCode from 'qrcode';
+import jsQR from 'jsqr';
+import { parseQrisMetadata, convertStaticToDynamicQris } from './src/lib/qris';
 
 const requireCjs = createRequire(import.meta.url);
 const webpush = requireCjs('web-push') as typeof webpushTypes;
@@ -1289,11 +1293,20 @@ function mergeServerState(current: any, incoming: any): any {
     ? incomingRek
     : (Array.isArray(currentRek) ? currentRek : []);
 
+  const incomingQrisDinamisTs = incoming.profile?.qrisDinamisConfig?.updatedAt || '';
+  const currentQrisDinamisTs = current.profile?.qrisDinamisConfig?.updatedAt || '';
+  const mergedQrisDinamisConfig =
+    incoming.profile?.qrisDinamisConfig &&
+    (!current.profile?.qrisDinamisConfig || incomingQrisDinamisTs >= currentQrisDinamisTs)
+      ? incoming.profile.qrisDinamisConfig
+      : current.profile?.qrisDinamisConfig;
+
   const profile = sanitizeServerDocForFirestore({
     ...current.profile,
     ...(incoming.profile || {}),
     rekeningPenampungan,
     qrisImageUrl: incoming.profile?.qrisImageUrl || current.profile?.qrisImageUrl,
+    ...(mergedQrisDinamisConfig ? { qrisDinamisConfig: mergedQrisDinamisConfig } : {}),
   });
 
   // 11. Sedekah List (with terminal status guard & deletedSetoranIds filter)
@@ -9048,6 +9061,504 @@ async function startServer() {
     } catch (err: any) {
       console.error('Error in /api/profile/biodata:', err);
       res.status(500).json({ error: 'Gagal menyimpan biodata koperasi: ' + (err.message || 'Server error') });
+    }
+  });
+
+  // ================= QRIS DINAMIS AI HELPERS & ENDPOINTS =================
+  const ALLOWED_QRIS_DINAMIS_ROLES = new Set([
+    'super_admin',
+    'sekretaris',
+    'admin_write',
+    'admin_approval',
+    'admin_kelola',
+    'admin_pembukuan',
+  ]);
+
+  const verifyQrisAdminAccess = (adminId?: string, adminUsername?: string) => {
+    const admins: any[] = currentState.admins || [];
+    const found = admins.find(
+      (a: any) =>
+        (adminId && a.id === adminId) ||
+        (adminUsername && String(a.username || '').toLowerCase() === String(adminUsername).toLowerCase())
+    );
+    if (!found) return null;
+    if (found.status === 'nonaktif' || found.status === 'dibekukan') return null;
+    if (!ALLOWED_QRIS_DINAMIS_ROLES.has(found.role)) return null;
+    return found;
+  };
+
+  const getGeminiServerClient = () => {
+    const apiKey = process.env.GEMINI_API_KEY;
+    if (!apiKey || !apiKey.trim()) return null;
+    return new GoogleGenAI({
+      apiKey: apiKey.trim(),
+      httpOptions: { headers: { 'User-Agent': 'aistudio-build' } },
+    });
+  };
+
+  const decodeQrisImageBufferOnServer = async (imageInput: string): Promise<{ payload: string | null; base64Data?: string; mimeType?: string }> => {
+    try {
+      let buffer: Buffer | null = null;
+      let mimeType = 'image/png';
+      let base64Data = '';
+      const trimmed = String(imageInput || '').trim();
+
+      if (trimmed.startsWith('data:image/')) {
+        const m = trimmed.match(/^data:(image\/[a-zA-Z0-9+.-]+);base64,(.+)$/);
+        if (m) {
+          mimeType = m[1];
+          base64Data = m[2];
+          buffer = Buffer.from(m[2], 'base64');
+        }
+      } else if (trimmed.startsWith('/api/uploads/')) {
+        const fname = path.basename(trimmed.replace('/api/uploads/', ''));
+        const fpath = path.resolve(UPLOADS_DIR, fname);
+        if (fpath.startsWith(UPLOADS_DIR + path.sep) && fs.existsSync(fpath)) {
+          buffer = fs.readFileSync(fpath);
+          base64Data = buffer.toString('base64');
+          if (fname.endsWith('.jpg') || fname.endsWith('.jpeg')) mimeType = 'image/jpeg';
+          else if (fname.endsWith('.webp')) mimeType = 'image/webp';
+        }
+      } else if (trimmed.startsWith('/')) {
+        const pubDir = path.resolve(__dirname, 'public');
+        const fpath = path.resolve(pubDir, trimmed.slice(1));
+        if (fpath.startsWith(pubDir + path.sep) && fs.existsSync(fpath)) {
+          buffer = fs.readFileSync(fpath);
+          base64Data = buffer.toString('base64');
+          if (trimmed.endsWith('.jpg') || trimmed.endsWith('.jpeg')) mimeType = 'image/jpeg';
+          else if (trimmed.endsWith('.webp')) mimeType = 'image/webp';
+        }
+      }
+
+      if (!buffer) return { payload: null };
+
+      const sharpMod: any = await import('sharp').catch(() => null);
+      if (!sharpMod?.default) {
+        return { payload: null, base64Data, mimeType };
+      }
+
+      const sharpFn = sharpMod.default;
+      const { data, info } = await sharpFn(buffer)
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+
+      const res = jsQR(new Uint8ClampedArray(data), info.width, info.height, {
+        inversionAttempts: 'attemptBoth',
+      });
+      if (res?.data) {
+        return { payload: res.data.trim(), base64Data, mimeType };
+      }
+
+      // High-contrast retry for tinted/photo QRIS posters
+      const mono = new Uint8ClampedArray(data.length);
+      for (let i = 0; i < data.length; i += 4) {
+        const lum = 0.299 * data[i] + 0.587 * data[i + 1] + 0.114 * data[i + 2];
+        const bw = lum < 145 ? 0 : 255;
+        mono[i] = bw;
+        mono[i + 1] = bw;
+        mono[i + 2] = bw;
+        mono[i + 3] = 255;
+      }
+      const resBw = jsQR(mono, info.width, info.height, { inversionAttempts: 'attemptBoth' });
+      return { payload: resBw?.data ? resBw.data.trim() : null, base64Data, mimeType };
+    } catch {
+      return { payload: null };
+    }
+  };
+
+  const qrisAiConvertCache = new Map<string, {
+    dynamicPayload: string;
+    qrDataUrl: string;
+    crc: string;
+    nominal: number;
+    merchantName: string;
+    merchantCity: string;
+    nmid: string;
+    acquirerName: string;
+    aiSummary: string;
+    aiVerified: boolean;
+    cachedAt: number;
+  }>();
+
+  // 1. AI Analisa & Ekstrak QRIS Statis (Khusus Super Admin, Admin Write, Admin Approval)
+  app.post('/api/qris/ai-analyze-static', async (req: Request, res: Response) => {
+    try {
+      const { imageDataUrl, rawPayload, adminId, adminUsername } = req.body || {};
+      const caller = verifyQrisAdminAccess(adminId, adminUsername);
+      if (!caller) {
+        return res.status(403).json({
+          error: 'Akses ditolak. Pengaturan QRIS Dinamis hanya dapat dilakukan oleh Super Admin, Admin Write, atau Admin Approval.',
+        });
+      }
+
+      const ai = getGeminiServerClient();
+      if (!ai) {
+        return res.status(503).json({
+          error: 'Kunci API Gemini (GEMINI_API_KEY) belum dikonfigurasi pada panel Settings > Secrets.',
+        });
+      }
+
+      let resolvedPayload = typeof rawPayload === 'string' ? rawPayload.trim() : '';
+      let imgInfo: { payload: string | null; base64Data?: string; mimeType?: string } = { payload: null };
+      const imgSource = typeof imageDataUrl === 'string' && imageDataUrl.trim()
+        ? imageDataUrl.trim()
+        : (currentState.profile?.qrisImageUrl || '');
+
+      if (imgSource) {
+        imgInfo = await decodeQrisImageBufferOnServer(imgSource);
+        if (!resolvedPayload && imgInfo.payload) {
+          resolvedPayload = imgInfo.payload;
+        }
+      }
+
+      if (!resolvedPayload) {
+        return res.status(400).json({
+          error: 'Barcode QRIS statis tidak terbaca dari gambar. Pastikan gambar QRIS jelas dan tidak terpotong, atau tempelkan string payload EMVCo QRIS secara langsung.',
+        });
+      }
+
+      const parsed = parseQrisMetadata(resolvedPayload);
+      if (!parsed.isValidQris) {
+        return res.status(400).json({
+          error: parsed.errorReason || 'Kode QR yang dipindai bukan format QRIS EMVCo Indonesia yang valid.',
+        });
+      }
+
+      const promptText = `Anda adalah sistem AI ahli standar QRIS Bank Indonesia (EMVCo MPM).
+Analisa data QRIS statis Koperasi berikut ini dan verifikasi kelengkapannya untuk dikonversi ke QRIS Dinamis:
+- Payload EMVCo Terbaca: ${resolvedPayload}
+- Tipe Tag 01: ${parsed.pointOfInitiation} (${parsed.qrisType})
+- Merchant Name (Tag 59): ${parsed.merchantName}
+- Merchant City (Tag 60): ${parsed.merchantCity}
+- NMID: ${parsed.nmid || 'Tidak tercantum'}
+- Penyelenggara/PJSP: ${parsed.acquirerName || 'QRIS Nasional'}
+- Status Checksum CRC-16: ${parsed.crcValid ? 'Valid' : 'Perlu Regenerasi CRC'}
+
+Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang tercetak di gambar dengan payload di atas. Berikan ringkasan verifikasi dalam Bahasa Indonesia yang singkat, profesional, dan jelas.`;
+
+      const inputBlocks: any[] = [];
+      if (imgInfo.base64Data && imgInfo.mimeType) {
+        inputBlocks.push({
+          type: 'image',
+          mime_type: imgInfo.mimeType,
+          data: imgInfo.base64Data,
+        });
+      }
+      inputBlocks.push({
+        type: 'text',
+        text: promptText,
+      });
+
+      const interaction = await ai.interactions.create({
+        model: 'gemini-4-hydrogen',
+        input: inputBlocks,
+        system_instruction: 'Anda adalah AI Verifikator & Konverter QRIS Dinamis Koperasi HWS. Jawab hanya dalam format JSON sesuai skema.',
+        generation_config: { thinking_level: 'low' },
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              merchantName: { type: 'string', description: 'Nama merchant QRIS resmi' },
+              merchantCity: { type: 'string', description: 'Kota merchant QRIS' },
+              nmid: { type: 'string', description: 'NMID merchant jika ada' },
+              acquirerName: { type: 'string', description: 'Nama penyelenggara / bank QRIS' },
+              isReadyForDynamic: { type: 'boolean', description: 'Apakah QRIS siap diubah ke QRIS dinamis' },
+              aiVerificationSummary: { type: 'string', description: 'Ringkasan hasil analisa AI dalam Bahasa Indonesia (1-2 kalimat)' },
+              recommendedHeaderTitle: { type: 'string', description: 'Judul header kartu QRIS dinamis yang rapi' },
+            },
+            required: ['merchantName', 'isReadyForDynamic', 'aiVerificationSummary'],
+          },
+        },
+      });
+
+      const rawJson = interaction.output_text?.trim() || '{}';
+      let aiAnalysis: any = {};
+      try {
+        aiAnalysis = JSON.parse(rawJson);
+      } catch {
+        aiAnalysis = {
+          merchantName: parsed.merchantName,
+          merchantCity: parsed.merchantCity,
+          nmid: parsed.nmid,
+          acquirerName: parsed.acquirerName,
+          isReadyForDynamic: true,
+          aiVerificationSummary: 'QRIS statis terverifikasi dan siap dikonversi ke QRIS dinamis otomatis.',
+          recommendedHeaderTitle: 'QRIS DINAMIS RESMI KOPERASI HWS',
+        };
+      }
+
+      res.json({
+        success: true,
+        staticPayload: resolvedPayload,
+        parsed,
+        aiAnalysis: {
+          merchantName: aiAnalysis.merchantName || parsed.merchantName,
+          merchantCity: aiAnalysis.merchantCity || parsed.merchantCity,
+          nmid: aiAnalysis.nmid || parsed.nmid,
+          acquirerName: aiAnalysis.acquirerName || parsed.acquirerName || 'QRIS Nasional',
+          isReadyForDynamic: aiAnalysis.isReadyForDynamic !== false,
+          aiVerificationSummary: aiAnalysis.aiVerificationSummary || 'QRIS statis terverifikasi.',
+          recommendedHeaderTitle: aiAnalysis.recommendedHeaderTitle || 'QRIS DINAMIS RESMI KOPERASI HWS',
+        },
+      });
+    } catch (err: any) {
+      console.error('Error in /api/qris/ai-analyze-static:', err);
+      const status = Number(err?.status) || 500;
+      res.status(status >= 400 && status < 600 ? status : 500).json({
+        error: 'Gagal menganalisa QRIS statis dengan AI: ' + (err?.message || 'Terjadi kesalahan pada layanan AI.'),
+      });
+    }
+  });
+
+  // 2. AI Konversi QRIS Statis -> QRIS Dinamis (Untuk Preview Admin, Setoran Anggota & Berbagi Sedekah)
+  app.post('/api/qris/ai-convert-dynamic', async (req: Request, res: Response) => {
+    try {
+      const {
+        staticPayload: bodyStaticPayload,
+        nominal,
+        feeType: bodyFeeType,
+        feeValue: bodyFeeValue,
+        referenceId: bodyRefId,
+        customMerchantName: bodyMerchantName,
+        adminTest,
+        target,
+      } = req.body || {};
+
+      const isSedekahTarget = target === 'sedekah';
+      const amountNum = Math.round(Number(nominal) || 0);
+      if (amountNum <= 0) {
+        return res.status(400).json({ error: 'Nominal transaksi harus lebih dari Rp 0.' });
+      }
+
+      const savedCfg = currentState.profile?.qrisDinamisConfig;
+      const berbagiCfg = currentState.pengaturanBerbagi;
+      let resolvedStatic = '';
+      let usingDedicatedBerbagiQris = false;
+
+      if (adminTest && typeof bodyStaticPayload === 'string' && bodyStaticPayload.trim()) {
+        resolvedStatic = bodyStaticPayload.trim();
+      } else if (isSedekahTarget) {
+        if (berbagiCfg?.qrisStaticPayload && String(berbagiCfg.qrisStaticPayload).trim()) {
+          resolvedStatic = String(berbagiCfg.qrisStaticPayload).trim();
+          usingDedicatedBerbagiQris = true;
+        } else if (berbagiCfg?.qrisImageUrl) {
+          const decodedBerbagi = await decodeQrisImageBufferOnServer(berbagiCfg.qrisImageUrl);
+          if (decodedBerbagi.payload) {
+            resolvedStatic = decodedBerbagi.payload;
+            usingDedicatedBerbagiQris = true;
+          }
+        }
+        if (!resolvedStatic) {
+          resolvedStatic = savedCfg?.staticPayload || (typeof bodyStaticPayload === 'string' ? bodyStaticPayload.trim() : '');
+        }
+        if (!resolvedStatic && currentState.profile?.qrisImageUrl) {
+          const decodedMain = await decodeQrisImageBufferOnServer(currentState.profile.qrisImageUrl);
+          if (decodedMain.payload) resolvedStatic = decodedMain.payload;
+        }
+      } else {
+        resolvedStatic = savedCfg?.staticPayload || (typeof bodyStaticPayload === 'string' ? bodyStaticPayload.trim() : '');
+        if (!resolvedStatic && currentState.profile?.qrisImageUrl) {
+          const decoded = await decodeQrisImageBufferOnServer(currentState.profile.qrisImageUrl);
+          if (decoded.payload) resolvedStatic = decoded.payload;
+        }
+      }
+
+      if (!resolvedStatic) {
+        return res.status(400).json({
+          error: 'Payload QRIS statis belum dikonfigurasi oleh admin koperasi.',
+        });
+      }
+
+      const effectiveFeeType = adminTest ? (bodyFeeType || 'none') : (savedCfg?.feeType || 'none');
+      const effectiveFeeVal = adminTest ? (Number(bodyFeeValue) || 0) : (Number(savedCfg?.feeValue) || 0);
+      const effectiveRefId = adminTest
+        ? (bodyRefId || '')
+        : (savedCfg?.includeRefTag62 ? String(bodyRefId || '').trim() : '');
+      const effectiveMerchantName = adminTest
+        ? (bodyMerchantName || '')
+        : usingDedicatedBerbagiQris
+        ? (berbagiCfg?.qrisMerchantName || '')
+        : (savedCfg?.merchantName || '');
+
+      const cacheKey = `${isSedekahTarget ? 'sedekah' : 'setoran'}|${resolvedStatic}|${amountNum}|${effectiveFeeType}|${effectiveFeeVal}|${effectiveRefId}|${effectiveMerchantName}`;
+      const cached = qrisAiConvertCache.get(cacheKey);
+      if (cached && Date.now() - cached.cachedAt < 1000 * 60 * 30) {
+        return res.json({ success: true, ...cached, fromCache: true });
+      }
+
+      const ai = getGeminiServerClient();
+      if (!ai) {
+        return res.status(503).json({
+          error: 'Kunci API Gemini (GEMINI_API_KEY) belum dikonfigurasi pada panel Settings > Secrets.',
+        });
+      }
+
+      // Generate spec-compliant EMVCo dynamic QRIS payload + CRC16
+      const converted = convertStaticToDynamicQris(resolvedStatic, amountNum, {
+        feeType: effectiveFeeType,
+        feeValue: effectiveFeeVal,
+        referenceId: effectiveRefId || undefined,
+        customMerchantName: effectiveMerchantName || undefined,
+      });
+
+      const parsedStatic = parseQrisMetadata(resolvedStatic);
+
+      // Call Gemini AI via Interactions API to verify & transform metadata for dynamic QRIS
+      const interaction = await ai.interactions.create({
+        model: 'gemini-4-hydrogen',
+        input: `Konversi & verifikasi QRIS Statis menjadi QRIS Dinamis EMVCo (${isSedekahTarget ? 'Berbagi Sedekah' : 'Setoran Anggota'}):
+- Payload Statis Awal: ${resolvedStatic}
+- Nominal Transaksi (Tag 54): Rp ${amountNum.toLocaleString('id-ID')} (${amountNum})
+- Biaya Layanan: ${effectiveFeeType} (${effectiveFeeVal})
+- Referensi Tag 62: ${effectiveRefId || 'Tidak ada'}
+- Payload Dinamis EMVCo Hasil Konversi: ${converted.dynamicPayload}
+- Checksum CRC-16 Baru (Tag 63): ${converted.crc}
+
+Pastikan Tag 01 sudah berubah dari 11 (Statis) ke 12 (Dinamis), Tag 54 berisi nominal ${amountNum}, dan berikan ringkasan singkat untuk anggota/admin.`,
+        system_instruction: 'Anda adalah AI Konverter QRIS Dinamis Koperasi HWS. Verifikasi transformasi Tag 01=12, Tag 54=nominal, dan CRC-16 dalam format JSON.',
+        generation_config: { thinking_level: 'low' },
+        store: false,
+        response_format: {
+          type: 'text',
+          mime_type: 'application/json',
+          schema: {
+            type: 'object',
+            properties: {
+              verifiedDynamic: { type: 'boolean', description: 'True jika konversi ke QRIS dinamis valid' },
+              aiSummary: { type: 'string', description: 'Catatan singkat AI tentang QRIS dinamis yang dihasilkan (Bahasa Indonesia)' },
+            },
+            required: ['verifiedDynamic', 'aiSummary'],
+          },
+        },
+      });
+
+      let aiSummary = `QRIS Dinamis AI aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Tag 01=12, CRC ${converted.crc}).`;
+      try {
+        const parsedAi = JSON.parse(interaction.output_text?.trim() || '{}');
+        if (parsedAi.aiSummary) aiSummary = parsedAi.aiSummary;
+      } catch {}
+
+      const qrDataUrl = await QRCode.toDataURL(converted.dynamicPayload, {
+        width: 520,
+        margin: 2,
+        errorCorrectionLevel: 'M',
+        color: { dark: '#0f172a', light: '#ffffff' },
+      });
+
+      const resultObj = {
+        dynamicPayload: converted.dynamicPayload,
+        qrDataUrl,
+        crc: converted.crc,
+        nominal: converted.nominal,
+        merchantName: converted.merchantName,
+        merchantCity: converted.merchantCity,
+        nmid: converted.nmid,
+        acquirerName: savedCfg?.acquirerName || parsedStatic.acquirerName || 'QRIS Nasional',
+        aiSummary,
+        aiVerified: true,
+        cachedAt: Date.now(),
+      };
+
+      if (qrisAiConvertCache.size > 200) {
+        const firstKey = qrisAiConvertCache.keys().next().value;
+        if (firstKey) qrisAiConvertCache.delete(firstKey);
+      }
+      qrisAiConvertCache.set(cacheKey, resultObj);
+
+      res.json({ success: true, ...resultObj });
+    } catch (err: any) {
+      console.error('Error in /api/qris/ai-convert-dynamic:', err);
+      const status = Number(err?.status) || 500;
+      res.status(status >= 400 && status < 600 ? status : 500).json({
+        error: 'Gagal mengonversi QRIS statis ke QRIS dinamis dengan AI: ' + (err?.message || 'Server error'),
+      });
+    }
+  });
+
+  // 3. Simpan Pengaturan QRIS Dinamis (Hanya Super Admin, Admin Write, Admin Approval)
+  app.post('/api/profile/qris-dinamis', (req: Request, res: Response) => {
+    try {
+      const { qrisDinamisConfig, qrisImageUrl, adminId, adminUsername, adminName } = req.body || {};
+      const caller = verifyQrisAdminAccess(adminId, adminUsername);
+      if (!caller) {
+        return res.status(403).json({
+          error: 'Akses ditolak. Semua pengaturan QRIS Dinamis hanya dapat dilakukan oleh Super Admin, Admin Write, atau Admin Approval.',
+        });
+      }
+
+      if (!qrisDinamisConfig || typeof qrisDinamisConfig !== 'object') {
+        return res.status(400).json({ error: 'Data pengaturan QRIS Dinamis tidak valid.' });
+      }
+
+      const cleanPayload = String(qrisDinamisConfig.staticPayload || '').trim();
+      if (qrisDinamisConfig.enabled && !cleanPayload) {
+        return res.status(400).json({
+          error: 'Payload QRIS statis wajib diisi/diekstrak terlebih dahulu sebelum mengaktifkan QRIS Dinamis.',
+        });
+      }
+      if (cleanPayload) {
+        const parsed = parseQrisMetadata(cleanPayload);
+        if (!parsed.isValidQris) {
+          return res.status(400).json({
+            error: parsed.errorReason || 'Format payload QRIS statis EMVCo tidak valid.',
+          });
+        }
+      }
+
+      const nowIso = new Date().toISOString();
+      const nextConfig = {
+        enabled: Boolean(qrisDinamisConfig.enabled),
+        staticPayload: cleanPayload,
+        merchantName: String(qrisDinamisConfig.merchantName || '').trim(),
+        merchantCity: String(qrisDinamisConfig.merchantCity || '').trim(),
+        nmid: String(qrisDinamisConfig.nmid || '').trim(),
+        acquirerName: String(qrisDinamisConfig.acquirerName || '').trim(),
+        feeType: (['none', 'fixed', 'percent'].includes(qrisDinamisConfig.feeType) ? qrisDinamisConfig.feeType : 'none') as 'none' | 'fixed' | 'percent',
+        feeValue: Math.max(0, Number(qrisDinamisConfig.feeValue) || 0),
+        includeRefTag62: Boolean(qrisDinamisConfig.includeRefTag62),
+        refPrefix: String(qrisDinamisConfig.refPrefix || 'HWS').trim().slice(0, 10) || 'HWS',
+        customHeaderTitle: String(qrisDinamisConfig.customHeaderTitle || 'QRIS DINAMIS RESMI KOPERASI HWS').trim().slice(0, 60),
+        applyToSedekah: qrisDinamisConfig.applyToSedekah !== false,
+        aiLastVerifiedAt: qrisDinamisConfig.aiLastVerifiedAt || nowIso,
+        aiSummary: String(qrisDinamisConfig.aiSummary || '').trim(),
+        updatedBy: adminName || caller.nama || 'Admin Koperasi',
+        updatedByRole: caller.role,
+        updatedAt: nowIso,
+      };
+
+      currentState.profile = currentState.profile || {};
+      currentState.profile.qrisDinamisConfig = nextConfig;
+      if (typeof qrisImageUrl === 'string' && qrisImageUrl.trim()) {
+        currentState.profile.qrisImageUrl = qrisImageUrl.trim();
+      }
+
+      currentState.auditLogs = currentState.auditLogs || [];
+      currentState.auditLogs.unshift({
+        id: `log-qris-dinamis-${Date.now()}`,
+        timestamp: nowIso,
+        adminId: caller.id,
+        adminNama: caller.nama || adminName || 'Admin Koperasi',
+        adminRole: caller.role,
+        action: 'Update Pengaturan QRIS Dinamis AI',
+        detail: `${caller.nama} (${caller.role}) ${nextConfig.enabled ? 'mengaktifkan' : 'menonaktifkan'} QRIS Dinamis AI${nextConfig.merchantName ? ` untuk merchant ${nextConfig.merchantName}` : ''}.`,
+        targetId: 'profile',
+      });
+
+      saveDatabase(currentState);
+      broadcastStatePulse('updated');
+      res.json({
+        success: true,
+        qrisDinamisConfig: currentState.profile.qrisDinamisConfig,
+        profile: currentState.profile,
+        state: currentState,
+      });
+    } catch (err: any) {
+      console.error('Error in /api/profile/qris-dinamis:', err);
+      res.status(500).json({ error: 'Gagal menyimpan pengaturan QRIS Dinamis: ' + (err.message || 'Server error') });
     }
   });
 

@@ -1703,11 +1703,20 @@ export function mergeStates(base: AppState, incoming: AppState): AppState {
     ? incomingRek
     : (Array.isArray(baseRek) ? baseRek : []);
 
+  const incomingQrisDinamisTs = incoming.profile?.qrisDinamisConfig?.updatedAt || '';
+  const baseQrisDinamisTs = base.profile?.qrisDinamisConfig?.updatedAt || '';
+  const qrisDinamisConfig =
+    incoming.profile?.qrisDinamisConfig &&
+    (!base.profile?.qrisDinamisConfig || incomingQrisDinamisTs >= baseQrisDinamisTs)
+      ? incoming.profile.qrisDinamisConfig
+      : base.profile?.qrisDinamisConfig;
+
   const profile = {
     ...base.profile,
     ...(incoming.profile || {}),
     rekeningPenampungan,
     qrisImageUrl: incoming.profile?.qrisImageUrl || base.profile?.qrisImageUrl,
+    ...(qrisDinamisConfig ? { qrisDinamisConfig } : {}),
   };
 
   // 11. Sedekah List (Preserve all donations, terminal status & receipts, never resurrect deleted items)

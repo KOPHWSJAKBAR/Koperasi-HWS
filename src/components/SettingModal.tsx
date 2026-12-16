@@ -67,9 +67,12 @@ import {
   ChevronRight,
   LayoutGrid,
   Palette,
+  Sparkles,
 } from 'lucide-react';
 import { registerBiometricCredentials, clearBiometricData } from '../lib/webauthn';
 import { ThemeSettingsPanel } from './ThemeSettingsPanel';
+import { QrisDinamisSettingsPanel } from './QrisDinamisSettingsPanel';
+import { decodeQrisFromImageClient } from '../lib/qrisClient';
 
 interface SettingModalProps {
   state: AppState;
@@ -91,7 +94,8 @@ interface SettingModalProps {
     | 'analisis_error'
     | 'pengaturan_berbagi'
     | 'realtime_analytics'
-    | 'tema_tampilan';
+    | 'tema_tampilan'
+    | 'qris_dinamis';
   onClose: () => void;
   onLogout: () => void;
   onOpenKta?: () => void;
@@ -139,6 +143,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
     currentAdmin?.role === 'admin_write' ||
     currentAdmin?.role === 'admin_approval';
 
+  // Pengaturan QRIS Dinamis AI: Super Admin, Admin Write & Admin Approval
+  const canManageQrisDinamis =
+    !isMember &&
+    (isSuperAdmin ||
+      currentAdmin?.role === 'admin_write' ||
+      currentAdmin?.role === 'admin_approval' ||
+      currentAdmin?.role === 'admin_kelola' ||
+      currentAdmin?.role === 'admin_pembukuan');
+
   // Sub-dialogs
   const [subModal, setSubModal] = useState<
     | null
@@ -158,6 +171,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
     | 'kelola_setoran'
     | 'realtime_analytics'
     | 'tema_tampilan'
+    | 'qris_dinamis'
   >(initialSubModal || null);
 
   // Firebase Realtime Analytics & Sinkronisasi Lintas Perangkat (Khusus Super Admin)
@@ -306,6 +320,17 @@ export const SettingModal: React.FC<SettingModalProps> = ({
   const [berbagiQrisUrl, setBerbagiQrisUrl] = useState<string>(
     state.pengaturanBerbagi?.qrisImageUrl || ''
   );
+  const [berbagiQrisStaticPayload, setBerbagiQrisStaticPayload] = useState<string>(
+    state.pengaturanBerbagi?.qrisStaticPayload || ''
+  );
+  const [berbagiQrisDinamisEnabled, setBerbagiQrisDinamisEnabled] = useState<boolean>(
+    state.pengaturanBerbagi?.qrisDinamisEnabled ??
+      Boolean(state.pengaturanBerbagi?.qrisStaticPayload)
+  );
+  const [berbagiQrisMerchantName, setBerbagiQrisMerchantName] = useState<string>(
+    state.pengaturanBerbagi?.qrisMerchantName || ''
+  );
+  const [isAnalyzingBerbagiQris, setIsAnalyzingBerbagiQris] = useState(false);
   const [isSavingBerbagi, setIsSavingBerbagi] = useState(false);
   const [berbagiSaveMsg, setBerbagiSaveMsg] = useState('');
 
@@ -317,6 +342,12 @@ export const SettingModal: React.FC<SettingModalProps> = ({
       setBerbagiUmum(state.pengaturanBerbagi.namaUmum || 'Sedekah Umum');
       setBerbagiNamaPemilik(state.pengaturanBerbagi.namaPemilikRekening || 'Koperasi Berbagi Mandiri HWS');
       setBerbagiQrisUrl(state.pengaturanBerbagi.qrisImageUrl || '');
+      setBerbagiQrisStaticPayload(state.pengaturanBerbagi.qrisStaticPayload || '');
+      setBerbagiQrisDinamisEnabled(
+        state.pengaturanBerbagi.qrisDinamisEnabled ??
+          Boolean(state.pengaturanBerbagi.qrisStaticPayload)
+      );
+      setBerbagiQrisMerchantName(state.pengaturanBerbagi.qrisMerchantName || '');
     }
   }, [state.pengaturanBerbagi]);
 
@@ -1280,6 +1311,9 @@ export const SettingModal: React.FC<SettingModalProps> = ({
             noRekening: prev.pengaturanBerbagi?.noRekening || 'QRIS-ONLY',
             namaPemilikRekening: namaPemilikClean,
             qrisImageUrl: berbagiQrisUrl.trim() || undefined,
+            qrisStaticPayload: berbagiQrisStaticPayload.trim() || undefined,
+            qrisDinamisEnabled: berbagiQrisDinamisEnabled,
+            qrisMerchantName: berbagiQrisMerchantName.trim() || undefined,
           },
           auditLogs: [audit, ...(prev.auditLogs || [])],
         };
@@ -2019,6 +2053,74 @@ export const SettingModal: React.FC<SettingModalProps> = ({
     reader.readAsDataURL(file);
   };
 
+  // Analisa & Ekstrak QRIS Statis Berbagi Sedekah dengan AI
+  const handleAnalyzeBerbagiQrisAi = async (opts?: { imageDataUrl?: string; rawPayload?: string }) => {
+    const imgUrl = opts?.imageDataUrl ?? berbagiQrisUrl;
+    let payloadStr = (opts?.rawPayload ?? berbagiQrisStaticPayload).trim();
+
+    if (!imgUrl && !payloadStr) {
+      alert('Upload gambar QRIS Berbagi terlebih dahulu atau isi payload EMVCo QRIS.');
+      return;
+    }
+
+    setIsAnalyzingBerbagiQris(true);
+    setBerbagiSaveMsg('');
+    try {
+      if (!payloadStr && imgUrl) {
+        const clientDecoded = await decodeQrisFromImageClient(imgUrl);
+        if (clientDecoded) payloadStr = clientDecoded;
+      }
+
+      const res = await fetch('/api/qris/ai-analyze-static', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          imageDataUrl: imgUrl || undefined,
+          rawPayload: payloadStr || undefined,
+          adminId: currentAdmin?.id,
+          adminUsername: currentAdmin?.username,
+        }),
+      });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data?.error || 'Gagal menganalisa QRIS Berbagi dengan AI.');
+      }
+
+      const nextPayload = data.staticPayload || payloadStr;
+      const nextMerchant = data.aiAnalysis?.merchantName || berbagiQrisMerchantName || berbagiNamaPemilik;
+      setBerbagiQrisStaticPayload(nextPayload);
+      setBerbagiQrisMerchantName(nextMerchant);
+      setBerbagiQrisDinamisEnabled(true);
+
+      await updateState((prev) => ({
+        ...prev,
+        pengaturanBerbagi: {
+          ...(prev.pengaturanBerbagi || {
+            namaSubuh: berbagiSubuh.trim() || 'Sedekah Subuh',
+            namaJumat: berbagiJumat.trim() || 'Sedekah Jumat',
+            namaUmum: berbagiUmum.trim() || 'Sedekah Umum',
+            bankName: 'QRIS Resmi Koperasi',
+            noRekening: 'QRIS-ONLY',
+            namaPemilikRekening: berbagiNamaPemilik.trim() || 'Koperasi Berbagi Mandiri HWS',
+          }),
+          qrisImageUrl: imgUrl || prev.pengaturanBerbagi?.qrisImageUrl,
+          qrisStaticPayload: nextPayload,
+          qrisDinamisEnabled: true,
+          qrisMerchantName: nextMerchant,
+        },
+      }));
+
+      setBerbagiSaveMsg(
+        `✓ AI memverifikasi QRIS Sedekah (${nextMerchant}) & QRIS Dinamis Sedekah langsung aktif!`
+      );
+      setTimeout(() => setBerbagiSaveMsg(''), 4500);
+    } catch (err: any) {
+      alert(err?.message || 'Gagal memproses QRIS Sedekah dengan AI.');
+    } finally {
+      setIsAnalyzingBerbagiQris(false);
+    }
+  };
+
   // Handle QRIS Upload khusus Sedekah / Menu Berbagi
   const handleUploadBerbagiQris = (file: File) => {
     if (!file.type.startsWith('image/')) {
@@ -2029,6 +2131,11 @@ export const SettingModal: React.FC<SettingModalProps> = ({
     reader.onload = async () => {
       const url = reader.result as string;
       setBerbagiQrisUrl(url);
+      const decodedPayload = await decodeQrisFromImageClient(url).catch(() => null);
+      if (decodedPayload) {
+        setBerbagiQrisStaticPayload(decodedPayload);
+        setBerbagiQrisDinamisEnabled(true);
+      }
       try {
         await updateState((prev) => ({
           ...prev,
@@ -2042,10 +2149,17 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               namaPemilikRekening: 'Koperasi Berbagi Mandiri HWS',
             }),
             qrisImageUrl: url,
+            ...(decodedPayload
+              ? { qrisStaticPayload: decodedPayload, qrisDinamisEnabled: true }
+              : {}),
           },
         }));
-        setBerbagiSaveMsg('✓ Barcode QRIS Sedekah berhasil diunggah & langsung aktif untuk anggota!');
-        setTimeout(() => setBerbagiSaveMsg(''), 4000);
+        setBerbagiSaveMsg(
+          decodedPayload
+            ? '✓ Barcode QRIS Sedekah & payload QRIS Dinamis berhasil diekstrak dan langsung aktif untuk anggota!'
+            : '✓ Barcode QRIS Sedekah berhasil diunggah! Klik "Ekstrak & Validasi AI" jika ingin mengonversi ke QRIS Dinamis.'
+        );
+        setTimeout(() => setBerbagiSaveMsg(''), 4500);
       } catch (err: any) {
         console.warn('Gagal auto-save QRIS Sedekah:', err);
       }
@@ -2397,6 +2511,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
     (subModal === 'cloud_server' && isSuperAdmin) ||
     (subModal === 'analisis_error' && isSuperAdmin) ||
     (subModal === 'pengaturan_berbagi' && canEditPengaturanBerbagi) ||
+    (subModal === 'qris_dinamis' && canManageQrisDinamis) ||
     (subModal === 'kelola_setoran' && isSuperAdmin);
 
   const activeSectionTitle =
@@ -2414,6 +2529,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
       ? `Edit Pengurus: ${selectedAdminToEdit?.nama || ''}`
       : subModal === 'profil_koperasi'
       ? 'Biodata & QRIS Resmi Koperasi'
+      : subModal === 'qris_dinamis'
+      ? 'Pengaturan QRIS Dinamis AI'
       : subModal === 'pengaturan_berbagi'
       ? 'Pengaturan Menu Berbagi'
       : subModal === 'kelola_setoran'
@@ -2616,6 +2733,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       'text-emerald-700',
                       () => setSubModal('profil_koperasi')
                     )}
+                    {canManageQrisDinamis &&
+                      renderDesktopSidebarBtn(
+                        subModal === 'qris_dinamis',
+                        'QRIS Dinamis AI (Setoran)',
+                        Sparkles,
+                        'text-amber-600',
+                        () => setSubModal('qris_dinamis'),
+                        state.profile?.qrisDinamisConfig?.enabled ? 'ON' : undefined
+                      )}
                     {canEditPengaturanBerbagi &&
                       renderDesktopSidebarBtn(
                         subModal === 'pengaturan_berbagi',
@@ -2740,6 +2866,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                     'text-emerald-700',
                     () => setSubModal('profil_koperasi')
                   )}
+                  {canManageQrisDinamis &&
+                    renderDesktopSidebarBtn(
+                      subModal === 'qris_dinamis',
+                      'QRIS Dinamis AI (Setoran)',
+                      Sparkles,
+                      'text-amber-600',
+                      () => setSubModal('qris_dinamis'),
+                      state.profile?.qrisDinamisConfig?.enabled ? 'ON' : undefined
+                    )}
                   {canEditPengaturanBerbagi &&
                     renderDesktopSidebarBtn(
                       subModal === 'pengaturan_berbagi',
@@ -3214,6 +3349,32 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         <span className="text-slate-400 shrink-0">›</span>
                       </button>
 
+                      {canManageQrisDinamis && (
+                        <button
+                          type="button"
+                          onClick={() => setSubModal('qris_dinamis')}
+                          className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl border-amber-200 hover:border-amber-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors text-left cursor-pointer group"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-9 h-9 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center border border-amber-200 shrink-0">
+                              <Sparkles className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="font-extrabold text-[#07261e] group-hover:text-amber-700 transition-colors flex items-center gap-1.5">
+                                <span>Pengaturan QRIS Dinamis AI</span>
+                                {state.profile?.qrisDinamisConfig?.enabled && (
+                                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-black">AKTIF</span>
+                                )}
+                              </div>
+                              <div className="text-[10px] text-amber-700 font-normal truncate">
+                                Konversi AI QRIS Statis ke Dinamis Setoran Anggota
+                              </div>
+                            </div>
+                          </div>
+                          <span className="text-amber-600 font-bold shrink-0">›</span>
+                        </button>
+                      )}
+
                       <button
                         type="button"
                         onClick={() => setSubModal('pengaturan_berbagi')}
@@ -3527,7 +3688,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                           : 'Admin Laporan'}
                       </div>
                       <div className="text-[11px] text-emerald-800 mt-0.5">
-                        Sesuai wewenang sistem, Anda dapat <strong>merubah Biodata Koperasi</strong> serta{' '}
+                        Sesuai wewenang sistem, Anda dapat <strong>merubah Biodata Koperasi</strong>
+                        {canManageQrisDinamis ? ', mengatur QRIS Dinamis AI Setoran Anggota,' : ''} serta{' '}
                         <strong>Nama & QRIS Menu Berbagi</strong>.
                       </div>
                     </div>
@@ -3554,6 +3716,32 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       </div>
                       <span className="text-emerald-700 text-sm font-bold shrink-0">›</span>
                     </button>
+
+                    {canManageQrisDinamis && (
+                      <button
+                        type="button"
+                        onClick={() => setSubModal('qris_dinamis')}
+                        className="w-full p-4 hws-glass-card hover:bg-white rounded-2xl border-amber-200 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer group text-left"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-xl bg-amber-100 text-amber-700 flex items-center justify-center shrink-0 border border-amber-200">
+                            <Sparkles className="w-5 h-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-extrabold text-[#07261e] text-xs group-hover:text-amber-700 transition-colors flex items-center gap-1.5">
+                              <span>Pengaturan QRIS Dinamis AI</span>
+                              {state.profile?.qrisDinamisConfig?.enabled && (
+                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-emerald-100 text-emerald-700 font-black">AKTIF</span>
+                              )}
+                            </div>
+                            <div className="text-[10px] text-amber-700 font-normal mt-0.5">
+                              Konversi AI QRIS Statis ke Dinamis (Setoran Anggota)
+                            </div>
+                          </div>
+                        </div>
+                        <span className="text-amber-700 text-sm font-bold shrink-0">›</span>
+                      </button>
+                    )}
 
                     {canEditPengaturanBerbagi && (
                       <button
@@ -3650,6 +3838,20 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               updateState={updateState}
               currentAdmin={currentAdmin}
               currentMember={currentMember}
+              onCloseMobile={() => setSubModal(null)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ================= SUB-MODAL: PENGATURAN QRIS DINAMIS AI ================= */}
+      {subModal === 'qris_dinamis' && currentAdmin && canManageQrisDinamis && (
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto lg:max-w-none lg:max-h-none lg:overflow-visible">
+            <QrisDinamisSettingsPanel
+              state={state}
+              updateState={updateState}
+              currentAdmin={currentAdmin}
               onCloseMobile={() => setSubModal(null)}
             />
           </div>
@@ -4660,8 +4862,24 @@ export const SettingModal: React.FC<SettingModalProps> = ({
               </form>
 
               {/* QRIS Upload */}
-              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2">
-                <div className="font-bold text-amber-700">Foto / Scan QRIS Resmi Koperasi</div>
+              <div className="hws-glass-subcard p-3.5 rounded-2xl space-y-2.5">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <div className="font-bold text-amber-700">Foto / Scan QRIS Resmi Koperasi</div>
+                  {canManageQrisDinamis && (
+                    <button
+                      type="button"
+                      onClick={() => setSubModal('qris_dinamis')}
+                      className="py-1 px-2.5 rounded-lg bg-amber-100 hover:bg-amber-200 text-amber-900 border border-amber-300 text-[10px] font-extrabold inline-flex items-center gap-1 cursor-pointer"
+                    >
+                      <Sparkles className="w-3 h-3" />
+                      <span>
+                        {state.profile?.qrisDinamisConfig?.enabled
+                          ? 'QRIS Dinamis AI Aktif • Kelola'
+                          : 'Aktifkan QRIS Dinamis AI →'}
+                      </span>
+                    </button>
+                  )}
+                </div>
                 <div className="flex items-center gap-3">
                   <input
                     type="file"
@@ -6530,6 +6748,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                             type="button"
                             onClick={async () => {
                               setBerbagiQrisUrl('');
+                              setBerbagiQrisStaticPayload('');
+                              setBerbagiQrisMerchantName('');
                               try {
                                 await updateState((prev) => ({
                                   ...prev,
@@ -6541,6 +6761,9 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                                     noRekening: prev.pengaturanBerbagi?.noRekening || 'QRIS-ONLY',
                                     namaPemilikRekening: prev.pengaturanBerbagi?.namaPemilikRekening || 'Koperasi Berbagi Mandiri HWS',
                                     qrisImageUrl: '',
+                                    qrisStaticPayload: '',
+                                    qrisMerchantName: '',
+                                    qrisDinamisEnabled: berbagiQrisDinamisEnabled,
                                   },
                                 }));
                               } catch {}
@@ -6572,6 +6795,66 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       />
                     </label>
                   )}
+
+                  {/* 3. Opsi QRIS Dinamis AI untuk Berbagi Sedekah */}
+                  <div className="p-3 bg-amber-50/70 rounded-xl border border-amber-200 space-y-2">
+                    <div className="flex items-center justify-between gap-2">
+                      <div className="flex items-center gap-1.5 font-extrabold text-amber-900 text-[11px]">
+                        <Sparkles className="w-3.5 h-3.5 text-amber-600 shrink-0" />
+                        <span>QRIS Dinamis AI untuk Berbagi Sedekah</span>
+                      </div>
+                      <button
+                        type="button"
+                        onClick={() => setBerbagiQrisDinamisEnabled((v) => !v)}
+                        className={`px-2.5 py-1 rounded-lg font-black text-[10px] border cursor-pointer transition-all ${
+                          berbagiQrisDinamisEnabled
+                            ? 'bg-emerald-600 text-white border-emerald-700'
+                            : 'bg-white text-slate-600 border-slate-300'
+                        }`}
+                      >
+                        {berbagiQrisDinamisEnabled ? '✓ AKTIF' : 'NONAKTIF'}
+                      </button>
+                    </div>
+                    <p className="text-[10px] text-slate-600 leading-snug">
+                      Nominal sedekah anggota otomatis tertanam di kode QRIS saat aktif. Jika gambar QRIS khusus Berbagi di atas tidak memiliki payload tersendiri, sistem memakai QRIS statis utama dari menu{' '}
+                      <button
+                        type="button"
+                        onClick={() => setSubModal('qris_dinamis')}
+                        className="font-bold text-amber-800 underline cursor-pointer"
+                      >
+                        QRIS Dinamis AI
+                      </button>
+                      .
+                    </p>
+                    <div className="flex flex-wrap items-center gap-2">
+                      <button
+                        type="button"
+                        disabled={isAnalyzingBerbagiQris}
+                        onClick={() => handleAnalyzeBerbagiQrisAi()}
+                        className="py-1.5 px-3 bg-amber-600 hover:bg-amber-500 text-white font-bold rounded-lg text-[10px] inline-flex items-center gap-1.5 cursor-pointer disabled:opacity-50"
+                      >
+                        <Sparkles className={`w-3 h-3 ${isAnalyzingBerbagiQris ? 'animate-spin' : ''}`} />
+                        <span>{isAnalyzingBerbagiQris ? 'Menganalisa AI...' : 'Ekstrak & Validasi AI'}</span>
+                      </button>
+                      {berbagiQrisMerchantName && (
+                        <span className="text-[10px] font-bold text-emerald-700 bg-emerald-50 border border-emerald-200 px-2 py-0.5 rounded-md">
+                          Merchant: {berbagiQrisMerchantName}
+                        </span>
+                      )}
+                    </div>
+                    <div>
+                      <label className="block text-[10px] font-bold text-slate-700 mb-1">
+                        Payload QRIS Statis Khusus Sedekah (Opsional — EMVCo `000201...`)
+                      </label>
+                      <textarea
+                        rows={2}
+                        value={berbagiQrisStaticPayload}
+                        onChange={(e) => setBerbagiQrisStaticPayload(e.target.value)}
+                        placeholder="Otomatis terisi saat upload/ekstrak QRIS Sedekah, atau kosongkan untuk memakai QRIS Dinamis utama."
+                        className="w-full p-2 bg-white border border-amber-300/70 rounded-xl font-mono text-[10px] text-[#07261e] focus:border-amber-500 focus:outline-none"
+                      />
+                    </div>
+                  </div>
                 </div>
 
                 <div className="pt-2 flex gap-2">

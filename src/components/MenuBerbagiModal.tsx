@@ -14,6 +14,7 @@ import { uploadToCloudStorage } from '../lib/cloudStorage';
 import { processProofImageFile } from '../lib/imageUpload';
 import { exportLaporanBerbagiPdf, exportLaporanBerbagiExcel } from '../lib/exportPdf';
 import { LogoHws } from '../lib/logo';
+import { generateDynamicQrisPosterJpg } from '../lib/qrisClient';
 import {
   Heart,
   Sun,
@@ -39,6 +40,8 @@ import {
   History,
   Wallet,
   Lock,
+  RefreshCw,
+  AlertTriangle,
 } from 'lucide-react';
 
 interface MenuBerbagiModalProps {
@@ -72,16 +75,18 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
   const namaPemilikRekening = state.pengaturanBerbagi?.namaPemilikRekening || 'Koperasi Berbagi Mandiri HWS';
   // Gambar QRIS khusus sedekah dari pengaturan berbagi atau fallback profil koperasi
   const sedekahQrisUrl = state.pengaturanBerbagi?.qrisImageUrl || state.profile.qrisImageUrl;
-
-  const handleDownloadQrisJpg = () => {
-    if (!sedekahQrisUrl) return;
-    const link = document.createElement('a');
-    link.href = sedekahQrisUrl;
-    link.download = `QRIS_Sedekah_Koperasi_HWS_${Date.now()}.jpg`;
-    document.body.appendChild(link);
-    link.click();
-    document.body.removeChild(link);
-  };
+  const mainQrisDinamisCfg = state.profile?.qrisDinamisConfig;
+  const berbagiCfg = state.pengaturanBerbagi;
+  const hasDedicatedBerbagiQris = Boolean(berbagiCfg?.qrisStaticPayload || berbagiCfg?.qrisImageUrl);
+  const hasMainDynamicSource = Boolean(
+    mainQrisDinamisCfg?.enabled &&
+      mainQrisDinamisCfg?.applyToSedekah !== false &&
+      (mainQrisDinamisCfg?.staticPayload || state.profile?.qrisImageUrl)
+  );
+  const isSedekahDynamicQrisActive = hasDedicatedBerbagiQris
+    ? berbagiCfg?.qrisDinamisEnabled === true ||
+      (berbagiCfg?.qrisDinamisEnabled !== false && hasMainDynamicSource)
+    : hasMainDynamicSource;
 
   const getJenisLabel = (jenis: JenisSedekahBerbagi) => {
     if (jenis === 'sedekah_subuh') return namaSubuh;
@@ -174,6 +179,141 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
   const [isSubmittingDonasi, setIsSubmittingDonasi] = useState(false);
   const [donasiSuccessEntry, setDonasiSuccessEntry] = useState<SedekahBerbagiEntry | null>(null);
   const [previewBukti, setPreviewBukti] = useState<string | null>(null);
+
+  // Dynamic QRIS AI state untuk Berbagi Sedekah (tidak merubah ketentuan sedekah lainnya)
+  const sedekahNominalNum = Math.round(Number(customNominal) || 0);
+  const [sedekahDynamicQrData, setSedekahDynamicQrData] = useState<{
+    qrDataUrl: string;
+    dynamicPayload: string;
+    crc: string;
+    nominal: number;
+    merchantName: string;
+    merchantCity: string;
+    nmid: string;
+    acquirerName: string;
+    aiSummary: string;
+  } | null>(null);
+  const [isGeneratingSedekahQr, setIsGeneratingSedekahQr] = useState(false);
+  const [sedekahQrError, setSedekahQrError] = useState<string>('');
+  const [sedekahQrTrigger, setSedekahQrTrigger] = useState(0);
+
+  useEffect(() => {
+    if (
+      isAdmin ||
+      !isOpen ||
+      activeTab !== 'berbagi' ||
+      sumberDana !== 'qris' ||
+      !isSedekahDynamicQrisActive ||
+      sedekahNominalNum < 1000
+    ) {
+      setSedekahDynamicQrData(null);
+      setSedekahQrError('');
+      setIsGeneratingSedekahQr(false);
+      return;
+    }
+
+    let cancelled = false;
+    setIsGeneratingSedekahQr(true);
+    setSedekahQrError('');
+
+    const timer = setTimeout(async () => {
+      try {
+        const refId = mainQrisDinamisCfg?.includeRefTag62
+          ? `${mainQrisDinamisCfg.refPrefix || 'HWS'}-SDK-${(currentMember?.nomorAnggota || currentMember?.id || 'TAMU').replace(/[^a-zA-Z0-9]/g, '').slice(-10)}`
+          : '';
+        const res = await fetch('/api/qris/ai-convert-dynamic', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            target: 'sedekah',
+            nominal: sedekahNominalNum,
+            referenceId: refId || undefined,
+          }),
+        });
+        const data = await res.json().catch(() => ({}));
+        if (cancelled) return;
+        if (!res.ok) {
+          throw new Error(data?.error || 'Gagal mengonversi QRIS statis ke QRIS dinamis dengan AI.');
+        }
+        setSedekahDynamicQrData({
+          qrDataUrl: data.qrDataUrl,
+          dynamicPayload: data.dynamicPayload,
+          crc: data.crc,
+          nominal: data.nominal,
+          merchantName: data.merchantName,
+          merchantCity: data.merchantCity,
+          nmid: data.nmid,
+          acquirerName: data.acquirerName,
+          aiSummary: data.aiSummary,
+        });
+      } catch (err: any) {
+        if (!cancelled) {
+          setSedekahDynamicQrData(null);
+          setSedekahQrError(err?.message || 'Gagal memproses QRIS Dinamis AI untuk sedekah.');
+        }
+      } finally {
+        if (!cancelled) {
+          setIsGeneratingSedekahQr(false);
+        }
+      }
+    }, 350);
+
+    return () => {
+      cancelled = true;
+      clearTimeout(timer);
+    };
+  }, [
+    isAdmin,
+    isOpen,
+    activeTab,
+    sumberDana,
+    isSedekahDynamicQrisActive,
+    sedekahNominalNum,
+    sedekahQrTrigger,
+    berbagiCfg?.qrisStaticPayload,
+    berbagiCfg?.qrisImageUrl,
+    mainQrisDinamisCfg?.staticPayload,
+    mainQrisDinamisCfg?.feeType,
+    mainQrisDinamisCfg?.feeValue,
+    mainQrisDinamisCfg?.includeRefTag62,
+    mainQrisDinamisCfg?.refPrefix,
+    currentMember?.id,
+    currentMember?.nomorAnggota,
+  ]);
+
+  const handleDownloadQrisJpg = async () => {
+    if (isSedekahDynamicQrisActive && sedekahDynamicQrData && sedekahNominalNum >= 1000) {
+      try {
+        const dynamicJpgUrl = await generateDynamicQrisPosterJpg({
+          dynamicPayload: sedekahDynamicQrData.dynamicPayload,
+          merchantName:
+            sedekahDynamicQrData.merchantName ||
+            berbagiCfg?.qrisMerchantName ||
+            namaPemilikRekening,
+          merchantCity: sedekahDynamicQrData.merchantCity || mainQrisDinamisCfg?.merchantCity,
+          nmid: sedekahDynamicQrData.nmid || mainQrisDinamisCfg?.nmid,
+          nominal: sedekahDynamicQrData.nominal,
+          headerTitle: 'QRIS DINAMIS KAS BERBAGI KOPERASI HWS',
+        });
+        const link = document.createElement('a');
+        link.href = dynamicJpgUrl;
+        link.download = `QRIS_Dinamis_Sedekah_HWS_${sedekahDynamicQrData.nominal}_${Date.now()}.jpg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return;
+      } catch {
+        // Fallback ke file statis jika canvas gagal
+      }
+    }
+    if (!sedekahQrisUrl) return;
+    const link = document.createElement('a');
+    link.href = sedekahQrisUrl;
+    link.download = `QRIS_Sedekah_Koperasi_HWS_${Date.now()}.jpg`;
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+  };
 
   // ================= STATE ADMIN PENYALURAN =================
   const [salurJenis, setSalurJenis] = useState<JenisSedekahBerbagi>('sedekah_subuh');
@@ -1690,12 +1830,22 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                             <span className="text-[8px] text-slate-700 font-bold ml-1 border-l border-slate-300 pl-1">NASIONAL</span>
                           </div>
                           <span className="text-xs font-extrabold text-[#07261e]">
-                            QRIS Resmi Kas Berbagi Koperasi
+                            {isSedekahDynamicQrisActive
+                              ? 'QRIS Dinamis AI Kas Berbagi'
+                              : 'QRIS Resmi Kas Berbagi Koperasi'}
                           </span>
                         </div>
-                        <span className="text-[10px] px-2 py-0.5 bg-rose-50 text-rose-700 font-extrabold rounded-full border border-rose-200">
-                          Wajib Bukti Transfer
-                        </span>
+                        <div className="flex items-center gap-1.5">
+                          {isSedekahDynamicQrisActive && (
+                            <span className="text-[10px] px-2 py-0.5 bg-emerald-50 text-emerald-700 font-extrabold rounded-full border border-emerald-200 inline-flex items-center gap-1">
+                              <Sparkles className="w-3 h-3" />
+                              Dinamis Otomatis
+                            </span>
+                          )}
+                          <span className="text-[10px] px-2 py-0.5 bg-rose-50 text-rose-700 font-extrabold rounded-full border border-rose-200">
+                            Wajib Bukti Transfer
+                          </span>
+                        </div>
                       </div>
 
                       {/* QRIS Code Preview Box */}
@@ -1704,7 +1854,7 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                           <div className="flex items-center gap-1.5">
                             <span className="text-red-600 font-black text-base tracking-tighter">QRIS</span>
                             <span className="text-[10px] font-bold text-slate-600 uppercase tracking-wide">
-                              Resmi Kas Berbagi
+                              {isSedekahDynamicQrisActive ? 'Dinamis Kas Berbagi' : 'Resmi Kas Berbagi'}
                             </span>
                           </div>
                           <span className="text-[9px] bg-rose-100 text-rose-700 font-bold px-1.5 py-0.5 rounded">
@@ -1713,57 +1863,133 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                         </div>
 
                         <div className="font-extrabold text-xs text-slate-800">
-                          {namaPemilikRekening}
+                          {isSedekahDynamicQrisActive && sedekahDynamicQrData?.merchantName
+                            ? sedekahDynamicQrData.merchantName
+                            : namaPemilikRekening}
                         </div>
 
-                        <div className="w-48 h-48 mx-auto bg-slate-50 rounded-xl p-2 border-2 border-slate-800 flex items-center justify-center relative overflow-hidden">
-                          {sedekahQrisUrl ? (
-                            <img
-                              src={sedekahQrisUrl}
-                              alt="QRIS Resmi Sedekah Koperasi"
-                              className="w-full h-full object-contain"
-                            />
-                          ) : (
-                            <div className="w-full h-full bg-white p-1 grid grid-cols-7 grid-rows-7 gap-0.5">
-                              {Array.from({ length: 49 }).map((_, i) => {
-                                const isCorner =
-                                  (i < 3 || (i >= 4 && i < 7) || (i >= 42 && i < 45)) ||
-                                  (i % 7 < 3 && i < 21) ||
-                                  (i % 7 >= 4 && i < 21) ||
-                                  (i % 7 < 3 && i >= 28);
-                                const isDark = (i * 17 + 3) % 2 === 0 || isCorner;
-                                return (
-                                  <div
-                                    key={i}
-                                    className={`${isDark ? 'bg-slate-950' : 'bg-white'} rounded-[1px]`}
-                                  />
-                                );
-                              })}
+                        {isSedekahDynamicQrisActive ? (
+                          sedekahNominalNum < 1000 ? (
+                            <div className="p-4 rounded-xl bg-amber-50 border border-amber-200 text-[11px] text-amber-900 font-semibold">
+                              Isi nominal sedekah minimal Rp 1.000 di atas terlebih dahulu agar AI membuat barcode QRIS Dinamis sesuai nominal Anda.
                             </div>
-                          )}
-                          {!sedekahQrisUrl && (
-                            <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
-                              <div className="bg-white p-1 rounded-md border border-slate-400 shadow">
-                                <Heart className="w-5 h-5 text-rose-500 fill-rose-500" />
+                          ) : isGeneratingSedekahQr ? (
+                            <div className="w-48 h-48 mx-auto bg-slate-50 rounded-xl p-3 border-2 border-emerald-200 flex flex-col items-center justify-center gap-2">
+                              <RefreshCw className="w-7 h-7 text-emerald-600 animate-spin" />
+                              <span className="text-[10px] font-bold text-emerald-800">
+                                AI membuat QRIS Dinamis...
+                              </span>
+                            </div>
+                          ) : sedekahQrError ? (
+                            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-[11px] text-rose-800 space-y-2">
+                              <div className="font-bold flex items-center justify-center gap-1">
+                                <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                                <span>{sedekahQrError}</span>
                               </div>
+                              <button
+                                type="button"
+                                onClick={() => setSedekahQrTrigger((c) => c + 1)}
+                                className="px-3 py-1 bg-rose-600 text-white rounded-lg text-[10px] font-bold cursor-pointer"
+                              >
+                                Coba Konversi AI Ulang
+                              </button>
                             </div>
-                          )}
-                        </div>
+                          ) : sedekahDynamicQrData ? (
+                            <>
+                              <div className="w-48 h-48 mx-auto bg-white rounded-xl p-2 border-2 border-emerald-500 flex items-center justify-center relative overflow-hidden">
+                                <img
+                                  src={sedekahDynamicQrData.qrDataUrl}
+                                  alt="QRIS Dinamis Resmi Sedekah Koperasi"
+                                  className="w-full h-full object-contain"
+                                />
+                              </div>
+                              <div className="text-[10px] font-bold text-emerald-700 flex items-center justify-center gap-1">
+                                <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                                <span>Nominal Sedekah Otomatis Terkunci</span>
+                              </div>
+                              <div className="font-mono text-xs font-black text-amber-700">
+                                Nominal QRIS: {formatRupiah(sedekahDynamicQrData.nominal)}
+                              </div>
+                              <div className="text-[10px] text-slate-600 leading-tight">
+                                {sedekahDynamicQrData.aiSummary}
+                              </div>
+                            </>
+                          ) : null
+                        ) : (
+                          <div className="w-48 h-48 mx-auto bg-slate-50 rounded-xl p-2 border-2 border-slate-800 flex items-center justify-center relative overflow-hidden">
+                            {sedekahQrisUrl ? (
+                              <img
+                                src={sedekahQrisUrl}
+                                alt="QRIS Resmi Sedekah Koperasi"
+                                className="w-full h-full object-contain"
+                              />
+                            ) : (
+                              <div className="w-full h-full bg-white p-1 grid grid-cols-7 grid-rows-7 gap-0.5">
+                                {Array.from({ length: 49 }).map((_, i) => {
+                                  const isCorner =
+                                    (i < 3 || (i >= 4 && i < 7) || (i >= 42 && i < 45)) ||
+                                    (i % 7 < 3 && i < 21) ||
+                                    (i % 7 >= 4 && i < 21) ||
+                                    (i % 7 < 3 && i >= 28);
+                                  const isDark = (i * 17 + 3) % 2 === 0 || isCorner;
+                                  return (
+                                    <div
+                                      key={i}
+                                      className={`${isDark ? 'bg-slate-950' : 'bg-white'} rounded-[1px]`}
+                                    />
+                                  );
+                                })}
+                              </div>
+                            )}
+                            {!sedekahQrisUrl && (
+                              <div className="absolute inset-0 flex items-center justify-center pointer-events-none">
+                                <div className="bg-white p-1 rounded-md border border-slate-400 shadow">
+                                  <Heart className="w-5 h-5 text-rose-500 fill-rose-500" />
+                                </div>
+                              </div>
+                            )}
+                          </div>
+                        )}
 
                         <div className="text-[10px] text-slate-600 font-semibold leading-tight">
                           Scan via BCA Mobile, Livin Mandiri, BRImo, BNI, GoPay, OVO, DANA, ShopeePay
                         </div>
 
-                        {sedekahQrisUrl && (
-                          <button
-                            type="button"
-                            onClick={handleDownloadQrisJpg}
-                            className="w-full py-1.5 hws-navy-pattern-header hover:brightness-110 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow transition-all cursor-pointer"
-                            title="Unduh Berkas Gambar QRIS"
-                          >
-                            <Download className="w-3.5 h-3.5" />
-                            <span>Unduh QRIS (JPG)</span>
-                          </button>
+                        {isSedekahDynamicQrisActive ? (
+                          <div className="flex items-center justify-center gap-1.5 flex-wrap">
+                            <button
+                              type="button"
+                              onClick={handleDownloadQrisJpg}
+                              disabled={sedekahNominalNum < 1000 || isGeneratingSedekahQr || !sedekahDynamicQrData}
+                              className="flex-1 py-1.5 px-3 hws-navy-pattern-header hover:brightness-110 disabled:opacity-50 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow transition-all cursor-pointer"
+                              title="Unduh Berkas Gambar QRIS Dinamis"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>Unduh QRIS Dinamis (JPG)</span>
+                            </button>
+                            {sedekahNominalNum >= 1000 && !isGeneratingSedekahQr && (
+                              <button
+                                type="button"
+                                onClick={() => setSedekahQrTrigger((c) => c + 1)}
+                                className="py-1.5 px-2.5 bg-slate-100 hover:bg-slate-200 border border-slate-200 text-[#07261e] text-[11px] font-bold rounded-xl inline-flex items-center gap-1 cursor-pointer"
+                              >
+                                <RefreshCw className="w-3 h-3" />
+                                <span>Refresh</span>
+                              </button>
+                            )}
+                          </div>
+                        ) : (
+                          sedekahQrisUrl && (
+                            <button
+                              type="button"
+                              onClick={handleDownloadQrisJpg}
+                              className="w-full py-1.5 hws-navy-pattern-header hover:brightness-110 text-white rounded-xl text-xs font-black flex items-center justify-center gap-1.5 shadow transition-all cursor-pointer"
+                              title="Unduh Berkas Gambar QRIS"
+                            >
+                              <Download className="w-3.5 h-3.5" />
+                              <span>Unduh QRIS (JPG)</span>
+                            </button>
+                          )
                         )}
                       </div>
                     </div>
