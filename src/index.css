@@ -88,6 +88,83 @@ html, body {
   animation: hws-bell-shake 0.85s cubic-bezier(0.36, 0.07, 0.19, 0.97) 2;
 }
 
+/* ================= DUAL RING LOADING ANIMATION ================= */
+@keyframes hws-dual-ring-cw {
+  0% {
+    transform: rotate(0deg);
+  }
+  100% {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes hws-dual-ring-ccw {
+  0% {
+    transform: rotate(360deg);
+  }
+  100% {
+    transform: rotate(0deg);
+  }
+}
+
+.hws-dual-ring {
+  position: relative;
+  width: 64px;
+  height: 64px;
+}
+
+.hws-dual-ring::before,
+.hws-dual-ring::after {
+  content: '';
+  position: absolute;
+  border-radius: 9999px;
+  border-style: solid;
+}
+
+.hws-dual-ring::before {
+  inset: 0;
+  border-width: 4px;
+  border-color: var(--hws-accent-10, #0a3b2e) transparent var(--hws-accent-10, #0a3b2e) transparent;
+  animation: hws-dual-ring-cw 1.05s linear infinite;
+}
+
+.hws-dual-ring::after {
+  inset: 10px;
+  border-width: 3.5px;
+  border-color: transparent #f59e0b transparent #f59e0b;
+  animation: hws-dual-ring-ccw 0.8s linear infinite;
+}
+
+.hws-dual-ring-sm {
+  position: relative;
+  display: inline-block;
+  width: 18px;
+  height: 18px;
+  flex-shrink: 0;
+}
+
+.hws-dual-ring-sm::before,
+.hws-dual-ring-sm::after {
+  content: '';
+  position: absolute;
+  border-radius: 9999px;
+  border-style: solid;
+}
+
+.hws-dual-ring-sm::before {
+  inset: 0;
+  border-width: 2px;
+  border-color: currentColor transparent currentColor transparent;
+  animation: hws-dual-ring-cw 0.95s linear infinite;
+}
+
+.hws-dual-ring-sm::after {
+  inset: 4px;
+  border-width: 2px;
+  border-color: transparent #fcd34d transparent #fcd34d;
+  animation: hws-dual-ring-ccw 0.72s linear infinite;
+}
+
 /* ================= PENGATURAN TEMA WARNA PER PENGGUNA (DASHBOARD SETELAH LOGIN) ================= */
 html[data-hws-themed="true"] body,
 html[data-hws-themed="true"] .hws-glass-canvas {

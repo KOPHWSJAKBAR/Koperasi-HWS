@@ -401,124 +401,131 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
     setIsSubmitting(true);
     setMsg(null);
-    let finalBukti = buktiUrl;
-    if (finalBukti && finalBukti.startsWith('data:image') && finalBukti.length > 280_000) {
-      try {
-        const cloudUrl = await uploadToCloudStorage(finalBukti, {
-          folder: 'bukti_transfer',
-          customFileName: `dep_${currentMember.id}_${Date.now()}.jpg`,
-        });
-        if (cloudUrl && cloudUrl.startsWith('http')) {
-          finalBukti = cloudUrl;
-        }
-      } catch {}
-    }
-
-    const depId = `dep-${Date.now()}`;
-    const newDeposit: SetoranVerifikasi & { memberWhatsapp?: string; memberEmail?: string } = {
-      id: depId,
-      nomorReferensi: `REF-HWS-${Date.now().toString().slice(-6)}`,
-      memberId: currentMember.id,
-      memberNama: currentMember.nama,
-      memberRekening: currentMember.nomorRekening,
-      memberNomorAnggota: currentMember.nomorAnggota,
-      memberWilayah: currentMember.wilayah,
-      memberWhatsapp: currentMember.whatsapp,
-      memberEmail: currentMember.email,
-      jenis: jenisSetoran,
-      jumlahHari: jenisSetoran === 'kewajiban' ? daysCount : undefined,
-      nominal: nominalFinal,
-      rekeningTujuan,
-      metode,
-      buktiTransferUrl: finalBukti,
-      catatanAnggota: catatan,
-      status: 'pending',
-      tanggal: tglWib,
-      jam: jamWib,
-      createdAt: createdAtIso,
-    };
-
-    // Online submission to server (Req 2 & 4) dengan timeout & resilient Firestore fallback
-    let submittedToServer = false;
-    let savedDeposit: SetoranVerifikasi = newDeposit;
-    let savedAudit: any = null;
     try {
-      const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
-      const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
-      try {
-        const submitRes = await fetch('/api/setoran/submit', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ deposit: newDeposit }),
-          signal: controller?.signal,
-        });
-        const rawText = await submitRes.text().catch(() => '');
-        let resData: any = null;
+      let finalBukti = buktiUrl;
+      if (finalBukti && finalBukti.startsWith('data:image') && finalBukti.length > 280_000) {
         try {
-          resData = rawText ? JSON.parse(rawText) : null;
-        } catch {
-          resData = null;
-        }
-
-        if (!submitRes.ok) {
-          // Hanya hentikan pengajuan jika server secara eksplisit menolak validasi bisnis (4xx + JSON error)
-          if (submitRes.status >= 400 && submitRes.status < 500 && resData?.error) {
-            setIsSubmitting(false);
-            setMsg({
-              type: 'error',
-              text: resData.error,
-            });
-            await fetchStateFromServer(true);
-            return;
+          const cloudUrl = await uploadToCloudStorage(finalBukti, {
+            folder: 'bukti_transfer',
+            customFileName: `dep_${currentMember.id}_${Date.now()}.jpg`,
+          });
+          if (cloudUrl && cloudUrl.startsWith('http')) {
+            finalBukti = cloudUrl;
           }
-          // Untuk 5xx / proxy timeout / HTML fallback, lanjutkan simpan & sinkronkan via Cloud Firestore
-          submittedToServer = false;
-        } else {
-          submittedToServer = true;
-          if (resData?.deposit) savedDeposit = resData.deposit;
-          if (resData?.auditLog) savedAudit = resData.auditLog;
-        }
-      } finally {
-        if (timeoutId) clearTimeout(timeoutId);
+        } catch {}
       }
-    } catch {
-      submittedToServer = false;
-    }
 
-    if (submittedToServer) {
-      const nextLocalState = commitLocalStatePatch((prev) => ({
-        ...prev,
-        setoranList: [savedDeposit, ...(prev.setoranList || []).filter((s) => s.id !== savedDeposit.id)],
-        ...(savedAudit ? { auditLogs: [savedAudit, ...(prev.auditLogs || [])] } : {}),
-      }));
-      scheduleShardedFirestoreSync(nextLocalState, 10);
-    } else {
-      await updateState((prev) => {
-        const dupInPrev = findBlockingDoubleDepositClient(
-          newDeposit,
-          prev.setoranList || [],
-          prev.members || [],
-          prev.deletedSetoranIds || [],
-          prev.deletedMemberIds || []
-        );
-        if (dupInPrev) return prev;
-        return {
+      const depId = `dep-${Date.now()}`;
+      const newDeposit: SetoranVerifikasi & { memberWhatsapp?: string; memberEmail?: string } = {
+        id: depId,
+        nomorReferensi: `REF-HWS-${Date.now().toString().slice(-6)}`,
+        memberId: currentMember.id,
+        memberNama: currentMember.nama,
+        memberRekening: currentMember.nomorRekening,
+        memberNomorAnggota: currentMember.nomorAnggota,
+        memberWilayah: currentMember.wilayah,
+        memberWhatsapp: currentMember.whatsapp,
+        memberEmail: currentMember.email,
+        jenis: jenisSetoran,
+        jumlahHari: jenisSetoran === 'kewajiban' ? daysCount : undefined,
+        nominal: nominalFinal,
+        rekeningTujuan,
+        metode,
+        buktiTransferUrl: finalBukti,
+        catatanAnggota: catatan,
+        status: 'pending',
+        tanggal: tglWib,
+        jam: jamWib,
+        createdAt: createdAtIso,
+      };
+
+      // Online submission to server (Req 2 & 4) dengan timeout & resilient Firestore fallback
+      let submittedToServer = false;
+      let savedDeposit: SetoranVerifikasi = newDeposit;
+      let savedAudit: any = null;
+      try {
+        const controller = typeof AbortController !== 'undefined' ? new AbortController() : null;
+        const timeoutId = controller ? setTimeout(() => controller.abort(), 15000) : null;
+        try {
+          const submitRes = await fetch('/api/setoran/submit', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ deposit: newDeposit }),
+            signal: controller?.signal,
+          });
+          const rawText = await submitRes.text().catch(() => '');
+          let resData: any = null;
+          try {
+            resData = rawText ? JSON.parse(rawText) : null;
+          } catch {
+            resData = null;
+          }
+
+          if (!submitRes.ok) {
+            // Hanya hentikan pengajuan jika server secara eksplisit menolak validasi bisnis (4xx + JSON error)
+            if (submitRes.status >= 400 && submitRes.status < 500 && resData?.error) {
+              setMsg({
+                type: 'error',
+                text: resData.error,
+              });
+              await fetchStateFromServer(true);
+              return;
+            }
+            // Untuk 5xx / proxy timeout / HTML fallback, lanjutkan simpan & sinkronkan via Cloud Firestore
+            submittedToServer = false;
+          } else {
+            submittedToServer = true;
+            if (resData?.deposit) savedDeposit = resData.deposit;
+            if (resData?.auditLog) savedAudit = resData.auditLog;
+          }
+        } finally {
+          if (timeoutId) clearTimeout(timeoutId);
+        }
+      } catch {
+        submittedToServer = false;
+      }
+
+      if (submittedToServer) {
+        const nextLocalState = commitLocalStatePatch((prev) => ({
           ...prev,
-          setoranList: [newDeposit, ...(prev.setoranList || []).filter((s) => s.id !== newDeposit.id)],
-        };
-      });
-    }
+          setoranList: [savedDeposit, ...(prev.setoranList || []).filter((s) => s.id !== savedDeposit.id)],
+          ...(savedAudit ? { auditLogs: [savedAudit, ...(prev.auditLogs || [])] } : {}),
+        }));
+        scheduleShardedFirestoreSync(nextLocalState, 10);
+      } else {
+        await updateState((prev) => {
+          const dupInPrev = findBlockingDoubleDepositClient(
+            newDeposit,
+            prev.setoranList || [],
+            prev.members || [],
+            prev.deletedSetoranIds || [],
+            prev.deletedMemberIds || []
+          );
+          if (dupInPrev) return prev;
+          return {
+            ...prev,
+            setoranList: [newDeposit, ...(prev.setoranList || []).filter((s) => s.id !== newDeposit.id)],
+          };
+        });
+      }
 
-    setIsSubmitting(false);
-    setBuktiSetorSuccess(savedDeposit);
-    setMsg({
-      type: 'success',
-      text: 'Setoran berhasil diajukan! Menunggu verifikasi admin koperasi.',
-    });
-    setBuktiUrl('');
-    if (proofInputRef.current) proofInputRef.current.value = '';
-    setCatatan('');
-    setJumlahHari('');
+      setBuktiSetorSuccess(savedDeposit);
+      setMsg({
+        type: 'success',
+        text: 'Setoran berhasil diajukan! Menunggu verifikasi admin koperasi.',
+      });
+      setBuktiUrl('');
+      if (proofInputRef.current) proofInputRef.current.value = '';
+      setCatatan('');
+      setJumlahHari('');
+    } catch {
+      setMsg({
+        type: 'error',
+        text: 'Terjadi kendala saat mengirim setoran. Silakan coba beberapa saat lagi.',
+      });
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   // Download QRIS as JPG (Req 2: Unduh QRIS sesuai persis dengan yang tampil, termasuk QRIS Dinamis AI)
@@ -2012,16 +2019,23 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               <button
                 type="submit"
                 disabled={isSubmitting || isUploadingProof || !buktiUrl}
-                className="w-full py-3 hws-navy-pattern-header hover:brightness-110 active:scale-[0.99] disabled:opacity-45 disabled:cursor-not-allowed text-white font-extrabold text-sm rounded-xl shadow-lg flex items-center justify-center gap-2 transition-all cursor-pointer"
+                className="w-full py-3 hws-navy-pattern-header hover:brightness-110 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-extrabold text-sm rounded-xl shadow-lg flex items-center justify-center gap-2.5 transition-all cursor-pointer"
               >
-                <Send className="w-4 h-4 text-amber-300" />
-                {isUploadingProof
-                  ? 'Memproses Foto Bukti...'
-                  : isSubmitting
-                  ? 'Mengirim Data...'
-                  : !buktiUrl
-                  ? '⚠️ Wajib Upload Bukti Setoran Dahulu'
-                  : `Kirim Setoran (${formatRupiah(nominalFinal)})`}
+                {isSubmitting ? (
+                  <>
+                    <span className="hws-dual-ring-sm" aria-hidden="true" />
+                    <span>Mengirim Setoran...</span>
+                  </>
+                ) : (
+                  <>
+                    <Send className="w-4 h-4 text-amber-300" />
+                    {isUploadingProof
+                      ? 'Memproses Foto Bukti...'
+                      : !buktiUrl
+                      ? '⚠️ Wajib Upload Bukti Setoran Dahulu'
+                      : `Kirim Setoran (${formatRupiah(nominalFinal)})`}
+                  </>
+                )}
               </button>
             </form>
           </div>
@@ -2768,6 +2782,27 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                 >
                   Ya, Hapus Permanen
                 </button>
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
+      {/* ================= OVERLAY LOADING DUAL RING KIRIM SETORAN ================= */}
+      {isSubmitting && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Mengirim setoran"
+          className="fixed inset-0 z-[70] bg-[#041d17]/55 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] rounded-3xl px-8 py-7 shadow-2xl flex flex-col items-center text-center gap-4 max-w-xs w-full">
+            <div className="hws-dual-ring" aria-hidden="true" />
+            <div className="space-y-1">
+              <div className="text-sm font-extrabold text-[#07261e]">
+                Mengirim Setoran...
+              </div>
+              <div className="text-xs text-slate-600 leading-relaxed">
+                Mohon tunggu, data setoran dan bukti transfer sedang diproses.
               </div>
             </div>
           </div>
