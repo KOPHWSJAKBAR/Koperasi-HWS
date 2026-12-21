@@ -3491,6 +3491,68 @@ function compareMemberTransactionsDescServer(a: any, b: any): number {
 }
 
 const DOUBLE_DEPOSIT_START_DATE = '2026-11-24';
+const MAX_QRIS_SETORAN_PER_HARI = 10;
+
+function normalizeQrisRefIdServer(raw: any): string {
+  return String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9._-]/g, '')
+    .slice(0, 25);
+}
+
+function findExistingQrisRefUsageServer(
+  qrisRefId: any,
+  existingList: any[] = [],
+  deletedSetoranIds: string[] = [],
+  excludeId?: string
+): any | null {
+  const cleanRef = normalizeQrisRefIdServer(qrisRefId);
+  if (!cleanRef) return null;
+  const delSetSet = new Set(deletedSetoranIds || []);
+  for (const s of existingList || []) {
+    if (!s || !s.id || delSetSet.has(s.id)) continue;
+    if (excludeId && s.id === excludeId) continue;
+    if (normalizeQrisRefIdServer(s.qrisRefId) === cleanRef) {
+      return s;
+    }
+  }
+  return null;
+}
+
+function countMemberQrisDepositsTodayServer(
+  member: any,
+  depositFallback: any,
+  existingList: any[] = [],
+  deletedSetoranIds: string[] = [],
+  targetDate: string
+): number {
+  const delSetSet = new Set(deletedSetoranIds || []);
+  const targetId = String(member?.id || depositFallback?.memberId || '').trim();
+  const targetRek = cleanStrServer(member?.nomorRekening || depositFallback?.memberRekening);
+  const targetNama = String(member?.nama || depositFallback?.memberNama || '').trim().toLowerCase();
+
+  let count = 0;
+  for (const s of existingList || []) {
+    if (!s || !s.id || delSetSet.has(s.id)) continue;
+    if (depositFallback?.id && s.id === depositFallback.id) continue;
+    const st = String(s.status || '').toLowerCase();
+    if (st !== 'pending' && st !== 'disetujui' && st !== 'approved') continue;
+    const jenis = String(s.jenis || '').toLowerCase();
+    if (jenis !== 'kewajiban' && jenis !== 'umum') continue;
+    const metode = String(s.metode || 'qris').toLowerCase();
+    if (metode !== 'qris') continue;
+    if (getDepositWibDateStrServer(s) !== targetDate) continue;
+
+    const sameId = targetId && String(s.memberId || '').trim() === targetId;
+    const sameRek = targetRek && cleanStrServer(s.memberRekening) === targetRek;
+    const sameNama = !targetId && !targetRek && targetNama && String(s.memberNama || '').trim().toLowerCase() === targetNama;
+    if (sameId || sameRek || sameNama) {
+      count += 1;
+    }
+  }
+  return count;
+}
 
 function getWibDateStrServer(date: Date = new Date()): string {
   try {
@@ -3585,6 +3647,10 @@ function getDepositDoubleSignatureServer(
   }
   const metodeKey = s.metode === 'tabungan_umum' || s.sumberDana === 'tabungan_umum' ? 'tabungan_umum' : 'qris';
   const nom = Number(s.nominal) || 0;
+  const qrisRef = normalizeQrisRefIdServer(s.qrisRefId);
+  if (metodeKey === 'qris' && qrisRef) {
+    return `${memKey}|${jenisKey}|${metodeKey}|${nom}|${wibDate}|qris:${qrisRef}`;
+  }
   return `${memKey}|${jenisKey}|${metodeKey}|${nom}|${wibDate}`;
 }
 
@@ -5665,6 +5731,48 @@ async function startServer() {
           message: 'Setoran ini sudah diproses sebelumnya.',
           deposit: existingSetoran,
         });
+      }
+
+      // Normalisasi & validasi QRIS Single-Use (1 QRIS hanya untuk 1x transaksi)
+      if (!isTftu && deposit.qrisRefId) {
+        const cleanQrisRef = normalizeQrisRefIdServer(deposit.qrisRefId);
+        if (cleanQrisRef) {
+          deposit.qrisRefId = cleanQrisRef;
+          deposit.qrisSingleUse = true;
+          const reusedQris = findExistingQrisRefUsageServer(
+            cleanQrisRef,
+            currentState.setoranList || [],
+            currentState.deletedSetoranIds || [],
+            deposit.id
+          );
+          if (reusedQris) {
+            return res.status(409).json({
+              error: 'QRIS ini sudah pernah digunakan untuk 1 transaksi. Silakan buat QRIS baru untuk transaksi berikutnya.',
+              qrisAlreadyUsed: true,
+              existingDeposit: reusedQris,
+            });
+          }
+        }
+      }
+
+      // Batas harian QRIS setoran tabungan anggota: maksimal 10x transaksi per hari (WIB)
+      if (!isSedekah && deposit.metode === 'qris') {
+        const todayWib = getDepositWibDateStrServer(deposit) || getWibDateStrServer(now);
+        const todayQrisCount = countMemberQrisDepositsTodayServer(
+          targetMember,
+          deposit,
+          currentState.setoranList || [],
+          currentState.deletedSetoranIds || [],
+          todayWib
+        );
+        if (todayQrisCount >= MAX_QRIS_SETORAN_PER_HARI) {
+          return res.status(429).json({
+            error: `Batas maksimal setoran QRIS hari ini (${MAX_QRIS_SETORAN_PER_HARI}x/hari) telah tercapai. Silakan lanjutkan setoran besok.`,
+            dailyLimitReached: true,
+            dailyCount: todayQrisCount,
+            dailyLimit: MAX_QRIS_SETORAN_PER_HARI,
+          });
+        }
       }
 
       // Deteksi setoran double mulai tanggal 24/11/2026 (WIB): jangan masukkan atau tampilkan data double
@@ -9355,8 +9463,10 @@ Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang t
         customMerchantName: bodyMerchantName,
         adminTest,
         target,
+        singleUse,
       } = req.body || {};
 
+      const isSingleUse = Boolean(singleUse);
       const isSedekahTarget = target === 'sedekah';
       const amountNum = Math.round(Number(nominal) || 0);
       if (amountNum <= 0) {
@@ -9423,7 +9533,7 @@ Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang t
       const effectiveFeeVal = useClientFallbackMeta
         ? Math.max(0, Number(bodyFeeValue) || 0)
         : (Number(savedCfg?.feeValue) || 0);
-      const effectiveRefId = adminTest
+      const effectiveRefId = adminTest || isSingleUse
         ? String(bodyRefId || '').trim()
         : ((savedCfg?.includeRefTag62 ?? true) ? String(bodyRefId || '').trim() : '');
       const effectiveMerchantName = useClientFallbackMeta
@@ -9433,7 +9543,7 @@ Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang t
         : (savedCfg?.merchantName || '');
 
       const cacheKey = `${isSedekahTarget ? 'sedekah' : 'setoran'}|${resolvedStatic}|${amountNum}|${effectiveFeeType}|${effectiveFeeVal}|${effectiveRefId}|${effectiveMerchantName}`;
-      const cached = qrisAiConvertCache.get(cacheKey);
+      const cached = isSingleUse ? null : qrisAiConvertCache.get(cacheKey);
       const cacheTtlMs = cached?.aiVerified ? 1000 * 60 * 30 : 1000 * 60 * 2;
       if (cached && Date.now() - cached.cachedAt < cacheTtlMs) {
         return res.json({ success: true, ...cached, fromCache: true });
@@ -9455,10 +9565,12 @@ Jika ada gambar poster QRIS terlampir, cocokkan pula nama merchant / NMID yang t
         color: { dark: '#0f172a', light: '#ffffff' },
       });
 
-      let aiSummary = `QRIS Dinamis EMVCo aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Tag 01=12, CRC ${converted.crc}).`;
+      let aiSummary = isSingleUse
+        ? `QRIS Dinamis 1x pakai aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Ref: ${effectiveRefId || '-'}, CRC ${converted.crc}).`
+        : `QRIS Dinamis EMVCo aktif untuk nominal Rp ${amountNum.toLocaleString('id-ID')} (Tag 01=12, CRC ${converted.crc}).`;
       let aiVerified = false;
 
-      const ai = getGeminiServerClient();
+      const ai = isSingleUse ? null : getGeminiServerClient();
       if (ai) {
         try {
           const interaction: any = await Promise.race([

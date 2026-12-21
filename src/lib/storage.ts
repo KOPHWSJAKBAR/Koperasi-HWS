@@ -2201,6 +2201,74 @@ export function findMemberForDeposit(s: any, members: MemberUser[], deletedMemSe
 }
 
 export const DOUBLE_DEPOSIT_START_DATE = '2026-11-24';
+export const MAX_QRIS_SETORAN_PER_HARI = 10;
+
+export function normalizeQrisRefId(raw: any): string {
+  return String(raw || '')
+    .trim()
+    .toUpperCase()
+    .replace(/[^A-Z0-9._-]/g, '')
+    .slice(0, 25);
+}
+
+export function findExistingQrisRefUsageClient(
+  qrisRefId: any,
+  existingList: SetoranVerifikasi[] = [],
+  deletedSetoranIds: string[] = [],
+  excludeId?: string
+): SetoranVerifikasi | null {
+  const cleanRef = normalizeQrisRefId(qrisRefId);
+  if (!cleanRef) return null;
+  const delSetSet = new Set(deletedSetoranIds || []);
+  for (const s of existingList || []) {
+    if (!s || !s.id || delSetSet.has(s.id)) continue;
+    if (excludeId && s.id === excludeId) continue;
+    if (normalizeQrisRefId((s as any).qrisRefId) === cleanRef) {
+      return s;
+    }
+  }
+  return null;
+}
+
+export function countMemberQrisDepositsTodayClient(
+  member: { id?: string; nomorRekening?: string; nama?: string } | undefined | null,
+  existingList: SetoranVerifikasi[] = [],
+  deletedSetoranIds: string[] = [],
+  deletedMemberIds: string[] = [],
+  members: MemberUser[] = [],
+  dateStr?: string
+): number {
+  if (!member) return 0;
+  const targetDate = dateStr || getWibDateStr(new Date());
+  const delSetSet = new Set(deletedSetoranIds || []);
+  const delMemSet = new Set(deletedMemberIds || []);
+  const targetId = String(member.id || '').trim();
+  const targetRek = cleanStr(member.nomorRekening);
+  const targetNama = String(member.nama || '').trim().toLowerCase();
+
+  let count = 0;
+  for (const s of existingList || []) {
+    if (!s || !s.id || delSetSet.has(s.id)) continue;
+    const st = String(s.status || '').toLowerCase();
+    // Hanya hitung pengajuan aktif/sah (pending atau disetujui)
+    if (st !== 'pending' && st !== 'disetujui' && st !== 'approved') continue;
+    const jenis = String(s.jenis || '').toLowerCase();
+    if (jenis !== 'kewajiban' && jenis !== 'umum') continue;
+    const metode = String(s.metode || 'qris').toLowerCase();
+    if (metode !== 'qris') continue;
+    const wibDate = getDepositWibDateStr(s);
+    if (wibDate !== targetDate) continue;
+
+    const matched = findMemberForDeposit(s, members, delMemSet);
+    const sameId = targetId && (matched?.id === targetId || String(s.memberId || '').trim() === targetId);
+    const sameRek = targetRek && cleanStr(s.memberRekening) === targetRek;
+    const sameNama = !targetId && !targetRek && targetNama && String(s.memberNama || '').trim().toLowerCase() === targetNama;
+    if (sameId || sameRek || sameNama) {
+      count += 1;
+    }
+  }
+  return count;
+}
 
 export function getDepositWibDateStr(s: any): string {
   if (!s) return '';
@@ -2260,6 +2328,10 @@ export function getDepositDoubleSignature(
   }
   const metodeKey = s.metode === 'tabungan_umum' || s.sumberDana === 'tabungan_umum' ? 'tabungan_umum' : 'qris';
   const nom = Number(s.nominal) || 0;
+  const qrisRef = normalizeQrisRefId(s.qrisRefId);
+  if (metodeKey === 'qris' && qrisRef) {
+    return `${memKey}|${jenisKey}|${metodeKey}|${nom}|${wibDate}|qris:${qrisRef}`;
+  }
   return `${memKey}|${jenisKey}|${metodeKey}|${nom}|${wibDate}`;
 }
 

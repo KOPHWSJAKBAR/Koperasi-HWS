@@ -22,6 +22,10 @@ import {
   findBlockingDoubleDepositClient,
   deduplicateSetoranListPostCutoffClient,
   getDepositDoubleSignature,
+  MAX_QRIS_SETORAN_PER_HARI,
+  countMemberQrisDepositsTodayClient,
+  findExistingQrisRefUsageClient,
+  normalizeQrisRefId,
 } from '../lib/storage';
 import { sendRealtimeNotification } from '../lib/fcm';
 import { uploadToCloudStorage } from '../lib/cloudStorage';
@@ -47,7 +51,7 @@ import {
   Trash2,
   Sparkles,
 } from 'lucide-react';
-import { convertStaticToDynamicQris } from '../lib/qris';
+import { convertStaticToDynamicQris, generateSingleUseQrisRef } from '../lib/qris';
 import {
   decodeQrisFromImageClient,
   generateDynamicQrisPosterJpg,
@@ -201,8 +205,47 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
   const [dynamicQrisError, setDynamicQrisError] = useState<string>('');
   const [dynamicQrisTrigger, setDynamicQrisTrigger] = useState(0);
 
+  // Single-use QRIS Reference ID (1 QRIS hanya untuk 1x transaksi) & Kuota 10x/hari
+  const [qrisSessionRef, setQrisSessionRef] = useState<string>(() =>
+    generateSingleUseQrisRef(qrisDinamisCfg?.refPrefix || 'HWS')
+  );
+  const rotateQrisSessionRef = () => {
+    setQrisSessionRef(generateSingleUseQrisRef(qrisDinamisCfg?.refPrefix || 'HWS'));
+    setDynamicQrisTrigger((c) => c + 1);
+  };
+
+  const todayWibStr = getWibDateStr(new Date());
+  const qrisTodayCount = isMember
+    ? countMemberQrisDepositsTodayClient(
+        currentMember,
+        state.setoranList || [],
+        state.deletedSetoranIds || [],
+        state.deletedMemberIds || [],
+        state.members || [],
+        todayWibStr
+      )
+    : 0;
+  const qrisRemainingToday = Math.max(0, MAX_QRIS_SETORAN_PER_HARI - qrisTodayCount);
+  const isDailyQrisLimitReached = isMember && qrisTodayCount >= MAX_QRIS_SETORAN_PER_HARI;
+  const isCurrentRefAlreadyUsed = Boolean(
+    isMember &&
+      qrisSessionRef &&
+      findExistingQrisRefUsageClient(
+        qrisSessionRef,
+        state.setoranList || [],
+        state.deletedSetoranIds || []
+      )
+  );
+
+  // Jika ref aktif ternyata sudah terpakai (mis. sinkronisasi dari tab/perangkat lain), otomatis buat ref baru
   useEffect(() => {
-    if (!isMember || !isDynamicQrisActive || nominalFinal <= 0) {
+    if (isMember && isCurrentRefAlreadyUsed && !isSubmitting && !isDailyQrisLimitReached) {
+      setQrisSessionRef(generateSingleUseQrisRef(qrisDinamisCfg?.refPrefix || 'HWS'));
+    }
+  }, [isMember, isCurrentRefAlreadyUsed, isSubmitting, isDailyQrisLimitReached, qrisDinamisCfg?.refPrefix]);
+
+  useEffect(() => {
+    if (!isMember || !isDynamicQrisActive || nominalFinal <= 0 || isDailyQrisLimitReached) {
       setDynamicQrData(null);
       setDynamicQrisError('');
       setIsGeneratingDynamicQris(false);
@@ -214,16 +257,15 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     setDynamicQrisError('');
 
     const timer = setTimeout(async () => {
-      const refId = qrisDinamisCfg?.includeRefTag62
-        ? `${qrisDinamisCfg.refPrefix || 'HWS'}-${(currentMember?.nomorAnggota || currentMember?.id || '').replace(/[^a-zA-Z0-9]/g, '').slice(-12)}`
-        : '';
+      const refId = normalizeQrisRefId(qrisSessionRef) || generateSingleUseQrisRef(qrisDinamisCfg?.refPrefix || 'HWS');
       try {
         const res = await fetch('/api/qris/ai-convert-dynamic', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({
             nominal: nominalFinal,
-            referenceId: refId || undefined,
+            referenceId: refId,
+            singleUse: true,
             staticPayload: qrisDinamisCfg?.staticPayload || undefined,
             feeType: qrisDinamisCfg?.feeType,
             feeValue: qrisDinamisCfg?.feeValue,
@@ -273,7 +315,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
             merchantCity: converted.merchantCity,
             nmid: converted.nmid,
             acquirerName: qrisDinamisCfg?.acquirerName || 'QRIS Nasional',
-            aiSummary: `QRIS Dinamis EMVCo aktif untuk nominal ${formatRupiah(converted.nominal)} (Tag 01=12, CRC ${converted.crc}).`,
+            aiSummary: `QRIS Dinamis 1x pakai aktif untuk nominal ${formatRupiah(converted.nominal)} (Ref: ${refId}, CRC ${converted.crc}).`,
           });
           setDynamicQrisError('');
         } catch (fallbackErr: any) {
@@ -306,6 +348,8 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     qrisDinamisCfg?.updatedAt,
     currentMember?.nomorAnggota,
     currentMember?.id,
+    qrisSessionRef,
+    isDailyQrisLimitReached,
     dynamicQrisTrigger,
   ]);
 
@@ -375,6 +419,40 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     const jamWib = getWibTimeStr(now, false);
     const createdAtIso = now.toISOString();
 
+    // Batas kuota QRIS harian anggota: maksimal 10x transaksi per hari (WIB)
+    if (isDailyQrisLimitReached) {
+      setMsg({
+        type: 'error',
+        text: `Batas maksimal setoran QRIS hari ini (${MAX_QRIS_SETORAN_PER_HARI}x/hari) telah tercapai. Silakan lanjutkan setoran besok.`,
+      });
+      return;
+    }
+
+    const activeQrisRef = normalizeQrisRefId(qrisSessionRef);
+    if (!activeQrisRef) {
+      rotateQrisSessionRef();
+      setMsg({
+        type: 'error',
+        text: 'ID QRIS transaksi belum siap. QRIS baru telah dibuat, silakan ulangi pengiriman.',
+      });
+      return;
+    }
+
+    // Validasi 1x pakai: QRIS yang sudah digunakan tidak dapat dikirim ulang
+    const usedQris = findExistingQrisRefUsageClient(
+      activeQrisRef,
+      state.setoranList || [],
+      state.deletedSetoranIds || []
+    );
+    if (usedQris) {
+      rotateQrisSessionRef();
+      setMsg({
+        type: 'error',
+        text: 'QRIS ini sudah pernah digunakan untuk 1 transaksi. QRIS baru telah dibuat otomatis, silakan scan ulang jika ingin menyetor lagi.',
+      });
+      return;
+    }
+
     const blockingDup = findBlockingDoubleDepositClient(
       {
         memberId: currentMember.id,
@@ -385,6 +463,8 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
         nominal: nominalFinal,
         tanggal: tglWib,
         createdAt: createdAtIso,
+        qrisRefId: activeQrisRef,
+        qrisSingleUse: true,
       },
       state.setoranList || [],
       state.members || [],
@@ -437,6 +517,9 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
         tanggal: tglWib,
         jam: jamWib,
         createdAt: createdAtIso,
+        qrisRefId: activeQrisRef,
+        qrisCrc: dynamicQrData?.crc || undefined,
+        qrisSingleUse: true,
       };
 
       // Online submission to server (Req 2 & 4) dengan timeout & resilient Firestore fallback
@@ -464,6 +547,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
           if (!submitRes.ok) {
             // Hanya hentikan pengajuan jika server secara eksplisit menolak validasi bisnis (4xx + JSON error)
             if (submitRes.status >= 400 && submitRes.status < 500 && resData?.error) {
+              if (resData?.qrisAlreadyUsed) {
+                setDynamicQrData(null);
+                rotateQrisSessionRef();
+              }
               setMsg({
                 type: 'error',
                 text: resData.error,
@@ -493,7 +580,30 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
         }));
         scheduleShardedFirestoreSync(nextLocalState, 10);
       } else {
+        let offlineBlockReason = '';
         await updateState((prev) => {
+          const usedInPrev = findExistingQrisRefUsageClient(
+            newDeposit.qrisRefId,
+            prev.setoranList || [],
+            prev.deletedSetoranIds || [],
+            newDeposit.id
+          );
+          if (usedInPrev) {
+            offlineBlockReason = 'qris_used';
+            return prev;
+          }
+          const countInPrev = countMemberQrisDepositsTodayClient(
+            currentMember,
+            prev.setoranList || [],
+            prev.deletedSetoranIds || [],
+            prev.deletedMemberIds || [],
+            prev.members || [],
+            tglWib
+          );
+          if (countInPrev >= MAX_QRIS_SETORAN_PER_HARI) {
+            offlineBlockReason = 'daily_limit';
+            return prev;
+          }
           const dupInPrev = findBlockingDoubleDepositClient(
             newDeposit,
             prev.setoranList || [],
@@ -501,23 +611,53 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
             prev.deletedSetoranIds || [],
             prev.deletedMemberIds || []
           );
-          if (dupInPrev) return prev;
+          if (dupInPrev) {
+            offlineBlockReason = 'duplicate';
+            return prev;
+          }
           return {
             ...prev,
             setoranList: [newDeposit, ...(prev.setoranList || []).filter((s) => s.id !== newDeposit.id)],
           };
         });
+        if (offlineBlockReason === 'qris_used') {
+          setDynamicQrData(null);
+          rotateQrisSessionRef();
+          setMsg({
+            type: 'error',
+            text: 'QRIS ini sudah pernah digunakan untuk 1 transaksi. Silakan gunakan QRIS baru yang telah dibuat.',
+          });
+          return;
+        }
+        if (offlineBlockReason === 'daily_limit') {
+          setMsg({
+            type: 'error',
+            text: `Batas maksimal setoran QRIS hari ini (${MAX_QRIS_SETORAN_PER_HARI}x/hari) telah tercapai. Silakan lanjutkan setoran besok.`,
+          });
+          return;
+        }
+        if (offlineBlockReason === 'duplicate') {
+          setMsg({
+            type: 'error',
+            text: 'Setoran ganda terdeteksi. Data double tidak dimasukkan.',
+          });
+          return;
+        }
       }
 
       setBuktiSetorSuccess(savedDeposit);
       setMsg({
         type: 'success',
-        text: 'Setoran berhasil diajukan! Menunggu verifikasi admin koperasi.',
+        text: 'Setoran berhasil diajukan! QRIS sebelumnya telah dinonaktifkan (1x pakai). Menunggu verifikasi admin koperasi.',
       });
       setBuktiUrl('');
       if (proofInputRef.current) proofInputRef.current.value = '';
       setCatatan('');
       setJumlahHari('');
+      // Hanguskan QRIS yang barusan dipakai & siapkan QRIS single-use baru untuk transaksi berikutnya
+      setDynamicQrData(null);
+      setQrisSessionRef(generateSingleUseQrisRef(qrisDinamisCfg?.refPrefix || 'HWS'));
+      setDynamicQrisTrigger((c) => c + 1);
     } catch {
       setMsg({
         type: 'error',
@@ -1801,9 +1941,12 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                         <span className="text-[9px] px-2 py-0.5 bg-amber-400 text-[#07261e] font-extrabold rounded-full">
                           {isDynamicQrisActive ? 'QRIS Dinamis' : 'Khusus QRIS'}
                         </span>
+                        <span className="text-[9px] px-2 py-0.5 bg-emerald-400/25 border border-emerald-300/50 text-emerald-100 font-bold rounded-full">
+                          1x Pakai
+                        </span>
                       </div>
                       <div className="text-[10px] text-emerald-100/85">
-                        Scan via BCA Mobile, Livin Mandiri, BRImo, BNI, Dana, OVO, Gopay, ShopeePay
+                        Maks. {MAX_QRIS_SETORAN_PER_HARI}x setoran QRIS/hari • 1 barcode hanya untuk 1x transaksi
                       </div>
                     </div>
                   </div>
@@ -1813,6 +1956,22 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       {formatRupiah(nominalFinal)}
                     </div>
                   </div>
+                </div>
+                <div className="pt-1.5 border-t border-white/15 flex items-center justify-between gap-2 flex-wrap text-[10px]">
+                  <span className="text-emerald-100/90 font-mono">
+                    ID QRIS: <b className="text-white">{qrisSessionRef}</b>
+                  </span>
+                  <span
+                    className={`px-2 py-0.5 rounded-full font-bold ${
+                      isDailyQrisLimitReached
+                        ? 'bg-rose-500 text-white'
+                        : qrisRemainingToday <= 2
+                        ? 'bg-amber-400 text-[#07261e]'
+                        : 'bg-emerald-500/30 text-emerald-100 border border-emerald-300/40'
+                    }`}
+                  >
+                    Kuota Hari Ini: {qrisTodayCount}/{MAX_QRIS_SETORAN_PER_HARI} (Sisa {qrisRemainingToday}x)
+                  </span>
                 </div>
               </div>
 
@@ -1827,7 +1986,17 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   </span>
                 </div>
 
-                {isDynamicQrisActive ? (
+                {isDailyQrisLimitReached ? (
+                  <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-1.5">
+                    <div className="font-extrabold flex items-center justify-center gap-1.5">
+                      <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                      <span>Kuota Setoran QRIS Hari Ini Habis ({MAX_QRIS_SETORAN_PER_HARI}/{MAX_QRIS_SETORAN_PER_HARI})</span>
+                    </div>
+                    <p className="text-[11px] text-rose-700">
+                      Setiap anggota dapat melakukan setoran QRIS maksimal {MAX_QRIS_SETORAN_PER_HARI}x per hari. Silakan kembali besok untuk melakukan setoran berikutnya.
+                    </p>
+                  </div>
+                ) : isDynamicQrisActive ? (
                   nominalFinal <= 0 ? (
                     <div className="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-[11px] text-amber-900 font-semibold">
                       Isi jumlah hari / nominal setoran di atas terlebih dahulu agar barcode QRIS Dinamis dibuat otomatis sesuai nominal Anda.
@@ -1900,22 +2069,25 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   <button
                     type="button"
                     onClick={handleDownloadQrisJpg}
-                    disabled={isDynamicQrisActive && (nominalFinal <= 0 || isGeneratingDynamicQris || !dynamicQrData)}
+                    disabled={isDailyQrisLimitReached || (isDynamicQrisActive && (nominalFinal <= 0 || isGeneratingDynamicQris || !dynamicQrData))}
                     className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-xl shadow-md transition-all active:scale-95 cursor-pointer disabled:opacity-50"
                   >
                     <Download className="w-3.5 h-3.5" />
                     <span>{isDynamicQrisActive ? 'Unduh QRIS Dinamis (JPG)' : 'Unduh QRIS (JPG)'}</span>
                   </button>
-                  {isDynamicQrisActive && nominalFinal > 0 && !isGeneratingDynamicQris && (
+                  {!isDailyQrisLimitReached && !isGeneratingDynamicQris && (
                     <button
                       type="button"
-                      onClick={() => setDynamicQrisTrigger((c) => c + 1)}
+                      onClick={rotateQrisSessionRef}
                       className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-[#07261e] text-[11px] font-bold rounded-xl cursor-pointer"
                     >
                       <RefreshCw className="w-3 h-3" />
-                      <span>Refresh QRIS</span>
+                      <span>Buat QRIS Baru</span>
                     </button>
                   )}
+                </div>
+                <div className="text-[10px] text-slate-500 pt-0.5">
+                  Setiap barcode QRIS hanya berlaku untuk 1x transaksi. Setelah setoran dikirim, QRIS lama hangus otomatis.
                 </div>
               </div>
 
@@ -2018,7 +2190,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
               <button
                 type="submit"
-                disabled={isSubmitting || isUploadingProof || !buktiUrl}
+                disabled={isSubmitting || isUploadingProof || !buktiUrl || isDailyQrisLimitReached}
                 className="w-full py-3 hws-navy-pattern-header hover:brightness-110 active:scale-[0.99] disabled:opacity-60 disabled:cursor-not-allowed text-white font-extrabold text-sm rounded-xl shadow-lg flex items-center justify-center gap-2.5 transition-all cursor-pointer"
               >
                 {isSubmitting ? (
@@ -2029,7 +2201,9 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                 ) : (
                   <>
                     <Send className="w-4 h-4 text-amber-300" />
-                    {isUploadingProof
+                    {isDailyQrisLimitReached
+                      ? `Batas Setoran QRIS Hari Ini Tercapai (${MAX_QRIS_SETORAN_PER_HARI}/${MAX_QRIS_SETORAN_PER_HARI})`
+                      : isUploadingProof
                       ? 'Memproses Foto Bukti...'
                       : !buktiUrl
                       ? '⚠️ Wajib Upload Bukti Setoran Dahulu'

@@ -329,3 +329,31 @@ export function convertStaticToDynamicQris(
     tagsCount: filteredTags.length + 1,
   };
 }
+
+/**
+ * Generates a unique single-use QRIS reference ID (max 25 chars, EMVCo Tag 62 subtag 05 safe).
+ * Ensures every generated dynamic QRIS payload is distinct and bound to 1 transaction only.
+ */
+export function generateSingleUseQrisRef(prefix: string = 'HWS'): string {
+  const cleanPrefix = String(prefix || 'HWS')
+    .toUpperCase()
+    .replace(/[^A-Z0-9]/g, '')
+    .slice(0, 6) || 'HWS';
+  const timePart = Date.now().toString(36).toUpperCase().slice(-6);
+  let randPart = '';
+  try {
+    const gCrypto = typeof globalThis !== 'undefined' ? (globalThis as any).crypto : undefined;
+    if (gCrypto && typeof gCrypto.getRandomValues === 'function') {
+      const buf = new Uint8Array(4);
+      gCrypto.getRandomValues(buf);
+      randPart = Array.from(buf)
+        .map((b) => (b % 36).toString(36).toUpperCase())
+        .join('');
+    }
+  } catch {}
+  if (!randPart) {
+    randPart = Math.random().toString(36).toUpperCase().slice(2, 6).padEnd(4, 'X');
+  }
+  return `${cleanPrefix}-${timePart}-${randPart}`.slice(0, 25);
+}
+

@@ -265,6 +265,9 @@ export interface SetoranVerifikasi {
   jam?: string;
   excludeFromLedger?: boolean;
   doubleRefId?: string;
+  qrisRefId?: string;
+  qrisCrc?: string;
+  qrisSingleUse?: boolean;
 }
 
 export type TipeMutasi = 'masuk' | 'keluar'; // Kredit = masuk, Debit = keluar
