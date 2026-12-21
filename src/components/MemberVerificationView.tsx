@@ -205,6 +205,9 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
   const [dynamicQrisError, setDynamicQrisError] = useState<string>('');
   const [dynamicQrisTrigger, setDynamicQrisTrigger] = useState(0);
 
+  // Panel QRIS hanya tampil setelah anggota mengisi jumlah hari/nominal & klik tombol "Pembayaran QRIS"
+  const [isQrisPanelOpen, setIsQrisPanelOpen] = useState(false);
+
   // Single-use QRIS Reference ID (1 QRIS hanya untuk 1x transaksi) & berlaku 1 jam (tanpa batasan kuota harian)
   const [qrisSessionRef, setQrisSessionRef] = useState<string>(() =>
     generateSingleUseQrisRef(qrisDinamisCfg?.refPrefix || 'HWS')
@@ -222,14 +225,40 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     setDynamicQrisTrigger((c) => c + 1);
   };
 
+  const handleOpenQrisPayment = () => {
+    if (jenisSetoran === 'kewajiban' && daysCount <= 0) {
+      setMsg({
+        type: 'error',
+        text: 'Silakan masukkan jumlah hari setoran terlebih dahulu sebelum menekan tombol Pembayaran QRIS.',
+      });
+      return;
+    }
+    if (nominalFinal <= 0) {
+      setMsg({
+        type: 'error',
+        text: 'Nominal setoran harus lebih dari Rp 0 untuk menampilkan QRIS.',
+      });
+      return;
+    }
+    setMsg(null);
+    const freshNow = Date.now();
+    setQrisSessionRef(generateSingleUseQrisRef(qrisDinamisCfg?.refPrefix || 'HWS'));
+    setQrisCreatedAtMs(freshNow);
+    setNowMs(freshNow);
+    setDynamicQrData(null);
+    setDynamicQrisError('');
+    setIsQrisPanelOpen(true);
+    setDynamicQrisTrigger((c) => c + 1);
+  };
+
   useEffect(() => {
-    if (!isMember) return;
+    if (!isMember || !isQrisPanelOpen) return;
     const interval = setInterval(() => setNowMs(Date.now()), 1000);
     return () => clearInterval(interval);
-  }, [isMember]);
+  }, [isMember, isQrisPanelOpen]);
 
   const qrisRemainingMs = Math.max(0, qrisExpiresAtMs - nowMs);
-  const isQrisExpiredNow = isMember && isQrisExpired(qrisExpiresAtMs, qrisCreatedAtMs, nowMs);
+  const isQrisExpiredNow = isMember && isQrisPanelOpen && isQrisExpired(qrisExpiresAtMs, qrisCreatedAtMs, nowMs);
   const qrisCountdownText = (() => {
     const totalSec = Math.floor(qrisRemainingMs / 1000);
     const hrs = Math.floor(totalSec / 3600);
@@ -237,6 +266,19 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     const secs = totalSec % 60;
     const pad = (n: number) => String(n).padStart(2, '0');
     return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+  })();
+  const qrisExpiredClockWib = (() => {
+    try {
+      const timeStr = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(new Date(qrisExpiresAtMs));
+      return `${timeStr.replace('.', ':')} WIB`;
+    } catch {
+      return getWibTimeStr(new Date(qrisExpiresAtMs), false) + ' WIB';
+    }
   })();
 
   const isCurrentRefAlreadyUsed = Boolean(
@@ -260,7 +302,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
   }, [isMember, isCurrentRefAlreadyUsed, isSubmitting, qrisDinamisCfg?.refPrefix]);
 
   useEffect(() => {
-    if (!isMember || !isDynamicQrisActive || nominalFinal <= 0 || isQrisExpiredNow) {
+    if (!isMember || !isQrisPanelOpen || !isDynamicQrisActive || nominalFinal <= 0 || isQrisExpiredNow) {
       setDynamicQrData(null);
       setDynamicQrisError('');
       setIsGeneratingDynamicQris(false);
@@ -364,6 +406,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     currentMember?.nomorAnggota,
     currentMember?.id,
     qrisSessionRef,
+    isQrisPanelOpen,
     isQrisExpiredNow,
     dynamicQrisTrigger,
   ]);
@@ -662,7 +705,8 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
       if (proofInputRef.current) proofInputRef.current.value = '';
       setCatatan('');
       setJumlahHari('');
-      // Hanguskan QRIS yang barusan dipakai & buat QRIS single-use baru (masa berlaku 1 jam)
+      // Tutup panel QRIS lama & hanguskan QRIS yang barusan dipakai
+      setIsQrisPanelOpen(false);
       rotateQrisSessionRef();
     } catch {
       setMsg({
@@ -1817,7 +1861,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                 <div className="grid grid-cols-2 gap-2">
                   <button
                     type="button"
-                    onClick={() => setJenisSetoran('kewajiban')}
+                    onClick={() => {
+                      setJenisSetoran('kewajiban');
+                      setIsQrisPanelOpen(false);
+                    }}
                     className={`py-3 px-3 rounded-2xl text-left border transition-all cursor-pointer ${
                       jenisSetoran === 'kewajiban'
                         ? 'hws-navy-pattern-header border-[#07261e] text-white shadow-md'
@@ -1834,7 +1881,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
                   <button
                     type="button"
-                    onClick={() => setJenisSetoran('umum')}
+                    onClick={() => {
+                      setJenisSetoran('umum');
+                      setIsQrisPanelOpen(false);
+                    }}
                     className={`py-3 px-3 rounded-2xl text-left border transition-all cursor-pointer ${
                       jenisSetoran === 'umum'
                         ? 'hws-navy-pattern-header border-[#07261e] text-white shadow-md'
@@ -1865,7 +1915,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                         max={365}
                         placeholder="Ketik hari (misal: 30)"
                         value={jumlahHari}
-                        onChange={(e) => setJumlahHari(e.target.value)}
+                        onChange={(e) => {
+                          setJumlahHari(e.target.value);
+                          if (isQrisPanelOpen) setIsQrisPanelOpen(false);
+                        }}
                         className="w-48 px-3 py-2 bg-white/95 border border-amber-400 rounded-xl text-center text-sm font-bold text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
                       />
                       <span className="text-xs text-slate-700 font-medium">Hari (x Rp 2.000 / hari)</span>
@@ -1915,7 +1968,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       step={100}
                       required
                       value={nominalUmum}
-                      onChange={(e) => setNominalUmum(e.target.value)}
+                      onChange={(e) => {
+                        setNominalUmum(e.target.value);
+                        if (isQrisPanelOpen) setIsQrisPanelOpen(false);
+                      }}
                       className="w-full pl-9 pr-3 py-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-sm font-bold text-[#07261e] focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25"
                     />
                   </div>
@@ -1924,7 +1980,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       <button
                         key={quick}
                         type="button"
-                        onClick={() => setNominalUmum(String(quick))}
+                        onClick={() => {
+                          setNominalUmum(String(quick));
+                          if (isQrisPanelOpen) setIsQrisPanelOpen(false);
+                        }}
                         className="py-1 px-2.5 bg-white/90 hover:bg-emerald-50 border border-[#082d23]/15 text-[10px] text-[#07261e] rounded-lg font-semibold cursor-pointer"
                       >
                         {formatRupiah(quick).replace(',00', '')}
@@ -1934,179 +1993,209 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                 </div>
               )}
 
-              {/* PILIHAN METODE SETORAN: KHUSUS SCAN QRIS RESMI */}
-              <div className="p-3.5 hws-navy-pattern-header border border-white/20 rounded-2xl space-y-2 text-white shadow-md">
-                <div className="flex items-center justify-between gap-2">
-                  <div className="flex items-center gap-2.5">
-                    <div className="w-9 h-9 rounded-xl bg-white/15 text-amber-300 flex items-center justify-center shrink-0 border border-white/20">
+              {/* TOMBOL PEMBAYARAN QRIS (klik untuk memunculkan logo QRIS, nominal, countdown expired & tombol unduhan) */}
+              <div className="space-y-3">
+                <button
+                  type="button"
+                  onClick={handleOpenQrisPayment}
+                  className="w-full p-3.5 hws-navy-pattern-header hover:brightness-110 active:scale-[0.99] border border-white/25 rounded-2xl text-white shadow-lg flex items-center justify-between gap-3 transition-all cursor-pointer"
+                >
+                  <div className="flex items-center gap-3 text-left">
+                    <div className="w-10 h-10 rounded-xl bg-amber-400 text-[#07261e] flex items-center justify-center shrink-0 shadow">
                       <QrCode className="w-5 h-5" />
                     </div>
                     <div>
-                      <div className="text-xs font-black text-white flex items-center gap-1.5 flex-wrap">
-                        <span>Metode Pembayaran: QRIS Resmi Koperasi</span>
-                        <span className="text-[9px] px-2 py-0.5 bg-amber-400 text-[#07261e] font-extrabold rounded-full">
-                          {isDynamicQrisActive ? 'QRIS Dinamis' : 'Khusus QRIS'}
-                        </span>
+                      <div className="text-sm font-black text-white flex items-center gap-1.5 flex-wrap">
+                        <span>Pembayaran QRIS</span>
                         <span className="text-[9px] px-2 py-0.5 bg-emerald-400/25 border border-emerald-300/50 text-emerald-100 font-bold rounded-full">
                           1x Pakai
                         </span>
-                        <span className="text-[9px] px-2 py-0.5 bg-white/15 border border-white/30 text-white font-bold rounded-full">
-                          Berlaku 1 Jam
-                        </span>
                       </div>
-                      <div className="text-[10px] text-emerald-100/85">
-                        Tanpa batasan kuota harian • 1 barcode hanya untuk 1x transaksi &amp; berlaku 1 jam
+                      <div className="text-[10px] text-emerald-100/90">
+                        {isQrisPanelOpen
+                          ? 'Klik untuk membuat ulang QRIS baru (berlaku 1 jam)'
+                          : 'Klik untuk menampilkan logo QRIS & tombol unduhan'}
                       </div>
                     </div>
                   </div>
                   <div className="text-right shrink-0">
-                    <div className="text-[9px] text-emerald-100/80">Total Setoran</div>
-                    <div className="text-xs font-mono font-black text-amber-300">
+                    <div className="text-[9px] text-emerald-100/80">Total</div>
+                    <div className="text-xs sm:text-sm font-mono font-black text-amber-300">
                       {formatRupiah(nominalFinal)}
                     </div>
                   </div>
-                </div>
-                <div className="pt-1.5 border-t border-white/15 flex items-center justify-between gap-2 flex-wrap text-[10px]">
-                  <span className="text-emerald-100/90 font-mono">
-                    ID QRIS: <b className="text-white">{qrisSessionRef}</b>
-                  </span>
-                  <span
-                    className={`px-2 py-0.5 rounded-full font-bold font-mono inline-flex items-center gap-1 ${
-                      isQrisExpiredNow
-                        ? 'bg-rose-500 text-white'
-                        : qrisRemainingMs <= 10 * 60 * 1000
-                        ? 'bg-amber-400 text-[#07261e]'
-                        : 'bg-emerald-500/30 text-emerald-100 border border-emerald-300/40'
-                    }`}
-                  >
-                    <Clock className="w-3 h-3" />
-                    {isQrisExpiredNow ? 'Kedaluwarsa' : `Berlaku ${qrisCountdownText}`}
-                  </span>
-                </div>
-              </div>
+                </button>
 
-              {/* Tampilkan Barcode QRIS & Tombol Unduh */}
-              <div className="hws-glass-subcard p-3.5 rounded-2xl border border-emerald-300/80 space-y-2 text-center">
-                <div className="font-extrabold text-[#07261e] text-xs flex items-center justify-center gap-1.5 flex-wrap">
-                  <QrCode className="w-4 h-4 text-emerald-700" />
-                  <span>
-                    {isDynamicQrisActive
-                      ? qrisDinamisCfg?.customHeaderTitle || 'QRIS Dinamis Resmi Koperasi HWS'
-                      : 'Scan QRIS Resmi Koperasi HWS'}
-                  </span>
-                </div>
-
-                {isQrisExpiredNow ? (
-                  <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-2.5">
-                    <div className="font-extrabold flex items-center justify-center gap-1.5">
-                      <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                      <span>QRIS Kedaluwarsa (Lewat 1 Jam)</span>
-                    </div>
-                    <p className="text-[11px] text-rose-700">
-                      Barcode QRIS hanya berlaku 1 jam sejak dibuat. Silakan buat QRIS baru untuk melanjutkan transaksi setoran Anda.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={rotateQrisSessionRef}
-                      className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-extrabold cursor-pointer shadow"
-                    >
-                      <RefreshCw className="w-3.5 h-3.5" />
-                      <span>Buat QRIS Baru</span>
-                    </button>
-                  </div>
-                ) : isDynamicQrisActive ? (
-                  nominalFinal <= 0 ? (
-                    <div className="p-4 rounded-2xl bg-amber-50/90 border border-amber-200 text-[11px] text-amber-900 font-semibold">
-                      Isi jumlah hari / nominal setoran di atas terlebih dahulu agar barcode QRIS Dinamis dibuat otomatis sesuai nominal Anda.
-                    </div>
-                  ) : isGeneratingDynamicQris ? (
-                    <div className="w-40 h-40 mx-auto bg-white p-3 rounded-2xl shadow-md border border-emerald-200 flex flex-col items-center justify-center gap-2">
-                      <RefreshCw className="w-7 h-7 text-emerald-600 animate-spin" />
-                      <span className="text-[10px] font-bold text-emerald-800">
-                        Membuat QRIS Dinamis...
-                      </span>
-                    </div>
-                  ) : dynamicQrisError ? (
-                    <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-[11px] text-rose-800 space-y-2">
-                      <div className="font-bold flex items-center justify-center gap-1">
-                        <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
-                        <span>{dynamicQrisError}</span>
+                {/* MENU LOGO QRIS (muncul setelah tombol Pembayaran QRIS diklik) */}
+                {isQrisPanelOpen && (
+                  <div className="hws-glass-subcard p-4 rounded-2xl border border-emerald-300/90 space-y-3 text-center shadow-md">
+                    <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
+                      <div className="font-extrabold text-[#07261e] text-xs flex items-center gap-1.5">
+                        <QrCode className="w-4 h-4 text-emerald-700" />
+                        <span>
+                          {isDynamicQrisActive
+                            ? qrisDinamisCfg?.customHeaderTitle || 'QRIS Dinamis Resmi Koperasi HWS'
+                            : 'Scan QRIS Resmi Koperasi HWS'}
+                        </span>
                       </div>
                       <button
                         type="button"
-                        onClick={() => setDynamicQrisTrigger((c) => c + 1)}
-                        className="px-3 py-1 bg-rose-600 text-white rounded-lg text-[10px] font-bold cursor-pointer"
+                        onClick={() => setIsQrisPanelOpen(false)}
+                        className="w-7 h-7 rounded-lg bg-slate-100 hover:bg-slate-200 text-slate-600 flex items-center justify-center cursor-pointer"
+                        title="Tutup panel QRIS"
                       >
-                        Coba Konversi Ulang
+                        <X className="w-3.5 h-3.5" />
                       </button>
                     </div>
-                  ) : dynamicQrData ? (
-                    <>
-                      <div className="w-40 h-40 mx-auto bg-white p-2 rounded-2xl shadow-md border border-emerald-300 flex items-center justify-center">
-                        <img
-                          src={dynamicQrData.qrDataUrl}
-                          alt="QRIS Dinamis Resmi Koperasi HWS"
-                          className="w-full h-full object-contain"
-                        />
+
+                    {/* Jumlah Nominal & Keterangan Jam Menghitung Mundur (Expired QRIS) */}
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-left">
+                      <div className="p-2.5 rounded-xl bg-amber-50/90 border border-amber-300/80">
+                        <div className="text-[10px] font-bold text-amber-800 uppercase tracking-wide">
+                          Jumlah Nominal
+                        </div>
+                        <div className="font-mono text-base font-black text-amber-700 mt-0.5">
+                          {formatRupiah(nominalFinal)}
+                        </div>
                       </div>
-                      <div className="text-[10px] font-bold text-emerald-700 flex items-center justify-center gap-1">
-                        <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
-                        <span>
-                          {dynamicQrData.merchantName || 'KOPERASI HWS'} • Nominal Otomatis Terkunci
-                        </span>
+                      <div
+                        className={`p-2.5 rounded-xl border ${
+                          isQrisExpiredNow
+                            ? 'bg-rose-50 border-rose-300 text-rose-800'
+                            : qrisRemainingMs <= 10 * 60 * 1000
+                            ? 'bg-amber-50 border-amber-300 text-amber-900'
+                            : 'bg-emerald-50 border-emerald-300 text-emerald-900'
+                        }`}
+                      >
+                        <div className="text-[10px] font-bold uppercase tracking-wide flex items-center gap-1">
+                          <Clock className="w-3 h-3 shrink-0" />
+                          <span>{isQrisExpiredNow ? 'QRIS Kedaluwarsa' : 'Sisa Waktu Berlaku'}</span>
+                        </div>
+                        <div className="flex items-baseline justify-between gap-2 mt-0.5 flex-wrap">
+                          <span className="font-mono text-base font-black">
+                            {isQrisExpiredNow ? '00:00' : qrisCountdownText}
+                          </span>
+                          <span className="text-[10px] font-semibold opacity-90">
+                            {isQrisExpiredNow
+                              ? `Expired ${qrisExpiredClockWib}`
+                              : `Expired: ${qrisExpiredClockWib}`}
+                          </span>
+                        </div>
                       </div>
-                      <div className="text-[10px] text-slate-600 max-w-md mx-auto">
-                        {dynamicQrData.aiSummary}
+                    </div>
+
+                    {isQrisExpiredNow ? (
+                      <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-xs text-rose-800 space-y-2.5">
+                        <div className="font-extrabold flex items-center justify-center gap-1.5">
+                          <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                          <span>QRIS Kedaluwarsa (Lewat 1 Jam)</span>
+                        </div>
+                        <p className="text-[11px] text-rose-700">
+                          Barcode QRIS hanya berlaku 1 jam sejak dibuat (habis pukul {qrisExpiredClockWib}). Silakan buat QRIS baru untuk melanjutkan transaksi setoran Anda.
+                        </p>
+                        <button
+                          type="button"
+                          onClick={rotateQrisSessionRef}
+                          className="inline-flex items-center gap-1.5 px-4 py-2 bg-rose-600 hover:bg-rose-500 text-white rounded-xl text-xs font-extrabold cursor-pointer shadow"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          <span>Buat QRIS Baru</span>
+                        </button>
                       </div>
-                    </>
-                  ) : null
-                ) : (
-                  <div className="w-36 h-36 mx-auto bg-white p-2 rounded-2xl shadow-md border border-slate-200 flex items-center justify-center">
-                    {state.profile.qrisImageUrl ? (
-                      <img
-                        src={state.profile.qrisImageUrl}
-                        alt="QRIS Resmi Koperasi HWS"
-                        className="w-full h-full object-contain"
-                      />
+                    ) : isDynamicQrisActive ? (
+                      isGeneratingDynamicQris ? (
+                        <div className="w-44 h-44 mx-auto bg-white p-3 rounded-2xl shadow-md border border-emerald-200 flex flex-col items-center justify-center gap-2">
+                          <RefreshCw className="w-7 h-7 text-emerald-600 animate-spin" />
+                          <span className="text-[10px] font-bold text-emerald-800">
+                            Membuat QRIS Dinamis...
+                          </span>
+                        </div>
+                      ) : dynamicQrisError ? (
+                        <div className="p-3 rounded-2xl bg-rose-50 border border-rose-200 text-[11px] text-rose-800 space-y-2">
+                          <div className="font-bold flex items-center justify-center gap-1">
+                            <AlertTriangle className="w-4 h-4 text-rose-600 shrink-0" />
+                            <span>{dynamicQrisError}</span>
+                          </div>
+                          <button
+                            type="button"
+                            onClick={() => setDynamicQrisTrigger((c) => c + 1)}
+                            className="px-3 py-1 bg-rose-600 text-white rounded-lg text-[10px] font-bold cursor-pointer"
+                          >
+                            Coba Konversi Ulang
+                          </button>
+                        </div>
+                      ) : dynamicQrData ? (
+                        <>
+                          <div className="w-44 h-44 mx-auto bg-white p-2 rounded-2xl shadow-md border border-emerald-300 flex items-center justify-center">
+                            <img
+                              src={dynamicQrData.qrDataUrl}
+                              alt="QRIS Dinamis Resmi Koperasi HWS"
+                              className="w-full h-full object-contain"
+                            />
+                          </div>
+                          <div className="text-[10px] font-bold text-emerald-700 flex items-center justify-center gap-1">
+                            <CheckCircle2 className="w-3.5 h-3.5 text-emerald-600 shrink-0" />
+                            <span>
+                              {dynamicQrData.merchantName || 'KOPERASI HWS'} • Nominal Otomatis Terkunci
+                            </span>
+                          </div>
+                          <div className="text-[10px] text-slate-600 max-w-md mx-auto">
+                            {dynamicQrData.aiSummary}
+                          </div>
+                        </>
+                      ) : null
                     ) : (
-                      <div className="flex flex-col items-center justify-center text-slate-900">
-                        <QrCode className="w-20 h-20 text-slate-900" />
-                        <span className="text-[8px] font-black tracking-widest mt-0.5">QRIS NASIONAL</span>
+                      <div className="w-40 h-40 mx-auto bg-white p-2 rounded-2xl shadow-md border border-slate-200 flex items-center justify-center">
+                        {state.profile.qrisImageUrl ? (
+                          <img
+                            src={state.profile.qrisImageUrl}
+                            alt="QRIS Resmi Koperasi HWS"
+                            className="w-full h-full object-contain"
+                          />
+                        ) : (
+                          <div className="flex flex-col items-center justify-center text-slate-900">
+                            <QrCode className="w-20 h-20 text-slate-900" />
+                            <span className="text-[8px] font-black tracking-widest mt-0.5">QRIS NASIONAL</span>
+                          </div>
+                        )}
                       </div>
                     )}
+
+                    <div className="text-[10px] text-slate-600 font-mono">
+                      ID QRIS: <b className="text-[#07261e]">{qrisSessionRef}</b> • 1x Pakai
+                    </div>
+
+                    <div className="text-[10px] text-slate-700">
+                      Scan via <b>BCA Mobile, Livin Mandiri, BRImo, BNI, GoPay, OVO, DANA, ShopeePay</b>
+                    </div>
+
+                    {/* Tombol Unduhan QRIS */}
+                    <div className="pt-1 flex items-center justify-center gap-2 flex-wrap">
+                      <button
+                        type="button"
+                        onClick={handleDownloadQrisJpg}
+                        disabled={isQrisExpiredNow || (isDynamicQrisActive && (nominalFinal <= 0 || isGeneratingDynamicQris || !dynamicQrData))}
+                        className="inline-flex items-center gap-1.5 px-4 py-2 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-xl shadow-md transition-all active:scale-95 cursor-pointer disabled:opacity-50"
+                      >
+                        <Download className="w-4 h-4" />
+                        <span>{isDynamicQrisActive ? 'Unduh QRIS Dinamis (JPG)' : 'Unduh QRIS (JPG)'}</span>
+                      </button>
+                      {!isGeneratingDynamicQris && (
+                        <button
+                          type="button"
+                          onClick={rotateQrisSessionRef}
+                          className="inline-flex items-center gap-1 px-3 py-2 bg-white hover:bg-slate-50 border border-slate-200 text-[#07261e] text-xs font-bold rounded-xl cursor-pointer"
+                        >
+                          <RefreshCw className="w-3.5 h-3.5" />
+                          <span>Buat QRIS Baru</span>
+                        </button>
+                      )}
+                    </div>
+                    <div className="text-[10px] text-slate-500">
+                      Tanpa batasan kuota harian • Setiap QRIS hanya berlaku 1x transaksi &amp; aktif selama 1 jam sejak dibuat.
+                    </div>
                   </div>
                 )}
-
-                <div className="text-[10px] text-slate-700">
-                  Scan via <b>BCA Mobile, Livin Mandiri, BRImo, BNI, GoPay, OVO, DANA, ShopeePay</b>
-                </div>
-                <div className="font-mono text-xs font-black text-amber-700">
-                  Nominal QRIS: {formatRupiah(nominalFinal)}
-                </div>
-                <div className="pt-1 flex items-center justify-center gap-2 flex-wrap">
-                  <button
-                    type="button"
-                    onClick={handleDownloadQrisJpg}
-                    disabled={isQrisExpiredNow || (isDynamicQrisActive && (nominalFinal <= 0 || isGeneratingDynamicQris || !dynamicQrData))}
-                    className="inline-flex items-center gap-1.5 px-3.5 py-1.5 bg-emerald-600 hover:bg-emerald-500 text-white text-xs font-extrabold rounded-xl shadow-md transition-all active:scale-95 cursor-pointer disabled:opacity-50"
-                  >
-                    <Download className="w-3.5 h-3.5" />
-                    <span>{isDynamicQrisActive ? 'Unduh QRIS Dinamis (JPG)' : 'Unduh QRIS (JPG)'}</span>
-                  </button>
-                  {!isGeneratingDynamicQris && (
-                    <button
-                      type="button"
-                      onClick={rotateQrisSessionRef}
-                      className="inline-flex items-center gap-1 px-2.5 py-1.5 bg-white hover:bg-slate-50 border border-slate-200 text-[#07261e] text-[11px] font-bold rounded-xl cursor-pointer"
-                    >
-                      <RefreshCw className="w-3 h-3" />
-                      <span>Buat QRIS Baru</span>
-                    </button>
-                  )}
-                </div>
-                <div className="text-[10px] text-slate-500 pt-0.5">
-                  Setiap barcode QRIS hanya berlaku untuk 1x transaksi &amp; aktif selama 1 jam sejak dibuat (tanpa batas harian).
-                </div>
               </div>
 
               {/* Upload Bukti Pembayaran QRIS */}
