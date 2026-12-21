@@ -55,6 +55,7 @@ import { convertStaticToDynamicQris, generateSingleUseQrisRef } from '../lib/qri
 import {
   decodeQrisFromImageClient,
   generateDynamicQrisPosterJpg,
+  generateStaticQrisPosterJpg,
   generateQrCodeDataUrl,
 } from '../lib/qrisClient';
 
@@ -266,6 +267,19 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     const secs = totalSec % 60;
     const pad = (n: number) => String(n).padStart(2, '0');
     return hrs > 0 ? `${pad(hrs)}:${pad(mins)}:${pad(secs)}` : `${pad(mins)}:${pad(secs)}`;
+  })();
+  const qrisCreatedClockWib = (() => {
+    try {
+      const timeStr = new Intl.DateTimeFormat('id-ID', {
+        timeZone: 'Asia/Jakarta',
+        hour: '2-digit',
+        minute: '2-digit',
+        hour12: false,
+      }).format(new Date(qrisCreatedAtMs));
+      return `${timeStr.replace('.', ':')} WIB`;
+    } catch {
+      return getWibTimeStr(new Date(qrisCreatedAtMs), false) + ' WIB';
+    }
   })();
   const qrisExpiredClockWib = (() => {
     try {
@@ -718,7 +732,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     }
   };
 
-  // Download QRIS as JPG (Req 2: Unduh QRIS sesuai persis dengan yang tampil, termasuk QRIS Dinamis AI)
+  // Download QRIS as JPG (termasuk jumlah nominal & expired dari jam s/d sampai jam)
   const handleDownloadQrisJpg = async () => {
     if (isDynamicQrisActive && dynamicQrData && nominalFinal > 0) {
       try {
@@ -729,6 +743,9 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
           nmid: dynamicQrData.nmid || qrisDinamisCfg?.nmid,
           nominal: dynamicQrData.nominal,
           headerTitle: qrisDinamisCfg?.customHeaderTitle || 'QRIS DINAMIS RESMI KOPERASI HWS',
+          validFromMs: qrisCreatedAtMs,
+          validUntilMs: qrisExpiresAtMs,
+          qrisRefId: qrisSessionRef,
         });
         const link = document.createElement('a');
         link.href = dynamicJpgUrl;
@@ -744,8 +761,29 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
     const qrisSrc = state.profile?.qrisImageUrl;
 
-    // Jika gambar QRIS resmi tersimpan dalam data profil koperasi
+    // Jika gambar QRIS resmi tersimpan dalam data profil koperasi, cetak poster JPG lengkap nominal & jam expired
     if (qrisSrc) {
+      try {
+        const staticPosterUrl = await generateStaticQrisPosterJpg({
+          imageUrl: qrisSrc,
+          merchantName: state.profile?.nama || 'KOPERASI HWS',
+          nominal: nominalFinal,
+          headerTitle: 'QRIS RESMI KOPERASI HWS',
+          validFromMs: qrisCreatedAtMs,
+          validUntilMs: qrisExpiresAtMs,
+          qrisRefId: qrisSessionRef,
+        });
+        const link = document.createElement('a');
+        link.href = staticPosterUrl;
+        link.download = `QRIS_Koperasi_HWS_${nominalFinal}_${Date.now()}.jpg`;
+        document.body.appendChild(link);
+        link.click();
+        document.body.removeChild(link);
+        return;
+      } catch {
+        // Jika CORS menghalangi canvas, lanjutkan unduh file aslinya di bawah
+      }
+
       // Jika berupa data URL base64 atau direct image link, unduh langsung berkas aslinya
       if (qrisSrc.startsWith('data:image') || qrisSrc.startsWith('blob:')) {
         const link = document.createElement('a');
@@ -2006,15 +2044,15 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                     </div>
                     <div>
                       <div className="text-sm font-black text-white flex items-center gap-1.5 flex-wrap">
-                        <span>Pembayaran QRIS</span>
+                        <span>Tampilkan QRIS</span>
                         <span className="text-[9px] px-2 py-0.5 bg-emerald-400/25 border border-emerald-300/50 text-emerald-100 font-bold rounded-full">
                           1x Pakai
                         </span>
                       </div>
                       <div className="text-[10px] text-emerald-100/90">
                         {isQrisPanelOpen
-                          ? 'Klik untuk membuat ulang QRIS baru (berlaku 1 jam)'
-                          : 'Klik untuk menampilkan logo QRIS & tombol unduhan'}
+                          ? 'Klik untuk membuat ulang barcode QRIS baru (berlaku 1 jam)'
+                          : 'Klik untuk menampilkan barcode QRIS & tombol unduhan'}
                       </div>
                     </div>
                   </div>
@@ -2026,7 +2064,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                   </div>
                 </button>
 
-                {/* MENU LOGO QRIS (muncul setelah tombol Pembayaran QRIS diklik) */}
+                {/* MENU LOGO QRIS (muncul setelah tombol Tampilkan QRIS diklik) */}
                 {isQrisPanelOpen && (
                   <div className="hws-glass-subcard p-4 rounded-2xl border border-emerald-300/90 space-y-3 text-center shadow-md">
                     <div className="flex items-center justify-between gap-2 pb-2 border-b border-slate-200/80">
@@ -2076,9 +2114,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                             {isQrisExpiredNow ? '00:00' : qrisCountdownText}
                           </span>
                           <span className="text-[10px] font-semibold opacity-90">
-                            {isQrisExpiredNow
-                              ? `Expired ${qrisExpiredClockWib}`
-                              : `Expired: ${qrisExpiredClockWib}`}
+                            {qrisCreatedClockWib} s/d {qrisExpiredClockWib}
                           </span>
                         </div>
                       </div>

@@ -115,6 +115,21 @@ export async function generateQrCodeDataUrl(payload: string, width = 520): Promi
   });
 }
 
+function formatWibClockTime(ms: number): string {
+  try {
+    const t = new Intl.DateTimeFormat('id-ID', {
+      timeZone: 'Asia/Jakarta',
+      hour: '2-digit',
+      minute: '2-digit',
+      hour12: false,
+    }).format(new Date(ms));
+    return `${t.replace('.', ':')} WIB`;
+  } catch {
+    const d = new Date(ms + 7 * 60 * 60 * 1000);
+    return `${String(d.getUTCHours()).padStart(2, '0')}:${String(d.getUTCMinutes()).padStart(2, '0')} WIB`;
+  }
+}
+
 /**
  * Generates a high-resolution, print-ready Dynamic QRIS JPG poster Data URL
  * suitable for downloading (`Unduh QRIS (JPG)`) and direct scanning by all Indonesian banks & e-wallets.
@@ -126,17 +141,36 @@ export async function generateDynamicQrisPosterJpg(params: {
   nmid?: string;
   nominal: number;
   headerTitle?: string;
+  validFromMs?: number;
+  validUntilMs?: number;
+  qrisRefId?: string;
 }): Promise<string> {
-  const { dynamicPayload, merchantName, merchantCity, nmid, nominal, headerTitle } = params;
+  const {
+    dynamicPayload,
+    merchantName,
+    merchantCity,
+    nmid,
+    nominal,
+    headerTitle,
+    validFromMs,
+    validUntilMs,
+    qrisRefId,
+  } = params;
+  const hasValidity = Boolean(validFromMs || validUntilMs);
+  const fromMs = validFromMs || (validUntilMs ? validUntilMs - 60 * 60 * 1000 : Date.now());
+  const untilMs = validUntilMs || fromMs + 60 * 60 * 1000;
+  const fromClock = formatWibClockTime(fromMs);
+  const untilClock = formatWibClockTime(untilMs);
+
   const canvas = document.createElement('canvas');
   canvas.width = 800;
-  canvas.height = 1040;
+  canvas.height = hasValidity ? 1130 : 1040;
   const ctx = canvas.getContext('2d');
   if (!ctx) throw new Error('Canvas tidak tersedia');
 
   // Outer white background
   ctx.fillStyle = '#ffffff';
-  ctx.fillRect(0, 0, 800, 1040);
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
 
   // Header band
   const grad = ctx.createLinearGradient(0, 0, 800, 195);
@@ -174,7 +208,7 @@ export async function generateDynamicQrisPosterJpg(params: {
   ctx.strokeRect(95, 225, 610, 610);
   ctx.drawImage(qrCanvas, 120, 250, 560, 560);
 
-  // Dynamic Nominal Pill
+  // Dynamic Nominal Box
   const nominalFormatted = new Intl.NumberFormat('id-ID', {
     style: 'currency',
     currency: 'IDR',
@@ -182,26 +216,161 @@ export async function generateDynamicQrisPosterJpg(params: {
   }).format(nominal);
 
   ctx.fillStyle = '#ecfdf5';
-  ctx.fillRect(100, 858, 600, 74);
+  ctx.fillRect(100, 856, 600, 74);
   ctx.strokeStyle = '#10b981';
   ctx.lineWidth = 2;
-  ctx.strokeRect(100, 858, 600, 74);
+  ctx.strokeRect(100, 856, 600, 74);
 
   ctx.fillStyle = '#065f46';
-  ctx.font = 'bold 18px sans-serif';
-  ctx.fillText('NOMINAL QRIS DINAMIS OTOMATIS', 400, 886);
+  ctx.font = 'bold 17px sans-serif';
+  ctx.fillText('JUMLAH NOMINAL QRIS', 400, 884);
 
   ctx.fillStyle = '#042f24';
-  ctx.font = 'bold 30px sans-serif';
-  ctx.fillText(nominalFormatted, 400, 920);
+  ctx.font = 'bold 31px sans-serif';
+  ctx.fillText(nominalFormatted, 400, 919);
+
+  let footerStartY = 970;
+  if (hasValidity) {
+    ctx.fillStyle = '#fffbeb';
+    ctx.fillRect(100, 944, 600, 78);
+    ctx.strokeStyle = '#f59e0b';
+    ctx.lineWidth = 2;
+    ctx.strokeRect(100, 944, 600, 78);
+
+    ctx.fillStyle = '#92400e';
+    ctx.font = 'bold 16px sans-serif';
+    ctx.fillText(
+      `MASA BERLAKU QRIS • 1X PAKAI${qrisRefId ? ` (ID: ${qrisRefId})` : ''}`,
+      400,
+      972
+    );
+
+    ctx.fillStyle = '#78350f';
+    ctx.font = 'bold 24px sans-serif';
+    ctx.fillText(`Expired: ${fromClock} s/d ${untilClock}`, 400, 1006);
+    footerStartY = 1058;
+  }
 
   // Footer
   ctx.fillStyle = '#475569';
   ctx.font = '16px sans-serif';
-  ctx.fillText('Mendukung BCA Mobile, Livin Mandiri, BRImo, BNI, BSI, GoPay, OVO, DANA, ShopeePay', 400, 972);
+  ctx.fillText('Mendukung BCA Mobile, Livin Mandiri, BRImo, BNI, BSI, GoPay, OVO, DANA, ShopeePay', 400, footerStartY);
   ctx.fillStyle = '#94a3b8';
   ctx.font = '14px sans-serif';
-  ctx.fillText('QRIS Dinamis Otomatis • Koperasi Himpunan Wirausaha Sejahtera', 400, 1004);
+  ctx.fillText('Koperasi Himpunan Wirausaha Sejahtera', 400, footerStartY + 32);
+
+  return canvas.toDataURL('image/jpeg', 0.96);
+}
+
+/**
+ * Generates a print-ready static QRIS JPG poster with nominal amount & expired time range
+ * (used when dynamic QRIS conversion is disabled or unavailable).
+ */
+export async function generateStaticQrisPosterJpg(params: {
+  imageUrl: string;
+  merchantName: string;
+  nominal: number;
+  headerTitle?: string;
+  validFromMs?: number;
+  validUntilMs?: number;
+  qrisRefId?: string;
+}): Promise<string> {
+  const { imageUrl, merchantName, nominal, headerTitle, validFromMs, validUntilMs, qrisRefId } = params;
+  const fromMs = validFromMs || (validUntilMs ? validUntilMs - 60 * 60 * 1000 : Date.now());
+  const untilMs = validUntilMs || fromMs + 60 * 60 * 1000;
+  const fromClock = formatWibClockTime(fromMs);
+  const untilClock = formatWibClockTime(untilMs);
+
+  const img = await loadImageElement(imageUrl);
+
+  const canvas = document.createElement('canvas');
+  canvas.width = 800;
+  canvas.height = 1130;
+  const ctx = canvas.getContext('2d');
+  if (!ctx) throw new Error('Canvas tidak tersedia');
+
+  ctx.fillStyle = '#ffffff';
+  ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+  const grad = ctx.createLinearGradient(0, 0, 800, 180);
+  grad.addColorStop(0, '#042f24');
+  grad.addColorStop(1, '#0b4f3d');
+  ctx.fillStyle = grad;
+  ctx.fillRect(0, 0, 800, 180);
+
+  ctx.textAlign = 'center';
+  ctx.fillStyle = '#fcd34d';
+  ctx.font = 'bold 26px sans-serif';
+  ctx.fillText((headerTitle || 'QRIS RESMI KOPERASI HWS').toUpperCase(), 400, 62);
+
+  ctx.fillStyle = '#ffffff';
+  ctx.font = 'bold 28px sans-serif';
+  ctx.fillText((merchantName || 'KOPERASI HWS').toUpperCase().slice(0, 34), 400, 114);
+
+  ctx.fillStyle = '#a7f3d0';
+  ctx.font = '17px sans-serif';
+  ctx.fillText('QRIS STANDAR PEMBAYARAN NASIONAL', 400, 150);
+
+  // Draw QR image centered within 610x610 frame preserving aspect ratio
+  ctx.strokeStyle = '#cbd5e1';
+  ctx.lineWidth = 3;
+  ctx.strokeRect(95, 210, 610, 610);
+  const natW = img.naturalWidth || img.width || 560;
+  const natH = img.naturalHeight || img.height || 560;
+  const fitScale = Math.min(580 / natW, 580 / natH);
+  const drawW = Math.round(natW * fitScale);
+  const drawH = Math.round(natH * fitScale);
+  const drawX = Math.round(400 - drawW / 2);
+  const drawY = Math.round(515 - drawH / 2);
+  ctx.drawImage(img, drawX, drawY, drawW, drawH);
+
+  // Nominal Box
+  const nominalFormatted = new Intl.NumberFormat('id-ID', {
+    style: 'currency',
+    currency: 'IDR',
+    maximumFractionDigits: 0,
+  }).format(Math.max(0, nominal));
+
+  ctx.fillStyle = '#ecfdf5';
+  ctx.fillRect(100, 842, 600, 74);
+  ctx.strokeStyle = '#10b981';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(100, 842, 600, 74);
+
+  ctx.fillStyle = '#065f46';
+  ctx.font = 'bold 17px sans-serif';
+  ctx.fillText('JUMLAH NOMINAL PEMBAYARAN', 400, 870);
+
+  ctx.fillStyle = '#042f24';
+  ctx.font = 'bold 31px sans-serif';
+  ctx.fillText(nominalFormatted, 400, 905);
+
+  // Expired Time Range Box
+  ctx.fillStyle = '#fffbeb';
+  ctx.fillRect(100, 930, 600, 78);
+  ctx.strokeStyle = '#f59e0b';
+  ctx.lineWidth = 2;
+  ctx.strokeRect(100, 930, 600, 78);
+
+  ctx.fillStyle = '#92400e';
+  ctx.font = 'bold 16px sans-serif';
+  ctx.fillText(
+    `MASA BERLAKU QRIS • 1X PAKAI${qrisRefId ? ` (ID: ${qrisRefId})` : ''}`,
+    400,
+    958
+  );
+
+  ctx.fillStyle = '#78350f';
+  ctx.font = 'bold 24px sans-serif';
+  ctx.fillText(`Expired: ${fromClock} s/d ${untilClock}`, 400, 992);
+
+  // Footer
+  ctx.fillStyle = '#475569';
+  ctx.font = '16px sans-serif';
+  ctx.fillText('Mendukung BCA Mobile, Livin Mandiri, BRImo, BNI, BSI, GoPay, OVO, DANA, ShopeePay', 400, 1052);
+  ctx.fillStyle = '#94a3b8';
+  ctx.font = '14px sans-serif';
+  ctx.fillText('Koperasi Himpunan Wirausaha Sejahtera', 400, 1084);
 
   return canvas.toDataURL('image/jpeg', 0.96);
 }
