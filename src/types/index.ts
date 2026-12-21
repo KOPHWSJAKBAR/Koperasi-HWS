@@ -268,6 +268,8 @@ export interface SetoranVerifikasi {
   qrisRefId?: string;
   qrisCrc?: string;
   qrisSingleUse?: boolean;
+  qrisCreatedAt?: string;
+  qrisExpiresAt?: string;
 }
 
 export type TipeMutasi = 'masuk' | 'keluar'; // Kredit = masuk, Debit = keluar
