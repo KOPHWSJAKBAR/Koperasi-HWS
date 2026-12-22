@@ -116,6 +116,158 @@ export function isMemberAnggotaTetapAktif(member?: MemberUser | null): boolean {
   return Boolean(member.isAnggotaTetap || member.anggotaTetap?.status === 'disetujui');
 }
 
+export type MemberKeaktifanCode = 'aktif' | 'kurang_aktif' | 'tidak_aktif';
+
+export interface MemberKeaktifanInfo {
+  code: MemberKeaktifanCode;
+  label: 'Aktif' | 'Kurang Aktif' | 'Tidak Aktif';
+  persentase: number;
+  rawPersentase: number;
+  hariBerjalan: number;
+  hariTercapai: number;
+  biayaHarian: number;
+  targetNominal: number;
+  totalSetorWajib: number;
+  tanggalDaftar: string;
+}
+
+function getWibTodayYmd(date: Date = new Date()): string {
+  try {
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(date);
+    const y = parts.find((p) => p.type === 'year')?.value || String(date.getFullYear());
+    const m = parts.find((p) => p.type === 'month')?.value || String(date.getMonth() + 1).padStart(2, '0');
+    const d = parts.find((p) => p.type === 'day')?.value || String(date.getDate()).padStart(2, '0');
+    return `${y}-${m}-${d}`;
+  } catch {
+    const wib = new Date(date.getTime() + 7 * 60 * 60 * 1000);
+    return `${wib.getUTCFullYear()}-${String(wib.getUTCMonth() + 1).padStart(2, '0')}-${String(wib.getUTCDate()).padStart(2, '0')}`;
+  }
+}
+
+function parseYmdSafe(raw?: string): string {
+  const s = String(raw || '').trim();
+  if (!s) return getWibTodayYmd();
+  const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})/);
+  if (isoMatch) return `${isoMatch[1]}-${isoMatch[2]}-${isoMatch[3]}`;
+  const dmyMatch = s.match(/^(\d{2})[/-](\d{2})[/-](\d{4})/);
+  if (dmyMatch) return `${dmyMatch[3]}-${dmyMatch[2]}-${dmyMatch[1]}`;
+  const d = new Date(s);
+  if (!isNaN(d.getTime())) return getWibTodayYmd(d);
+  return getWibTodayYmd();
+}
+
+function ymdToUtcDayMs(ymd: string): number {
+  const [y, m, d] = ymd.split('-').map(Number);
+  if (!y || !m || !d) return Date.now();
+  return Date.UTC(y, m - 1, d);
+}
+
+/**
+ * Menghitung status keaktifan anggota berdasarkan pencapaian setoran wajib Rp 2.000/hari
+ * sejak tanggal pendaftaran sampai hari ini (WIB):
+ * - Aktif        : >= 80% menyetor
+ * - Kurang Aktif : >= 50% dan < 80% menyetor
+ * - Tidak Aktif  : < 50% menyetor (termasuk <= 10%)
+ */
+export function getMemberKeaktifanStatus(
+  member: MemberUser | null | undefined,
+  state?: Partial<AppState> | null
+): MemberKeaktifanInfo {
+  const biayaHarian =
+    Number(state?.profile?.biayaWajibHarian) > 0
+      ? Math.round(Number(state!.profile!.biayaWajibHarian))
+      : 2000;
+  const todayYmd = getWibTodayYmd();
+  const tanggalDaftar = parseYmdSafe(member?.terdaftarSejak || member?.createdAt);
+  const diffDays = Math.floor((ymdToUtcDayMs(todayYmd) - ymdToUtcDayMs(tanggalDaftar)) / 86400000);
+  const hariBerjalan = Math.max(1, diffDays + 1);
+  const targetNominal = hariBerjalan * biayaHarian;
+
+  if (!member) {
+    return {
+      code: 'tidak_aktif',
+      label: 'Tidak Aktif',
+      persentase: 0,
+      rawPersentase: 0,
+      hariBerjalan,
+      hariTercapai: 0,
+      biayaHarian,
+      targetNominal,
+      totalSetorWajib: 0,
+      tanggalDaftar,
+    };
+  }
+
+  const saldoWajibTotal =
+    (Number(member.saldoPokok) || 0) +
+    (Number(member.saldoZakatFitrah) || 0) +
+    (Number(member.saldoQurban) || 0);
+
+  // Hitung total setoran kewajiban yang disetujui tanpa duplikasi (mengantisipasi dana zakat/qurban yang sudah disalurkan)
+  const deletedSetoranIds = new Set(state?.deletedSetoranIds || []);
+  const deletedTxIds = new Set(state?.deletedTransactionIds || []);
+  const countedSetoranIds = new Set<string>();
+  const countedSetoranRefs = new Set<string>();
+  let totalFromRecords = 0;
+
+  (state?.setoranList || []).forEach((s) => {
+    if (!s || s.memberId !== member.id) return;
+    if (deletedSetoranIds.has(s.id)) return;
+    if (s.status !== 'disetujui') return;
+    if (s.jenis !== 'kewajiban') return;
+    if (s.excludeFromLedger) return;
+    totalFromRecords += Number(s.nominal) || 0;
+    countedSetoranIds.add(s.id);
+    if (s.nomorReferensi) countedSetoranRefs.add(String(s.nomorReferensi));
+  });
+
+  (state?.memberTransactions || []).forEach((tx) => {
+    if (!tx || tx.memberId !== member.id) return;
+    if (deletedTxIds.has(tx.id)) return;
+    if (tx.tipe !== 'masuk') return;
+    if (tx.kategori !== 'pokok' && tx.kategori !== 'zakat' && tx.kategori !== 'qurban') return;
+    if (tx.referensiId && countedSetoranRefs.has(String(tx.referensiId))) return;
+    if (tx.id && countedSetoranIds.has(tx.id)) return;
+    const baseId = String(tx.id || '').replace(/-(pokok|zakat|qurban)$/i, '');
+    if (baseId && countedSetoranIds.has(baseId)) return;
+    if (tx.referensiId && [...countedSetoranRefs].some((r) => String(tx.referensiId).startsWith(r))) return;
+    totalFromRecords += Number(tx.nominal) || 0;
+  });
+
+  const totalSetorWajib = Math.max(saldoWajibTotal, totalFromRecords);
+  const rawPersentase = targetNominal > 0 ? (totalSetorWajib / targetNominal) * 100 : 0;
+  const persentase = Math.min(999, Math.round(rawPersentase));
+  const hariTercapai = Math.floor(totalSetorWajib / biayaHarian);
+
+  let code: MemberKeaktifanCode = 'tidak_aktif';
+  let label: MemberKeaktifanInfo['label'] = 'Tidak Aktif';
+  if (rawPersentase >= 80) {
+    code = 'aktif';
+    label = 'Aktif';
+  } else if (rawPersentase >= 50) {
+    code = 'kurang_aktif';
+    label = 'Kurang Aktif';
+  }
+
+  return {
+    code,
+    label,
+    persentase,
+    rawPersentase,
+    hariBerjalan,
+    hariTercapai,
+    biayaHarian,
+    targetNominal,
+    totalSetorWajib,
+    tanggalDaftar,
+  };
+}
+
 /**
  * Menentukan apakah anggota memenuhi syarat "aktif berkoperasi" secara otomatis
  * (status aktif & memiliki transaksi / setoran disetujui / saldo simpanan > 0).

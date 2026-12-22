@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useRef } from 'react';
+import React, { useState, useEffect, useRef, useMemo } from 'react';
 import {
   AppState,
   MemberUser,
@@ -18,6 +18,10 @@ import {
   isAdminCanManageAnggotaTetap,
   isMemberAllowedOpenAnggotaTetap,
   isMemberAnggotaTetapAktif,
+  getMemberKeaktifanStatus,
+  getAnggotaTetapPokokSummary,
+  MemberKeaktifanCode,
+  MemberKeaktifanInfo,
 } from '../lib/anggotaTetap';
 import {
   Users,
@@ -62,6 +66,8 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
   currentAdmin,
   onBackToDashboard,
 }) => {
+  const [activeMemberTab, setActiveMemberTab] = useState<'terdaftar' | 'tetap'>('terdaftar');
+  const [selectedKeaktifan, setSelectedKeaktifan] = useState<'semua' | MemberKeaktifanCode>('semua');
   const [searchQuery, setSearchQuery] = useState('');
   const [selectedWilayah, setSelectedWilayah] = useState<string>('semua');
   const [selectedMemberForKta, setSelectedMemberForKta] = useState<MemberUser | null>(null);
@@ -401,33 +407,124 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
     alert(`Status akun ${member.nama} telah aktif kembali.`);
   };
 
+  // Hitung status keaktifan setoran wajib Rp 2.000/hari untuk seluruh anggota
+  const keaktifanMap = useMemo(() => {
+    const map: Record<string, MemberKeaktifanInfo> = {};
+    (state.members || []).forEach((m) => {
+      map[m.id] = getMemberKeaktifanStatus(m, state);
+    });
+    return map;
+  }, [
+    state.members,
+    state.setoranList,
+    state.memberTransactions,
+    state.deletedSetoranIds,
+    state.deletedTransactionIds,
+    state.profile?.biayaWajibHarian,
+  ]);
+
+  // Pisahkan daftar anggota menjadi dua:
+  // 1. Daftar Anggota (belum upgrade menjadi Anggota Tetap)
+  // 2. Daftar Anggota Tetap (telah upgrade / disetujui menjadi Anggota Tetap — otomatis berpindah ke sini)
+  const regularMembers = useMemo(
+    () => (state.members || []).filter((m) => !isMemberAnggotaTetapAktif(m)),
+    [state.members]
+  );
+  const tetapMembers = useMemo(
+    () => (state.members || []).filter((m) => isMemberAnggotaTetapAktif(m)),
+    [state.members]
+  );
+
+  const tabBaseMembers = activeMemberTab === 'tetap' ? tetapMembers : regularMembers;
+
+  // Filter berdasarkan wilayah, pencarian, dan periode terlebih dahulu agar ringkasan status akurat
+  const tabFilteredBeforeStatus = tabBaseMembers.filter((m) => {
+    if (selectedWilayah !== 'semua' && m.wilayah !== selectedWilayah) return false;
+    if (searchQuery) {
+      const q = searchQuery.toLowerCase();
+      const match =
+        m.nama.toLowerCase().includes(q) ||
+        (m.nomorRekening || '').toLowerCase().includes(q) ||
+        (m.nomorAnggota || '').toLowerCase().includes(q) ||
+        m.whatsapp.includes(q) ||
+        m.nik.includes(q);
+      if (!match) return false;
+    }
+    // Period filter
+    const joinDate = m.terdaftarSejak || '2026-01-01';
+    if (periodeTipe === 'harian') {
+      if (filterStartDate && joinDate < filterStartDate) return false;
+      if (filterEndDate && joinDate > filterEndDate) return false;
+    } else if (periodeTipe === 'bulanan' && filterMonth) {
+      if (!joinDate.startsWith(filterMonth)) return false;
+    } else if (periodeTipe === 'tahunan' && filterYear) {
+      if (!joinDate.startsWith(filterYear)) return false;
+    }
+    return true;
+  });
+
+  const keaktifanCounts = useMemo(() => {
+    let aktif = 0;
+    let kurang_aktif = 0;
+    let tidak_aktif = 0;
+    tabFilteredBeforeStatus.forEach((m) => {
+      const code = keaktifanMap[m.id]?.code || 'tidak_aktif';
+      if (code === 'aktif') aktif += 1;
+      else if (code === 'kurang_aktif') kurang_aktif += 1;
+      else tidak_aktif += 1;
+    });
+    return {
+      semua: tabFilteredBeforeStatus.length,
+      aktif,
+      kurang_aktif,
+      tidak_aktif,
+    };
+  }, [tabFilteredBeforeStatus, keaktifanMap]);
+
   // Filter and sort members: largest member number on top, smallest at bottom
   const filteredMembers = sortMembersDesc(
-    state.members.filter((m) => {
-      if (selectedWilayah !== 'semua' && m.wilayah !== selectedWilayah) return false;
-      if (searchQuery) {
-        const q = searchQuery.toLowerCase();
-        const match =
-          m.nama.toLowerCase().includes(q) ||
-          (m.nomorRekening || '').toLowerCase().includes(q) ||
-          (m.nomorAnggota || '').toLowerCase().includes(q) ||
-          m.whatsapp.includes(q) ||
-          m.nik.includes(q);
-        if (!match) return false;
-      }
-      // Period filter
-      const joinDate = m.terdaftarSejak || '2026-01-01';
-      if (periodeTipe === 'harian') {
-        if (filterStartDate && joinDate < filterStartDate) return false;
-        if (filterEndDate && joinDate > filterEndDate) return false;
-      } else if (periodeTipe === 'bulanan' && filterMonth) {
-        if (!joinDate.startsWith(filterMonth)) return false;
-      } else if (periodeTipe === 'tahunan' && filterYear) {
-        if (!joinDate.startsWith(filterYear)) return false;
+    tabFilteredBeforeStatus.filter((m) => {
+      if (selectedKeaktifan !== 'semua') {
+        const code = keaktifanMap[m.id]?.code || 'tidak_aktif';
+        if (code !== selectedKeaktifan) return false;
       }
       return true;
     })
   );
+
+  const renderKeaktifanBadge = (info?: MemberKeaktifanInfo, compact: boolean = false) => {
+    if (!info) return null;
+    const styleCls =
+      info.code === 'aktif'
+        ? 'bg-emerald-50 text-emerald-700 border-emerald-300'
+        : info.code === 'kurang_aktif'
+        ? 'bg-amber-50 text-amber-800 border-amber-300'
+        : 'bg-rose-50 text-rose-700 border-rose-300';
+    const dotCls =
+      info.code === 'aktif'
+        ? 'bg-emerald-500'
+        : info.code === 'kurang_aktif'
+        ? 'bg-amber-500'
+        : 'bg-rose-500';
+    return (
+      <div
+        className="inline-flex flex-col items-center gap-0.5"
+        title={`Setoran wajib: ${formatRupiah(info.totalSetorWajib)} / Target ${formatRupiah(info.targetNominal)} (${info.hariBerjalan} hari × ${formatRupiah(info.biayaHarian)}/hari sejak ${formatWibDateShort(info.tanggalDaftar)})`}
+      >
+        <span
+          className={`inline-flex items-center gap-1 px-2 py-0.5 rounded-full border font-black uppercase whitespace-nowrap ${
+            compact ? 'text-[9px]' : 'text-[10px]'
+          } ${styleCls}`}
+        >
+          <span className={`w-1.5 h-1.5 rounded-full ${dotCls}`} />
+          {info.label}
+        </span>
+        <span className="text-[9px] font-mono font-bold text-slate-600 whitespace-nowrap">
+          {info.persentase}% • {info.hariTercapai}/{info.hariBerjalan} hr
+        </span>
+      </div>
+    );
+  };
 
   // Open Lock/Unlock Tabungan Pokok Modal (Req 7)
   const handleOpenLockPokok = (member: MemberUser) => {
@@ -1068,16 +1165,33 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
         ? `Bulan ${filterMonth}`
         : `Tahun ${filterYear}`;
 
+    const tabLabel = activeMemberTab === 'tetap' ? 'ANGGOTA TETAP' : 'ANGGOTA TERDAFTAR';
+    const statusLabel =
+      selectedKeaktifan === 'semua'
+        ? ''
+        : ` - STATUS ${selectedKeaktifan.replace('_', ' ').toUpperCase()}`;
+    const judulLaporan = `LAPORAN DATA & TABUNGAN ${tabLabel} (${selectedWilayah.toUpperCase()})${statusLabel}`;
+
+    const statusExportMap: Record<string, { label: string; persentase: number }> = {};
+    filteredMembers.forEach((m) => {
+      const info = keaktifanMap[m.id];
+      if (info) {
+        statusExportMap[m.id] = { label: info.label, persentase: info.persentase };
+      }
+    });
+
     if (format === 'excel') {
-      // User Req 13: Kolom Nama, Wilayah, Tabungan Pokok, Tabungan Qurban, Tabungan Zakat, dan Jumlah, Judul & Periode di atas, Total keseluruhan kebawah (Req 12)
-      exportAnggotaExcel(
-        filteredMembers,
-        periodeStr,
-        `LAPORAN DATA & TABUNGAN ANGGOTA (${selectedWilayah.toUpperCase()})`
-      );
+      // User Req 13: Kolom Nama, Wilayah, Status, Tabungan Pokok, Tabungan Qurban, Tabungan Zakat, dan Jumlah, Judul & Periode di atas, Total keseluruhan kebawah (Req 12)
+      exportAnggotaExcel(filteredMembers, periodeStr, judulLaporan, statusExportMap);
     } else {
       // User Req 12: PDF dengan total keseluruhan anggota kebawah & watermark anti-pemalsuan (Req 10)
-      exportAnggotaPdf(filteredMembers, periodeStr, selectedWilayah);
+      exportAnggotaPdf(
+        filteredMembers,
+        periodeStr,
+        selectedWilayah,
+        judulLaporan,
+        statusExportMap
+      );
     }
   };
 
@@ -1484,7 +1598,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
               Kelola & Rekapitulasi Data Anggota Koperasi
             </h3>
             <p className="text-xs text-slate-600">
-              Total {state.members.length} anggota aktif terdaftar • Urutan berdasarkan tanggal terdaftar (terbaru di atas, terlama di bawah)
+              Total {state.members.length} anggota ({regularMembers.length} Anggota Terdaftar • {tetapMembers.length} Anggota Tetap) • Urutan terbaru di atas
             </p>
           </div>
 
@@ -1532,6 +1646,155 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
               <FileDown className="w-4 h-4" />
               Unduh Excel
             </button>
+          </div>
+        </div>
+
+        {/* Dua Tab Daftar Anggota: 1. Anggota Terdaftar & 2. Anggota Tetap */}
+        <div className="mt-4 flex flex-col gap-2">
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
+            <button
+              type="button"
+              onClick={() => {
+                setActiveMemberTab('terdaftar');
+                setSelectedKeaktifan('semua');
+              }}
+              className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                activeMemberTab === 'terdaftar'
+                  ? 'hws-navy-pattern-header text-white border-[#082d23] shadow-lg'
+                  : 'bg-white/85 hover:bg-white text-[#07261e] border-[#082d23]/15'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    activeMemberTab === 'terdaftar'
+                      ? 'bg-white/15 text-amber-300 border border-white/25'
+                      : 'bg-amber-50 text-amber-700 border border-amber-200'
+                  }`}
+                >
+                  <Users className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-black truncate">1. Daftar Anggota</div>
+                  <div
+                    className={`text-[10px] truncate ${
+                      activeMemberTab === 'terdaftar' ? 'text-white/75' : 'text-slate-500'
+                    }`}
+                  >
+                    Anggota terdaftar reguler (belum upgrade)
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`px-2.5 py-1 rounded-full text-xs font-black font-mono shrink-0 ${
+                  activeMemberTab === 'terdaftar'
+                    ? 'bg-amber-300 text-[#07261e]'
+                    : 'bg-slate-100 text-[#07261e]'
+                }`}
+              >
+                {regularMembers.length}
+              </span>
+            </button>
+
+            <button
+              type="button"
+              onClick={() => {
+                setActiveMemberTab('tetap');
+                setSelectedKeaktifan('semua');
+              }}
+              className={`p-3 rounded-2xl border text-left transition-all cursor-pointer flex items-center justify-between gap-2 ${
+                activeMemberTab === 'tetap'
+                  ? 'bg-emerald-800 text-white border-emerald-900 shadow-lg'
+                  : 'bg-white/85 hover:bg-white text-[#07261e] border-[#082d23]/15'
+              }`}
+            >
+              <div className="flex items-center gap-2.5 min-w-0">
+                <div
+                  className={`w-9 h-9 rounded-xl flex items-center justify-center shrink-0 ${
+                    activeMemberTab === 'tetap'
+                      ? 'bg-white/15 text-emerald-200 border border-white/25'
+                      : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                  }`}
+                >
+                  <Award className="w-4 h-4" />
+                </div>
+                <div className="min-w-0">
+                  <div className="text-xs font-black truncate">2. Daftar Anggota Tetap</div>
+                  <div
+                    className={`text-[10px] truncate ${
+                      activeMemberTab === 'tetap' ? 'text-emerald-100' : 'text-slate-500'
+                    }`}
+                  >
+                    Otomatis pindah setelah upgrade disetujui
+                  </div>
+                </div>
+              </div>
+              <span
+                className={`px-2.5 py-1 rounded-full text-xs font-black font-mono shrink-0 ${
+                  activeMemberTab === 'tetap'
+                    ? 'bg-amber-300 text-[#07261e]'
+                    : 'bg-emerald-100 text-emerald-800'
+                }`}
+              >
+                {tetapMembers.length}
+              </span>
+            </button>
+          </div>
+
+          {/* Filter & Ringkasan Status Setoran Wajib Rp 2.000/hari */}
+          <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
+            <div className="flex flex-wrap items-center gap-1.5 text-[11px]">
+              <button
+                type="button"
+                onClick={() => setSelectedKeaktifan('semua')}
+                className={`px-2.5 py-1 rounded-full border font-bold transition-all cursor-pointer ${
+                  selectedKeaktifan === 'semua'
+                    ? 'bg-[#07261e] text-white border-[#07261e]'
+                    : 'bg-white/85 text-slate-700 border-slate-200 hover:bg-white'
+                }`}
+              >
+                Semua ({keaktifanCounts.semua})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedKeaktifan('aktif')}
+                className={`px-2.5 py-1 rounded-full border font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                  selectedKeaktifan === 'aktif'
+                    ? 'bg-emerald-600 text-white border-emerald-700'
+                    : 'bg-emerald-50 text-emerald-800 border-emerald-200 hover:bg-emerald-100'
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${selectedKeaktifan === 'aktif' ? 'bg-white' : 'bg-emerald-500'}`} />
+                Aktif ≥80% ({keaktifanCounts.aktif})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedKeaktifan('kurang_aktif')}
+                className={`px-2.5 py-1 rounded-full border font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                  selectedKeaktifan === 'kurang_aktif'
+                    ? 'bg-amber-600 text-white border-amber-700'
+                    : 'bg-amber-50 text-amber-800 border-amber-200 hover:bg-amber-100'
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${selectedKeaktifan === 'kurang_aktif' ? 'bg-white' : 'bg-amber-500'}`} />
+                Kurang Aktif ≥50% ({keaktifanCounts.kurang_aktif})
+              </button>
+              <button
+                type="button"
+                onClick={() => setSelectedKeaktifan('tidak_aktif')}
+                className={`px-2.5 py-1 rounded-full border font-bold transition-all cursor-pointer inline-flex items-center gap-1.5 ${
+                  selectedKeaktifan === 'tidak_aktif'
+                    ? 'bg-rose-600 text-white border-rose-700'
+                    : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
+                }`}
+              >
+                <span className={`w-1.5 h-1.5 rounded-full ${selectedKeaktifan === 'tidak_aktif' ? 'bg-white' : 'bg-rose-500'}`} />
+                Tidak Aktif &lt;50% ({keaktifanCounts.tidak_aktif})
+              </button>
+            </div>
+            <div className="text-[10px] text-slate-500 font-medium">
+              Basis status: setoran {formatRupiah(state.profile?.biayaWajibHarian || 2000)}/hari sejak tanggal daftar
+            </div>
           </div>
         </div>
 
@@ -1640,6 +1903,7 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                 <th className="py-2.5 px-3">No. Rekening / Anggota</th>
                 <th className="py-2.5 px-3">Nama & Kontak</th>
                 <th className="py-2.5 px-3">Wilayah</th>
+                <th className="py-2.5 px-3 text-center">Status Setoran</th>
                 <th className="py-2.5 px-3 text-right">Simp. Wajib</th>
                 <th className="py-2.5 px-3 text-right">Tab. Umum</th>
                 <th className="py-2.5 px-3 text-right">Zakat & Qurban</th>
@@ -1691,11 +1955,38 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                     <div className="text-[10px] text-slate-600">
                       WA: {member.whatsapp} • NIK: {member.nik}
                     </div>
+                    {activeMemberTab === 'tetap' && member.anggotaTetap && (() => {
+                      const pokokSum = getAnggotaTetapPokokSummary(
+                        member,
+                        getEffectivePengaturanAnggotaTetap(state)
+                      );
+                      return (
+                        <div className="flex flex-wrap items-center gap-1.5 mt-1">
+                          <span className="text-[9px] font-bold px-1.5 py-0.5 rounded bg-emerald-50 text-emerald-800 border border-emerald-200">
+                            Wajib: {formatRupiah(member.anggotaTetap.kewajibanBulanan || 60000)}/bln
+                          </span>
+                          <span
+                            className={`text-[9px] font-bold px-1.5 py-0.5 rounded border ${
+                              pokokSum.isLunas
+                                ? 'bg-emerald-100 text-emerald-800 border-emerald-300'
+                                : 'bg-amber-50 text-amber-800 border-amber-300'
+                            }`}
+                          >
+                            {pokokSum.isLunas
+                              ? 'Pokok Lunas'
+                              : `Pokok: ${formatRupiah(pokokSum.terbayar)} / ${formatRupiah(pokokSum.target)}`}
+                          </span>
+                        </div>
+                      );
+                    })()}
                   </td>
                   <td className="py-3 px-3">
                     <span className="py-0.5 px-2 bg-white/90 border border-[#082d23]/15 rounded-lg text-[#07261e] text-[10px] font-bold">
                       {member.wilayah}
                     </span>
+                  </td>
+                  <td className="py-3 px-3 text-center">
+                    {renderKeaktifanBadge(keaktifanMap[member.id], true)}
                   </td>
                   <td className="py-3 px-3 text-right font-mono font-bold text-amber-700">
                     {formatRupiah(member.saldoPokok)}
@@ -1853,7 +2144,9 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
 
           {filteredMembers.length === 0 && (
             <div className="text-center py-8 text-slate-500 text-xs">
-              Tidak ada data anggota ditemukan.
+              {activeMemberTab === 'tetap'
+                ? 'Belum ada data Anggota Tetap yang sesuai filter. Anggota yang telah disetujui upgrade akan otomatis berpindah ke daftar ini.'
+                : 'Tidak ada data anggota terdaftar yang sesuai filter.'}
             </div>
           )}
         </div>
@@ -2456,17 +2749,55 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
 
             <div className="p-5 sm:p-6 space-y-4 text-xs overflow-y-auto flex-1">
               {/* Status Badge */}
-              <div className="flex items-center justify-between p-3 hws-glass-subcard rounded-2xl">
-                <span className="text-slate-600 font-bold">Status Akun:</span>
-                <span className={`px-2.5 py-1 rounded-full font-black uppercase text-[10px] ${
-                  viewingMemberProfile.status === 'dibekukan'
-                    ? 'bg-rose-50 text-rose-700 border border-rose-200'
-                    : viewingMemberProfile.status === 'pending_freeze'
-                    ? 'bg-amber-50 text-amber-800 border border-amber-200'
-                    : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
-                }`}>
-                  {viewingMemberProfile.status}
-                </span>
+              <div className="p-3 hws-glass-subcard rounded-2xl space-y-2">
+                <div className="flex items-center justify-between gap-2 flex-wrap">
+                  <span className="text-slate-600 font-bold">Status Akun & Keanggotaan:</span>
+                  <div className="flex items-center gap-1.5 flex-wrap">
+                    <span className={`px-2.5 py-1 rounded-full font-black uppercase text-[10px] ${
+                      viewingMemberProfile.status === 'dibekukan'
+                        ? 'bg-rose-50 text-rose-700 border border-rose-200'
+                        : viewingMemberProfile.status === 'pending_freeze'
+                        ? 'bg-amber-50 text-amber-800 border border-amber-200'
+                        : 'bg-emerald-50 text-emerald-700 border border-emerald-200'
+                    }`}>
+                      {viewingMemberProfile.status}
+                    </span>
+                    {isMemberAnggotaTetapAktif(viewingMemberProfile) && (
+                      <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-black uppercase text-[10px]">
+                        <Award className="w-3 h-3" /> ANGGOTA TETAP
+                      </span>
+                    )}
+                  </div>
+                </div>
+                {(() => {
+                  const info = keaktifanMap[viewingMemberProfile.id] || getMemberKeaktifanStatus(viewingMemberProfile, state);
+                  const barColor =
+                    info.code === 'aktif'
+                      ? 'bg-emerald-500'
+                      : info.code === 'kurang_aktif'
+                      ? 'bg-amber-500'
+                      : 'bg-rose-500';
+                  return (
+                    <div className="pt-2 border-t border-slate-200 space-y-1.5">
+                      <div className="flex items-center justify-between gap-2">
+                        <span className="text-[11px] font-bold text-slate-600">
+                          Status Keaktifan Setoran ({formatRupiah(info.biayaHarian)}/hari):
+                        </span>
+                        {renderKeaktifanBadge(info)}
+                      </div>
+                      <div className="w-full h-2 bg-slate-200 rounded-full overflow-hidden">
+                        <div
+                          className={`h-full transition-all ${barColor}`}
+                          style={{ width: `${Math.min(100, info.persentase)}%` }}
+                        />
+                      </div>
+                      <div className="flex items-center justify-between text-[10px] text-slate-600 font-mono">
+                        <span>Tersetor: <b className="text-[#07261e]">{formatRupiah(info.totalSetorWajib)}</b></span>
+                        <span>Target: <b className="text-[#07261e]">{formatRupiah(info.targetNominal)}</b> ({info.hariBerjalan} hari)</span>
+                      </div>
+                    </div>
+                  );
+                })()}
               </div>
 
               {/* Data Pribadi */}

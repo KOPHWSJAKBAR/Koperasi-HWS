@@ -471,7 +471,8 @@ export function generateMutasiRekeningPdf(
 export function exportAnggotaExcel(
   members: MemberUser[],
   periodeLabel: string = 'Semua Periode',
-  judulLaporan: string = 'LAPORAN REKAPITULASI DATA ANGGOTA'
+  judulLaporan: string = 'LAPORAN REKAPITULASI DATA ANGGOTA',
+  statusMap?: Record<string, { label: string; persentase: number }>
 ) {
   let totalPokok = 0;
   let totalZakat = 0;
@@ -485,6 +486,7 @@ export function exportAnggotaExcel(
     const zakat = m.saldoZakatFitrah || 0;
     const qurban = m.saldoQurban || 0;
     const jumlah = pokok + zakat + qurban;
+    const st = statusMap?.[m.id];
 
     totalPokok += pokok;
     totalZakat += zakat;
@@ -497,6 +499,7 @@ export function exportAnggotaExcel(
         <td style="font-weight: bold;">${m.nama}</td>
         <td class="center" style="mso-number-format:'\\@';">${m.nomorRekening || m.nomorAnggota || '-'}<br/><span style="font-size:8pt;color:#64748b;">Terdaftar: ${formatWibDateShort(m.terdaftarSejak)}</span></td>
         <td class="center">${m.wilayah}</td>
+        <td class="center" style="font-weight:bold;">${st ? `${st.label} (${st.persentase}%)` : '-'}</td>
         <td class="num">${pokok}</td>
         <td class="num">${zakat}</td>
         <td class="num">${qurban}</td>
@@ -510,27 +513,28 @@ export function exportAnggotaExcel(
   const excelHtml = `
     <table>
       <tr>
-        <td colspan="8" class="header-title" style="font-size: 14pt; font-weight: bold; text-align: center; color: #0f172a;">
+        <td colspan="9" class="header-title" style="font-size: 14pt; font-weight: bold; text-align: center; color: #0f172a;">
           KOPERASI HIMPUNAN WIRAUSAHA SEJAHTERA (KOPERASI HWS)
         </td>
       </tr>
       <tr>
-        <td colspan="8" class="sub-title" style="font-size: 11pt; font-weight: bold; text-align: center; color: #d97706;">
+        <td colspan="9" class="sub-title" style="font-size: 11pt; font-weight: bold; text-align: center; color: #d97706;">
           ${judulLaporan.toUpperCase()}
         </td>
       </tr>
       <tr>
-        <td colspan="8" class="center" style="font-size: 9pt; color: #64748b; text-align: center;">
+        <td colspan="9" class="center" style="font-size: 9pt; color: #64748b; text-align: center;">
           Periode: ${periodeLabel.toUpperCase()} • Tanggal Unduh: ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}
         </td>
       </tr>
-      <tr><td colspan="8"></td></tr>
+      <tr><td colspan="9"></td></tr>
       <thead>
         <tr style="background-color: #0f172a; color: #ffffff; font-weight: bold; font-size: 10pt;">
           <th style="padding: 8px; border: 1px solid #000; text-align: center; width: 40px;">NO</th>
           <th style="padding: 8px; border: 1px solid #000; text-align: left; width: 220px;">NAMA ANGGOTA</th>
           <th style="padding: 8px; border: 1px solid #000; text-align: center; width: 150px;">NO. REK / ANGGOTA</th>
           <th style="padding: 8px; border: 1px solid #000; text-align: center; width: 120px;">WILAYAH</th>
+          <th style="padding: 8px; border: 1px solid #000; text-align: center; width: 120px;">STATUS SETORAN</th>
           <th style="padding: 8px; border: 1px solid #000; text-align: right; width: 130px;">SIMP. WAJIB</th>
           <th style="padding: 8px; border: 1px solid #000; text-align: right; width: 120px;">TAB. ZAKAT</th>
           <th style="padding: 8px; border: 1px solid #000; text-align: right; width: 120px;">TAB. QURBAN</th>
@@ -540,7 +544,7 @@ export function exportAnggotaExcel(
       <tbody>
         ${rowsHtml}
         <tr style="background-color: #0f172a; color: #ffffff; font-weight: bold; font-size: 11pt; border-top: 2px solid #000;">
-          <td colspan="4" style="padding: 10px; text-align: left; font-weight: bold; color: #ffffff;">
+          <td colspan="5" style="padding: 10px; text-align: left; font-weight: bold; color: #ffffff;">
             TOTAL KESELURUHAN (${members.length} ANGGOTA)
           </td>
           <td class="num" style="padding: 10px; color: #fbbf24; font-weight: bold;">${totalPokok}</td>
@@ -586,7 +590,9 @@ export function exportAnggotaExcel(
 export function exportAnggotaPdf(
   members: MemberUser[],
   periodeLabel: string = 'Semua Periode',
-  wilayahLabel: string = 'Semua Wilayah'
+  wilayahLabel: string = 'Semua Wilayah',
+  judulLaporan?: string,
+  statusMap?: Record<string, { label: string; persentase: number }>
 ) {
   let totalPokok = 0;
   let totalZakat = 0;
@@ -600,11 +606,19 @@ export function exportAnggotaPdf(
       const zakat = m.saldoZakatFitrah || 0;
       const qurban = m.saldoQurban || 0;
       const jumlah = pokok + zakat + qurban;
+      const st = statusMap?.[m.id];
 
       totalPokok += pokok;
       totalZakat += zakat;
       totalQurban += qurban;
       totalKeseluruhan += jumlah;
+
+      const statusColor =
+        st?.label === 'Aktif'
+          ? '#047857'
+          : st?.label === 'Kurang Aktif'
+          ? '#b45309'
+          : '#be123c';
 
       return `
         <tr style="border-bottom: 1px solid #e2e8f0; font-size: 10px;">
@@ -615,6 +629,9 @@ export function exportAnggotaPdf(
             <div style="font-size: 8px; color: #64748b; margin-top: 1px;">Tgl: ${formatWibDateShort(m.terdaftarSejak)}</div>
           </td>
           <td style="padding: 5px 4px; text-align: center; font-size: 9px;">${m.wilayah}</td>
+          <td style="padding: 5px 4px; text-align: center; font-size: 9px; font-weight: 700; color: ${statusColor};">
+            ${st ? `${st.label}<div style="font-size: 8px; font-weight: 600;">(${st.persentase}%)</div>` : '-'}
+          </td>
           <td style="padding: 5px 6px; text-align: right; font-family: 'JetBrains Mono', monospace;">${formatRupiah(pokok)}</td>
           <td style="padding: 5px 6px; text-align: right; font-family: 'JetBrains Mono', monospace;">${formatRupiah(zakat)}</td>
           <td style="padding: 5px 6px; text-align: right; font-family: 'JetBrains Mono', monospace;">${formatRupiah(qurban)}</td>
@@ -640,7 +657,7 @@ export function exportAnggotaPdf(
         <div style="border-bottom: 2px solid #0f172a; padding-bottom: 8px; margin-bottom: 12px;">
           <h2 style="font-size: 16px; font-weight: 900; color: #0f172a; letter-spacing: 0.5px; margin: 0;">KOPERASI HIMPUNAN WIRAUSAHA SEJAHTERA (KOPERASI HWS)</h2>
           <div style="font-size: 12px; font-weight: 800; color: #d97706; margin-top: 2px;">
-            LAPORAN REKAPITULASI DATA ANGGOTA (${wilayahLabel.toUpperCase()})
+            ${(judulLaporan || `LAPORAN REKAPITULASI DATA ANGGOTA (${wilayahLabel.toUpperCase()})`).toUpperCase()}
           </div>
           <div style="font-size: 10px; color: #475569; margin-top: 2px;">
             Periode: <b>${periodeLabel.toUpperCase()}</b> • Dicetak: ${new Date().toLocaleDateString('id-ID', { dateStyle: 'full' })}
@@ -652,19 +669,20 @@ export function exportAnggotaPdf(
             <tr style="background: #f1f5f9; font-size: 9px; text-transform: uppercase; font-weight: 800; border-bottom: 1.5px solid #0f172a;">
               <th style="padding: 6px 4px; width: 4%; text-align: center;">NO</th>
               <th style="padding: 6px; text-align: left;">NAMA ANGGOTA</th>
-              <th style="padding: 6px 4px; text-align: center; width: 14%;">NO. REK / ANGGOTA</th>
-              <th style="padding: 6px 4px; text-align: center; width: 12%;">WILAYAH</th>
-              <th style="padding: 6px; text-align: right; width: 15%;">SIMP. WAJIB</th>
-              <th style="padding: 6px; text-align: right; width: 14%;">TAB. ZAKAT</th>
-              <th style="padding: 6px; text-align: right; width: 14%;">TAB. QURBAN</th>
-              <th style="padding: 6px; text-align: right; width: 20%;">TOTAL (WAJIB+ZAKAT+QURBAN)</th>
+              <th style="padding: 6px 4px; text-align: center; width: 13%;">NO. REK / ANGGOTA</th>
+              <th style="padding: 6px 4px; text-align: center; width: 10%;">WILAYAH</th>
+              <th style="padding: 6px 4px; text-align: center; width: 10%;">STATUS</th>
+              <th style="padding: 6px; text-align: right; width: 13%;">SIMP. WAJIB</th>
+              <th style="padding: 6px; text-align: right; width: 12%;">TAB. ZAKAT</th>
+              <th style="padding: 6px; text-align: right; width: 12%;">TAB. QURBAN</th>
+              <th style="padding: 6px; text-align: right; width: 16%;">TOTAL (WAJIB+ZAKAT+QURBAN)</th>
             </tr>
           </thead>
           <tbody>
             ${tableRows}
             <!-- Baris Total Keseluruhan ke bawah -->
             <tr style="background: #0f172a; color: #ffffff; font-weight: 900; font-size: 10px; border-top: 2px solid #0f172a;">
-              <td colspan="4" style="padding: 8px 6px; text-align: left;">
+              <td colspan="5" style="padding: 8px 6px; text-align: left;">
                 TOTAL KESELURUHAN (${members.length} ANGGOTA)
               </td>
               <td style="padding: 8px 6px; text-align: right; font-family: 'JetBrains Mono', monospace; color: #fbbf24;">
