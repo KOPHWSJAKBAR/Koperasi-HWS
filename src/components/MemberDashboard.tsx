@@ -22,6 +22,12 @@ import { KtaDigitalModal } from './KtaDigitalModal';
 import { InstallAppModal } from './InstallAppModal';
 import { MenuBerbagiModal } from './MenuBerbagiModal';
 import { BiometricPolicyModal } from './BiometricPolicyModal';
+import { AnggotaTetapView } from './AnggotaTetapView';
+import {
+  getMemberMonthlyKewajibanStatus,
+  isMemberAllowedOpenAnggotaTetap,
+  isMemberAnggotaTetapAktif,
+} from '../lib/anggotaTetap';
 import {
   CreditCard,
   ArrowUpRight,
@@ -58,6 +64,7 @@ import {
   Sparkles,
   Wallet,
   Palette,
+  Award,
 } from 'lucide-react';
 import {
   AreaChart,
@@ -86,11 +93,11 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
   const currentMember = state.members.find((m) => m.id === member.id) || member;
 
   const [activeMenu, setActiveMenu] = useState<
-    'dashboard' | 'setoran' | 'kta' | 'mutasi' | 'zakat' | 'surat' | 'chat'
+    'dashboard' | 'setoran' | 'kta' | 'mutasi' | 'zakat' | 'surat' | 'chat' | 'anggota_tetap'
   >(() => {
     if (typeof window === 'undefined') return 'dashboard';
     const menuParam = new URLSearchParams(window.location.search).get('menu');
-    const validMenus = new Set(['dashboard', 'setoran', 'kta', 'mutasi', 'zakat', 'surat', 'chat']);
+    const validMenus = new Set(['dashboard', 'setoran', 'kta', 'mutasi', 'zakat', 'surat', 'chat', 'anggota_tetap']);
     return menuParam && validMenus.has(menuParam) ? (menuParam as any) : 'dashboard';
   });
 
@@ -370,6 +377,36 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
   });
   const unreadMemberNotificationsCount = unreadMemberNotificationsList.length;
 
+  // Anggota Tetap: Status akses Menu 11 & Notifikasi Kewajiban Bulanan (HANYA untuk Anggota Tetap)
+  const anggotaTetapAccess = isMemberAllowedOpenAnggotaTetap(currentMember, state);
+  const isMemberTetapAktif = isMemberAnggotaTetapAktif(currentMember);
+  const monthlyKewajibanStatus = getMemberMonthlyKewajibanStatus(currentMember, state);
+  const hasKewajibanReminder =
+    monthlyKewajibanStatus.applicable && !monthlyKewajibanStatus.isFulfilled;
+
+  // Picu notifikasi pengingat kewajiban bulanan 1x per hari khusus bagi Anggota Tetap
+  useEffect(() => {
+    if (!hasKewajibanReminder) return;
+    if (typeof window === 'undefined') return;
+    const todayStr = getWibDateStr(new Date());
+    const storageKey = `hws_at_kw_notif_${currentMember.id}_${monthlyKewajibanStatus.monthStr}_${todayStr}`;
+    try {
+      if (localStorage.getItem(storageKey)) return;
+      localStorage.setItem(storageKey, '1');
+    } catch {}
+    const title = '⏰ Pengingat Kewajiban Bulanan Anggota Tetap';
+    const body = `Tabungan kewajiban bulan ${monthlyKewajibanStatus.monthLabel} masih kurang ${formatRupiah(monthlyKewajibanStatus.remaining)} dari target ${formatRupiah(monthlyKewajibanStatus.target)}.`;
+    playNotificationSound('deposit');
+    triggerBrowserNotification(title, body, () => setActiveMenu('setoran'), `hws-kw-${monthlyKewajibanStatus.monthStr}`);
+  }, [
+    hasKewajibanReminder,
+    currentMember.id,
+    monthlyKewajibanStatus.monthStr,
+    monthlyKewajibanStatus.monthLabel,
+    monthlyKewajibanStatus.remaining,
+    monthlyKewajibanStatus.target,
+  ]);
+
   const markMemberNotificationsRead = useCallback(
     async (types?: string[]) => {
       const hasUnread = unreadMemberNotificationsList.some((n) =>
@@ -508,7 +545,8 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
   const totalMemberBadgeCount =
     (notifPrefs.chatAdmin ? unreadChatCount : 0) +
     (notifPrefs.suratMasuk ? unreadSuratCount : 0) +
-    Math.max(unreadMemberNotificationsCount, unreadSystemAlerts);
+    Math.max(unreadMemberNotificationsCount, unreadSystemAlerts) +
+    (hasKewajibanReminder ? 1 : 0);
 
   useEffect(() => {
     syncDeviceAppBadge(totalMemberBadgeCount);
@@ -909,6 +947,8 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
       ? 'Surat Menyurat'
       : activeMenu === 'chat'
       ? 'Chat Online'
+      : activeMenu === 'anggota_tetap'
+      ? 'Anggota Tetap'
       : 'Dashboard Utama';
 
   return (
@@ -1271,6 +1311,30 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 </div>
                 <span className="truncate">Menu Berbagi</span>
               </button>
+
+              <button
+                type="button"
+                onClick={() => setActiveMenu('anggota_tetap')}
+                className={`w-full px-3 py-2 rounded-xl border flex items-center justify-between gap-2 transition-colors cursor-pointer ${
+                  activeMenu === 'anggota_tetap'
+                    ? 'hws-navy-pattern-header border-white/30 text-white font-extrabold shadow-md'
+                    : 'border-transparent text-emerald-800 hover:bg-emerald-50/90 hover:border-emerald-200'
+                }`}
+              >
+                <div className="flex items-center gap-2.5 min-w-0">
+                  <div
+                    className={`w-7 h-7 rounded-lg flex items-center justify-center shrink-0 ${
+                      activeMenu === 'anggota_tetap'
+                        ? 'bg-white/20 text-amber-300'
+                        : 'bg-emerald-50 border border-emerald-200 text-emerald-700'
+                    }`}
+                  >
+                    <Award className="w-3.5 h-3.5" />
+                  </div>
+                  <span className="truncate">Anggota Tetap</span>
+                </div>
+                {!anggotaTetapAccess.unlocked && <Lock className="w-3.5 h-3.5 text-amber-600 shrink-0" />}
+              </button>
             </nav>
 
             <div className="p-3 border-t border-[#082d23]/10 space-y-2 bg-white/60">
@@ -1375,6 +1439,30 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                   className="shrink-0 py-2 px-3.5 hws-navy-pattern-header text-white font-black rounded-xl text-xs transition-all cursor-pointer shadow-md"
                 >
                   Lengkapi Biodata
+                </button>
+              </div>
+            )}
+
+            {/* Pengingat Kewajiban Bulanan (Hanya Muncul Untuk Anggota Tetap) */}
+            {hasKewajibanReminder && (
+              <div className="w-full bg-amber-50/95 border border-amber-400 rounded-2xl p-3.5 sm:p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3 shadow-sm">
+                <div className="flex items-start gap-2.5">
+                  <BellRing className="w-5 h-5 text-amber-600 shrink-0 mt-0.5 animate-pulse" />
+                  <div className="text-xs">
+                    <div className="font-black text-amber-900">
+                      Pengingat Kewajiban Bulanan Anggota Tetap ({monthlyKewajibanStatus.monthLabel})
+                    </div>
+                    <div className="text-amber-800 mt-0.5">
+                      Setoran kewajiban bulan ini baru tercapai <b>{formatRupiah(monthlyKewajibanStatus.paid)}</b> dari target <b>{formatRupiah(monthlyKewajibanStatus.target)}</b>. Kekurangan: <b>{formatRupiah(monthlyKewajibanStatus.remaining)}</b>.
+                    </div>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setActiveMenu('setoran')}
+                  className="shrink-0 py-2 px-3.5 bg-amber-600 hover:bg-amber-500 text-white font-black rounded-xl text-xs transition-all cursor-pointer shadow-md"
+                >
+                  Setor Kewajiban
                 </button>
               </div>
             )}
@@ -1936,6 +2024,69 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                   </div>
                   <span className="text-amber-600 text-lg">›</span>
                 </button>
+
+                {/* 11. Pendaftaran Anggota Tetap */}
+                <button
+                  type="button"
+                  onClick={() => setActiveMenu('anggota_tetap')}
+                  className={`md:col-span-2 p-3.5 sm:p-4 rounded-2xl hws-glass-card hover:bg-white text-[#07261e] flex items-center justify-between text-left transition-all group cursor-pointer ${
+                    isMemberTetapAktif
+                      ? '!border-emerald-300'
+                      : anggotaTetapAccess.unlocked
+                      ? '!border-sky-300'
+                      : '!border-amber-200 opacity-90'
+                  }`}
+                >
+                  <div className="flex items-center gap-3 min-w-0">
+                    <div
+                      className={`w-9 h-9 sm:w-10 sm:h-10 rounded-xl flex items-center justify-center shrink-0 border group-hover:scale-105 transition-transform ${
+                        isMemberTetapAktif
+                          ? 'bg-emerald-100 text-emerald-700 border-emerald-300'
+                          : anggotaTetapAccess.unlocked
+                          ? 'bg-sky-100 text-sky-700 border-sky-300'
+                          : 'bg-amber-100 text-amber-700 border-amber-300'
+                      }`}
+                    >
+                      {anggotaTetapAccess.unlocked ? (
+                        <Award className="w-4 h-4 sm:w-5 sm:h-5" />
+                      ) : (
+                        <Lock className="w-4 h-4 sm:w-5 sm:h-5" />
+                      )}
+                    </div>
+                    <div className="min-w-0">
+                      <div className="text-xs sm:text-sm font-extrabold flex flex-wrap items-center gap-1.5 text-[#07261e]">
+                        <span>11. Pendaftaran Anggota Tetap</span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[10px] font-bold ${
+                            isMemberTetapAktif
+                              ? 'bg-emerald-100 text-emerald-800'
+                              : currentMember.anggotaTetap?.status === 'pending'
+                              ? 'bg-amber-100 text-amber-800'
+                              : anggotaTetapAccess.unlocked
+                              ? 'bg-sky-100 text-sky-800'
+                              : 'bg-slate-200 text-slate-700'
+                          }`}
+                        >
+                          {isMemberTetapAktif
+                            ? '★ Aktif Tetap'
+                            : currentMember.anggotaTetap?.status === 'pending'
+                            ? '⏳ Menunggu Verifikasi'
+                            : anggotaTetapAccess.unlocked
+                            ? 'Terbuka'
+                            : '🔒 Terkunci'}
+                        </span>
+                      </div>
+                      <div className="text-[11px] sm:text-xs text-slate-600 mt-0.5">
+                        {isMemberTetapAktif
+                          ? `Kewajiban ${formatRupiah(currentMember.anggotaTetap?.kewajibanBulanan || 60000)}/bln • Cek progres pokok & surat pernyataan`
+                          : anggotaTetapAccess.unlocked
+                          ? 'Lengkapi biodata, foto KTP, tabungan pokok Rp 100rb (maks. cicil 2 bln), & tanda tangan digital'
+                          : 'Terbuka otomatis jika aktif berkoperasi atau diaktifkan pengurus'}
+                      </div>
+                    </div>
+                  </div>
+                  <span className="text-emerald-700 text-lg shrink-0">›</span>
+                </button>
               </div>
             </div>
           </>
@@ -1965,6 +2116,14 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
             state={state}
             updateState={updateState}
             currentMember={currentMember}
+          />
+        ) : activeMenu === 'anggota_tetap' ? (
+          <AnggotaTetapView
+            state={state}
+            updateState={updateState}
+            currentMember={currentMember}
+            onBackToDashboard={() => setActiveMenu('dashboard')}
+            onGoToSetoran={() => setActiveMenu('setoran')}
           />
         ) : null}
           </main>
@@ -2771,7 +2930,7 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
               </div>
 
               {/* Ringkasan Aktivitas Belum Dibaca */}
-              {(unreadChatCount > 0 || unreadSuratCount > 0 || unreadMemberNotificationsCount > 0) && (
+              {(unreadChatCount > 0 || unreadSuratCount > 0 || unreadMemberNotificationsCount > 0 || hasKewajibanReminder) && (
                 <div className="pt-2 border-t border-slate-200 space-y-2">
                   <div className="flex items-center justify-between">
                     <span className="text-[11px] font-bold uppercase tracking-wider text-slate-600">
@@ -2790,6 +2949,21 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                       </button>
                     )}
                   </div>
+                  {hasKewajibanReminder && (
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setShowNotifPanel(false);
+                        setActiveMenu('setoran');
+                      }}
+                      className="w-full p-2.5 rounded-xl bg-amber-50 hover:bg-amber-100 border border-amber-300 flex items-center justify-between gap-2 text-left text-xs font-bold text-amber-900 cursor-pointer"
+                    >
+                      <span className="truncate">
+                        ⏰ Kewajiban {monthlyKewajibanStatus.monthLabel} kurang {formatRupiah(monthlyKewajibanStatus.remaining)}
+                      </span>
+                      <span className="text-[11px] underline shrink-0">Setor ›</span>
+                    </button>
+                  )}
                   {unreadMemberNotificationsList.slice(0, 4).map((notifItem) => (
                     <button
                       key={notifItem.id}

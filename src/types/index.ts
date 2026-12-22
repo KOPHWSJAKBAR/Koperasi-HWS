@@ -235,6 +235,64 @@ export interface MemberUser {
   createdAt?: string;
   updatedAt?: string;
   legacyNomorAnggota?: string;
+  isAnggotaTetap?: boolean;
+  anggotaTetapAccessOverride?: boolean;
+  anggotaTetap?: AnggotaTetapData;
+}
+
+export interface AnggotaTetapCicilan {
+  id: string;
+  tanggal: string;
+  jam: string;
+  nominal: number;
+  metode: 'qris' | 'transfer_bank';
+  buktiTransferUrl?: string;
+  catatan?: string;
+  status: 'pending' | 'disetujui' | 'ditolak';
+  verifiedBy?: string;
+  verifiedAt?: string;
+  alasanTolak?: string;
+  createdAt: string;
+}
+
+export interface AnggotaTetapData {
+  status: 'draft' | 'pending' | 'disetujui' | 'ditolak';
+  accessEnabledByAdmin?: boolean;
+  accessUpdatedBy?: string;
+  accessUpdatedAt?: string;
+  skemaPokok: 'lunas' | 'cicil';
+  targetPokok: number; // default Rp 100.000
+  tabunganPokokTerbayar: number; // total cicilan/pembayaran pokok yg sudah disetujui
+  cicilanDeadlineAt?: string; // maksimal 2 bulan sejak pengajuan/cicilan pertama
+  cicilanPokok: AnggotaTetapCicilan[];
+  kewajibanBulanan: 60000 | 100000; // pilihan tabungan kewajiban per bulan
+  ktpPhotoUrl?: string;
+  setujuSyarat: boolean;
+  setujuPada?: string;
+  tandaTanganUrl?: string;
+  syaratSnapshot?: string;
+  pernyataanSnapshot?: string;
+  submittedAt?: string;
+  approvedAt?: string;
+  approvedBy?: string;
+  rejectedAt?: string;
+  rejectedBy?: string;
+  alasanTolak?: string;
+  updatedAt?: string;
+}
+
+export interface PengaturanAnggotaTetap {
+  autoOpenForAktif: boolean; // otomatis terbuka bila anggota aktif berkoperasi
+  nominalPokok: number; // default 100000
+  maxBulanCicilanPokok: number; // default 2
+  pilihanKewajiban: number[]; // default [60000, 100000]
+  judulSyaratKetentuan: string;
+  isiSyaratKetentuan: string;
+  judulSuratPernyataan: string;
+  isiSuratPernyataan: string;
+  updatedBy?: string;
+  updatedByRole?: string;
+  updatedAt?: string;
 }
 
 export type JenisSetoran = 'kewajiban' | 'umum' | 'sedekah' | 'zakat' | 'qurban';
@@ -511,6 +569,7 @@ export interface AppState {
   penyaluranList: PenyaluranZakatQurban[];
   sedekahList?: SedekahBerbagiEntry[]; // Daftar mutasi sedekah/berbagi
   pengaturanBerbagi?: PengaturanBerbagi; // Nama berbagi & rekening kas berbagi
+  pengaturanAnggotaTetap?: PengaturanAnggotaTetap; // Pengaturan syarat, surat pernyataan & akses anggota tetap
   pendingMutasiRequests?: PendingMutasiActionRequest[];
   chatMessages: ChatMessage[];
   suratList: SuratResmi[];

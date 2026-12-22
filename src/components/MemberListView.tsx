@@ -14,6 +14,12 @@ import { KtaDigitalModal } from './KtaDigitalModal';
 import { HapusTransaksiAnggotaModal } from './HapusTransaksiAnggotaModal';
 import { MutasiRekeningView } from './MutasiRekeningView';
 import {
+  getEffectivePengaturanAnggotaTetap,
+  isAdminCanManageAnggotaTetap,
+  isMemberAllowedOpenAnggotaTetap,
+  isMemberAnggotaTetapAktif,
+} from '../lib/anggotaTetap';
+import {
   Users,
   UserPlus,
   Search,
@@ -40,6 +46,7 @@ import {
   FileText,
   RefreshCw,
   Receipt,
+  Award,
 } from 'lucide-react';
 
 interface MemberListViewProps {
@@ -171,6 +178,48 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
   const isApproval = currentAdmin.role === 'admin_approval' || currentAdmin.role === 'admin_kelola' || currentAdmin.role === 'admin_pembukuan';
   const isKelola = isApproval;
   const canViewMutasi = isSuperAdmin || isApproval || isWriter;
+  const canManageAnggotaTetap = isAdminCanManageAnggotaTetap(currentAdmin);
+
+  const handleToggleAnggotaTetapAccess = async (member: MemberUser) => {
+    if (!canManageAnggotaTetap) return;
+    const access = isMemberAllowedOpenAnggotaTetap(member, state);
+    const nextEnabled = !access.unlocked;
+    const cfg = getEffectivePengaturanAnggotaTetap(state);
+    const nowIso = new Date().toISOString();
+    await updateState((prev) => ({
+      ...prev,
+      members: (prev.members || []).map((m) => {
+        if (m.id !== member.id) return m;
+        return {
+          ...m,
+          anggotaTetapAccessOverride: nextEnabled,
+          anggotaTetap: {
+            status: m.anggotaTetap?.status || 'draft',
+            skemaPokok: m.anggotaTetap?.skemaPokok || 'lunas',
+            targetPokok: m.anggotaTetap?.targetPokok || cfg.nominalPokok,
+            tabunganPokokTerbayar: m.anggotaTetap?.tabunganPokokTerbayar || 0,
+            cicilanPokok: m.anggotaTetap?.cicilanPokok || [],
+            kewajibanBulanan: m.anggotaTetap?.kewajibanBulanan || 60000,
+            setujuSyarat: m.anggotaTetap?.setujuSyarat || false,
+            ...(m.anggotaTetap || {}),
+            accessEnabledByAdmin: nextEnabled,
+            accessUpdatedBy: currentAdmin.nama,
+            accessUpdatedAt: nowIso,
+            updatedAt: nowIso,
+          },
+          updatedAt: nowIso,
+        };
+      }),
+      auditLogs: [
+        createAuditLog(
+          currentAdmin,
+          nextEnabled ? 'Aktifkan Menu Anggota Tetap' : 'Kunci Menu Anggota Tetap',
+          `${currentAdmin.nama} ${nextEnabled ? 'mengaktifkan' : 'mengunci'} tombol Menu 11 (Anggota Tetap) untuk ${member.nama} (${member.nomorRekening})`
+        ),
+        ...(prev.auditLogs || []),
+      ],
+    }));
+  };
 
   // Lock/Unlock Tabungan Pokok State (Req 7)
   const [lockPokokTargetAction, setLockPokokTargetAction] = useState<'lock' | 'unlock'>('unlock');
@@ -1628,6 +1677,16 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                           ⚠️ PENDING HAPUS
                         </span>
                       )}
+                      {isMemberAnggotaTetapAktif(member) && (
+                        <span className="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.2 rounded-full bg-emerald-100 text-emerald-800 border border-emerald-300 font-black uppercase">
+                          <Award className="w-2.5 h-2.5" /> TETAP
+                        </span>
+                      )}
+                      {!isMemberAnggotaTetapAktif(member) && member.anggotaTetap?.status === 'pending' && (
+                        <span className="inline-flex items-center gap-1 text-[9px] px-1.5 py-0.2 rounded-full bg-sky-100 text-sky-800 border border-sky-300 font-black uppercase">
+                          ⏳ CALON TETAP
+                        </span>
+                      )}
                     </div>
                     <div className="text-[10px] text-slate-600">
                       WA: {member.whatsapp} • NIK: {member.nik}
@@ -1763,6 +1822,28 @@ export const MemberListView: React.FC<MemberListViewProps> = ({
                           <Trash2 className="w-3.5 h-3.5 text-rose-600" />
                         </button>
                       )}
+
+                      {canManageAnggotaTetap && !isMemberAnggotaTetapAktif(member) && (() => {
+                        const acc = isMemberAllowedOpenAnggotaTetap(member, state);
+                        return (
+                          <button
+                            type="button"
+                            onClick={() => handleToggleAnggotaTetapAccess(member)}
+                            className={`p-1.5 rounded-lg border transition-colors cursor-pointer ${
+                              acc.unlocked
+                                ? 'bg-emerald-50 hover:bg-emerald-100 border-emerald-300 text-emerald-700'
+                                : 'bg-slate-50 hover:bg-amber-50 border-slate-300 text-slate-600'
+                            }`}
+                            title={
+                              acc.unlocked
+                                ? `Menu 11 Anggota Tetap Terbuka untuk ${member.nama} (Klik untuk mengunci)`
+                                : `Aktifkan Menu 11 Anggota Tetap untuk ${member.nama}`
+                            }
+                          >
+                            <Award className="w-3.5 h-3.5" />
+                          </button>
+                        );
+                      })()}
                     </div>
                   </td>
                 </tr>

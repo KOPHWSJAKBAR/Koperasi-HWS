@@ -34,6 +34,9 @@
         "saldoZakat": { "type": "number" },
         "saldoQurban": { "type": "number" },
         "status": { "type": "string" },
+        "isAnggotaTetap": { "type": "boolean" },
+        "anggotaTetapAccessOverride": { "type": "boolean" },
+        "anggotaTetap": { "type": "object" },
         "themePreference": { "type": "object" },
         "updatedAt": { "type": "string" }
       },

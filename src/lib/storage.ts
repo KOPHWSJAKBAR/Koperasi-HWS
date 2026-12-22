@@ -1372,6 +1372,73 @@ export function mergeStates(base: AppState, incoming: AppState): AppState {
               ? primary.bankPribadi.atasNama
               : secondary.bankPribadi?.atasNama || secondary.nama,
         },
+        ...(() => {
+          const aPri = primary.anggotaTetap;
+          const aSec = secondary.anggotaTetap;
+          if (!aPri && !aSec && primary.isAnggotaTetap === undefined && secondary.isAnggotaTetap === undefined && primary.anggotaTetapAccessOverride === undefined && secondary.anggotaTetapAccessOverride === undefined) {
+            return {};
+          }
+          const priTs = aPri?.updatedAt ? new Date(aPri.updatedAt).getTime() : 0;
+          const secTs = aSec?.updatedAt ? new Date(aSec.updatedAt).getTime() : 0;
+          const newest = priTs >= secTs ? aPri : aSec;
+          const older = priTs >= secTs ? aSec : aPri;
+          const cicilanMap = new Map<string, any>();
+          (older?.cicilanPokok || []).forEach((c: any) => {
+            if (c && c.id) cicilanMap.set(c.id, { ...c });
+          });
+          (newest?.cicilanPokok || []).forEach((c: any) => {
+            if (!c || !c.id) return;
+            const prevC = cicilanMap.get(c.id);
+            if (!prevC) {
+              cicilanMap.set(c.id, { ...c });
+            } else {
+              const isTerm = prevC.status === 'disetujui' || prevC.status === 'ditolak';
+              cicilanMap.set(c.id, {
+                ...prevC,
+                ...c,
+                status: isTerm && c.status === 'pending' ? prevC.status : c.status,
+              });
+            }
+          });
+          const mergedCicilan = Array.from(cicilanMap.values()).sort((x, y) =>
+            String(y.createdAt || '').localeCompare(String(x.createdAt || ''))
+          );
+          const mergedAnggotaTetap = newest || older
+            ? {
+                ...(older || {}),
+                ...(newest || {}),
+                status: (newest?.status || older?.status || 'draft') as 'draft' | 'pending' | 'disetujui' | 'ditolak',
+                skemaPokok: (newest?.skemaPokok || older?.skemaPokok || 'lunas') as 'lunas' | 'cicil',
+                targetPokok: Number(newest?.targetPokok || older?.targetPokok) || 100000,
+                kewajibanBulanan: (Number(newest?.kewajibanBulanan || older?.kewajibanBulanan) === 100000 ? 100000 : 60000) as 60000 | 100000,
+                setujuSyarat: Boolean(newest?.setujuSyarat ?? older?.setujuSyarat ?? false),
+                cicilanPokok: mergedCicilan,
+                tabunganPokokTerbayar: Math.max(
+                  Number(newest?.tabunganPokokTerbayar) || 0,
+                  Number(older?.tabunganPokokTerbayar) || 0,
+                  mergedCicilan
+                    .filter((c: any) => c.status === 'disetujui')
+                    .reduce((s: number, c: any) => s + (Number(c.nominal) || 0), 0)
+                ),
+                ktpPhotoUrl: newest?.ktpPhotoUrl || older?.ktpPhotoUrl,
+                tandaTanganUrl: newest?.tandaTanganUrl || older?.tandaTanganUrl,
+              }
+            : undefined;
+          const isTetap = Boolean(
+            primary.isAnggotaTetap ||
+              secondary.isAnggotaTetap ||
+              mergedAnggotaTetap?.status === 'disetujui'
+          );
+          const accessOverride =
+            priTs >= secTs
+              ? (primary.anggotaTetapAccessOverride !== undefined ? primary.anggotaTetapAccessOverride : secondary.anggotaTetapAccessOverride)
+              : (secondary.anggotaTetapAccessOverride !== undefined ? secondary.anggotaTetapAccessOverride : primary.anggotaTetapAccessOverride);
+          return {
+            ...(isTetap ? { isAnggotaTetap: true } : {}),
+            ...(accessOverride !== undefined ? { anggotaTetapAccessOverride: accessOverride } : {}),
+            ...(mergedAnggotaTetap ? { anggotaTetap: mergedAnggotaTetap } : {}),
+          };
+        })(),
       });
       return;
     }
@@ -1840,6 +1907,14 @@ export function mergeStates(base: AppState, incoming: AppState): AppState {
     penyaluranList: Array.from(penyaluranMap.values()),
     sedekahList: Array.from(sedekahMap.values()).sort((a, b) => ((b.createdAt || b.tanggal) > (a.createdAt || a.tanggal) ? 1 : -1)),
     pengaturanBerbagi,
+    pengaturanAnggotaTetap: (() => {
+      const incCfg = incoming.pengaturanAnggotaTetap;
+      const baseCfg = base.pengaturanAnggotaTetap;
+      if (!incCfg && !baseCfg) return undefined;
+      if (!baseCfg) return incCfg;
+      if (!incCfg) return baseCfg;
+      return (incCfg.updatedAt || '') >= (baseCfg.updatedAt || '') ? incCfg : baseCfg;
+    })(),
     pendingMutasiRequests: (() => {
       const reqMap = new Map<string, PendingMutasiActionRequest>();
       (base.pendingMutasiRequests || []).forEach((r) => {
@@ -3609,6 +3684,7 @@ function seedFirestoreSyncedHashesFromServer(serverData: Partial<AppState>, forc
         profile: serverData.profile || {},
         categoriesKasKoperasi: serverData.categoriesKasKoperasi || {},
         pengaturanBerbagi: serverData.pengaturanBerbagi || {},
+        ...(serverData.pengaturanAnggotaTetap ? { pengaturanAnggotaTetap: serverData.pengaturanAnggotaTetap } : {}),
         sedekahList: serverData.sedekahList || [],
         penyaluranList: serverData.penyaluranList || [],
         pendingMutasiRequests: serverData.pendingMutasiRequests || [],
@@ -3776,6 +3852,7 @@ export async function syncShardedToFirestore(state: AppState) {
       profile: state.profile || {},
       categoriesKasKoperasi: state.categoriesKasKoperasi || {},
       pengaturanBerbagi: state.pengaturanBerbagi || {},
+      ...(state.pengaturanAnggotaTetap ? { pengaturanAnggotaTetap: state.pengaturanAnggotaTetap } : {}),
       sedekahList: state.sedekahList || [],
       penyaluranList: state.penyaluranList || [],
       pendingMutasiRequests: state.pendingMutasiRequests || [],
@@ -4356,6 +4433,7 @@ export async function fetchStateFromServer(forceFull = false): Promise<AppState>
           if (data.profile) patch.profile = data.profile;
           if (data.categoriesKasKoperasi) patch.categoriesKasKoperasi = data.categoriesKasKoperasi;
           if (data.pengaturanBerbagi) patch.pengaturanBerbagi = data.pengaturanBerbagi;
+          if (data.pengaturanAnggotaTetap) patch.pengaturanAnggotaTetap = data.pengaturanAnggotaTetap;
           if (Array.isArray(data.sedekahList)) patch.sedekahList = data.sedekahList;
           if (Array.isArray(data.penyaluranList)) patch.penyaluranList = data.penyaluranList;
           if (Array.isArray(data.pendingMutasiRequests)) patch.pendingMutasiRequests = data.pendingMutasiRequests;
@@ -5276,6 +5354,11 @@ export function useKoperasiState() {
                     profile: data.profile || globalState.profile,
                     categoriesKasKoperasi: data.categoriesKasKoperasi || globalState.categoriesKasKoperasi,
                     pengaturanBerbagi: data.pengaturanBerbagi || globalState.pengaturanBerbagi,
+                    ...(data.pengaturanAnggotaTetap
+                      ? { pengaturanAnggotaTetap: data.pengaturanAnggotaTetap }
+                      : globalState.pengaturanAnggotaTetap
+                      ? { pengaturanAnggotaTetap: globalState.pengaturanAnggotaTetap }
+                      : {}),
                     sedekahList: data.sedekahList || globalState.sedekahList,
                     penyaluranList: data.penyaluranList || globalState.penyaluranList,
                     pendingMutasiRequests: data.pendingMutasiRequests || globalState.pendingMutasiRequests,

@@ -70,10 +70,13 @@ import {
   LayoutGrid,
   Palette,
   Sparkles,
+  Award,
 } from 'lucide-react';
 import { registerBiometricCredentials, clearBiometricData } from '../lib/webauthn';
 import { ThemeSettingsPanel } from './ThemeSettingsPanel';
 import { QrisDinamisSettingsPanel } from './QrisDinamisSettingsPanel';
+import { AnggotaTetapSettingsPanel } from './AnggotaTetapSettingsPanel';
+import { isAdminCanManageAnggotaTetap } from '../lib/anggotaTetap';
 import { decodeQrisFromImageClient } from '../lib/qrisClient';
 import { parseQrisMetadata } from '../lib/qris';
 
@@ -98,7 +101,8 @@ interface SettingModalProps {
     | 'pengaturan_berbagi'
     | 'realtime_analytics'
     | 'tema_tampilan'
-    | 'qris_dinamis';
+    | 'qris_dinamis'
+    | 'anggota_tetap';
   onClose: () => void;
   onLogout: () => void;
   onOpenKta?: () => void;
@@ -155,6 +159,16 @@ export const SettingModal: React.FC<SettingModalProps> = ({
       currentAdmin?.role === 'admin_kelola' ||
       currentAdmin?.role === 'admin_pembukuan');
 
+  // Pengaturan Anggota Tetap (Syarat & Ketentuan, Surat Pernyataan, Akses Menu 11)
+  const canManageAnggotaTetap = !isMember && isAdminCanManageAnggotaTetap(currentAdmin);
+  const pendingAnggotaTetapCount = !isMember
+    ? (state.members || []).filter(
+        (m) =>
+          m.anggotaTetap?.status === 'pending' ||
+          (m.anggotaTetap?.cicilanPokok || []).some((c) => c.status === 'pending')
+      ).length
+    : 0;
+
   // Sub-dialogs
   const [subModal, setSubModal] = useState<
     | null
@@ -175,6 +189,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
     | 'realtime_analytics'
     | 'tema_tampilan'
     | 'qris_dinamis'
+    | 'anggota_tetap'
   >(initialSubModal || null);
 
   // Firebase Realtime Analytics & Sinkronisasi Lintas Perangkat (Khusus Super Admin)
@@ -2568,6 +2583,7 @@ export const SettingModal: React.FC<SettingModalProps> = ({
     (subModal === 'analisis_error' && isSuperAdmin) ||
     (subModal === 'pengaturan_berbagi' && canEditPengaturanBerbagi) ||
     (subModal === 'qris_dinamis' && canManageQrisDinamis) ||
+    (subModal === 'anggota_tetap' && canManageAnggotaTetap) ||
     (subModal === 'kelola_setoran' && isSuperAdmin);
 
   const activeSectionTitle =
@@ -2587,6 +2603,8 @@ export const SettingModal: React.FC<SettingModalProps> = ({
       ? 'Biodata & QRIS Resmi Koperasi'
       : subModal === 'qris_dinamis'
       ? 'Pengaturan QRIS Dinamis'
+      : subModal === 'anggota_tetap'
+      ? 'Pengaturan Anggota Tetap'
       : subModal === 'pengaturan_berbagi'
       ? 'Pengaturan Menu Berbagi'
       : subModal === 'kelola_setoran'
@@ -2806,6 +2824,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         'text-rose-600',
                         () => setSubModal('pengaturan_berbagi')
                       )}
+                    {canManageAnggotaTetap &&
+                      renderDesktopSidebarBtn(
+                        subModal === 'anggota_tetap',
+                        'Anggota Tetap (S&K)',
+                        Award,
+                        'text-emerald-700',
+                        () => setSubModal('anggota_tetap'),
+                        pendingAnggotaTetapCount > 0 ? pendingAnggotaTetapCount : undefined
+                      )}
                   </div>
 
                   <div className="space-y-1">
@@ -2938,6 +2965,15 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       Heart,
                       'text-rose-600',
                       () => setSubModal('pengaturan_berbagi')
+                    )}
+                  {canManageAnggotaTetap &&
+                    renderDesktopSidebarBtn(
+                      subModal === 'anggota_tetap',
+                      'Anggota Tetap (S&K)',
+                      Award,
+                      'text-emerald-700',
+                      () => setSubModal('anggota_tetap'),
+                      pendingAnggotaTetapCount > 0 ? pendingAnggotaTetapCount : undefined
                     )}
                   {canRequestHapusMutasi &&
                     renderDesktopSidebarBtn(
@@ -3451,6 +3487,34 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                         </div>
                         <span className="text-rose-600 font-bold shrink-0">›</span>
                       </button>
+
+                      {canManageAnggotaTetap && (
+                        <button
+                          type="button"
+                          onClick={() => setSubModal('anggota_tetap')}
+                          className="w-full p-3.5 hws-glass-card hover:bg-white rounded-2xl border-emerald-200 hover:border-emerald-400 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors text-left cursor-pointer group"
+                        >
+                          <div className="flex items-center gap-2.5 min-w-0">
+                            <div className="w-9 h-9 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center border border-emerald-200 shrink-0">
+                              <Award className="w-4 h-4" />
+                            </div>
+                            <div className="min-w-0">
+                              <div className="font-extrabold text-[#07261e] group-hover:text-emerald-700 transition-colors flex items-center gap-1.5">
+                                <span>Pengaturan Anggota Tetap</span>
+                                {pendingAnggotaTetapCount > 0 && (
+                                  <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-black">
+                                    {pendingAnggotaTetapCount} BARU
+                                  </span>
+                                )}
+                              </div>
+                              <div className="text-[10px] text-emerald-700 font-normal truncate">
+                                Syarat & Ketentuan, Surat Pernyataan & Akses Menu 11
+                              </div>
+                            </div>
+                          </div>
+                          <span className="text-emerald-600 font-bold shrink-0">›</span>
+                        </button>
+                      )}
                     </div>
                   </div>
 
@@ -3822,6 +3886,34 @@ export const SettingModal: React.FC<SettingModalProps> = ({
                       </button>
                     )}
 
+                    {canManageAnggotaTetap && (
+                      <button
+                        type="button"
+                        onClick={() => setSubModal('anggota_tetap')}
+                        className="w-full p-4 hws-glass-card hover:bg-white rounded-2xl border-emerald-200 flex items-center justify-between text-xs font-bold text-[#07261e] transition-colors cursor-pointer group text-left"
+                      >
+                        <div className="flex items-center gap-3 min-w-0">
+                          <div className="w-10 h-10 rounded-xl bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0 border border-emerald-200">
+                            <Award className="w-5 h-5" />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-extrabold text-[#07261e] text-xs group-hover:text-emerald-700 transition-colors flex items-center gap-1.5">
+                              <span>Pengaturan Anggota Tetap</span>
+                              {pendingAnggotaTetapCount > 0 && (
+                                <span className="text-[9px] px-1.5 py-0.5 rounded bg-amber-100 text-amber-800 font-black">
+                                  {pendingAnggotaTetapCount} BARU
+                                </span>
+                              )}
+                            </div>
+                            <div className="text-[10px] text-emerald-700 font-normal mt-0.5">
+                              Ubah Syarat & Ketentuan, Surat Pernyataan & Akses Menu 11
+                            </div>
+                          </div>
+                        </div>
+                        <span className="text-emerald-600 text-sm font-bold shrink-0">›</span>
+                      </button>
+                    )}
+
                     <button
                       type="button"
                       onClick={() => setSubModal('tema_tampilan')}
@@ -3905,6 +3997,20 @@ export const SettingModal: React.FC<SettingModalProps> = ({
         <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
           <div className="w-full max-w-2xl max-h-[90vh] overflow-y-auto lg:max-w-none lg:max-h-none lg:overflow-visible">
             <QrisDinamisSettingsPanel
+              state={state}
+              updateState={updateState}
+              currentAdmin={currentAdmin}
+              onCloseMobile={() => setSubModal(null)}
+            />
+          </div>
+        </div>
+      )}
+
+      {/* ================= SUB-MODAL: PENGATURAN ANGGOTA TETAP ================= */}
+      {subModal === 'anggota_tetap' && currentAdmin && canManageAnggotaTetap && (
+        <div className="fixed inset-0 z-50 bg-[#041d17]/55 backdrop-blur-md flex items-center justify-center p-3 sm:p-4 lg:static lg:inset-auto lg:z-auto lg:bg-transparent lg:backdrop-blur-none lg:block lg:p-0">
+          <div className="w-full max-w-3xl max-h-[90vh] overflow-y-auto lg:max-w-none lg:max-h-none lg:overflow-visible">
+            <AnggotaTetapSettingsPanel
               state={state}
               updateState={updateState}
               currentAdmin={currentAdmin}
