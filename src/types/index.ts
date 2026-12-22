@@ -373,7 +373,7 @@ export interface RedMutasiEntry {
 
 export interface KasEntry {
   id: string;
-  bukuKas: 'anggota' | 'koperasi';
+  bukuKas: 'anggota' | 'anggota_tetap' | 'koperasi';
   tanggal: string;
   jam?: string;
   kategori: string;

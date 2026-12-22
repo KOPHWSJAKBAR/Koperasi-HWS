@@ -31,6 +31,7 @@ import { sendRealtimeNotification } from '../lib/fcm';
 import { uploadToCloudStorage } from '../lib/cloudStorage';
 import { processProofImageFile } from '../lib/imageUpload';
 import { downloadExcelCsv, printDocumentHtml } from '../lib/exportPdf';
+import { isMemberAnggotaTetapAktif } from '../lib/anggotaTetap';
 import {
   Upload,
   CheckCircle2,
@@ -1334,15 +1335,20 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
             const idP = `kas-ang-pokok-${dep.id}`;
             const idZ = `kas-ang-zakat-${dep.id}`;
             const idQ = `kas-ang-qurban-${dep.id}`;
-            // 1. Catat Simpanan Wajib di Buku Kas Anggota (Req 6)
+            // 1. Catat Simpanan Wajib di Buku Kas Anggota Tetap (bila anggota tetap) atau Buku Kas Anggota (reguler)
+            const isTetap = isMemberAnggotaTetapAktif(targetMember);
+            const nomorLabel = targetMember.nomorRekening || targetMember.nomorAnggota || '-';
             if (!existingKasSet.has(idP)) {
               newKasList.push({
                 id: idP,
-                bukuKas: 'anggota',
+                bukuKas: isTetap ? 'anggota_tetap' : 'anggota',
                 tanggal: tgl,
-                kategori: 'Simpanan Wajib',
-                keterangan: `Setoran Simpanan Wajib ${targetMember.nama} (${jlhHari} Hari)`,
+                kategori: isTetap ? 'Setoran Kewajiban Anggota Tetap' : 'Simpanan Wajib',
+                keterangan: isTetap
+                  ? `Setoran Kewajiban Anggota Tetap ${targetMember.nama} - ${nomorLabel} (${jlhHari} Hari)`
+                  : `Setoran Simpanan Wajib ${targetMember.nama} (${jlhHari} Hari)`,
                 namaPenerima: targetMember.nama,
+                memberId: targetMember.id,
                 referensiId: dep.id,
                 tipe: 'masuk',
                 nominal: pokokNominal,

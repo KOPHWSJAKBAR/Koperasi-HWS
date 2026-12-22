@@ -966,12 +966,16 @@ export function downloadExcelHtml(htmlContent: string, filename: string) {
 }
 
 export interface BukuKasExportPayload {
-  bukuKasType: 'anggota' | 'koperasi' | 'neraca';
+  bukuKasType: 'anggota' | 'anggota_tetap' | 'koperasi' | 'neraca';
   kasEntries: KasEntry[];
   periodeLabel: string;
   allMembers?: MemberUser[];
   categoriesKoperasi?: { pemasukan: string[]; pengeluaran: string[] };
   saldoKasAnggota?: number;
+  saldoKasAnggotaTetap?: number;
+  saldoWajibAnggotaTetap?: number;
+  saldoTabunganPokokTetap?: number;
+  jumlahAnggotaTetap?: number;
   saldoKasKoperasi?: number;
   saldoSedekahKoperasi?: number;
   saldoKasBerjalan?: number;
@@ -996,7 +1000,7 @@ export interface BukuKasExportPayload {
 //   Tampilkan semua kategori pada pendapatan dan penerimaan, jumlah sesuai kategori
 //   Tampilkan semua kategori pada beban dan pengeluaran overhead, jumlah sesuai kategori
 export function getBukuKasCategoryMaps(
-  bukuKasType: 'anggota' | 'koperasi' | 'neraca',
+  bukuKasType: 'anggota' | 'anggota_tetap' | 'koperasi' | 'neraca',
   kasEntries: KasEntry[],
   categoriesKoperasi?: { pemasukan: string[]; pengeluaran: string[] }
 ) {
@@ -1017,11 +1021,30 @@ export function getBukuKasCategoryMaps(
       'Penarikan Simpanan Sukarela / Umum',
       'Penyaluran Zakat Fitrah',
       'Penyaluran Qurban',
+      'Pindah Kas Anggota Tetap',
       'Pengembalian Simpanan',
       'Pengeluaran Kas Anggota Lainnya',
     ];
     defaultAnggotaMasuk.forEach((c) => catMasukMap.set(c, { total: 0, entries: [] }));
     defaultAnggotaKeluar.forEach((c) => catKeluarMap.set(c, { total: 0, entries: [] }));
+  } else if (bukuKasType === 'anggota_tetap') {
+    const defaultTetapMasuk = [
+      'Simpanan Wajib (Upgrade)',
+      'Setoran Pokok Anggota Tetap',
+      'Setoran Kewajiban Anggota Tetap',
+      'Pengembalian Kas',
+      'Pengembalian Buku Kas',
+      'Pemasukan Kas Anggota Tetap Lainnya',
+    ];
+    const defaultTetapKeluar = [
+      'Pinjaman Kas',
+      'Penarikan Simpanan Wajib',
+      'Penarikan Tabungan Pokok',
+      'Pengembalian Simpanan',
+      'Pengeluaran Kas Anggota Tetap Lainnya',
+    ];
+    defaultTetapMasuk.forEach((c) => catMasukMap.set(c, { total: 0, entries: [] }));
+    defaultTetapKeluar.forEach((c) => catKeluarMap.set(c, { total: 0, entries: [] }));
   } else if (bukuKasType === 'neraca') {
     // Pada buku kas 3 neraca dan konsolidasi:
     // Tampilkan semua kategori pada pendapatan dan penerimaan
@@ -1094,6 +1117,9 @@ export function exportBukuKasPdf(payload: BukuKasExportPayload) {
     allMembers = [],
     categoriesKoperasi,
     saldoKasAnggota = 0,
+    saldoKasAnggotaTetap = 0,
+    saldoWajibAnggotaTetap = 0,
+    saldoTabunganPokokTetap = 0,
     saldoKasKoperasi = 0,
     saldoSedekahKoperasi = 0,
     saldoKasBerjalan,
@@ -1102,9 +1128,11 @@ export function exportBukuKasPdf(payload: BukuKasExportPayload) {
   const titleBuku =
     bukuKasType === 'anggota'
       ? 'BUKU KAS 1: REKAPITULASI KAS ANGGOTA'
+      : bukuKasType === 'anggota_tetap'
+      ? 'BUKU KAS 2: BUKU KAS ANGGOTA TETAP'
       : bukuKasType === 'koperasi'
-      ? 'BUKU KAS 2: OPERASIONAL KAS KOPERASI'
-      : 'BUKU KAS 3: NERACA & KONSOLIDASI KEUANGAN';
+      ? 'BUKU KAS 3: OPERASIONAL KAS KOPERASI'
+      : 'BUKU KAS 4: NERACA & KONSOLIDASI KEUANGAN';
 
   const { catMasukMap, catKeluarMap } = getBukuKasCategoryMaps(
     bukuKasType,
@@ -1121,6 +1149,8 @@ export function exportBukuKasPdf(payload: BukuKasExportPayload) {
       ? 'PENDAPATAN & PENERIMAAN = SEMUA KATEGORI & JUMLAH'
       : bukuKasType === 'anggota'
       ? 'PEMASUKAN KAS ANGGOTA = SEMUA KATEGORI & JUMLAH'
+      : bukuKasType === 'anggota_tetap'
+      ? 'PEMASUKAN KAS ANGGOTA TETAP = SEMUA KATEGORI & JUMLAH'
       : 'PEMASUKAN KAS KOPERASI = SEMUA KATEGORI & JUMLAH';
 
   const labelPengeluaranHeader =
@@ -1128,6 +1158,8 @@ export function exportBukuKasPdf(payload: BukuKasExportPayload) {
       ? 'BEBAN & PENGELUARAN OVERHEAD = SEMUA KATEGORI & JUMLAH'
       : bukuKasType === 'anggota'
       ? 'PENGELUARAN KAS ANGGOTA = SEMUA KATEGORI & JUMLAH'
+      : bukuKasType === 'anggota_tetap'
+      ? 'PENGELUARAN KAS ANGGOTA TETAP = SEMUA KATEGORI & JUMLAH'
       : 'PENGELUARAN KAS KOPERASI = SEMUA KATEGORI & JUMLAH';
 
   const labelSubtotalMasuk =
@@ -1243,9 +1275,11 @@ export function exportBukuKasPdf(payload: BukuKasExportPayload) {
   let neracaExtraHtml = '';
   if (bukuKasType === 'neraca') {
     const totalSimpananPokok = allMembers.reduce((sum, m) => sum + (m.saldoPokok || 0), 0);
+    const totalSimpananWajibReguler = Math.max(0, totalSimpananPokok - saldoWajibAnggotaTetap);
     const totalSimpananUmum = allMembers.reduce((sum, m) => sum + (m.saldoUmum || 0), 0);
     const totalZakatQurban = allMembers.reduce((sum, m) => sum + (m.saldoZakatFitrah || 0) + (m.saldoQurban || 0), 0);
-    const totalAsetLancar = saldoKasAnggota + saldoKasKoperasi;
+    const totalSaldoAnggotaTetapKomponen = saldoWajibAnggotaTetap + saldoTabunganPokokTetap;
+    const totalAsetLancar = saldoKasAnggota + saldoKasAnggotaTetap + saldoKasKoperasi;
 
     neracaExtraHtml = `
       <div style="margin-top: 18px; border: 1.5px solid #0f172a; border-radius: 8px; overflow: hidden;">
@@ -1260,6 +1294,10 @@ export function exportBukuKasPdf(payload: BukuKasExportPayload) {
               <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">${formatRupiah(saldoKasAnggota)}</span>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
+              <span>Kas di Bank (Kas Anggota Tetap)</span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">${formatRupiah(saldoKasAnggotaTetap)}</span>
+            </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
               <span>Kas di Bank (Kas Koperasi)</span>
               <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">${formatRupiah(saldoKasKoperasi)}</span>
             </div>
@@ -1272,8 +1310,8 @@ export function exportBukuKasPdf(payload: BukuKasExportPayload) {
           <div style="padding: 10px 14px;">
             <div style="font-weight: 800; font-size: 11px; color: #0369a1; margin-bottom: 6px;">KOMPONEN SALDO KAS BERJALAN:</div>
             <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
-              <span>1. Total Simpanan Wajib</span>
-              <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">${formatRupiah(totalSimpananPokok)}</span>
+              <span>1. Simpanan Wajib Anggota Reguler</span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">${formatRupiah(totalSimpananWajibReguler)}</span>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px;">
               <span>2. Total Tabungan Umum</span>
@@ -1283,13 +1321,17 @@ export function exportBukuKasPdf(payload: BukuKasExportPayload) {
               <span>3. Dana Zakat dan Qurban</span>
               <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">${formatRupiah(totalZakatQurban)}</span>
             </div>
+            <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; color: #0f766e;">
+              <span>4. Saldo Anggota Tetap (Wajib + Pokok)</span>
+              <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">${formatRupiah(totalSaldoAnggotaTetapKomponen)}</span>
+            </div>
             <div style="display: flex; justify-content: space-between; font-size: 11px; margin-bottom: 4px; color: #be123c;">
-              <span>4. Saldo Sedekah Koperasi</span>
+              <span>5. Saldo Sedekah Koperasi</span>
               <span style="font-family: 'JetBrains Mono', monospace; font-weight: 700;">${formatRupiah(saldoSedekahKoperasi)}</span>
             </div>
             <div style="display: flex; justify-content: space-between; font-size: 11px; font-weight: 900; border-top: 1.5px solid #047857; padding-top: 5px; color: #047857;">
               <span>SALDO KAS BERJALAN</span>
-              <span style="font-family: 'JetBrains Mono', monospace;">${formatRupiah(saldoKasBerjalan ?? (totalSimpananPokok + totalSimpananUmum + totalZakatQurban + saldoKasKoperasi))}</span>
+              <span style="font-family: 'JetBrains Mono', monospace;">${formatRupiah(saldoKasBerjalan ?? (totalAsetLancar))}</span>
             </div>
           </div>
         </div>
@@ -1462,6 +1504,9 @@ export function exportBukuKasExcel(payload: BukuKasExportPayload) {
     allMembers = [],
     categoriesKoperasi,
     saldoKasAnggota = 0,
+    saldoKasAnggotaTetap = 0,
+    saldoWajibAnggotaTetap = 0,
+    saldoTabunganPokokTetap = 0,
     saldoKasKoperasi = 0,
     saldoSedekahKoperasi = 0,
     saldoKasBerjalan,
@@ -1470,9 +1515,11 @@ export function exportBukuKasExcel(payload: BukuKasExportPayload) {
   const titleBuku =
     bukuKasType === 'anggota'
       ? 'BUKU KAS 1: REKAPITULASI KAS ANGGOTA'
+      : bukuKasType === 'anggota_tetap'
+      ? 'BUKU KAS 2: BUKU KAS ANGGOTA TETAP'
       : bukuKasType === 'koperasi'
-      ? 'BUKU KAS 2: OPERASIONAL KAS KOPERASI'
-      : 'BUKU KAS 3: NERACA & KONSOLIDASI KEUANGAN';
+      ? 'BUKU KAS 3: OPERASIONAL KAS KOPERASI'
+      : 'BUKU KAS 4: NERACA & KONSOLIDASI KEUANGAN';
 
   const { catMasukMap, catKeluarMap } = getBukuKasCategoryMaps(
     bukuKasType,
@@ -1489,6 +1536,8 @@ export function exportBukuKasExcel(payload: BukuKasExportPayload) {
       ? 'PENDAPATAN & PENERIMAAN = SEMUA KATEGORI & JUMLAH'
       : bukuKasType === 'anggota'
       ? 'PEMASUKAN KAS ANGGOTA = SEMUA KATEGORI & JUMLAH'
+      : bukuKasType === 'anggota_tetap'
+      ? 'PEMASUKAN KAS ANGGOTA TETAP = SEMUA KATEGORI & JUMLAH'
       : 'PEMASUKAN KAS KOPERASI = SEMUA KATEGORI & JUMLAH';
 
   const labelPengeluaranHeader =
@@ -1496,6 +1545,8 @@ export function exportBukuKasExcel(payload: BukuKasExportPayload) {
       ? 'BEBAN & PENGELUARAN OVERHEAD = SEMUA KATEGORI & JUMLAH'
       : bukuKasType === 'anggota'
       ? 'PENGELUARAN KAS ANGGOTA = SEMUA KATEGORI & JUMLAH'
+      : bukuKasType === 'anggota_tetap'
+      ? 'PENGELUARAN KAS ANGGOTA TETAP = SEMUA KATEGORI & JUMLAH'
       : 'PENGELUARAN KAS KOPERASI = SEMUA KATEGORI & JUMLAH';
 
   const labelSubtotalMasuk =
@@ -1608,9 +1659,11 @@ export function exportBukuKasExcel(payload: BukuKasExportPayload) {
   // Khusus Neraca: Tambahkan Aset Lancar & Ekuitas
   if (bukuKasType === 'neraca') {
     const totalSimpananPokok = allMembers.reduce((sum, m) => sum + (m.saldoPokok || 0), 0);
+    const totalSimpananWajibReguler = Math.max(0, totalSimpananPokok - saldoWajibAnggotaTetap);
     const totalSimpananUmum = allMembers.reduce((sum, m) => sum + (m.saldoUmum || 0), 0);
     const totalZakatQurban = allMembers.reduce((sum, m) => sum + (m.saldoZakatFitrah || 0) + (m.saldoQurban || 0), 0);
-    const totalAsetLancar = saldoKasAnggota + saldoKasKoperasi;
+    const totalSaldoAnggotaTetapKomponen = saldoWajibAnggotaTetap + saldoTabunganPokokTetap;
+    const totalAsetLancar = saldoKasAnggota + saldoKasAnggotaTetap + saldoKasKoperasi;
 
     excelHtml += `
       <br/>
@@ -1627,20 +1680,26 @@ export function exportBukuKasExcel(payload: BukuKasExportPayload) {
         <tr>
           <td>Kas di Bank (Kas Anggota)</td>
           <td class="num">${formatRupiah(saldoKasAnggota)}</td>
-          <td>Simpanan Wajib Anggota</td>
-          <td class="num">${formatRupiah(totalSimpananPokok)}</td>
+          <td>Simpanan Wajib Anggota Reguler</td>
+          <td class="num">${formatRupiah(totalSimpananWajibReguler)}</td>
         </tr>
         <tr>
-          <td>Kas di Bank (Kas Koperasi)</td>
-          <td class="num">${formatRupiah(saldoKasKoperasi)}</td>
+          <td>Kas di Bank (Kas Anggota Tetap)</td>
+          <td class="num">${formatRupiah(saldoKasAnggotaTetap)}</td>
           <td>Simpanan Umum Anggota</td>
           <td class="num">${formatRupiah(totalSimpananUmum)}</td>
         </tr>
         <tr>
-          <td>-</td>
-          <td class="num">-</td>
+          <td>Kas di Bank (Kas Koperasi)</td>
+          <td class="num">${formatRupiah(saldoKasKoperasi)}</td>
           <td>Dana Zakat dan Qurban</td>
           <td class="num">${formatRupiah(totalZakatQurban)}</td>
+        </tr>
+        <tr>
+          <td>-</td>
+          <td class="num">-</td>
+          <td>Saldo Anggota Tetap (Wajib + Pokok)</td>
+          <td class="num" style="color: #0f766e;">${formatRupiah(totalSaldoAnggotaTetapKomponen)}</td>
         </tr>
         <tr>
           <td>-</td>
@@ -1652,7 +1711,7 @@ export function exportBukuKasExcel(payload: BukuKasExportPayload) {
           <td>TOTAL ASET LANCAR</td>
           <td class="num">${formatRupiah(totalAsetLancar)}</td>
           <td>SALDO KAS BERJALAN</td>
-          <td class="num" style="color: #047857; font-weight: bold;">${formatRupiah(saldoKasBerjalan ?? (totalSimpananPokok + totalSimpananUmum + totalZakatQurban + saldoKasKoperasi))}</td>
+          <td class="num" style="color: #047857; font-weight: bold;">${formatRupiah(saldoKasBerjalan ?? totalAsetLancar)}</td>
         </tr>
       </table>
     `;

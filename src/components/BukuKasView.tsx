@@ -25,6 +25,11 @@ import {
   exportBukuKasExcel,
 } from '../lib/exportPdf';
 import {
+  getAnggotaTetapKasTotals,
+  buildBackfillAnggotaTetapKasEntries,
+  isMemberAnggotaTetapAktif,
+} from '../lib/anggotaTetap';
+import {
   BookOpen,
   Building,
   Users,
@@ -45,20 +50,31 @@ import {
   X,
   Clock,
   ArrowLeftRight,
+  Award,
+  RefreshCw,
 } from 'lucide-react';
 
 interface BukuKasViewProps {
   state: AppState;
   updateState: (updater: (prev: AppState) => AppState) => Promise<void>;
   currentAdmin: AdminUser;
+  initialKasTab?: 'koperasi' | 'anggota' | 'anggota_tetap' | 'neraca';
 }
 
 export const BukuKasView: React.FC<BukuKasViewProps> = ({
   state,
   updateState,
   currentAdmin,
+  initialKasTab,
 }) => {
-  const [activeKasTab, setActiveKasTab] = useState<'koperasi' | 'anggota' | 'neraca'>('koperasi');
+  const [activeKasTab, setActiveKasTab] = useState<'koperasi' | 'anggota' | 'anggota_tetap' | 'neraca'>(
+    initialKasTab || 'koperasi'
+  );
+  useEffect(() => {
+    if (initialKasTab) {
+      setActiveKasTab(initialKasTab);
+    }
+  }, [initialKasTab]);
   const [filterStartDate, setFilterStartDate] = useState('');
   const [filterEndDate, setFilterEndDate] = useState('');
   const [filterKategori, setFilterKategori] = useState('semua');
@@ -82,7 +98,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
   // Edit Buku Kas State (Req 6: Buku kas dapat di-edit dan di-hapus)
   const [editingKasEntry, setEditingKasEntry] = useState<KasEntry | null>(null);
   const [editTanggal, setEditTanggal] = useState('');
-  const [editBukuKas, setEditBukuKas] = useState<'anggota' | 'koperasi'>('koperasi');
+  const [editBukuKas, setEditBukuKas] = useState<'anggota' | 'anggota_tetap' | 'koperasi'>('koperasi');
   const [editKategori, setEditKategori] = useState('');
   const [editTipe, setEditTipe] = useState<'masuk' | 'keluar'>('masuk');
   const [editNominal, setEditNominal] = useState('');
@@ -94,10 +110,10 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
   const [newCatTipe, setNewCatTipe] = useState<'pemasukan' | 'pengeluaran'>('pengeluaran');
   const [newCatName, setNewCatName] = useState('');
 
-  // Transfer Antar Buku Kas State (Req 2: Kas Anggota ⇄ Kas Koperasi)
+  // Transfer Antar Buku Kas State (Kas Anggota ⇄ Kas Anggota Tetap ⇄ Kas Koperasi)
   const [isTransferModalOpen, setIsTransferModalOpen] = useState(false);
-  const [tfDariKas, setTfDariKas] = useState<'anggota' | 'koperasi'>('anggota');
-  const [tfKeKas, setTfKeKas] = useState<'anggota' | 'koperasi'>('koperasi');
+  const [tfDariKas, setTfDariKas] = useState<'anggota' | 'anggota_tetap' | 'koperasi'>('anggota');
+  const [tfKeKas, setTfKeKas] = useState<'anggota' | 'anggota_tetap' | 'koperasi'>('koperasi');
   const [tfJenis, setTfJenis] = useState<'pinjaman_kas' | 'pengembalian_kas'>('pinjaman_kas');
   const [tfNominal, setTfNominal] = useState('');
   const [tfTanggal, setTfTanggal] = useState(new Date().toISOString().split('T')[0]);
@@ -203,6 +219,18 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
     runningSaldoMap.set(k.id, saldoKasAnggota);
   });
 
+  // 1B. Calculate Running Saldo Buku Kas Anggota Tetap
+  let runningSaldoTetap = 0;
+  const kasAnggotaTetapList = activeKasList
+    .filter((k) => k.bukuKas === 'anggota_tetap' && k.status === 'approved')
+    .sort(compareKasChrono);
+
+  kasAnggotaTetapList.forEach((k) => {
+    if (k.tipe === 'masuk') runningSaldoTetap += k.nominal;
+    else runningSaldoTetap -= k.nominal;
+    runningSaldoMap.set(k.id, runningSaldoTetap);
+  });
+
   // 2. Calculate Running Saldo Buku Kas Koperasi = total dari seluruh transaksi pada buku kas koperasi
   let saldoKasKoperasi = 0;
   const kasKoperasiList = activeKasList
@@ -215,19 +243,46 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
     runningSaldoMap.set(k.id, saldoKasKoperasi);
   });
 
-  const totalSimpananPokok = state.members.reduce((acc, m) => acc + (m.saldoPokok || 0), 0);
-  const totalTabunganUmum = state.members.reduce((acc, m) => acc + (m.saldoUmum || 0), 0);
-  const totalDanaZakatQurban = state.members.reduce(
-    (acc, m) => acc + (m.saldoZakatFitrah || 0) + (m.saldoQurban || 0),
-    0
-  );
-
-  // User Req 2: Dasboard buku kas anggota = Total simpanan pokok anggota + total Tabungan umum + Tabungan zakat Fitrah + Tabungan qurban
-  const totalSaldoAnggota = totalSimpananPokok + totalTabunganUmum + totalDanaZakatQurban;
+  // Hitung saldo konsolidasi Anggota Reguler vs Anggota Tetap tanpa double counting
+  const tetapKasTotals = getAnggotaTetapKasTotals(state.members, activeKasList, state.deletedKasIds);
+  const totalSimpananPokok = tetapKasTotals.saldoPokokReguler;
+  const totalTabunganUmum = tetapKasTotals.totalUmum;
+  const totalDanaZakatQurban = tetapKasTotals.totalDanaZakatQurban;
+  const totalSaldoAnggota = tetapKasTotals.saldoKasAnggota;
+  const saldoKasAnggotaTetap = tetapKasTotals.saldoKasAnggotaTetap;
+  const saldoWajibAnggotaTetap = tetapKasTotals.saldoWajibAnggotaTetap;
+  const saldoTabunganPokokTetap = tetapKasTotals.saldoTabunganPokokTetap;
+  const jumlahAnggotaTetap = tetapKasTotals.jumlahAnggotaTetap;
+  const missingBackfillTetapCount = tetapKasTotals.missingBackfillCount;
   saldoKasAnggota = totalSaldoAnggota;
 
-  // User Req 1: Dashboard Saldo kas berjalan = total saldo anggota (pokok+Tabungan umum+Zakat+qurban) + saldo buku kas koperasi
-  const saldoKasBerjalan = totalSaldoAnggota + saldoKasKoperasi;
+  // Saldo Kas Berjalan = Kas Anggota (Reguler) + Kas Anggota Tetap + Kas Koperasi
+  const saldoKasBerjalan = totalSaldoAnggota + saldoKasAnggotaTetap + saldoKasKoperasi;
+
+  const handleBackfillAnggotaTetapKas = async () => {
+    const newEntries = buildBackfillAnggotaTetapKasEntries(
+      state.members || [],
+      state.kasList || [],
+      currentAdmin.nama
+    );
+    if (newEntries.length === 0) {
+      showKasToast('success', 'Seluruh jurnal Buku Kas Anggota Tetap sudah lengkap & tersinkronisasi.');
+      return;
+    }
+    await updateState((prev) => ({
+      ...prev,
+      kasList: [...newEntries, ...(prev.kasList || [])],
+      auditLogs: [
+        createAuditLog(
+          currentAdmin,
+          'Sinkronisasi Jurnal Buku Kas Anggota Tetap',
+          `${currentAdmin.nama} membuat ${newEntries.length} catatan jurnal otomatis perpindahan/setoran pokok Anggota Tetap.`
+        ),
+        ...(prev.auditLogs || []),
+      ],
+    }));
+    showKasToast('success', `Berhasil menyinkronkan ${newEntries.length} jurnal ke Buku Kas Anggota Tetap.`);
+  };
 
   const allSedekah = getUnifiedSedekahList(state);
   const totalSedekahMasuk = allSedekah
@@ -332,14 +387,18 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
             nominalZakat: zNom,
           };
 
+          const isSelectedTetap = isMemberAnggotaTetapAktif(selectedMember);
+          const selectedNomorLabel = selectedMember.nomorRekening || selectedMember.nomorAnggota || '-';
           newKasEntries.push(
             {
               id: `kas-ang-p-${Date.now()}`,
-              bukuKas: 'anggota',
+              bukuKas: isSelectedTetap ? 'anggota_tetap' : 'anggota',
               tanggal: formTanggal,
               jam,
-              kategori: 'Simpanan Wajib',
-              keterangan: `${formTipe === 'masuk' ? 'Setoran' : 'Penarikan'} Simpanan Wajib 50% ${mName} (${jlhHari} Hari): ${formKeterangan || 'Transaksi Kas Anggota'}`,
+              kategori: isSelectedTetap ? 'Setoran Kewajiban Anggota Tetap' : 'Simpanan Wajib',
+              keterangan: isSelectedTetap
+                ? `${formTipe === 'masuk' ? 'Setoran' : 'Penarikan'} Kewajiban Anggota Tetap 50% ${mName} - ${selectedNomorLabel} (${jlhHari} Hari): ${formKeterangan || 'Transaksi Kas Anggota Tetap'}`
+                : `${formTipe === 'masuk' ? 'Setoran' : 'Penarikan'} Simpanan Wajib 50% ${mName} (${jlhHari} Hari): ${formKeterangan || 'Transaksi Kas Anggota'}`,
               namaPenerima: mName,
               memberId: mId,
               referensiId: refId,
@@ -661,8 +720,14 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
       return;
     }
 
-    const labelSumber = tfDariKas === 'anggota' ? 'Buku Kas Anggota' : 'Buku Kas Koperasi';
-    const labelTujuan = tfKeKas === 'anggota' ? 'Buku Kas Anggota' : 'Buku Kas Koperasi';
+    const getBukuLabel = (b: 'anggota' | 'anggota_tetap' | 'koperasi') =>
+      b === 'anggota'
+        ? 'Buku Kas Anggota'
+        : b === 'anggota_tetap'
+        ? 'Buku Kas Anggota Tetap'
+        : 'Buku Kas Koperasi';
+    const labelSumber = getBukuLabel(tfDariKas);
+    const labelTujuan = getBukuLabel(tfKeKas);
 
     const isPinjaman = tfJenis === 'pinjaman_kas';
     const now = new Date();
@@ -743,10 +808,10 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
     );
   };
 
-  // Open Edit Kas Modal (Req 6 & Req 1) - HANYA Buku Kas Koperasi (Buku Kas Anggota TIDAK DAPAT diedit oleh admin)
+  // Open Edit Kas Modal (Req 6 & Req 1) - HANYA Buku Kas Koperasi (Buku Kas Anggota / Anggota Tetap otomatis)
   const handleOpenEditKas = (entry: KasEntry) => {
-    if (entry.bukuKas === 'anggota') {
-      alert('Buku Kas Anggota bersifat otomatis dari mutasi dan setoran anggota. Tidak dapat diinput atau diedit oleh admin.');
+    if (entry.bukuKas === 'anggota' || entry.bukuKas === 'anggota_tetap') {
+      alert('Buku Kas Anggota & Anggota Tetap bersifat otomatis dari mutasi dan setoran anggota. Tidak dapat diedit oleh admin.');
       return;
     }
     setEditingKasEntry(entry);
@@ -764,8 +829,8 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
     e.preventDefault();
     if (!editingKasEntry) return;
 
-    if (editingKasEntry.bukuKas === 'anggota') {
-      alert('Buku Kas Anggota dilindungi dan tidak dapat diedit oleh admin.');
+    if (editingKasEntry.bukuKas === 'anggota' || editingKasEntry.bukuKas === 'anggota_tetap') {
+      alert('Buku Kas Anggota & Anggota Tetap dilindungi dan tidak dapat diedit oleh admin.');
       setEditingKasEntry(null);
       return;
     }
@@ -850,7 +915,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
     const remainingKas = prev.kasList.filter((k) => k.id !== deletedEntry.id);
 
     const recomputeKasSaldo = (list: KasEntry[]) => {
-      const byType = (type: 'anggota' | 'koperasi') => {
+      const byType = (type: 'anggota' | 'anggota_tetap' | 'koperasi') => {
         const items = list
           .filter((k) => k.bukuKas === type)
           .slice()
@@ -866,12 +931,15 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
         return map;
       };
       const mapAnggota = byType('anggota');
+      const mapTetap = byType('anggota_tetap');
       const mapKoperasi = byType('koperasi');
       return list.map((k) => ({
         ...k,
         saldoKasSetelah:
           k.bukuKas === 'anggota'
             ? (mapAnggota.get(k.id) ?? k.saldoKasSetelah)
+            : k.bukuKas === 'anggota_tetap'
+            ? (mapTetap.get(k.id) ?? k.saldoKasSetelah)
             : (mapKoperasi.get(k.id) ?? k.saldoKasSetelah),
       }));
     };
@@ -1175,7 +1243,12 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
   const executeConfirmedDeleteKas = async () => {
     if (!deleteKasConfirm || isDeletingKas) return;
     const { entry, mode } = deleteKasConfirm;
-    const labelBuku = entry.bukuKas === 'anggota' ? 'Buku Kas Anggota' : 'Buku Kas Koperasi';
+    const labelBuku =
+      entry.bukuKas === 'anggota'
+        ? 'Buku Kas Anggota'
+        : entry.bukuKas === 'anggota_tetap'
+        ? 'Buku Kas Anggota Tetap'
+        : 'Buku Kas Koperasi';
     setIsDeletingKas(true);
 
     try {
@@ -1656,6 +1729,10 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
       allMembers: state.members,
       categoriesKoperasi: state.categoriesKasKoperasi,
       saldoKasAnggota,
+      saldoKasAnggotaTetap,
+      saldoWajibAnggotaTetap,
+      saldoTabunganPokokTetap,
+      jumlahAnggotaTetap,
       saldoKasKoperasi,
       saldoSedekahKoperasi,
       saldoKasBerjalan,
@@ -1771,11 +1848,82 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
               <div className={`text-2xl sm:text-3xl font-black font-mono tracking-tight break-all ${activeKasTab === 'anggota' ? 'text-amber-300' : 'text-amber-700'}`}>
                 {formatRupiah(saldoKasAnggota)}
               </div>
-              <div className={`text-[10px] sm:text-[11px] font-medium break-words leading-tight ${activeKasTab === 'anggota' ? 'text-white/75' : 'text-slate-500'}`} title="Total Simpanan Wajib Anggota + Total Tabungan Umum + Tabungan Zakat Fitrah + Tabungan Qurban">
-                Total Simpanan Wajib Anggota + Total Tabungan Umum + Tabungan Zakat Fitrah + Tabungan Qurban
+              <div className={`text-[10px] sm:text-[11px] font-medium break-words leading-tight ${activeKasTab === 'anggota' ? 'text-white/75' : 'text-slate-500'}`} title="Simpanan Wajib Anggota Reguler + Tabungan Umum + Zakat Fitrah + Qurban">
+                Wajib Reguler + Tabungan Umum + Zakat Fitrah + Qurban
               </div>
             </div>
           </button>
+
+          {/* Card 2 (BARU): Buku Kas Anggota Tetap */}
+          <div
+            onClick={() => setActiveKasTab('anggota_tetap')}
+            role="button"
+            tabIndex={0}
+            onKeyDown={(e) => { if (e.key === 'Enter' || e.key === ' ') setActiveKasTab('anggota_tetap'); }}
+            className={`w-full p-4 rounded-2xl text-left border transition-all relative overflow-hidden cursor-pointer ${
+              activeKasTab === 'anggota_tetap'
+                ? 'bg-emerald-900 text-white border-emerald-950 ring-2 ring-emerald-300/60 shadow-lg'
+                : 'hws-glass-subcard text-[#07261e] hover:bg-white/90 border-emerald-200'
+            }`}
+          >
+            <div className="flex items-center justify-between gap-2 flex-wrap">
+              <div className="flex items-center gap-2">
+                <div className={`p-2 rounded-xl ${activeKasTab === 'anggota_tetap' ? 'bg-amber-300 text-[#07261e] font-black' : 'bg-emerald-50 text-emerald-700 border border-emerald-200'}`}>
+                  <Award className="w-5 h-5" />
+                </div>
+                <div>
+                  <div className={`text-xs font-bold ${activeKasTab === 'anggota_tetap' ? 'text-emerald-100' : 'text-emerald-700'}`}>
+                    Buku Kas 2: Khusus Anggota Tetap ({jumlahAnggotaTetap} Anggota)
+                  </div>
+                  <div className={`text-sm font-extrabold ${activeKasTab === 'anggota_tetap' ? 'text-white' : 'text-[#07261e]'}`}>
+                    2. Saldo Buku Kas Anggota Tetap
+                  </div>
+                </div>
+              </div>
+              <div className="flex items-center gap-2">
+                {canInput && missingBackfillTetapCount > 0 && (
+                  <button
+                    type="button"
+                    onClick={(e) => {
+                      e.stopPropagation();
+                      handleBackfillAnggotaTetapKas();
+                    }}
+                    className="px-2.5 py-1 rounded-xl bg-amber-400 hover:bg-amber-300 text-[#07261e] text-[10px] font-black inline-flex items-center gap-1 shadow cursor-pointer"
+                    title="Buat jurnal otomatis perpindahan simpanan wajib & setoran pokok bagi Anggota Tetap yang belum tercatat"
+                  >
+                    <RefreshCw className="w-3 h-3" />
+                    Sinkronkan ({missingBackfillTetapCount})
+                  </button>
+                )}
+                {activeKasTab === 'anggota_tetap' && (
+                  <span className="text-[10px] font-black uppercase tracking-wider bg-amber-300 text-[#07261e] px-2.5 py-1 rounded-full">
+                    Aktif Ditampilkan
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className={`mt-3 pt-3 border-t space-y-2 ${activeKasTab === 'anggota_tetap' ? 'border-white/15' : 'border-[#082d23]/10'}`}>
+              <div className="flex flex-col sm:flex-row sm:items-baseline justify-between gap-1">
+                <div className={`text-2xl sm:text-3xl font-black font-mono tracking-tight break-all ${activeKasTab === 'anggota_tetap' ? 'text-amber-300' : 'text-emerald-700'}`}>
+                  {formatRupiah(saldoKasAnggotaTetap)}
+                </div>
+                <div className={`text-[10px] sm:text-[11px] font-medium ${activeKasTab === 'anggota_tetap' ? 'text-emerald-100' : 'text-slate-500'}`}>
+                  Otomatis mencatat setoran pokok, kewajiban & pindahan upgrade
+                </div>
+              </div>
+              <div className={`pt-2 border-t grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs ${activeKasTab === 'anggota_tetap' ? 'border-white/15' : 'border-[#082d23]/10'}`}>
+                <div className={`p-2 rounded-xl flex justify-between items-center gap-1.5 border ${activeKasTab === 'anggota_tetap' ? 'bg-white/10 border-white/15' : 'bg-emerald-50/70 border-emerald-200'}`}>
+                  <span className={activeKasTab === 'anggota_tetap' ? 'text-emerald-100' : 'text-slate-700'}>Simpanan Wajib (Upgrade):</span>
+                  <span className={`font-bold font-mono whitespace-nowrap ${activeKasTab === 'anggota_tetap' ? 'text-white' : 'text-emerald-800'}`}>{formatRupiah(saldoWajibAnggotaTetap)}</span>
+                </div>
+                <div className={`p-2 rounded-xl flex justify-between items-center gap-1.5 border ${activeKasTab === 'anggota_tetap' ? 'bg-white/10 border-white/15' : 'bg-amber-50/70 border-amber-200'}`}>
+                  <span className={activeKasTab === 'anggota_tetap' ? 'text-emerald-100' : 'text-slate-700'}>Tabungan Pokok (Rp 100rb):</span>
+                  <span className={`font-bold font-mono whitespace-nowrap ${activeKasTab === 'anggota_tetap' ? 'text-amber-300' : 'text-amber-800'}`}>{formatRupiah(saldoTabunganPokokTetap)}</span>
+                </div>
+              </div>
+            </div>
+          </div>
 
           {/* Card 2: Buku Kas Koperasi (Req 6: Tampilan atas total saldo, tampilan di bawahnya = total bersedekah dan saldo kas berjalan) */}
           <button
@@ -1793,8 +1941,8 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   <Building className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className={`text-xs font-bold ${activeKasTab === 'koperasi' ? 'text-white/80' : 'text-slate-600'}`}>Buku Kas 2: Operasional & Lembaga</div>
-                  <div className={`text-sm font-extrabold ${activeKasTab === 'koperasi' ? 'text-white' : 'text-[#07261e]'}`}>2. Saldo Buku Kas Koperasi</div>
+                  <div className={`text-xs font-bold ${activeKasTab === 'koperasi' ? 'text-white/80' : 'text-slate-600'}`}>Buku Kas 3: Operasional & Lembaga</div>
+                  <div className={`text-sm font-extrabold ${activeKasTab === 'koperasi' ? 'text-white' : 'text-[#07261e]'}`}>3. Saldo Buku Kas Koperasi</div>
                 </div>
               </div>
               {activeKasTab === 'koperasi' && (
@@ -1847,8 +1995,8 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   <Scale className="w-5 h-5" />
                 </div>
                 <div>
-                  <div className={`text-xs font-bold ${activeKasTab === 'neraca' ? 'text-white/80' : 'text-slate-600'}`}>Buku Kas 3: Neraca & Konsolidasi Kas</div>
-                  <div className={`text-sm font-extrabold ${activeKasTab === 'neraca' ? 'text-white' : 'text-[#07261e]'}`}>3. Saldo Kas Berjalan</div>
+                  <div className={`text-xs font-bold ${activeKasTab === 'neraca' ? 'text-white/80' : 'text-slate-600'}`}>Buku Kas 4: Neraca & Konsolidasi Kas</div>
+                  <div className={`text-sm font-extrabold ${activeKasTab === 'neraca' ? 'text-white' : 'text-[#07261e]'}`}>4. Saldo Kas Berjalan</div>
                 </div>
               </div>
               {activeKasTab === 'neraca' && (
@@ -1862,8 +2010,8 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
               <div className={`text-2xl sm:text-3xl font-black font-mono tracking-tight break-all ${activeKasTab === 'neraca' ? 'text-emerald-300' : 'text-emerald-700'}`}>
                 {formatRupiah(saldoKasBerjalan)}
               </div>
-              <div className={`text-[10px] sm:text-[11px] font-medium break-words leading-tight ${activeKasTab === 'neraca' ? 'text-white/75' : 'text-slate-500'}`} title={`Total Saldo Anggota (${formatRupiah(totalSaldoAnggota)}) + Saldo Buku Kas Koperasi (${formatRupiah(saldoKasKoperasi)}) = ${formatRupiah(saldoKasBerjalan)}`}>
-                Total Saldo Anggota (Wajib + Umum + Zakat + Qurban) + Kas Koperasi
+              <div className={`text-[10px] sm:text-[11px] font-medium break-words leading-tight ${activeKasTab === 'neraca' ? 'text-white/75' : 'text-slate-500'}`} title={`Kas Anggota (${formatRupiah(totalSaldoAnggota)}) + Kas Anggota Tetap (${formatRupiah(saldoKasAnggotaTetap)}) + Kas Koperasi (${formatRupiah(saldoKasKoperasi)}) = ${formatRupiah(saldoKasBerjalan)}`}>
+                Kas Anggota + Kas Anggota Tetap + Kas Koperasi
               </div>
             </div>
           </button>
@@ -1964,6 +2112,15 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                         <option key={c} value={c}>[-] {c}</option>
                       ))}
                     </>
+                  ) : activeKasTab === 'anggota_tetap' ? (
+                    <>
+                      <option value="Simpanan Wajib (Upgrade)">Simpanan Wajib (Upgrade)</option>
+                      <option value="Setoran Pokok Anggota Tetap">Setoran Pokok Anggota Tetap</option>
+                      <option value="Setoran Kewajiban Anggota Tetap">Setoran Kewajiban Anggota Tetap</option>
+                      <option value="Pinjaman Kas">Pinjaman Kas</option>
+                      <option value="Pengembalian Kas">Pengembalian Kas</option>
+                      <option value="Pengembalian Buku Kas">Pengembalian Buku Kas</option>
+                    </>
                   ) : (
                     <>
                       <option value="Simpanan Wajib">Simpanan Wajib</option>
@@ -1974,6 +2131,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                       <option value="Penarikan Tabungan Umum">Penarikan Tabungan Umum</option>
                       <option value="Penyaluran Zakat Fitrah">Penyaluran Zakat Fitrah</option>
                       <option value="Penyaluran Tabungan Qurban">Penyaluran Tabungan Qurban</option>
+                      <option value="Pindah Kas Anggota Tetap">Pindah Kas Anggota Tetap</option>
                     </>
                   )}
                 </select>
@@ -2154,8 +2312,12 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                 <div className="font-bold text-amber-700 mb-1">ASET LANCAR (KAS & BANK):</div>
                 <div className="space-y-1.5 pl-2">
                   <div className="flex justify-between text-slate-700">
-                    <span>Kas di Bank (Kas Anggota)</span>
+                    <span>Kas di Bank (Kas Anggota Reguler)</span>
                     <span className="font-mono font-semibold text-[#07261e]">{formatRupiah(saldoKasAnggota)}</span>
+                  </div>
+                  <div className="flex justify-between text-slate-700">
+                    <span>Kas di Bank (Kas Anggota Tetap)</span>
+                    <span className="font-mono font-semibold text-emerald-700">{formatRupiah(saldoKasAnggotaTetap)}</span>
                   </div>
                   <div className="flex justify-between text-slate-700">
                     <span>Kas di Bank (Kas Koperasi)</span>
@@ -2164,7 +2326,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                 </div>
                 <div className="pt-1 flex justify-between font-bold text-[#07261e]">
                   <span>Total Aset Lancar:</span>
-                  <span className="font-mono text-amber-700">{formatRupiah(saldoKasAnggota + saldoKasKoperasi)}</span>
+                  <span className="font-mono text-amber-700">{formatRupiah(saldoKasAnggota + saldoKasAnggotaTetap + saldoKasKoperasi)}</span>
                 </div>
               </div>
 
@@ -2172,19 +2334,23 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                 <div className="font-bold text-sky-700 mb-1">KOMPONEN SALDO KAS BERJALAN (KEWAJIBAN & EKUITAS):</div>
                 <div className="space-y-1.5 pl-2">
                   <div className="flex justify-between text-slate-700">
-                    <span>1. Total Simpanan Wajib</span>
+                    <span>1. Simpanan Wajib Anggota Reguler</span>
                     <span className="font-mono font-semibold text-[#07261e]">{formatRupiah(totalSimpananPokok)}</span>
                   </div>
+                  <div className="flex justify-between text-emerald-800">
+                    <span>2. Saldo Anggota Tetap (Wajib + Pokok)</span>
+                    <span className="font-mono font-bold">{formatRupiah(saldoKasAnggotaTetap)}</span>
+                  </div>
                   <div className="flex justify-between text-slate-700">
-                    <span>2. Total Tabungan Umum</span>
+                    <span>3. Total Tabungan Umum</span>
                     <span className="font-mono font-semibold text-[#07261e]">{formatRupiah(totalTabunganUmum)}</span>
                   </div>
                   <div className="flex justify-between text-slate-700">
-                    <span>3. Dana Zakat dan Qurban</span>
+                    <span>4. Dana Zakat dan Qurban</span>
                     <span className="font-mono font-semibold text-[#07261e]">{formatRupiah(totalDanaZakatQurban)}</span>
                   </div>
                   <div className="flex justify-between text-rose-700">
-                    <span>4. Saldo Sedekah Koperasi</span>
+                    <span>5. Saldo Sedekah Koperasi</span>
                     <span className="font-mono font-bold">{formatRupiah(saldoSedekahKoperasi)}</span>
                   </div>
                 </div>
@@ -2437,7 +2603,7 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                                 </span>
                               )}
                             </>
-                          ) : entry.bukuKas === 'anggota' ? (
+                          ) : entry.bukuKas === 'anggota' || entry.bukuKas === 'anggota_tetap' ? (
                             canDelete ? (
                               <button
                                 type="button"
@@ -2445,8 +2611,8 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                                 className="px-2 py-1 bg-rose-50 hover:bg-rose-100 text-rose-700 border border-rose-200 rounded-lg flex items-center gap-1 text-[11px] font-bold transition-all cursor-pointer"
                                 title={
                                   isDirectExec
-                                    ? 'Super Admin: Hapus Catatan Buku Kas Anggota'
-                                    : `Ajukan Penghapusan Buku Kas Anggota ke ${getRequiredApproverLabel(currentAdmin.role)}`
+                                    ? `Super Admin: Hapus Catatan ${entry.bukuKas === 'anggota_tetap' ? 'Buku Kas Anggota Tetap' : 'Buku Kas Anggota'}`
+                                    : `Ajukan Penghapusan ke ${getRequiredApproverLabel(currentAdmin.role)}`
                                 }
                               >
                                 <Trash2 className="w-3.5 h-3.5 text-rose-600" />
@@ -2455,9 +2621,9 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                             ) : (
                               <span
                                 className="px-2 py-1 bg-emerald-950/5 border border-[#082d23]/12 text-slate-600 rounded-lg text-[10px] font-bold"
-                                title="Buku Kas Anggota hanya dapat dihapus oleh Admin berwenang"
+                                title="Catatan kas otomatis dilindungi"
                               >
-                                🔒 Kas Anggota
+                                {entry.bukuKas === 'anggota_tetap' ? '🔒 Kas Tetap' : '🔒 Kas Anggota'}
                               </span>
                             )
                           ) : (
@@ -3448,14 +3614,17 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   <select
                     value={tfDariKas}
                     onChange={(e) => {
-                      const val = e.target.value as 'anggota' | 'koperasi';
+                      const val = e.target.value as 'anggota' | 'anggota_tetap' | 'koperasi';
                       setTfDariKas(val);
-                      setTfKeKas(val === 'anggota' ? 'koperasi' : 'anggota');
+                      if (val === tfKeKas) {
+                        setTfKeKas(val === 'koperasi' ? 'anggota' : 'koperasi');
+                      }
                     }}
                     className="w-full py-2 px-2.5 bg-white/90 border border-[#082d23]/20 rounded-xl text-[#07261e] font-bold text-xs focus:outline-none focus:ring-2 focus:ring-[#0a3b2e]/25 focus:border-[#0a3b2e]"
                   >
-                    <option value="anggota">Buku Kas Anggota (Saldo: {formatRupiah(saldoKasAnggota)})</option>
-                    <option value="koperasi">Buku Kas Koperasi (Saldo: {formatRupiah(saldoKasKoperasi)})</option>
+                    <option value="anggota">Buku Kas Anggota ({formatRupiah(saldoKasAnggota)})</option>
+                    <option value="anggota_tetap">Buku Kas Anggota Tetap ({formatRupiah(saldoKasAnggotaTetap)})</option>
+                    <option value="koperasi">Buku Kas Koperasi ({formatRupiah(saldoKasKoperasi)})</option>
                   </select>
                 </div>
 
@@ -3463,10 +3632,15 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                   <label className="block text-[11px] font-bold text-[#07261e] mb-1">
                     Ke Buku Kas (Tujuan Penerima):
                   </label>
-                  <div className="w-full py-2 px-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 font-bold text-xs flex items-center justify-between">
-                    <span>{tfKeKas === 'anggota' ? 'Buku Kas Anggota' : 'Buku Kas Koperasi'}</span>
-                    <span className="text-[10px] text-amber-700 font-mono">Tujuan</span>
-                  </div>
+                  <select
+                    value={tfKeKas}
+                    onChange={(e) => setTfKeKas(e.target.value as 'anggota' | 'anggota_tetap' | 'koperasi')}
+                    className="w-full py-2 px-2.5 bg-amber-50 border border-amber-200 rounded-xl text-amber-800 font-bold text-xs focus:outline-none focus:ring-2 focus:ring-amber-300"
+                  >
+                    <option value="anggota" disabled={tfDariKas === 'anggota'}>Buku Kas Anggota</option>
+                    <option value="anggota_tetap" disabled={tfDariKas === 'anggota_tetap'}>Buku Kas Anggota Tetap</option>
+                    <option value="koperasi" disabled={tfDariKas === 'koperasi'}>Buku Kas Koperasi</option>
+                  </select>
                 </div>
               </div>
 
@@ -3574,7 +3748,11 @@ export const BukuKasView: React.FC<BukuKasViewProps> = ({
                     {deleteKasConfirm.mode === 'direct' ? 'Konfirmasi Hapus Transaksi Kas' : 'Ajukan Hapus Transaksi Kas'}
                   </h3>
                   <p className="text-[11px] text-white/75">
-                    {deleteKasConfirm.entry.bukuKas === 'anggota' ? 'Buku Kas Anggota' : 'Buku Kas Koperasi'}
+                    {deleteKasConfirm.entry.bukuKas === 'anggota'
+                      ? 'Buku Kas Anggota'
+                      : deleteKasConfirm.entry.bukuKas === 'anggota_tetap'
+                      ? 'Buku Kas Anggota Tetap'
+                      : 'Buku Kas Koperasi'}
                   </p>
                 </div>
               </div>

@@ -17,6 +17,7 @@ import {
   deduplicateSetoranListPostCutoffClient,
 } from '../lib/storage';
 import { LogoHws } from '../lib/logo';
+import { getAnggotaTetapKasTotals } from '../lib/anggotaTetap';
 import { MemberVerificationView } from './MemberVerificationView';
 import { MemberListView } from './MemberListView';
 import { BukuKasView } from './BukuKasView';
@@ -68,6 +69,7 @@ import {
   CheckCheck,
   Wallet,
   ChevronRight,
+  Award,
 } from 'lucide-react';
 
 interface AdminToast {
@@ -189,6 +191,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   });
 
   const [showSettings, setShowSettings] = useState(false);
+  const [initialKasTab, setInitialKasTab] = useState<'koperasi' | 'anggota' | 'anggota_tetap' | 'neraca' | undefined>(undefined);
+  const openBukuKas = (tab?: 'koperasi' | 'anggota' | 'anggota_tetap' | 'neraca') => {
+    setInitialKasTab(tab);
+    setActiveTab('kas');
+  };
   const [settingSubModal, setSettingSubModal] = useState<any>(null);
   const [showInstallModal, setShowInstallModal] = useState(false);
   const [showBerbagiModal, setShowBerbagiModal] = useState(false);
@@ -588,24 +595,29 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const isWriter = currentAdmin.role === 'admin_write';
   const isLaporan = currentAdmin.role === 'admin_laporan';
 
-  // Calculate totals
-  const totalPokok = state.members.reduce((acc, m) => acc + m.saldoPokok, 0);
-  const totalUmum = state.members.reduce((acc, m) => acc + m.saldoUmum, 0);
-  const totalZakat = state.members.reduce((acc, m) => acc + m.saldoZakatFitrah, 0);
-  const totalQurban = state.members.reduce((acc, m) => acc + m.saldoQurban, 0);
-
   // Filter out deleted kas entries
   const deletedKasSet = new Set(state.deletedKasIds || []);
   const activeKasList = (state.kasList || []).filter(
     (k) => !deletedKasSet.has(k.id) && (k as any).status !== 'deleted'
   );
 
-  // 1. User Req 2: Dasboard buku kas anggota = Total simpanan pokok anggota + total Tabungan umum + Tabungan zakat Fitrah + Tabungan qurban
-  const totalDanaZakatQurban = totalZakat + totalQurban;
-  const totalSaldoAnggota = totalPokok + totalUmum + totalZakat + totalQurban;
-  const saldoKasAnggota = totalSaldoAnggota;
+  // Perhitungan buku kas terpisah (tanpa double-counting) menggunakan helper terpusat
+  const tetapKasTotals = getAnggotaTetapKasTotals(state.members, activeKasList, state.deletedKasIds);
+  const totalPokok = tetapKasTotals.totalPokokSemua;
+  const totalUmum = tetapKasTotals.totalUmum;
+  const totalZakat = tetapKasTotals.totalZakat;
+  const totalQurban = tetapKasTotals.totalQurban;
+  const totalDanaZakatQurban = tetapKasTotals.totalDanaZakatQurban;
 
-  // 2. Saldo Buku Kas Koperasi = total dari seluruh transaksi pada buku kas koperasi
+  // 1. Saldo Buku Kas Anggota = Simpanan Wajib Reguler + Tabungan Umum + Zakat Fitrah + Qurban
+  const totalSaldoAnggota = tetapKasTotals.saldoKasAnggota;
+  const saldoKasAnggota = tetapKasTotals.saldoKasAnggota;
+
+  // 2. Saldo Buku Kas Anggota Tetap = Simpanan Wajib Upgrade + Tabungan Pokok + Transaksi Manual/Transfer
+  const saldoKasAnggotaTetap = tetapKasTotals.saldoKasAnggotaTetap;
+  const jumlahAnggotaTetap = tetapKasTotals.jumlahAnggotaTetap;
+
+  // 3. Saldo Buku Kas Koperasi = total dari seluruh transaksi pada buku kas koperasi
   let saldoKasKoperasi = 0;
   activeKasList
     .filter((k) => k.bukuKas === 'koperasi' && k.status === 'approved')
@@ -629,8 +641,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const umumSaldo = Math.max(0, allSedekah.filter((e) => e.jenis === 'sedekah_umum' && e.tipe === 'penerimaan' && e.status === 'approved').reduce((s, e) => s + e.nominal, 0)
     - allSedekah.filter((e) => e.jenis === 'sedekah_umum' && e.tipe === 'penyaluran' && e.status === 'approved').reduce((s, e) => s + e.nominal, 0));
 
-  // 3. User Req 1: Dashboard Saldo kas berjalan = total saldo anggota (pokok+Tabungan umum+Zakat+qurban) + saldo buku kas koperasi
-  const saldoKasBerjalan = totalSaldoAnggota + saldoKasKoperasi;
+  // 4. Saldo Kas Berjalan = Kas Anggota + Kas Anggota Tetap + Kas Koperasi
+  const saldoKasBerjalan = totalSaldoAnggota + saldoKasAnggotaTetap + saldoKasKoperasi;
 
   // Jumlah anggota yang memiliki saldo tabungan umum > 0
   const tabunganUmumMembersCount = state.members.filter((m) => (m.saldoUmum || 0) > 0).length;
@@ -735,13 +747,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
           <div style="font-size: 10px; text-align: right;">Dicetak: ${new Date().toLocaleDateString('id-ID')}</div>
         </div>
         <table style="width: 100%; border-collapse: collapse; margin-top: 14px; font-size: 12px;">
-          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 8px;">Total Simpanan Wajib:</td><td style="text-align: right; font-weight: 700;">${formatRupiah(totalPokok)}</td></tr>
+          <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 8px;">Total Simpanan Wajib (Semua Anggota):</td><td style="text-align: right; font-weight: 700;">${formatRupiah(totalPokok)}</td></tr>
           <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 8px;">Total Tabungan Umum:</td><td style="text-align: right; font-weight: 700;">${formatRupiah(totalUmum)}</td></tr>
           <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 8px;">Dana Zakat dan Qurban:</td><td style="text-align: right; font-weight: 700;">${formatRupiah(totalDanaZakatQurban)}</td></tr>
           <tr style="border-bottom: 1px solid #ddd;"><td style="padding: 8px;">Saldo Sedekah Koperasi:</td><td style="text-align: right; font-weight: 700; color: #e11d48;">${formatRupiah(saldoSedekahTersedia)}</td></tr>
-          <tr style="border-bottom: 1px solid #ddd; background: #fafafa;"><td style="padding: 8px;">Buku Kas Anggota:</td><td style="text-align: right; font-weight: 700;">${formatRupiah(saldoKasAnggota)}</td></tr>
+          <tr style="border-bottom: 1px solid #ddd; background: #fafafa;"><td style="padding: 8px;">Buku Kas Anggota (Reguler):</td><td style="text-align: right; font-weight: 700;">${formatRupiah(saldoKasAnggota)}</td></tr>
+          <tr style="border-bottom: 1px solid #ddd; background: #f0fdfa;"><td style="padding: 8px;">Buku Kas Anggota Tetap (${jumlahAnggotaTetap} Anggota):</td><td style="text-align: right; font-weight: 700; color: #0f766e;">${formatRupiah(saldoKasAnggotaTetap)}</td></tr>
           <tr style="border-bottom: 1px solid #ddd; background: #fafafa;"><td style="padding: 8px;">Buku Kas Koperasi:</td><td style="text-align: right; font-weight: 700;">${formatRupiah(saldoKasKoperasi)}</td></tr>
-          <tr style="background: #ecfdf5; font-weight: 900; font-size: 13px; color: #047857; border-top: 2px solid #059669;"><td style="padding: 10px 8px;">SALDO KAS BERJALAN (TOTAL SALDO ANGGOTA + KAS KOPERASI):</td><td style="text-align: right; font-family: monospace;">${formatRupiah(saldoKasBerjalan)}</td></tr>
+          <tr style="background: #ecfdf5; font-weight: 900; font-size: 13px; color: #047857; border-top: 2px solid #059669;"><td style="padding: 10px 8px;">SALDO KAS BERJALAN (KAS ANGGOTA + KAS ANGGOTA TETAP + KAS KOPERASI):</td><td style="text-align: right; font-family: monospace;">${formatRupiah(saldoKasBerjalan)}</td></tr>
         </table>
       </div>
     `;
@@ -1759,7 +1772,34 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
-              {/* 5. Saldo Kas Berjalan */}
+              {/* 5. Saldo Anggota Tetap */}
+              <div
+                onClick={() => openBukuKas('anggota_tetap')}
+                className="col-span-2 hws-glass-card !border-teal-200 hover:bg-white rounded-2xl p-3.5 cursor-pointer transition-all min-w-0 overflow-hidden flex flex-col justify-between"
+              >
+                <div className="flex items-center justify-between gap-2">
+                  <span className="text-[10px] text-teal-800 font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                    <Award className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+                    SALDO ANGGOTA TETAP
+                  </span>
+                  <span className="text-[9px] bg-teal-100 text-teal-800 font-bold px-2 py-0.5 rounded border border-teal-200 shrink-0">
+                    {jumlahAnggotaTetap} Anggota
+                  </span>
+                </div>
+                <AutoFitAmount
+                  text={formatRupiah(saldoKasAnggotaTetap)}
+                  className="text-teal-800 mt-1.5"
+                  minStepIndex={0}
+                />
+                <div className="text-[10px] text-slate-600 mt-1 flex items-center justify-between gap-1 leading-tight">
+                  <span className="truncate">
+                    Wajib {formatRupiah(tetapKasTotals.saldoWajibAnggotaTetap)} • Pokok {formatRupiah(tetapKasTotals.saldoTabunganPokokTetap)}
+                  </span>
+                  <span className="text-teal-700 font-bold underline shrink-0">Buku Kas ›</span>
+                </div>
+              </div>
+
+              {/* 6. Saldo Kas Berjalan */}
               <div className="col-span-2 hws-glass-card rounded-2xl p-3.5 min-w-0 overflow-hidden flex flex-col justify-between relative">
                 <div className="absolute top-0 inset-x-0 h-1 hws-navy-pattern-header" />
                 <div className="flex items-center justify-between gap-1 pt-1">
@@ -1776,7 +1816,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   minStepIndex={0}
                 />
                 <div className="text-[10px] text-slate-600 mt-1 leading-tight font-medium">
-                  Total Saldo Anggota (Wajib + Umum + Zakat + Qurban) + Kas Koperasi
+                  Kas Anggota + Kas Anggota Tetap + Kas Koperasi
                 </div>
               </div>
             </div>
@@ -1803,7 +1843,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       {formatRupiah(saldoKasBerjalan)}
                     </div>
                     <p className="text-xs text-slate-600 mt-1.5 leading-relaxed">
-                      Total Saldo Anggota ({formatRupiah(totalSaldoAnggota)}) + Saldo Buku Kas Koperasi ({formatRupiah(saldoKasKoperasi)})
+                      Kas Anggota ({formatRupiah(totalSaldoAnggota)}) + Kas Anggota Tetap ({formatRupiah(saldoKasAnggotaTetap)}) + Kas Koperasi ({formatRupiah(saldoKasKoperasi)})
                     </p>
                   </div>
                   <div className="w-11 h-11 rounded-xl bg-[#082d23]/10 border border-[#082d23]/15 text-[#082d23] flex items-center justify-center shrink-0">
@@ -1836,8 +1876,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 </div>
               </div>
 
-              {/* 4 Sub-Balance KPI Tiles */}
-              <div className="col-span-7 grid grid-cols-2 gap-3.5">
+              {/* 5 Sub-Balance KPI Tiles */}
+              <div className="col-span-7 grid grid-cols-2 xl:grid-cols-3 gap-3.5">
                 {/* 1. Simpanan Wajib */}
                 <div className="hws-glass-card rounded-2xl p-4 flex flex-col justify-between">
                   <div className="flex items-center justify-between gap-2">
@@ -1848,11 +1888,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       50%
                     </span>
                   </div>
-                  <div className="text-2xl font-black text-amber-700 font-mono tabular-nums tracking-tight mt-2">
+                  <div className="text-xl xl:text-2xl font-black text-amber-700 font-mono tabular-nums tracking-tight mt-2">
                     {formatRupiah(totalPokok)}
                   </div>
                   <div className="text-[11px] text-slate-600 mt-1">
-                    Rp1.000 / hari • Terkunci oleh Admin
+                    Rp1.000 / hari • Terkunci
                   </div>
                 </div>
 
@@ -1868,11 +1908,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </span>
                     <Wallet className="w-4 h-4 text-sky-700 shrink-0" />
                   </div>
-                  <div className="text-2xl font-black text-sky-700 font-mono tabular-nums tracking-tight mt-2">
+                  <div className="text-xl xl:text-2xl font-black text-sky-700 font-mono tabular-nums tracking-tight mt-2">
                     {formatRupiah(totalUmum)}
                   </div>
                   <div className="text-[11px] text-slate-600 mt-1 flex items-center justify-between w-full">
-                    <span>{tabunganUmumMembersCount} anggota memiliki saldo</span>
+                    <span>{tabunganUmumMembersCount} anggota</span>
                     <span className="text-sky-700 font-bold group-hover:translate-x-0.5 transition-transform">Daftar ›</span>
                   </div>
                 </button>
@@ -1889,11 +1929,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     </span>
                     <HeartHandshake className="w-4 h-4 text-emerald-700 shrink-0" />
                   </div>
-                  <div className="text-2xl font-black text-emerald-700 font-mono tabular-nums tracking-tight mt-2">
+                  <div className="text-xl xl:text-2xl font-black text-emerald-700 font-mono tabular-nums tracking-tight mt-2">
                     {formatRupiah(totalZakat + totalQurban)}
                   </div>
-                  <div className="text-[11px] text-slate-600 mt-1 font-mono tabular-nums">
-                    Fitrah {formatRupiah(totalZakat)} • Qurban {formatRupiah(totalQurban)}
+                  <div className="text-[11px] text-slate-600 mt-1 font-mono tabular-nums truncate">
+                    F {formatRupiah(totalZakat)} • Q {formatRupiah(totalQurban)}
                   </div>
                 </button>
 
@@ -1908,11 +1948,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 >
                   <div className="flex items-center justify-between gap-2 w-full">
                     <span className="text-[11px] text-rose-700 font-bold uppercase tracking-wider">
-                      Saldo Sedekah Koperasi
+                      Saldo Sedekah
                     </span>
                     <Heart className="w-4 h-4 text-rose-600 fill-rose-600/20 shrink-0" />
                   </div>
-                  <div className="text-2xl font-black text-rose-700 font-mono tabular-nums tracking-tight mt-2">
+                  <div className="text-xl xl:text-2xl font-black text-rose-700 font-mono tabular-nums tracking-tight mt-2">
                     {formatRupiah(saldoSedekahTersedia)}
                   </div>
                   <div className="text-[11px] text-slate-600 mt-1 flex items-center justify-between w-full">
@@ -1920,11 +1960,37 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                     <span className="text-rose-700 font-bold group-hover:translate-x-0.5 transition-transform">Kelola ›</span>
                   </div>
                 </button>
+
+                {/* 5. Saldo Anggota Tetap */}
+                <button
+                  type="button"
+                  onClick={() => openBukuKas('anggota_tetap')}
+                  className="col-span-2 xl:col-span-2 hws-glass-card !border-teal-200 hover:bg-white rounded-2xl p-4 flex flex-col justify-between text-left transition-colors cursor-pointer group"
+                >
+                  <div className="flex items-center justify-between gap-2 w-full">
+                    <span className="text-[11px] text-teal-800 font-extrabold uppercase tracking-wider flex items-center gap-1.5">
+                      <Award className="w-4 h-4 text-teal-700 shrink-0" />
+                      Saldo Anggota Tetap
+                    </span>
+                    <span className="text-[10px] font-bold text-teal-800 bg-teal-100 border border-teal-200 px-2 py-0.5 rounded shrink-0">
+                      {jumlahAnggotaTetap} Anggota Tetap
+                    </span>
+                  </div>
+                  <div className="text-xl xl:text-2xl font-black text-teal-800 font-mono tabular-nums tracking-tight mt-2">
+                    {formatRupiah(saldoKasAnggotaTetap)}
+                  </div>
+                  <div className="text-[11px] text-slate-600 mt-1 flex items-center justify-between gap-2 w-full">
+                    <span className="truncate">
+                      Wajib {formatRupiah(tetapKasTotals.saldoWajibAnggotaTetap)} • Pokok {formatRupiah(tetapKasTotals.saldoTabunganPokokTetap)}
+                    </span>
+                    <span className="text-teal-700 font-bold group-hover:translate-x-0.5 transition-transform shrink-0">Buku Kas ›</span>
+                  </div>
+                </button>
               </div>
             </section>
 
-            {/* ================= 3 LEDGER PANELS (Frosted White Glass Accounting Tables) ================= */}
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+            {/* ================= 4 LEDGER PANELS (Frosted White Glass Accounting Tables) ================= */}
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4 sm:gap-5">
               {/* Card 1: Buku Kas Anggota */}
               <div className="hws-glass-card rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
                 <div className="space-y-3">
@@ -1964,8 +2030,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   {/* Aligned Ledger Breakdown */}
                   <div className="divide-y divide-slate-200/80 text-xs">
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
-                      <span className="text-slate-700 font-medium leading-tight">Simpanan Wajib Anggota (50%)</span>
-                      <span className="font-bold text-amber-700 font-mono tabular-nums shrink-0">{formatRupiah(totalPokok)}</span>
+                      <span className="text-slate-700 font-medium leading-tight">Simpanan Wajib Reguler</span>
+                      <span className="font-bold text-amber-700 font-mono tabular-nums shrink-0">{formatRupiah(tetapKasTotals.saldoPokokReguler)}</span>
                     </div>
                     <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
                       <span className="text-slate-700 font-medium leading-tight">Tabungan Umum Anggota</span>
@@ -1985,7 +2051,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="flex gap-2 pt-2 border-t border-[#082d23]/10">
                   <button
                     type="button"
-                    onClick={() => setActiveTab('kas')}
+                    onClick={() => openBukuKas('anggota')}
                     className="flex-1 py-2 bg-white/90 hover:bg-white text-amber-800 border border-amber-300 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                   >
                     <Printer className="w-3.5 h-3.5" />
@@ -1993,11 +2059,84 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setActiveTab('kas')}
+                    onClick={() => openBukuKas('anggota')}
                     className="flex-1 py-2 bg-white/90 hover:bg-white text-emerald-800 border border-emerald-300 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                   >
                     <FileDown className="w-3.5 h-3.5" />
                     Unduh Excel
+                  </button>
+                </div>
+              </div>
+
+              {/* Card 2: Buku Kas Anggota Tetap */}
+              <div className="hws-glass-card !border-teal-200 rounded-2xl sm:rounded-3xl p-4 sm:p-5 flex flex-col justify-between space-y-4 min-w-0 overflow-hidden">
+                <div className="space-y-3">
+                  <div className="flex items-center justify-between pb-3 border-b border-teal-200/80 gap-2">
+                    <div className="flex items-center gap-2.5 min-w-0">
+                      <div className="p-2 bg-teal-50 rounded-xl border border-teal-200 shrink-0">
+                        <Award className="w-5 h-5 text-teal-700 shrink-0" />
+                      </div>
+                      <div className="min-w-0">
+                        <h4 className="text-sm sm:text-base font-extrabold text-[#07261e] break-words">Buku Kas Anggota Tetap</h4>
+                        <div className="text-[11px] text-teal-700 leading-tight">
+                          Setoran Pokok & Wajib ({jumlahAnggotaTetap} Anggota)
+                        </div>
+                      </div>
+                    </div>
+                    <span className="text-[10px] font-bold uppercase tracking-wider bg-teal-100 text-teal-800 border border-teal-200 px-2 py-0.5 rounded shrink-0">
+                      Tetap
+                    </span>
+                  </div>
+
+                  {/* Highlighted Total Row */}
+                  <div className="py-2.5 px-3.5 hws-glass-subcard border-l-4 !border-l-teal-600 rounded-r-xl flex flex-col justify-center">
+                    <span className="text-[10px] font-bold text-teal-800 uppercase tracking-wider">
+                      Saldo Anggota Tetap
+                    </span>
+                    <div
+                      className="text-2xl sm:text-3xl font-black text-teal-800 font-mono tabular-nums tracking-tight mt-0.5 break-all"
+                      title={formatRupiah(saldoKasAnggotaTetap)}
+                    >
+                      {formatRupiah(saldoKasAnggotaTetap)}
+                    </div>
+                    <div className="text-[10px] text-slate-600 mt-0.5">
+                      Simpanan Wajib Upgrade + Tabungan Pokok
+                    </div>
+                  </div>
+
+                  {/* Aligned Ledger Breakdown */}
+                  <div className="divide-y divide-slate-200/80 text-xs">
+                    <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
+                      <span className="text-slate-700 font-medium leading-tight">Simpanan Wajib (Tetap)</span>
+                      <span className="font-bold text-teal-700 font-mono tabular-nums shrink-0">{formatRupiah(tetapKasTotals.saldoWajibAnggotaTetap)}</span>
+                    </div>
+                    <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
+                      <span className="text-slate-700 font-medium leading-tight">Tabungan Pokok (Rp100rb)</span>
+                      <span className="font-bold text-emerald-700 font-mono tabular-nums shrink-0">{formatRupiah(tetapKasTotals.saldoTabunganPokokTetap)}</span>
+                    </div>
+                    <div className="py-2.5 flex items-center justify-between gap-2 min-w-0">
+                      <span className="text-slate-700 font-medium leading-tight">Mutasi / Transfer Kas</span>
+                      <span className="font-bold text-slate-700 font-mono tabular-nums shrink-0">{formatRupiah(tetapKasTotals.netManualKasTetap)}</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="flex gap-2 pt-2 border-t border-teal-200/80">
+                  <button
+                    type="button"
+                    onClick={() => openBukuKas('anggota_tetap')}
+                    className="flex-1 py-2 bg-white/90 hover:bg-white text-teal-800 border border-teal-300 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                  >
+                    <Printer className="w-3.5 h-3.5" />
+                    PDF Laporan
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => openBukuKas('anggota_tetap')}
+                    className="flex-1 py-2 bg-teal-700 hover:bg-teal-800 text-white rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
+                  >
+                    <BookOpen className="w-3.5 h-3.5" />
+                    Buka Kas Tetap
                   </button>
                 </div>
               </div>
@@ -2059,7 +2198,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                 <div className="flex gap-2 pt-2 border-t border-[#082d23]/10">
                   <button
                     type="button"
-                    onClick={() => setActiveTab('kas')}
+                    onClick={() => openBukuKas('koperasi')}
                     className="flex-1 py-2 bg-white/90 hover:bg-white text-[#07261e] border border-[#082d23]/20 rounded-xl font-bold text-xs flex items-center justify-center gap-1.5 transition-all shadow-sm cursor-pointer"
                   >
                     <PlusCircle className="w-3.5 h-3.5 text-emerald-700" />
@@ -2300,6 +2439,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             state={state}
             updateState={updateState}
             currentAdmin={currentAdmin}
+            initialKasTab={initialKasTab}
           />
         ) : activeTab === 'penyesuaian_saldo' ? (
           <ErrorBoundary fallbackTitle="Menu Penyesuaian Saldo">

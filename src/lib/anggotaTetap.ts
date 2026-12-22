@@ -1,6 +1,8 @@
 import {
   AdminUser,
+  AnggotaTetapCicilan,
   AppState,
+  KasEntry,
   MemberUser,
   PengaturanAnggotaTetap,
 } from '../types';
@@ -652,4 +654,278 @@ export function buildSuratPernyataanPrintHtml(
       </div>
     </div>
   `;
+}
+
+export function getMemberApprovedTabunganPokokTetap(member?: MemberUser | null): number {
+  if (!member?.anggotaTetap) return 0;
+  const fromCicilan = (member.anggotaTetap.cicilanPokok || [])
+    .filter((c) => c && c.status === 'disetujui')
+    .reduce((sum, c) => sum + (Number(c.nominal) || 0), 0);
+  return Math.max(fromCicilan, Number(member.anggotaTetap.tabunganPokokTerbayar) || 0);
+}
+
+/**
+ * Mengidentifikasi apakah entri kas pada bukuKas 'anggota_tetap' merupakan jurnal otomatis
+ * dari saldo pokok/kewajiban anggota (sehingga tidak double-count dengan saldo member).
+ */
+export function isAutoAnggotaTetapBalanceKas(entry?: KasEntry | null): boolean {
+  if (!entry || entry.bukuKas !== 'anggota_tetap') return false;
+  const id = String(entry.id || '');
+  return (
+    id.startsWith('kas-upg-in-wajib-') ||
+    id.startsWith('kas-tetap-pokok-') ||
+    id.startsWith('kas-tetap-wajib-') ||
+    id.startsWith('kas-ang-pokok-')
+  );
+}
+
+/**
+ * Menghitung posisi saldo Buku Kas Anggota, Buku Kas Anggota Tetap, dan konsolidasi
+ * tanpa double-counting saat anggota upgrade menjadi Anggota Tetap.
+ */
+export function getAnggotaTetapKasTotals(
+  members: MemberUser[] = [],
+  kasList: KasEntry[] = [],
+  deletedKasIds: string[] = []
+) {
+  const deletedSet = new Set(deletedKasIds || []);
+  const regularMembers = members.filter((m) => !isMemberAnggotaTetapAktif(m));
+  const tetapMembers = members.filter((m) => isMemberAnggotaTetapAktif(m));
+
+  const saldoPokokReguler = regularMembers.reduce((acc, m) => acc + (Number(m.saldoPokok) || 0), 0);
+  const totalUmum = members.reduce((acc, m) => acc + (Number(m.saldoUmum) || 0), 0);
+  const totalZakat = members.reduce((acc, m) => acc + (Number(m.saldoZakatFitrah) || 0), 0);
+  const totalQurban = members.reduce((acc, m) => acc + (Number(m.saldoQurban) || 0), 0);
+  const totalDanaZakatQurban = totalZakat + totalQurban;
+
+  // Saldo Simpanan Wajib Anggota Tetap (otomatis pindah dari Buku Kas Anggota saat upgrade)
+  const saldoWajibAnggotaTetap = tetapMembers.reduce((acc, m) => acc + (Number(m.saldoPokok) || 0), 0);
+  // Saldo Tabungan Pokok Anggota Tetap (Rp 100.000 / cicilan yang disetujui)
+  const saldoTabunganPokokTetap = tetapMembers.reduce(
+    (acc, m) => acc + getMemberApprovedTabunganPokokTetap(m),
+    0
+  );
+
+  // Hitung jurnal manual/transfer antar kas pada Buku Kas Anggota Tetap (di luar jurnal otomatis)
+  let netManualKasTetap = 0;
+  let totalMasukKasTetapLedger = 0;
+  let totalKeluarKasTetapLedger = 0;
+  const activeKasIds = new Set<string>();
+
+  (kasList || []).forEach((k) => {
+    if (!k || deletedSet.has(k.id) || (k as any).status === 'deleted') return;
+    activeKasIds.add(k.id);
+    if (k.bukuKas !== 'anggota_tetap' || k.status !== 'approved') return;
+    const nom = Number(k.nominal) || 0;
+    if (k.tipe === 'masuk') totalMasukKasTetapLedger += nom;
+    else totalKeluarKasTetapLedger += nom;
+    if (!isAutoAnggotaTetapBalanceKas(k)) {
+      if (k.tipe === 'masuk') netManualKasTetap += nom;
+      else netManualKasTetap -= nom;
+    }
+  });
+
+  // Cek apakah ada Anggota Tetap lama yg belum punya jurnal pindah kas / pokok otomatis
+  let missingBackfillCount = 0;
+  tetapMembers.forEach((m) => {
+    const wajib = Number(m.saldoPokok) || 0;
+    if (
+      wajib > 0 &&
+      !activeKasIds.has(`kas-upg-in-wajib-${m.id}`)
+    ) {
+      missingBackfillCount += 1;
+    }
+    const approvedCicilan = (m.anggotaTetap?.cicilanPokok || []).filter(
+      (c) => c && c.status === 'disetujui' && Number(c.nominal) > 0
+    );
+    approvedCicilan.forEach((c) => {
+      if (!activeKasIds.has(`kas-tetap-pokok-${m.id}-${c.id}`)) {
+        missingBackfillCount += 1;
+      }
+    });
+  });
+
+  const saldoKasAnggota = saldoPokokReguler + totalUmum + totalZakat + totalQurban;
+  const saldoKasAnggotaTetap = saldoWajibAnggotaTetap + saldoTabunganPokokTetap + netManualKasTetap;
+
+  return {
+    regularMembers,
+    tetapMembers,
+    jumlahAnggotaTetap: tetapMembers.length,
+    saldoPokokReguler,
+    totalPokokSemua: saldoPokokReguler + saldoWajibAnggotaTetap,
+    totalUmum,
+    totalZakat,
+    totalQurban,
+    totalDanaZakatQurban,
+    saldoKasAnggota,
+    saldoWajibAnggotaTetap,
+    saldoTabunganPokokTetap,
+    netManualKasTetap,
+    totalMasukKasTetapLedger,
+    totalKeluarKasTetapLedger,
+    saldoKasAnggotaTetap,
+    missingBackfillCount,
+  };
+}
+
+function getWibYmdNow(iso?: string): string {
+  try {
+    const d = iso ? new Date(iso) : new Date();
+    const parts = new Intl.DateTimeFormat('en-CA', {
+      timeZone: 'Asia/Jakarta',
+      year: 'numeric',
+      month: '2-digit',
+      day: '2-digit',
+    }).formatToParts(d);
+    const y = parts.find((p) => p.type === 'year')?.value || String(d.getFullYear());
+    const m = parts.find((p) => p.type === 'month')?.value || String(d.getMonth() + 1).padStart(2, '0');
+    const day = parts.find((p) => p.type === 'day')?.value || String(d.getDate()).padStart(2, '0');
+    return `${y}-${m}-${day}`;
+  } catch {
+    return new Date().toISOString().slice(0, 10);
+  }
+}
+
+/**
+ * Membuat sepasang entri kas otomatis saat anggota upgrade menjadi Anggota Tetap:
+ * 1) KELUAR dari Buku Kas Anggota
+ * 2) MASUK ke Buku Kas Anggota Tetap
+ * Keterangan: "Upgrade menjadi anggota tetap (nama anggota - nomor anggota)"
+ */
+export function buildUpgradeAnggotaTetapKasEntries(
+  member: MemberUser,
+  adminName: string,
+  existingKasIds: Set<string>,
+  nowIso: string = new Date().toISOString()
+): KasEntry[] {
+  const saldoWajib = Number(member.saldoPokok) || 0;
+  if (saldoWajib <= 0) return [];
+  const outId = `kas-upg-out-wajib-${member.id}`;
+  const inId = `kas-upg-in-wajib-${member.id}`;
+  const entries: KasEntry[] = [];
+  const nomorLabel = member.nomorRekening || member.nomorAnggota || '-';
+  const tgl = getWibYmdNow(nowIso);
+  const jam = new Date(nowIso).toLocaleTimeString('id-ID', {
+    timeZone: 'Asia/Jakarta',
+    hour: '2-digit',
+    minute: '2-digit',
+    hour12: false,
+  });
+  const ket = `Upgrade menjadi anggota tetap (${member.nama} - ${nomorLabel})`;
+
+  if (!existingKasIds.has(outId)) {
+    entries.push({
+      id: outId,
+      bukuKas: 'anggota',
+      tanggal: tgl,
+      jam,
+      kategori: 'Pindah Kas Anggota Tetap',
+      keterangan: ket,
+      namaPenerima: member.nama,
+      memberId: member.id,
+      referensiId: `upgrade-${member.id}`,
+      tipe: 'keluar',
+      nominal: saldoWajib,
+      saldoKasSetelah: 0,
+      inputBy: adminName,
+      approvedBy: adminName,
+      status: 'approved',
+      createdAt: nowIso,
+    });
+  }
+
+  if (!existingKasIds.has(inId)) {
+    entries.push({
+      id: inId,
+      bukuKas: 'anggota_tetap',
+      tanggal: tgl,
+      jam,
+      kategori: 'Simpanan Wajib (Upgrade)',
+      keterangan: ket,
+      namaPenerima: member.nama,
+      memberId: member.id,
+      referensiId: `upgrade-${member.id}`,
+      tipe: 'masuk',
+      nominal: saldoWajib,
+      saldoKasSetelah: 0,
+      inputBy: adminName,
+      approvedBy: adminName,
+      status: 'approved',
+      createdAt: nowIso,
+    });
+  }
+
+  return entries;
+}
+
+/**
+ * Membuat entri kas otomatis untuk setoran Tabungan Pokok Anggota Tetap (Rp 100.000 / cicilan).
+ */
+export function buildCicilanPokokTetapKasEntry(
+  member: MemberUser,
+  cicilan: AnggotaTetapCicilan,
+  adminName: string,
+  nowIso: string = new Date().toISOString()
+): KasEntry {
+  const nomorLabel = member.nomorRekening || member.nomorAnggota || '-';
+  return {
+    id: `kas-tetap-pokok-${member.id}-${cicilan.id}`,
+    bukuKas: 'anggota_tetap',
+    tanggal: cicilan.tanggal || getWibYmdNow(nowIso),
+    jam: cicilan.jam || '09:00',
+    kategori: 'Setoran Pokok Anggota Tetap',
+    keterangan: `Setoran Pokok Anggota Tetap (${member.nama} - ${nomorLabel})${cicilan.catatan ? ` - ${cicilan.catatan}` : ''}`,
+    namaPenerima: member.nama,
+    memberId: member.id,
+    referensiId: cicilan.id,
+    tipe: 'masuk',
+    nominal: Number(cicilan.nominal) || 0,
+    saldoKasSetelah: 0,
+    inputBy: adminName,
+    approvedBy: adminName,
+    status: 'approved',
+    createdAt: nowIso,
+  };
+}
+
+/**
+ * Membuat jurnal backfill idempoten bagi Anggota Tetap yang sudah di-upgrade sebelum
+ * Buku Kas Anggota Tetap tersedia.
+ */
+export function buildBackfillAnggotaTetapKasEntries(
+  members: MemberUser[] = [],
+  kasList: KasEntry[] = [],
+  adminName: string
+): KasEntry[] {
+  const existingIds = new Set((kasList || []).map((k) => k.id));
+  const created: KasEntry[] = [];
+  const nowIso = new Date().toISOString();
+
+  members.filter(isMemberAnggotaTetapAktif).forEach((m) => {
+    const upg = buildUpgradeAnggotaTetapKasEntries(
+      m,
+      adminName,
+      existingIds,
+      m.anggotaTetap?.approvedAt || nowIso
+    );
+    upg.forEach((e) => {
+      existingIds.add(e.id);
+      created.push(e);
+    });
+
+    (m.anggotaTetap?.cicilanPokok || [])
+      .filter((c) => c && c.status === 'disetujui' && Number(c.nominal) > 0)
+      .forEach((c) => {
+        const id = `kas-tetap-pokok-${m.id}-${c.id}`;
+        if (!existingIds.has(id)) {
+          existingIds.add(id);
+          created.push(
+            buildCicilanPokokTetapKasEntry(m, c, adminName, c.verifiedAt || c.createdAt || nowIso)
+          );
+        }
+      });
+  });
+
+  return created;
 }

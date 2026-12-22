@@ -3,11 +3,14 @@ import {
   AdminUser,
   AnggotaTetapCicilan,
   AppState,
+  KasEntry,
   MemberUser,
 } from '../types';
 import {
   DEFAULT_PENGATURAN_ANGGOTA_TETAP,
+  buildCicilanPokokTetapKasEntry,
   buildSuratPernyataanPrintHtml,
+  buildUpgradeAnggotaTetapKasEntries,
   formatWibDateLong,
   getAnggotaTetapPokokSummary,
   getEffectivePengaturanAnggotaTetap,
@@ -246,43 +249,54 @@ export const AnggotaTetapSettingsPanel: React.FC<AnggotaTetapSettingsPanelProps>
   ) => {
     if (!canManage) return;
     const nowIso = new Date().toISOString();
-    await updateState((prev) => ({
-      ...prev,
-      members: (prev.members || []).map((m) => {
-        if (m.id !== member.id || !m.anggotaTetap) return m;
-        const updatedCicilan = (m.anggotaTetap.cicilanPokok || []).map((c) => {
-          if (c.id !== cicilan.id) return c;
+    await updateState((prev) => {
+      const existingKasIds = new Set((prev.kasList || []).map((k) => k.id));
+      const newKasEntries: KasEntry[] = [];
+      if (approve) {
+        const entry = buildCicilanPokokTetapKasEntry(member, cicilan, currentAdmin.nama, nowIso);
+        if (!existingKasIds.has(entry.id)) {
+          newKasEntries.push(entry);
+        }
+      }
+      return {
+        ...prev,
+        members: (prev.members || []).map((m) => {
+          if (m.id !== member.id || !m.anggotaTetap) return m;
+          const updatedCicilan = (m.anggotaTetap.cicilanPokok || []).map((c) => {
+            if (c.id !== cicilan.id) return c;
+            return {
+              ...c,
+              status: approve ? ('disetujui' as const) : ('ditolak' as const),
+              verifiedBy: currentAdmin.nama,
+              verifiedAt: nowIso,
+              alasanTolak: approve ? undefined : rejectReason.trim() || 'Bukti pembayaran tidak valid',
+            };
+          });
+          const newTerbayar = updatedCicilan
+            .filter((c) => c.status === 'disetujui')
+            .reduce((s, c) => s + (Number(c.nominal) || 0), 0);
           return {
-            ...c,
-            status: approve ? ('disetujui' as const) : ('ditolak' as const),
-            verifiedBy: currentAdmin.nama,
-            verifiedAt: nowIso,
-            alasanTolak: approve ? undefined : rejectReason.trim() || 'Bukti pembayaran tidak valid',
-          };
-        });
-        const newTerbayar = updatedCicilan
-          .filter((c) => c.status === 'disetujui')
-          .reduce((s, c) => s + (Number(c.nominal) || 0), 0);
-        return {
-          ...m,
-          anggotaTetap: {
-            ...m.anggotaTetap,
-            cicilanPokok: updatedCicilan,
-            tabunganPokokTerbayar: newTerbayar,
+            ...m,
+            anggotaTetap: {
+              ...m.anggotaTetap,
+              cicilanPokok: updatedCicilan,
+              tabunganPokokTerbayar: newTerbayar,
+              updatedAt: nowIso,
+            },
             updatedAt: nowIso,
-          },
-          updatedAt: nowIso,
-        };
-      }),
-      auditLogs: [
-        createAuditLog(
-          currentAdmin,
-          approve ? 'Setujui Cicilan Pokok Anggota Tetap' : 'Tolak Cicilan Pokok Anggota Tetap',
-          `${currentAdmin.nama} ${approve ? 'menyetujui' : 'menolak'} cicilan pokok ${formatRupiah(cicilan.nominal)} dari ${member.nama}`
-        ),
-        ...(prev.auditLogs || []),
-      ],
-    }));
+          };
+        }),
+        kasList: newKasEntries.length > 0 ? [...newKasEntries, ...(prev.kasList || [])] : prev.kasList,
+        auditLogs: [
+          createAuditLog(
+            currentAdmin,
+            approve ? 'Setujui Cicilan Pokok Anggota Tetap' : 'Tolak Cicilan Pokok Anggota Tetap',
+            `${currentAdmin.nama} ${approve ? 'menyetujui & mencatat ke Buku Kas Anggota Tetap' : 'menolak'} cicilan pokok ${formatRupiah(cicilan.nominal)} dari ${member.nama}`
+          ),
+          ...(prev.auditLogs || []),
+        ],
+      };
+    });
     try {
       await sendRealtimeNotification({
         recipientId: member.id,
@@ -307,9 +321,12 @@ export const AnggotaTetapSettingsPanel: React.FC<AnggotaTetapSettingsPanelProps>
       return;
     }
     const nowIso = new Date().toISOString();
-    await updateState((prev) => ({
-      ...prev,
-      members: (prev.members || []).map((m) => {
+    await updateState((prev) => {
+      const existingKasIds = new Set((prev.kasList || []).map((k) => k.id));
+      const newKasEntries: KasEntry[] = [];
+      const liveMember = (prev.members || []).find((m) => m.id === member.id) || member;
+
+      const updatedMembers = (prev.members || []).map((m) => {
         if (m.id !== member.id || !m.anggotaTetap) return m;
         // Jika disetujui, otomatis setujui cicilan pending pertama bila ada agar terhitung langsung
         const nextCicilan = approve
@@ -327,7 +344,7 @@ export const AnggotaTetapSettingsPanel: React.FC<AnggotaTetapSettingsPanelProps>
           isAnggotaTetap: approve ? true : m.isAnggotaTetap,
           anggotaTetap: {
             ...m.anggotaTetap,
-            status: approve ? 'disetujui' : 'ditolak',
+            status: approve ? ('disetujui' as const) : ('ditolak' as const),
             cicilanPokok: nextCicilan,
             tabunganPokokTerbayar: newTerbayar,
             approvedAt: approve ? nowIso : m.anggotaTetap.approvedAt,
@@ -339,16 +356,57 @@ export const AnggotaTetapSettingsPanel: React.FC<AnggotaTetapSettingsPanelProps>
           },
           updatedAt: nowIso,
         };
-      }),
-      auditLogs: [
-        createAuditLog(
-          currentAdmin,
-          approve ? 'Pengesahan Anggota Tetap' : 'Penolakan Anggota Tetap',
-          `${currentAdmin.nama} ${approve ? 'mengesahkan' : 'menolak'} pengajuan Anggota Tetap a/n ${member.nama} (${member.nomorRekening})${!approve ? ' - Alasan: ' + rejectReason.trim() : ''}`
-        ),
-        ...(prev.auditLogs || []),
-      ],
-    }));
+      });
+
+      if (approve && liveMember.anggotaTetap) {
+        // 1. Pindahkan Simpanan Wajib dari Buku Kas Anggota -> Buku Kas Anggota Tetap
+        const transferEntries = buildUpgradeAnggotaTetapKasEntries(
+          liveMember,
+          currentAdmin.nama,
+          existingKasIds,
+          nowIso
+        );
+        transferEntries.forEach((e) => {
+          existingKasIds.add(e.id);
+          newKasEntries.push(e);
+        });
+
+        // 2. Catat seluruh setoran Tabungan Pokok Anggota Tetap yang disetujui ke Buku Kas Anggota Tetap
+        const approvedMember = updatedMembers.find((m) => m.id === member.id);
+        (approvedMember?.anggotaTetap?.cicilanPokok || [])
+          .filter((c) => c && c.status === 'disetujui' && Number(c.nominal) > 0)
+          .forEach((c) => {
+            const kasEntry = buildCicilanPokokTetapKasEntry(
+              approvedMember!,
+              c,
+              currentAdmin.nama,
+              nowIso
+            );
+            if (!existingKasIds.has(kasEntry.id)) {
+              existingKasIds.add(kasEntry.id);
+              newKasEntries.push(kasEntry);
+            }
+          });
+      }
+
+      return {
+        ...prev,
+        members: updatedMembers,
+        kasList: newKasEntries.length > 0 ? [...newKasEntries, ...(prev.kasList || [])] : prev.kasList,
+        auditLogs: [
+          createAuditLog(
+            currentAdmin,
+            approve ? 'Pengesahan Anggota Tetap & Pindah Buku Kas' : 'Penolakan Anggota Tetap',
+            `${currentAdmin.nama} ${
+              approve
+                ? `mengesahkan upgrade Anggota Tetap a/n ${member.nama} (${member.nomorRekening}) dan memindahkan saldo wajib/pokok ke Buku Kas Anggota Tetap`
+                : `menolak pengajuan Anggota Tetap a/n ${member.nama} (${member.nomorRekening}) - Alasan: ${rejectReason.trim()}`
+            }`
+          ),
+          ...(prev.auditLogs || []),
+        ],
+      };
+    });
     try {
       await sendRealtimeNotification({
         recipientId: member.id,
