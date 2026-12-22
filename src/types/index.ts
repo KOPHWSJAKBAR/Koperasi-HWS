@@ -307,6 +307,7 @@ export interface SetoranVerifikasi {
   memberWilayah?: WilayahKoperasi;
   jenis: JenisSetoran;
   jumlahHari?: number; // untuk setoran kewajiban
+  tanpaZakatQurban?: boolean; // khusus anggota tetap: setoran kewajiban terpisah dari zakat & qurban
   periode?: string; // periode setoran kewajiban / pokok
   nominal: number;
   rekeningTujuan: string;

@@ -858,7 +858,10 @@ export const AnggotaTetapView: React.FC<AnggotaTetapViewProps> = ({
               </span>
             </div>
             <p className="text-[11px] sm:text-xs text-emerald-100/85 mt-0.5">
-              Tabungan Pokok {formatRupiah(cfg.nominalPokok)} (maks. cicil {cfg.maxBulanCicilanPokok} bulan) • Kewajiban Rp 60.000 / Rp 100.000 per bulan
+              Tabungan Pokok {formatRupiah(cfg.nominalPokok)} (maks. cicil {cfg.maxBulanCicilanPokok} bulan) •{' '}
+              {isTetapAktif || existingData?.kewajibanBulanan
+                ? `Kewajiban disepakati: ${formatRupiah(existingData?.kewajibanBulanan || 60000)} / bulan`
+                : 'Kewajiban Rp 60.000 / Rp 100.000 per bulan'}
             </p>
           </div>
         </div>
@@ -1342,7 +1345,7 @@ export const AnggotaTetapView: React.FC<AnggotaTetapViewProps> = ({
                       Tabungan Kewajiban Bulan {monthlyKewajiban.monthLabel}
                     </div>
                     <div className="text-[11px] text-slate-700">
-                      Target bulanan Anggota Tetap: <b>{formatRupiah(monthlyKewajiban.target)} / bulan</b>
+                      Sesuai kesepakatan pendaftaran: <b>{formatRupiah(monthlyKewajiban.target)} / bulan</b> (bisa disetor terpisah dari Zakat & Qurban)
                     </div>
                   </div>
                 </div>
@@ -1358,11 +1361,11 @@ export const AnggotaTetapView: React.FC<AnggotaTetapViewProps> = ({
               </div>
               <div className="space-y-1">
                 <div className="flex justify-between text-xs font-bold">
-                  <span className="text-slate-700">Terbayar: {formatRupiah(monthlyKewajiban.paid)}</span>
-                  <span className={monthlyKewajiban.isFulfilled ? 'text-emerald-700' : 'text-amber-800'}>
+                  <span className="text-slate-700">Terbayar Bulan Ini: {formatRupiah(monthlyKewajiban.paid)}</span>
+                  <span className={monthlyKewajiban.isFulfilled ? 'text-emerald-700' : 'text-rose-700'}>
                     {monthlyKewajiban.isFulfilled
-                      ? '✓ Lunas Bulan Ini'
-                      : `Kurang: ${formatRupiah(monthlyKewajiban.remaining)}`}
+                      ? '✓ Lunas Bulan Ini (Kurang: Rp 0)'
+                      : `Kekurangan Kewajiban Perbulan: ${formatRupiah(monthlyKewajiban.remaining)}`}
                   </span>
                 </div>
                 <div className="h-2.5 w-full rounded-full bg-white/80 overflow-hidden border border-slate-200">

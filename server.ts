@@ -4089,6 +4089,38 @@ function reconcileBalancesWithDeposits(state: any): { state: any; reconciledCoun
         kategori: isTftu ? 'umum' : 'sedekah',
         referensiId: s.id,
       });
+    } else if (s.jenis === 'zakat' || s.jenis === 'qurban') {
+      nextTxList.push({
+        id: depTxId,
+        memberId: m.id,
+        tanggal: tgl,
+        jam,
+        keterangan: s.jenis === 'zakat'
+          ? `SETORAN TABUNGAN ZAKAT FITRAH (TERPISAH) ${m.nama}`
+          : `SETORAN TABUNGAN QURBAN (TERPISAH) ${m.nama}`,
+        cbg: s.jenis === 'zakat' ? '53736' : '53738',
+        tipe: 'masuk',
+        nominal: Number(s.nominal) || 0,
+        saldoSetelah: 0,
+        kategori: s.jenis === 'zakat' ? 'zakat' : 'qurban',
+        referensiId: s.id,
+      });
+    } else if (s.jenis === 'kewajiban' && s.tanpaZakatQurban) {
+      const nomVal = Number(s.nominal) || 0;
+      nextTxList.push({
+        id: depTxId,
+        memberId: m.id,
+        tanggal: tgl,
+        jam,
+        keterangan: `SETORAN KEWAJIBAN ANGGOTA TETAP (TERPISAH ZAKAT & QURBAN)`,
+        cbg: '53732',
+        tipe: 'masuk',
+        nominal: nomVal,
+        saldoSetelah: 0,
+        kategori: 'pokok',
+        referensiId: s.id,
+        splitOverride: { pokok: nomVal, zakat: 0, qurban: 0 },
+      });
     } else {
       nextTxList.push({
         id: depTxId,
@@ -4388,10 +4420,59 @@ function reconcileBalancesWithDeposits(state: any): { state: any; reconciledCoun
     const nom = Number(s.nominal) || 0;
     const jlhHari = s.jumlahHari || Math.round(nom / 2000) || 1;
 
-    if (s.jenis === 'kewajiban') {
+    if (s.jenis === 'kewajiban' && s.tanpaZakatQurban) {
+      const pId = `kas-ang-pokok-${s.id}`;
+      const nomorLabel = m.nomorRekening || m.nomorAnggota || '-';
+      if (!deletedKasSet.has(pId) && !existingKasRefs.has(pId)) {
+        addedKasCount++;
+        nextKasList.push({
+          id: pId,
+          bukuKas: 'anggota_tetap',
+          tanggal: tgl,
+          jam,
+          kategori: 'Setoran Kewajiban Anggota Tetap',
+          keterangan: `Setoran Kewajiban Anggota Tetap ${m.nama} - ${nomorLabel} (Terpisah Zakat & Qurban)`,
+          namaPenerima: m.nama,
+          memberId: m.id,
+          tipe: 'masuk',
+          nominal: nom,
+          saldoKasSetelah: 0,
+          inputBy: s.verifiedBy || 'Admin Koperasi',
+          status: 'approved',
+          createdAt: nowIso,
+          referensiId: s.id,
+        });
+      }
+    } else if (s.jenis === 'zakat' || s.jenis === 'qurban') {
+      const zqId = s.jenis === 'zakat' ? `kas-ang-zakat-${s.id}` : `kas-ang-qurban-${s.id}`;
+      if (!deletedKasSet.has(zqId) && !existingKasRefs.has(zqId)) {
+        addedKasCount++;
+        nextKasList.push({
+          id: zqId,
+          bukuKas: 'anggota',
+          tanggal: tgl,
+          jam,
+          kategori: s.jenis === 'zakat' ? 'Tabungan Zakat' : 'Tabungan Qurban',
+          keterangan: s.jenis === 'zakat'
+            ? `Setoran Tabungan Zakat Fitrah ${m.nama} (Terpisah)`
+            : `Setoran Tabungan Qurban ${m.nama} (Terpisah)`,
+          namaPenerima: m.nama,
+          memberId: m.id,
+          tipe: 'masuk',
+          nominal: nom,
+          saldoKasSetelah: 0,
+          inputBy: s.verifiedBy || 'Admin Koperasi',
+          status: 'approved',
+          createdAt: nowIso,
+          referensiId: s.id,
+        });
+      }
+    } else if (s.jenis === 'kewajiban') {
       const pId = `kas-ang-pokok-${s.id}`;
       const zId = `kas-ang-zakat-${s.id}`;
       const qId = `kas-ang-qurban-${s.id}`;
+      const isTetapMem = Boolean(m?.isAnggotaTetap && m?.anggotaTetap?.status === 'disetujui');
+      const nomorLabel = m.nomorRekening || m.nomorAnggota || '-';
       const pokokNom = Math.floor(nom * 0.5);
       const qurbanNom = Math.floor(nom * 0.25);
       const zakatNom = nom - pokokNom - qurbanNom;
@@ -4399,11 +4480,13 @@ function reconcileBalancesWithDeposits(state: any): { state: any; reconciledCoun
         addedKasCount++;
         nextKasList.push({
           id: pId,
-          bukuKas: 'anggota',
+          bukuKas: isTetapMem ? 'anggota_tetap' : 'anggota',
           tanggal: tgl,
           jam,
-          kategori: 'Simpanan Wajib',
-          keterangan: `Setoran Simpanan Wajib ${m.nama} (${jlhHari} Hari)`,
+          kategori: isTetapMem ? 'Setoran Kewajiban Anggota Tetap' : 'Simpanan Wajib',
+          keterangan: isTetapMem
+            ? `Setoran Kewajiban Anggota Tetap ${m.nama} - ${nomorLabel} (${jlhHari} Hari)`
+            : `Setoran Simpanan Wajib ${m.nama} (${jlhHari} Hari)`,
           namaPenerima: m.nama,
           memberId: m.id,
           tipe: 'masuk',
@@ -6092,11 +6175,117 @@ async function startServer() {
         dep.verifiedBy = adminName || 'Admin Koperasi';
         dep.updatedAt = now.toISOString();
 
-        if (dep.jenis === 'kewajiban') {
+        if (dep.jenis === 'kewajiban' && dep.tanpaZakatQurban) {
+          const isTetap = Boolean(targetMember?.isAnggotaTetap && targetMember?.anggotaTetap?.status === 'disetujui');
+          const nomorLabel = targetMember.nomorRekening || targetMember.nomorAnggota || '-';
+          const nomVal = Number(dep.nominal) || 0;
+
+          targetMember.saldoPokok = (Number(targetMember.saldoPokok) || 0) + nomVal;
+          targetMember.totalSimpanan = (Number(targetMember.saldoPokok) || 0) +
+            (Number(targetMember.saldoUmum) || 0) +
+            (Number(targetMember.saldoZakatFitrah) || 0) +
+            (Number(targetMember.saldoQurban) || 0);
+          targetMember.jumlahHariPokok = Math.floor(targetMember.saldoPokok / (currentState.profile?.pembagianPokokHarian || 1000));
+
+          currentState.memberTransactions = currentState.memberTransactions || [];
+          currentState.memberTransactions.unshift({
+            id: `tx-dep-${dep.id}`,
+            memberId: targetMember.id,
+            tanggal: tgl,
+            jam,
+            keterangan: `SETORAN KEWAJIBAN ANGGOTA TETAP (TERPISAH ZAKAT & QURBAN)`,
+            cbg: '53732',
+            tipe: 'masuk',
+            nominal: nomVal,
+            saldoSetelah: (targetMember.saldoPokok || 0) + (targetMember.saldoUmum || 0),
+            kategori: 'pokok',
+            referensiId: dep.id,
+            splitOverride: { pokok: nomVal, zakat: 0, qurban: 0 },
+          });
+
+          currentState.kasList = currentState.kasList || [];
+          const hasKasForDep = currentState.kasList.some((k: any) => k.referensiId === dep.id);
+          if (!hasKasForDep) {
+            currentState.kasList.unshift({
+              id: `kas-ang-pokok-${dep.id}`,
+              bukuKas: isTetap ? 'anggota_tetap' : 'anggota',
+              tanggal: tgl,
+              jam,
+              kategori: isTetap ? 'Setoran Kewajiban Anggota Tetap' : 'Simpanan Wajib',
+              keterangan: isTetap
+                ? `Setoran Kewajiban Anggota Tetap ${targetMember.nama} - ${nomorLabel} (Terpisah Zakat & Qurban)`
+                : `Setoran Simpanan Wajib ${targetMember.nama} (Terpisah Zakat & Qurban)`,
+              namaPenerima: targetMember.nama,
+              memberId: targetMember.id,
+              referensiId: dep.id,
+              tipe: 'masuk',
+              nominal: nomVal,
+              saldoKasSetelah: 0,
+              inputBy: adminName || 'Admin Koperasi',
+              status: 'approved',
+              createdAt: now.toISOString(),
+            });
+          }
+        } else if (dep.jenis === 'zakat' || dep.jenis === 'qurban') {
+          const isZakat = dep.jenis === 'zakat';
+          const nomVal = Number(dep.nominal) || 0;
+          if (isZakat) {
+            targetMember.saldoZakatFitrah = (Number(targetMember.saldoZakatFitrah) || 0) + nomVal;
+          } else {
+            targetMember.saldoQurban = (Number(targetMember.saldoQurban) || 0) + nomVal;
+          }
+          targetMember.totalSimpanan = (Number(targetMember.saldoPokok) || 0) +
+            (Number(targetMember.saldoUmum) || 0) +
+            (Number(targetMember.saldoZakatFitrah) || 0) +
+            (Number(targetMember.saldoQurban) || 0);
+
+          currentState.memberTransactions = currentState.memberTransactions || [];
+          currentState.memberTransactions.unshift({
+            id: `tx-dep-${dep.id}`,
+            memberId: targetMember.id,
+            tanggal: tgl,
+            jam,
+            keterangan: isZakat
+              ? `SETORAN TABUNGAN ZAKAT FITRAH (TERPISAH) ${targetMember.nama}`
+              : `SETORAN TABUNGAN QURBAN (TERPISAH) ${targetMember.nama}`,
+            cbg: isZakat ? '53736' : '53738',
+            tipe: 'masuk',
+            nominal: nomVal,
+            saldoSetelah: (targetMember.saldoPokok || 0) + (targetMember.saldoUmum || 0),
+            kategori: isZakat ? 'zakat' : 'qurban',
+            referensiId: dep.id,
+          });
+
+          currentState.kasList = currentState.kasList || [];
+          const hasKasForDep = currentState.kasList.some((k: any) => k.referensiId === dep.id);
+          if (!hasKasForDep) {
+            currentState.kasList.unshift({
+              id: isZakat ? `kas-ang-zakat-${dep.id}` : `kas-ang-qurban-${dep.id}`,
+              bukuKas: 'anggota',
+              tanggal: tgl,
+              jam,
+              kategori: isZakat ? 'Tabungan Zakat' : 'Tabungan Qurban',
+              keterangan: isZakat
+                ? `Setoran Tabungan Zakat Fitrah ${targetMember.nama} (Terpisah)`
+                : `Setoran Tabungan Qurban ${targetMember.nama} (Terpisah)`,
+              namaPenerima: targetMember.nama,
+              memberId: targetMember.id,
+              referensiId: dep.id,
+              tipe: 'masuk',
+              nominal: nomVal,
+              saldoKasSetelah: 0,
+              inputBy: adminName || 'Admin Koperasi',
+              status: 'approved',
+              createdAt: now.toISOString(),
+            });
+          }
+        } else if (dep.jenis === 'kewajiban') {
           const jlhHari = dep.jumlahHari || Math.max(1, Math.round((Number(dep.nominal) || 0) / (currentState.profile?.biayaWajibHarian || 2000)));
           const pokokNominal = jlhHari * (currentState.profile?.pembagianPokokHarian || 1000);
           const zakatNominal = jlhHari * (currentState.profile?.pembagianZakatHarian || 500);
           const qurbanNominal = jlhHari * (currentState.profile?.pembagianQurbanHarian || 500);
+          const isTetap = Boolean(targetMember?.isAnggotaTetap && targetMember?.anggotaTetap?.status === 'disetujui');
+          const nomorLabel = targetMember.nomorRekening || targetMember.nomorAnggota || '-';
 
           targetMember.saldoPokok = (Number(targetMember.saldoPokok) || 0) + pokokNominal;
           targetMember.saldoZakatFitrah = (Number(targetMember.saldoZakatFitrah) || 0) + zakatNominal;
@@ -6125,14 +6314,16 @@ async function startServer() {
           currentState.kasList = currentState.kasList || [];
           const hasKasForDep = currentState.kasList.some((k: any) => k.referensiId === dep.id);
           if (!hasKasForDep) {
-            // 1. Catat Tabungan Pokok di Buku Kas Anggota (Req 6)
+            // 1. Catat Simpanan Wajib di Buku Kas Anggota Tetap (bila anggota tetap) atau Buku Kas Anggota (reguler)
             currentState.kasList.unshift({
               id: `kas-ang-pokok-${dep.id}`,
-              bukuKas: 'anggota',
+              bukuKas: isTetap ? 'anggota_tetap' : 'anggota',
               tanggal: tgl,
               jam,
-              kategori: 'Simpanan Wajib',
-              keterangan: `Setoran Simpanan Wajib ${targetMember.nama} (${jlhHari} Hari)`,
+              kategori: isTetap ? 'Setoran Kewajiban Anggota Tetap' : 'Simpanan Wajib',
+              keterangan: isTetap
+                ? `Setoran Kewajiban Anggota Tetap ${targetMember.nama} - ${nomorLabel} (${jlhHari} Hari)`
+                : `Setoran Simpanan Wajib ${targetMember.nama} (${jlhHari} Hari)`,
               namaPenerima: targetMember.nama,
               memberId: targetMember.id,
               jumlahHari: jlhHari,
@@ -6419,7 +6610,17 @@ async function startServer() {
       const notifBody = isApproved
         ? dep.jenis === 'sedekah'
           ? `Setoran Sedekah Rp ${dep.nominal.toLocaleString('id-ID')} telah disetujui, tercatat di Buku Kas Koperasi & Mutasi Anggota.`
-          : `Setoran Rp ${dep.nominal.toLocaleString('id-ID')} (${dep.jenis === 'kewajiban' ? 'Kewajiban Simpanan Wajib' : 'Tabungan Umum'}) telah diverifikasi & masuk ke saldo rekening Anda.`
+          : `Setoran Rp ${dep.nominal.toLocaleString('id-ID')} (${
+              dep.jenis === 'kewajiban'
+                ? dep.tanpaZakatQurban
+                  ? 'Kewajiban Anggota Tetap - Terpisah Zakat & Qurban'
+                  : 'Kewajiban Simpanan Wajib'
+                : dep.jenis === 'zakat'
+                ? 'Tabungan Zakat Fitrah (Terpisah)'
+                : dep.jenis === 'qurban'
+                ? 'Tabungan Qurban (Terpisah)'
+                : 'Tabungan Umum'
+            }) telah diverifikasi & masuk ke saldo rekening Anda.`
         : `Pengajuan setoran Rp ${dep.nominal.toLocaleString('id-ID')} ditolak: ${dep.catatanAdmin || 'Mohon periksa bukti setoran'}`;
 
       const targetRecipientId = targetMember?.id || dep.memberId;

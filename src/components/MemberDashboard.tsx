@@ -1594,6 +1594,75 @@ export const MemberDashboard: React.FC<MemberDashboardProps> = ({
                 </div>
               </div>
 
+              {/* Kartu Khusus Anggota Tetap: Kekurangan Kewajiban Perbulan */}
+              {isMemberTetapAktif && (
+                <div
+                  className={`mt-4 relative z-10 rounded-2xl p-3.5 sm:p-4 border transition-all ${
+                    monthlyKewajibanStatus.isFulfilled
+                      ? 'bg-emerald-50/85 border-emerald-300'
+                      : 'bg-amber-50/90 border-amber-300'
+                  }`}
+                >
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                    <div className="min-w-0 space-y-0.5">
+                      <div className="flex flex-wrap items-center gap-1.5">
+                        <Award className={`w-4 h-4 shrink-0 ${monthlyKewajibanStatus.isFulfilled ? 'text-emerald-700' : 'text-amber-700'}`} />
+                        <span className="text-[11px] sm:text-xs font-black text-[#07261e] uppercase tracking-wide">
+                          Kewajiban Anggota Tetap • {monthlyKewajibanStatus.monthLabel}
+                        </span>
+                        <span
+                          className={`px-2 py-0.5 rounded-full text-[9px] font-black ${
+                            monthlyKewajibanStatus.isFulfilled
+                              ? 'bg-emerald-600 text-white'
+                              : 'bg-amber-500 text-white'
+                          }`}
+                        >
+                          {monthlyKewajibanStatus.isFulfilled ? '✓ Lunas' : 'Belum Lunas'}
+                        </span>
+                      </div>
+                      <div className="text-[10px] sm:text-[11px] text-slate-700">
+                        Kesepakatan Pendaftaran: <b className="font-mono text-[#07261e]">{formatRupiah(monthlyKewajibanStatus.target)}/bulan</b> • Sudah Disetor: <b className="font-mono text-emerald-700">{formatRupiah(monthlyKewajibanStatus.paid)}</b>
+                      </div>
+                    </div>
+
+                    <div className="flex items-center justify-between sm:justify-end gap-3 shrink-0">
+                      <div className="text-left sm:text-right">
+                        <div className="text-[9px] font-bold uppercase tracking-wider text-slate-600">
+                          Kekurangan Kewajiban Perbulan
+                        </div>
+                        <div
+                          className={`text-sm sm:text-base font-black font-mono tabular-nums ${
+                            monthlyKewajibanStatus.isFulfilled ? 'text-emerald-700' : 'text-rose-700'
+                          }`}
+                        >
+                          {monthlyKewajibanStatus.isFulfilled ? 'Rp 0' : formatRupiah(monthlyKewajibanStatus.remaining)}
+                        </div>
+                      </div>
+                      {!monthlyKewajibanStatus.isFulfilled && (
+                        <button
+                          type="button"
+                          onClick={() => setActiveMenu('setoran')}
+                          className="py-1.5 px-3 rounded-xl bg-amber-600 hover:bg-amber-500 text-white text-[11px] font-extrabold shadow-sm cursor-pointer whitespace-nowrap"
+                        >
+                          Setor
+                        </button>
+                      )}
+                    </div>
+                  </div>
+
+                  <div className="mt-2.5 h-2 w-full rounded-full bg-white/90 overflow-hidden border border-slate-200/80">
+                    <div
+                      className={`h-full transition-all ${
+                        monthlyKewajibanStatus.isFulfilled ? 'bg-emerald-500' : 'bg-amber-500'
+                      }`}
+                      style={{
+                        width: `${Math.min(100, Math.round((monthlyKewajibanStatus.paid / Math.max(1, monthlyKewajibanStatus.target)) * 100))}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
+
               {/* ================= 3 TOMBOL UTAMA: SETOR, TARIK & TRANSFER SESAMA ANGGOTA ================= */}
               <div className="grid grid-cols-1 sm:grid-cols-3 gap-2.5 sm:gap-3 mt-5 pt-4 border-t border-[#082d23]/10 relative z-10">
                 <button

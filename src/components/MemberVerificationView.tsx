@@ -31,7 +31,10 @@ import { sendRealtimeNotification } from '../lib/fcm';
 import { uploadToCloudStorage } from '../lib/cloudStorage';
 import { processProofImageFile } from '../lib/imageUpload';
 import { downloadExcelCsv, printDocumentHtml } from '../lib/exportPdf';
-import { isMemberAnggotaTetapAktif } from '../lib/anggotaTetap';
+import {
+  getMemberMonthlyKewajibanStatus,
+  isMemberAnggotaTetapAktif,
+} from '../lib/anggotaTetap';
 import {
   Upload,
   CheckCircle2,
@@ -79,9 +82,21 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
   const [buktiSetorSuccess, setBuktiSetorSuccess] = useState<SetoranVerifikasi | null>(null);
 
   // Member deposit form state (Req 1: Kolom jumlah hari dikosongkan agar langsung dapat diinput)
-  const [jenisSetoran, setJenisSetoran] = useState<'kewajiban' | 'umum'>('kewajiban');
+  const isMemberTetapAktif = Boolean(currentMember && isMemberAnggotaTetapAktif(currentMember));
+  const monthlyKewajibanInfo = isMemberTetapAktif
+    ? getMemberMonthlyKewajibanStatus(currentMember, state)
+    : null;
+  const [jenisSetoran, setJenisSetoran] = useState<'kewajiban' | 'umum' | 'zakat' | 'qurban'>('kewajiban');
+  const [kewajibanIncludeZq, setKewajibanIncludeZq] = useState<boolean>(false);
+  const [nominalKewajibanTetap, setNominalKewajibanTetap] = useState<string>(() => {
+    if (!currentMember || !isMemberAnggotaTetapAktif(currentMember)) return '';
+    const info = getMemberMonthlyKewajibanStatus(currentMember, state);
+    return String(info.remaining > 0 ? info.remaining : info.target);
+  });
   const [jumlahHari, setJumlahHari] = useState<string>('');
   const [nominalUmum, setNominalUmum] = useState<string>('50000');
+  const [nominalZakatTerpisah, setNominalZakatTerpisah] = useState<string>('10000');
+  const [nominalQurbanTerpisah, setNominalQurbanTerpisah] = useState<string>('10000');
   const [rekeningTujuan] = useState<string>('QRIS Resmi Koperasi HWS');
   const [metode] = useState<'qris'>('qris');
   const [buktiUrl, setBuktiUrl] = useState<string>('');
@@ -178,14 +193,31 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     }
   }, [state.setoranList, rejectingDeposit]);
 
-  // Calculations for setoran kewajiban (Req 1)
+  // Calculations for setoran kewajiban (Req 1 & ketentuan Anggota Tetap)
+  const isKewajibanTerpisah = isMemberTetapAktif && !kewajibanIncludeZq;
   const daysCount = parseInt(jumlahHari, 10) || 0;
-  const nominalKewajiban = daysCount * (state.profile?.biayaWajibHarian || 2000); // 2.000 / hari
-  const porsiPokok = daysCount * (state.profile?.pembagianPokokHarian || 1000); // 1.000 / hari
-  const porsiZakat = daysCount * (state.profile?.pembagianZakatHarian || 500); // 500 / hari
-  const porsiQurban = daysCount * (state.profile?.pembagianQurbanHarian || 500); // 500 / hari
+  const nominalKewajibanHarian = daysCount * (state.profile?.biayaWajibHarian || 2000); // 2.000 / hari
+  const nominalKewajiban = isKewajibanTerpisah
+    ? Math.max(0, Number(nominalKewajibanTetap) || 0)
+    : nominalKewajibanHarian;
+  const porsiPokok = isKewajibanTerpisah
+    ? nominalKewajiban
+    : daysCount * (state.profile?.pembagianPokokHarian || 1000); // 1.000 / hari
+  const porsiZakat = isKewajibanTerpisah
+    ? 0
+    : daysCount * (state.profile?.pembagianZakatHarian || 500); // 500 / hari
+  const porsiQurban = isKewajibanTerpisah
+    ? 0
+    : daysCount * (state.profile?.pembagianQurbanHarian || 500); // 500 / hari
 
-  const nominalFinal = jenisSetoran === 'kewajiban' ? nominalKewajiban : Number(nominalUmum) || 0;
+  const nominalFinal =
+    jenisSetoran === 'kewajiban'
+      ? nominalKewajiban
+      : jenisSetoran === 'zakat'
+      ? Math.max(0, Number(nominalZakatTerpisah) || 0)
+      : jenisSetoran === 'qurban'
+      ? Math.max(0, Number(nominalQurbanTerpisah) || 0)
+      : Math.max(0, Number(nominalUmum) || 0);
 
   // Dynamic QRIS AI state (hanya merubah QRIS menjadi dinamis sesuai nominal tanpa merubah ketentuan setoran lainnya)
   const qrisDinamisCfg = state.profile?.qrisDinamisConfig;
@@ -228,7 +260,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
   };
 
   const handleOpenQrisPayment = () => {
-    if (jenisSetoran === 'kewajiban' && daysCount <= 0) {
+    if (jenisSetoran === 'kewajiban' && !isKewajibanTerpisah && daysCount <= 0) {
       setMsg({
         type: 'error',
         text: 'Silakan masukkan jumlah hari setoran terlebih dahulu sebelum menekan tombol Pembayaran QRIS.',
@@ -469,7 +501,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
       });
       return;
     }
-    if (jenisSetoran === 'kewajiban' && daysCount <= 0) {
+    if (jenisSetoran === 'kewajiban' && !isKewajibanTerpisah && daysCount <= 0) {
       setMsg({ type: 'error', text: 'Silakan isi jumlah hari setoran kewajiban terlebih dahulu.' });
       return;
     }
@@ -547,7 +579,17 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     if (blockingDup) {
       setMsg({
         type: 'error',
-        text: `Setoran ganda terdeteksi: pengajuan ${jenisSetoran === 'kewajiban' ? 'Tabungan Kewajiban' : 'Tabungan Umum'} sebesar ${formatRupiah(nominalFinal)} pada tanggal hari ini sudah tercatat (${blockingDup.status === 'disetujui' ? 'Terverifikasi' : 'Menunggu Verifikasi'}). Data double tidak dimasukkan.`,
+        text: `Setoran ganda terdeteksi: pengajuan ${
+          jenisSetoran === 'kewajiban'
+            ? isKewajibanTerpisah
+              ? 'Kewajiban Anggota Tetap'
+              : 'Tabungan Kewajiban'
+            : jenisSetoran === 'zakat'
+            ? 'Zakat Fitrah'
+            : jenisSetoran === 'qurban'
+            ? 'Tabungan Qurban'
+            : 'Tabungan Umum'
+        } sebesar ${formatRupiah(nominalFinal)} pada tanggal hari ini sudah tercatat (${blockingDup.status === 'disetujui' ? 'Terverifikasi' : 'Menunggu Verifikasi'}). Data double tidak dimasukkan.`,
       });
       return;
     }
@@ -580,7 +622,8 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
         memberWhatsapp: currentMember.whatsapp,
         memberEmail: currentMember.email,
         jenis: jenisSetoran,
-        jumlahHari: jenisSetoran === 'kewajiban' ? daysCount : undefined,
+        jumlahHari: jenisSetoran === 'kewajiban' && !isKewajibanTerpisah ? daysCount : undefined,
+        tanpaZakatQurban: jenisSetoran === 'kewajiban' && isKewajibanTerpisah ? true : undefined,
         nominal: nominalFinal,
         rekeningTujuan,
         metode,
@@ -979,14 +1022,20 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
     drawRow(
       'Jenis Setoran:',
       deposit.jenis === 'kewajiban'
-        ? 'Kewajiban Simpanan Wajib Anggota'
+        ? deposit.tanpaZakatQurban
+          ? 'Kewajiban Anggota Tetap (Terpisah Z&Q)'
+          : 'Kewajiban Simpanan Wajib Anggota'
+        : deposit.jenis === 'zakat'
+        ? 'Tabungan Zakat Fitrah (Terpisah)'
+        : deposit.jenis === 'qurban'
+        ? 'Tabungan Qurban (Terpisah)'
         : deposit.jenis === 'sedekah'
         ? 'Setoran Sedekah / Berbagi'
         : 'Tabungan Umum Bebas',
       cursorY
     );
     cursorY += 37;
-    if (deposit.jenis === 'kewajiban') {
+    if (deposit.jenis === 'kewajiban' && !deposit.tanpaZakatQurban) {
       drawRow('Jumlah Hari Kewajiban:', `${deposit.jumlahHari || Math.max(1, Math.round(deposit.nominal / 2000))} Hari`, cursorY);
       cursorY += 37;
     }
@@ -1306,7 +1355,95 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
         let updatedSaldoQurban = Number(targetMember.saldoQurban) || 0;
         let updatedSaldoUmum = Number(targetMember.saldoUmum) || 0;
 
-        if (dep.jenis === 'kewajiban') {
+        if (dep.jenis === 'kewajiban' && dep.tanpaZakatQurban) {
+          const isTetap = isMemberAnggotaTetapAktif(targetMember);
+          const nomorLabel = targetMember.nomorRekening || targetMember.nomorAnggota || '-';
+          const nomVal = Number(dep.nominal) || 0;
+
+          updatedSaldoPokok += nomVal;
+
+          newTxs.push({
+            id: `tx-dep-${dep.id}`,
+            memberId: targetMember.id,
+            tanggal: tgl,
+            jam,
+            keterangan: `SETORAN KEWAJIBAN ANGGOTA TETAP (TERPISAH ZAKAT & QURBAN)`,
+            cbg: '53732',
+            tipe: 'masuk',
+            nominal: nomVal,
+            saldoSetelah: updatedSaldoPokok + updatedSaldoUmum,
+            kategori: 'pokok',
+            referensiId: dep.id,
+            splitOverride: { pokok: nomVal, zakat: 0, qurban: 0 },
+          });
+
+          const hasKasForDep = (prev.kasList || []).some((k) => k.referensiId === dep.id);
+          const idP = `kas-ang-pokok-${dep.id}`;
+          if (!hasKasForDep && !existingKasSet.has(idP)) {
+            newKasList.push({
+              id: idP,
+              bukuKas: isTetap ? 'anggota_tetap' : 'anggota',
+              tanggal: tgl,
+              kategori: isTetap ? 'Setoran Kewajiban Anggota Tetap' : 'Simpanan Wajib',
+              keterangan: isTetap
+                ? `Setoran Kewajiban Anggota Tetap ${targetMember.nama} - ${nomorLabel} (Terpisah Zakat & Qurban)`
+                : `Setoran Simpanan Wajib ${targetMember.nama} (Terpisah Zakat & Qurban)`,
+              namaPenerima: targetMember.nama,
+              memberId: targetMember.id,
+              referensiId: dep.id,
+              tipe: 'masuk',
+              nominal: nomVal,
+              saldoKasSetelah: 0,
+              inputBy: currentAdmin.nama,
+              status: 'approved',
+              createdAt: now.toISOString(),
+            });
+          }
+        } else if (dep.jenis === 'zakat' || dep.jenis === 'qurban') {
+          const isZakat = dep.jenis === 'zakat';
+          const nomVal = Number(dep.nominal) || 0;
+          if (isZakat) updatedSaldoZakat += nomVal;
+          else updatedSaldoQurban += nomVal;
+
+          newTxs.push({
+            id: `tx-dep-${dep.id}`,
+            memberId: targetMember.id,
+            tanggal: tgl,
+            jam,
+            keterangan: isZakat
+              ? `SETORAN TABUNGAN ZAKAT FITRAH (TERPISAH) ${targetMember.nama}`
+              : `SETORAN TABUNGAN QURBAN (TERPISAH) ${targetMember.nama}`,
+            cbg: isZakat ? '53736' : '53738',
+            tipe: 'masuk',
+            nominal: nomVal,
+            saldoSetelah: updatedSaldoPokok + updatedSaldoUmum,
+            kategori: isZakat ? 'zakat' : 'qurban',
+            referensiId: dep.id,
+          });
+
+          const hasKasForDep = (prev.kasList || []).some((k) => k.referensiId === dep.id);
+          const idZq = isZakat ? `kas-ang-zakat-${dep.id}` : `kas-ang-qurban-${dep.id}`;
+          if (!hasKasForDep && !existingKasSet.has(idZq)) {
+            newKasList.push({
+              id: idZq,
+              bukuKas: 'anggota',
+              tanggal: tgl,
+              kategori: isZakat ? 'Tabungan Zakat' : 'Tabungan Qurban',
+              keterangan: isZakat
+                ? `Setoran Tabungan Zakat Fitrah ${targetMember.nama} (Terpisah)`
+                : `Setoran Tabungan Qurban ${targetMember.nama} (Terpisah)`,
+              namaPenerima: targetMember.nama,
+              memberId: targetMember.id,
+              referensiId: dep.id,
+              tipe: 'masuk',
+              nominal: nomVal,
+              saldoKasSetelah: 0,
+              inputBy: currentAdmin.nama,
+              status: 'approved',
+              createdAt: now.toISOString(),
+            });
+          }
+        } else if (dep.jenis === 'kewajiban') {
           const jlhHari = dep.jumlahHari || 1;
           const pokokNominal = jlhHari * (prev.profile.pembagianPokokHarian || 1000);
           const zakatNominal = jlhHari * (prev.profile.pembagianZakatHarian || 500);
@@ -1594,7 +1731,13 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
         title: '✅ Verifikasi Setoran Disetujui',
         body: `Setoran ${
           dep.jenis === 'kewajiban'
-            ? 'Kewajiban Simpanan Wajib'
+            ? dep.tanpaZakatQurban
+              ? 'Kewajiban Anggota Tetap (Terpisah Zakat & Qurban)'
+              : 'Kewajiban Simpanan Wajib'
+            : dep.jenis === 'zakat'
+            ? 'Tabungan Zakat Fitrah (Terpisah)'
+            : dep.jenis === 'qurban'
+            ? 'Tabungan Qurban (Terpisah)'
             : dep.jenis === 'sedekah'
             ? 'Sedekah / Berbagi'
             : 'Tabungan Umum'
@@ -1916,10 +2059,12 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                     }`}
                   >
                     <div className="text-xs font-extrabold flex items-center gap-1.5">
-                      <span>1. Tabungan Kewajiban</span>
+                      <span>{isMemberTetapAktif ? '1. Kewajiban Tetap' : '1. Tabungan Kewajiban'}</span>
                     </div>
                     <div className={`text-[10px] mt-0.5 ${jenisSetoran === 'kewajiban' ? 'text-emerald-100/90' : 'text-slate-500'}`}>
-                      Rp 2.000 / hari (Wajib + Zakat + Qurban)
+                      {isMemberTetapAktif
+                        ? `${formatRupiah(monthlyKewajibanInfo?.target || 60000)}/bln • Bisa terpisah Z&Q`
+                        : 'Rp 2.000 / hari (Wajib + Zakat + Qurban)'}
                     </div>
                   </button>
 
@@ -1942,50 +2087,209 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       Bebas setor & ditarik kapan saja
                     </div>
                   </button>
+
+                  {isMemberTetapAktif && (
+                    <>
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setJenisSetoran('zakat');
+                          setIsQrisPanelOpen(false);
+                        }}
+                        className={`py-3 px-3 rounded-2xl text-left border transition-all cursor-pointer ${
+                          jenisSetoran === 'zakat'
+                            ? 'bg-emerald-700 border-emerald-800 text-white shadow-md'
+                            : 'bg-white/85 border-emerald-200 text-slate-700 hover:bg-emerald-50/60'
+                        }`}
+                      >
+                        <div className="text-xs font-extrabold flex items-center gap-1.5">
+                          <span>3. Zakat Fitrah</span>
+                        </div>
+                        <div className={`text-[10px] mt-0.5 ${jenisSetoran === 'zakat' ? 'text-emerald-100' : 'text-emerald-700'}`}>
+                          Setor terpisah dari kewajiban
+                        </div>
+                      </button>
+
+                      <button
+                        type="button"
+                        onClick={() => {
+                          setJenisSetoran('qurban');
+                          setIsQrisPanelOpen(false);
+                        }}
+                        className={`py-3 px-3 rounded-2xl text-left border transition-all cursor-pointer ${
+                          jenisSetoran === 'qurban'
+                            ? 'bg-teal-700 border-teal-800 text-white shadow-md'
+                            : 'bg-white/85 border-teal-200 text-slate-700 hover:bg-teal-50/60'
+                        }`}
+                      >
+                        <div className="text-xs font-extrabold flex items-center gap-1.5">
+                          <span>4. Tabungan Qurban</span>
+                        </div>
+                        <div className={`text-[10px] mt-0.5 ${jenisSetoran === 'qurban' ? 'text-teal-100' : 'text-teal-700'}`}>
+                          Setor terpisah dari kewajiban
+                        </div>
+                      </button>
+                    </>
+                  )}
                 </div>
               </div>
 
               {/* Rincian Input Nominal */}
               {jenisSetoran === 'kewajiban' ? (
                 <div className="hws-glass-subcard p-4 rounded-2xl border border-amber-300/80 space-y-3">
-                  <div>
-                    <label className="block text-xs font-bold text-amber-800 mb-1">
-                      Jumlah Hari Disetor *
-                    </label>
-                    <div className="flex items-center gap-2">
-                      <input
-                        type="number"
-                        min={1}
-                        max={365}
-                        placeholder="Ketik hari (misal: 30)"
-                        value={jumlahHari}
-                        onChange={(e) => {
-                          setJumlahHari(e.target.value);
-                          if (isQrisPanelOpen) setIsQrisPanelOpen(false);
-                        }}
-                        className="w-48 px-3 py-2 bg-white/95 border border-amber-400 rounded-xl text-center text-sm font-bold text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
-                      />
-                      <span className="text-xs text-slate-700 font-medium">Hari (x Rp 2.000 / hari)</span>
+                  {isMemberTetapAktif && monthlyKewajibanInfo && (
+                    <div className="space-y-2.5">
+                      <div className="p-3 rounded-xl bg-white/90 border border-teal-200 text-[11px] space-y-1">
+                        <div className="flex flex-wrap items-center justify-between gap-1 font-extrabold text-[#07261e]">
+                          <span>Target Kewajiban ({monthlyKewajibanInfo.monthLabel})</span>
+                          <span className="font-mono text-teal-800">{formatRupiah(monthlyKewajibanInfo.target)} / bulan</span>
+                        </div>
+                        <div className="flex flex-wrap items-center justify-between gap-1 text-slate-600">
+                          <span>Terbayar: <b className="text-emerald-700 font-mono">{formatRupiah(monthlyKewajibanInfo.paid)}</b></span>
+                          <span>
+                            Kekurangan:{' '}
+                            <b className={`font-mono ${monthlyKewajibanInfo.isFulfilled ? 'text-emerald-700' : 'text-amber-700'}`}>
+                              {monthlyKewajibanInfo.isFulfilled ? 'Rp 0 (Lunas)' : formatRupiah(monthlyKewajibanInfo.remaining)}
+                            </b>
+                          </span>
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-1.5 text-[10px] font-bold">
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setKewajibanIncludeZq(false);
+                            setIsQrisPanelOpen(false);
+                          }}
+                          className={`py-2 px-2 rounded-xl border transition-all cursor-pointer ${
+                            !kewajibanIncludeZq
+                              ? 'bg-teal-700 border-teal-800 text-white shadow-sm'
+                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          Terpisah dari Zakat & Qurban
+                        </button>
+                        <button
+                          type="button"
+                          onClick={() => {
+                            setKewajibanIncludeZq(true);
+                            setIsQrisPanelOpen(false);
+                          }}
+                          className={`py-2 px-2 rounded-xl border transition-all cursor-pointer ${
+                            kewajibanIncludeZq
+                              ? 'bg-amber-600 border-amber-700 text-white shadow-sm'
+                              : 'bg-white border-slate-200 text-slate-600 hover:bg-slate-50'
+                          }`}
+                        >
+                          Paket (+ Zakat & Qurban)
+                        </button>
+                      </div>
                     </div>
-                  </div>
+                  )}
+
+                  {isKewajibanTerpisah && monthlyKewajibanInfo ? (
+                    <div className="space-y-2.5">
+                      <div>
+                        <label className="block text-xs font-bold text-teal-900 mb-1">
+                          Nominal Kewajiban Anggota Tetap (Rp) *
+                        </label>
+                        <div className="relative">
+                          <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 font-bold text-xs">
+                            Rp
+                          </span>
+                          <input
+                            type="number"
+                            min={1000}
+                            step={500}
+                            value={nominalKewajibanTetap}
+                            onChange={(e) => {
+                              setNominalKewajibanTetap(e.target.value);
+                              if (isQrisPanelOpen) setIsQrisPanelOpen(false);
+                            }}
+                            placeholder={`Sesuai kesepakatan ${monthlyKewajibanInfo.target.toLocaleString('id-ID')}`}
+                            className="w-full pl-9 pr-3 py-2.5 bg-white/95 border border-teal-400 rounded-xl text-sm font-bold text-[#07261e] font-mono focus:outline-none focus:ring-2 focus:ring-teal-500/40"
+                          />
+                        </div>
+                        <div className="flex gap-1.5 mt-2 flex-wrap">
+                          {monthlyKewajibanInfo.remaining > 0 && (
+                            <button
+                              type="button"
+                              onClick={() => {
+                                setNominalKewajibanTetap(String(monthlyKewajibanInfo.remaining));
+                                if (isQrisPanelOpen) setIsQrisPanelOpen(false);
+                              }}
+                              className="py-1 px-2.5 bg-amber-100 hover:bg-amber-200 border border-amber-300 text-[10px] text-amber-900 rounded-lg font-extrabold cursor-pointer"
+                            >
+                              Sisa Kekurangan ({formatRupiah(monthlyKewajibanInfo.remaining).replace(',00', '')})
+                            </button>
+                          )}
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setNominalKewajibanTetap(String(monthlyKewajibanInfo.target));
+                              if (isQrisPanelOpen) setIsQrisPanelOpen(false);
+                            }}
+                            className="py-1 px-2.5 bg-teal-100 hover:bg-teal-200 border border-teal-300 text-[10px] text-teal-900 rounded-lg font-extrabold cursor-pointer"
+                          >
+                            1 Bulan ({formatRupiah(monthlyKewajibanInfo.target).replace(',00', '')})
+                          </button>
+                          {[20000, 30000, 50000].map((quick) => (
+                            <button
+                              key={quick}
+                              type="button"
+                              onClick={() => {
+                                setNominalKewajibanTetap(String(quick));
+                                if (isQrisPanelOpen) setIsQrisPanelOpen(false);
+                              }}
+                              className="py-1 px-2.5 bg-white/90 hover:bg-teal-50 border border-slate-200 text-[10px] text-slate-700 rounded-lg font-semibold cursor-pointer"
+                            >
+                              {formatRupiah(quick).replace(',00', '')}
+                            </button>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+                  ) : (
+                    <div>
+                      <label className="block text-xs font-bold text-amber-800 mb-1">
+                        Jumlah Hari Disetor *
+                      </label>
+                      <div className="flex items-center gap-2">
+                        <input
+                          type="number"
+                          min={1}
+                          max={365}
+                          placeholder="Ketik hari (misal: 30)"
+                          value={jumlahHari}
+                          onChange={(e) => {
+                            setJumlahHari(e.target.value);
+                            if (isQrisPanelOpen) setIsQrisPanelOpen(false);
+                          }}
+                          className="w-48 px-3 py-2 bg-white/95 border border-amber-400 rounded-xl text-center text-sm font-bold text-[#07261e] placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-amber-500/40"
+                        />
+                        <span className="text-xs text-slate-700 font-medium">Hari (x Rp 2.000 / hari)</span>
+                      </div>
+                    </div>
+                  )}
 
                   <div className="pt-2 border-t border-slate-200/80 grid grid-cols-3 gap-2 text-center text-[10px]">
                     <div className="bg-white/90 border border-slate-200 p-2 rounded-xl">
-                      <div className="text-slate-500">Simp. Wajib (Rp1rb)</div>
+                      <div className="text-slate-500">{isKewajibanTerpisah ? 'Kewajiban (100%)' : 'Simp. Wajib (Rp1rb)'}</div>
                       <div className="font-bold text-amber-700 text-xs mt-0.5 font-mono">
                         {formatRupiah(porsiPokok)}
                       </div>
                     </div>
                     <div className="bg-white/90 border border-slate-200 p-2 rounded-xl">
-                      <div className="text-slate-500">Zakat Fitrah (Rp500)</div>
-                      <div className="font-bold text-emerald-700 text-xs mt-0.5 font-mono">
-                        {formatRupiah(porsiZakat)}
+                      <div className="text-slate-500">{isKewajibanTerpisah ? 'Zakat Fitrah' : 'Zakat Fitrah (Rp500)'}</div>
+                      <div className={`font-bold text-xs mt-0.5 font-mono ${isKewajibanTerpisah ? 'text-slate-400' : 'text-emerald-700'}`}>
+                        {isKewajibanTerpisah ? 'Rp 0 (Terpisah)' : formatRupiah(porsiZakat)}
                       </div>
                     </div>
                     <div className="bg-white/90 border border-slate-200 p-2 rounded-xl">
-                      <div className="text-slate-500">Qurban (Rp500)</div>
-                      <div className="font-bold text-emerald-700 text-xs mt-0.5 font-mono">
-                        {formatRupiah(porsiQurban)}
+                      <div className="text-slate-500">{isKewajibanTerpisah ? 'Qurban' : 'Qurban (Rp500)'}</div>
+                      <div className={`font-bold text-xs mt-0.5 font-mono ${isKewajibanTerpisah ? 'text-slate-400' : 'text-emerald-700'}`}>
+                        {isKewajibanTerpisah ? 'Rp 0 (Terpisah)' : formatRupiah(porsiQurban)}
                       </div>
                     </div>
                   </div>
@@ -1996,6 +2300,49 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       {formatRupiah(nominalKewajiban)}
                     </span>
                   </div>
+                </div>
+              ) : jenisSetoran === 'zakat' || jenisSetoran === 'qurban' ? (
+                <div className={`p-4 rounded-2xl border space-y-2 ${jenisSetoran === 'zakat' ? 'bg-emerald-50/70 border-emerald-200' : 'bg-teal-50/70 border-teal-200'}`}>
+                  <label className="block text-xs font-bold text-[#07261e]">
+                    Nominal {jenisSetoran === 'zakat' ? 'Zakat Fitrah (Terpisah)' : 'Tabungan Qurban (Terpisah)'}
+                  </label>
+                  <div className="relative">
+                    <span className="absolute inset-y-0 left-0 pl-3 flex items-center text-slate-500 font-bold text-xs">
+                      Rp
+                    </span>
+                    <input
+                      type="number"
+                      min={1000}
+                      step={500}
+                      required
+                      value={jenisSetoran === 'zakat' ? nominalZakatTerpisah : nominalQurbanTerpisah}
+                      onChange={(e) => {
+                        if (jenisSetoran === 'zakat') setNominalZakatTerpisah(e.target.value);
+                        else setNominalQurbanTerpisah(e.target.value);
+                        if (isQrisPanelOpen) setIsQrisPanelOpen(false);
+                      }}
+                      className="w-full pl-9 pr-3 py-2.5 bg-white/95 border border-emerald-300 rounded-xl text-sm font-bold text-[#07261e] font-mono focus:outline-none focus:ring-2 focus:ring-emerald-500/30"
+                    />
+                  </div>
+                  <div className="flex gap-2 mt-1 flex-wrap">
+                    {[10000, 25000, 50000, 100000].map((quick) => (
+                      <button
+                        key={quick}
+                        type="button"
+                        onClick={() => {
+                          if (jenisSetoran === 'zakat') setNominalZakatTerpisah(String(quick));
+                          else setNominalQurbanTerpisah(String(quick));
+                          if (isQrisPanelOpen) setIsQrisPanelOpen(false);
+                        }}
+                        className="py-1 px-2.5 bg-white/90 hover:bg-emerald-50 border border-emerald-200 text-[10px] text-[#07261e] rounded-lg font-semibold cursor-pointer"
+                      >
+                        {formatRupiah(quick).replace(',00', '')}
+                      </button>
+                    ))}
+                  </div>
+                  <p className="text-[10px] text-slate-600 pt-1">
+                    100% masuk ke {jenisSetoran === 'zakat' ? 'Tabungan Zakat Fitrah' : 'Tabungan Qurban'} Anda (tidak memengaruhi target Kewajiban Bulanan Anggota Tetap).
+                  </p>
                 </div>
               ) : (
                 <div>
@@ -2744,7 +3091,13 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                           ) : (
                             <span className="font-semibold text-[#07261e]">
                               {dep.jenis === 'kewajiban'
-                                ? `Tabungan Kewajiban (${dep.jumlahHari || Math.max(1, Math.round(dep.nominal / 2000))} hari)`
+                                ? dep.tanpaZakatQurban
+                                  ? 'Kewajiban Anggota Tetap (Terpisah Z&Q)'
+                                  : `Tabungan Kewajiban (${dep.jumlahHari || Math.max(1, Math.round(dep.nominal / 2000))} hari)`
+                                : dep.jenis === 'zakat'
+                                ? 'Zakat Fitrah (Terpisah)'
+                                : dep.jenis === 'qurban'
+                                ? 'Tabungan Qurban (Terpisah)'
                                 : 'Tabungan Umum'}
                             </span>
                           )}

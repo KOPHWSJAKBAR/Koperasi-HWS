@@ -529,7 +529,8 @@ export function getMemberMonthlyKewajibanStatus(
   const activeMonth = monthStr || getWibCurrentMonthStr();
   const monthLabel = formatMonthLabelId(activeMonth);
   const applicable = isMemberAnggotaTetapAktif(member);
-  const target = Number(member?.anggotaTetap?.kewajibanBulanan) === 100000 ? 100000 : 60000;
+  const targetRaw = Number(member?.anggotaTetap?.kewajibanBulanan);
+  const target = targetRaw > 0 ? targetRaw : 60000;
 
   if (!applicable || !member) {
     return {
@@ -545,10 +546,16 @@ export function getMemberMonthlyKewajibanStatus(
 
   const countedSetoranRefs = new Set<string>();
   const countedSetoranIds = new Set<string>();
+  const excludedNonKewajibanSetoranIds = new Set<string>();
   let paid = 0;
 
   (state?.setoranList || []).forEach((s) => {
     if (!s || s.memberId !== member.id) return;
+    if (s.jenis === 'zakat' || s.jenis === 'qurban') {
+      excludedNonKewajibanSetoranIds.add(s.id);
+      if (s.nomorReferensi) excludedNonKewajibanSetoranIds.add(s.nomorReferensi);
+      return;
+    }
     if (s.status !== 'disetujui') return;
     if (s.jenis !== 'kewajiban') return;
     const rawDate = s.tanggal || (s.createdAt ? s.createdAt.slice(0, 10) : '');
@@ -558,13 +565,19 @@ export function getMemberMonthlyKewajibanStatus(
     if (s.nomorReferensi) countedSetoranRefs.add(s.nomorReferensi);
   });
 
-  // Sertakan setoran kewajiban yang masuk langsung via Kas Anggota / Mutasi tanpa duplikasi dengan setoranList
+  // Sertakan setoran kewajiban yang masuk langsung via Kas Anggota / Mutasi tanpa duplikasi dengan setoranList.
+  // Zakat & Qurban yang disetor terpisah tidak dihitung sebagai pemenuhan target Kewajiban Bulanan.
   (state?.memberTransactions || []).forEach((tx) => {
     if (!tx || tx.memberId !== member.id) return;
     if (tx.tipe !== 'masuk') return;
     const txDate = tx.tanggal || '';
     if (!txDate.startsWith(activeMonth)) return;
-    if (tx.kategori !== 'pokok' && tx.kategori !== 'zakat' && tx.kategori !== 'qurban') return;
+    if (tx.referensiId && excludedNonKewajibanSetoranIds.has(tx.referensiId)) return;
+    const isDirectPokok = tx.kategori === 'pokok';
+    const isLegacySplitZq =
+      (tx.kategori === 'zakat' || tx.kategori === 'qurban') &&
+      String(tx.keterangan || '').toUpperCase().includes('KEWAJIBAN');
+    if (!isDirectPokok && !isLegacySplitZq) return;
     if (tx.referensiId && countedSetoranRefs.has(tx.referensiId)) return;
     if (tx.id && countedSetoranIds.has(tx.id)) return;
     // Hindari double-count dengan ID split seperti "-pokok", "-zakat", "-qurban"
