@@ -17,7 +17,10 @@ import {
   deduplicateSetoranListPostCutoffClient,
 } from '../lib/storage';
 import { LogoHws } from '../lib/logo';
-import { getAnggotaTetapKasTotals } from '../lib/anggotaTetap';
+import {
+  getAnggotaTetapKasTotals,
+  isAdminCanManageAnggotaTetap,
+} from '../lib/anggotaTetap';
 import { MemberVerificationView } from './MemberVerificationView';
 import { MemberListView } from './MemberListView';
 import { BukuKasView } from './BukuKasView';
@@ -220,6 +223,8 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const bellShakeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const hasSeededBellRef = useRef(false);
   const prevTotalNotifRef = useRef(0);
+  const prevPendingAtIdsRef = useRef<Set<string>>(new Set());
+  const hasSyncedInitialAtRef = useRef(false);
 
   const triggerAdminBellShake = React.useCallback(() => {
     setBellShakeKey((k) => k + 1);
@@ -398,7 +403,10 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
       const detail = (e as CustomEvent)?.detail || {};
       const type = String(detail.type || '');
       const url = String(detail.url || '');
-      if (type === 'setoran_baru' || type === 'deposit' || url.includes('tab=verifikasi')) {
+      if (type.includes('anggota_tetap') || url.includes('anggota_tetap')) {
+        setSettingSubModal('anggota_tetap');
+        setShowSettings(true);
+      } else if (type === 'setoran_baru' || type === 'deposit' || url.includes('tab=verifikasi')) {
         setActiveTab('verifikasi');
       } else if (type === 'chat' || url.includes('tab=chat')) {
         setActiveTab('chat');
@@ -675,8 +683,114 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     (e) => e.tipe === 'penyaluran' && e.status === 'pending' && canApproveByRole(e.requestedByRole || 'admin_write', currentAdmin.role)
   ).length;
 
+  // Pending Pendaftaran & Cicilan Pokok Anggota Tetap (khusus Super Admin, Admin Write, & Admin Approval)
+  const canManageAnggotaTetap = isAdminCanManageAnggotaTetap(currentAdmin);
+  const pendingAnggotaTetapMembers = canManageAnggotaTetap
+    ? (state.members || []).filter((m) => m.anggotaTetap?.status === 'pending')
+    : [];
+  const pendingCicilanTetapItems = canManageAnggotaTetap
+    ? (state.members || []).flatMap((m) =>
+        m.anggotaTetap?.status !== 'pending'
+          ? (m.anggotaTetap?.cicilanPokok || [])
+              .filter((c) => c.status === 'pending')
+              .map((c) => ({ member: m, cicilan: c }))
+          : []
+      )
+    : [];
+  const pendingAnggotaTetapCount = pendingAnggotaTetapMembers.length + pendingCicilanTetapItems.length;
+
+  // Deteksi realtime pengajuan Anggota Tetap / cicilan pokok baru agar langsung muncul notifikasi & suara
+  useEffect(() => {
+    if (!canManageAnggotaTetap) return;
+    if (!getHasHydratedRemoteState()) return;
+    const currentKeys = new Set<string>([
+      ...pendingAnggotaTetapMembers.map((m) => `reg:${m.id}:${m.anggotaTetap?.submittedAt || m.anggotaTetap?.updatedAt || ''}`),
+      ...pendingCicilanTetapItems.map(({ member, cicilan }) => `cicil:${member.id}:${cicilan.id}`),
+    ]);
+    if (!hasSyncedInitialAtRef.current) {
+      hasSyncedInitialAtRef.current = true;
+      prevPendingAtIdsRef.current = currentKeys;
+      return;
+    }
+    const newlyAddedRegs = pendingAnggotaTetapMembers.filter(
+      (m) => !prevPendingAtIdsRef.current.has(`reg:${m.id}:${m.anggotaTetap?.submittedAt || m.anggotaTetap?.updatedAt || ''}`)
+    );
+    const newlyAddedCicil = pendingCicilanTetapItems.filter(
+      ({ member, cicilan }) => !prevPendingAtIdsRef.current.has(`cicil:${member.id}:${cicilan.id}`)
+    );
+    if (newlyAddedRegs.length > 0 || newlyAddedCicil.length > 0) {
+      if (soundEnabled) {
+        playNotificationSound('deposit');
+      }
+      newlyAddedRegs.forEach((m) => {
+        const title = '📋 Pengajuan Anggota Tetap Baru';
+        const body = `${m.nama} (${m.nomorRekening}) mengajukan pendaftaran Anggota Tetap. Klik untuk memverifikasi.`;
+        triggerBrowserNotification(
+          title,
+          body,
+          () => {
+            setSettingSubModal('anggota_tetap');
+            setShowSettings(true);
+          },
+          `hws-at-reg-${m.id}`
+        );
+        window.dispatchEvent(
+          new CustomEvent('hws:realtime_notification', {
+            detail: {
+              id: `notif-at-reg-${m.id}`,
+              recipientId: 'admin',
+              type: 'anggota_tetap_baru',
+              title,
+              body,
+              url: '/?setting=anggota_tetap',
+              data: { memberId: m.id, subModal: 'anggota_tetap' },
+            },
+          })
+        );
+      });
+      newlyAddedCicil.forEach(({ member, cicilan }) => {
+        const title = '💰 Cicilan Pokok Anggota Tetap';
+        const body = `${member.nama} mengirim bukti cicilan pokok ${formatRupiah(cicilan.nominal)}. Klik untuk memverifikasi.`;
+        triggerBrowserNotification(
+          title,
+          body,
+          () => {
+            setSettingSubModal('anggota_tetap');
+            setShowSettings(true);
+          },
+          `hws-at-cicil-${cicilan.id}`
+        );
+        window.dispatchEvent(
+          new CustomEvent('hws:realtime_notification', {
+            detail: {
+              id: `notif-at-cicil-${cicilan.id}`,
+              recipientId: 'admin',
+              type: 'anggota_tetap_cicilan',
+              title,
+              body,
+              url: '/?setting=anggota_tetap',
+              data: { memberId: member.id, subModal: 'anggota_tetap' },
+            },
+          })
+        );
+      });
+    }
+    prevPendingAtIdsRef.current = currentKeys;
+  }, [canManageAnggotaTetap, pendingAnggotaTetapMembers, pendingCicilanTetapItems, soundEnabled]);
+
+  // Buka panel verifikasi Anggota Tetap otomatis jika dibuka dari notifikasi push / link ?setting=anggota_tetap
+  useEffect(() => {
+    if (!canManageAnggotaTetap || typeof window === 'undefined') return;
+    const settingParam = new URLSearchParams(window.location.search).get('setting');
+    if (settingParam === 'anggota_tetap') {
+      setSettingSubModal('anggota_tetap');
+      setShowSettings(true);
+    }
+  }, [canManageAnggotaTetap]);
+
   const totalNotifCount =
     pendingDepositsCount +
+    pendingAnggotaTetapCount +
     unreadChatCount +
     unreadSuratAdminCount +
     ((isSuperAdmin || isApproval) ? pendingLockPokokCount + pendingKasCount + pendingMutasiCount + pendingSalurCount : 0);
@@ -720,6 +834,7 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
 
     const remainingPending =
       pendingDepositsCount +
+      pendingAnggotaTetapCount +
       ((isSuperAdmin || isApproval) ? pendingLockPokokCount + pendingKasCount + pendingMutasiCount + pendingSalurCount : 0);
     syncDeviceAppBadge(remainingPending);
 
@@ -1151,6 +1266,72 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                       </div>
                     )}
 
+                    {pendingAnggotaTetapCount > 0 && (
+                      <div className="p-2 bg-teal-50/95 rounded-xl border border-teal-300 space-y-1">
+                        <div className="flex items-center justify-between text-[11px] font-bold text-teal-950">
+                          <span className="flex items-center gap-1">
+                            <Award className="w-3.5 h-3.5 text-teal-700 shrink-0" />
+                            <span>{pendingAnggotaTetapCount} Verifikasi Anggota Tetap</span>
+                          </span>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setSettingSubModal('anggota_tetap');
+                              setShowSettings(true);
+                              setShowNotifCenter(false);
+                            }}
+                            className="text-[10px] text-teal-800 underline font-extrabold cursor-pointer"
+                          >
+                            Verifikasi
+                          </button>
+                        </div>
+                        {pendingAnggotaTetapMembers.slice(0, 3).map((mem) => (
+                          <div
+                            key={`at-reg-${mem.id}`}
+                            onClick={() => {
+                              setSettingSubModal('anggota_tetap');
+                              setShowSettings(true);
+                              setShowNotifCenter(false);
+                            }}
+                            className="p-1.5 bg-white hover:bg-teal-50/60 rounded-lg border border-teal-100 cursor-pointer transition-colors text-[10px]"
+                          >
+                            <div className="font-bold text-[#07261e] flex justify-between gap-2">
+                              <span className="truncate">{mem.nama}</span>
+                              <span className="text-teal-700 font-black shrink-0">Pendaftaran</span>
+                            </div>
+                            <div className="text-slate-600 text-[9px] flex items-center justify-between gap-2">
+                              <span className="font-mono">{mem.nomorRekening}</span>
+                              <span className="font-bold text-teal-800">
+                                Wajib {formatRupiah(mem.anggotaTetap?.kewajibanBulanan || 60000)}/bln
+                              </span>
+                            </div>
+                          </div>
+                        ))}
+                        {pendingCicilanTetapItems.slice(0, 3).map(({ member: mem, cicilan }) => (
+                          <div
+                            key={`at-cicil-${cicilan.id}`}
+                            onClick={() => {
+                              setSettingSubModal('anggota_tetap');
+                              setShowSettings(true);
+                              setShowNotifCenter(false);
+                            }}
+                            className="p-1.5 bg-white hover:bg-teal-50/60 rounded-lg border border-teal-100 cursor-pointer transition-colors text-[10px]"
+                          >
+                            <div className="font-bold text-[#07261e] flex justify-between gap-2">
+                              <span className="truncate">{mem.nama}</span>
+                              <span className="text-emerald-700 font-black shrink-0">
+                                {formatRupiah(cicilan.nominal)}
+                              </span>
+                            </div>
+                            <div className="text-slate-600 text-[9px] flex items-center justify-between gap-2">
+                              <span>Cicilan Pokok Anggota Tetap</span>
+                              <span className="font-mono text-amber-700">{cicilan.tanggal}</span>
+                            </div>
+                          </div>
+                        ))}
+                      </div>
+                    )}
+
                     {unreadChatCount > 0 && (
                       <div className="p-2 bg-sky-50/90 rounded-xl border border-sky-200 space-y-1">
                         <div className="flex items-center justify-between text-[11px] font-bold text-sky-900">
@@ -1264,14 +1445,19 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             <button
               type="button"
               onClick={() => {
-                setSettingSubModal(null);
+                setSettingSubModal(pendingAnggotaTetapCount > 0 ? 'anggota_tetap' : null);
                 setShowSettings(true);
               }}
-              className="min-h-[32px] py-1 px-2 sm:px-2.5 rounded-xl bg-white/92 hover:bg-white text-[#07261e] border border-white text-[10px] sm:text-[11px] font-black flex items-center gap-1 sm:gap-1.5 transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
-              title="Menu Pengaturan (Kelola Admin, Keamanan Biometrik, Pasang Aplikasi, Profil Koperasi)"
+              className="relative min-h-[32px] py-1 px-2 sm:px-2.5 rounded-xl bg-white/92 hover:bg-white text-[#07261e] border border-white text-[10px] sm:text-[11px] font-black flex items-center gap-1 sm:gap-1.5 transition-all shadow-md active:scale-95 cursor-pointer shrink-0"
+              title="Menu Pengaturan (Kelola Admin, Anggota Tetap, Keamanan Biometrik, Pasang Aplikasi, Profil Koperasi)"
             >
               <Settings className="w-3.5 h-3.5 text-[#0b4233] shrink-0" />
               <span>Menu Setting</span>
+              {pendingAnggotaTetapCount > 0 && (
+                <span className="px-1.5 py-0.2 rounded-full bg-teal-600 text-white text-[9px] font-black leading-tight animate-pulse">
+                  {pendingAnggotaTetapCount}
+                </span>
+              )}
             </button>
           </div>
         </div>
@@ -1692,6 +1878,45 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
                   className="px-4 py-2 hws-navy-pattern-header text-white font-black rounded-xl text-xs shrink-0 shadow-md transition-all cursor-pointer self-end sm:self-center"
                 >
                   Buka Kas →
+                </button>
+              </div>
+            )}
+
+            {/* PENDING PENDAFTARAN & CICILAN ANGGOTA TETAP ALERT BANNER */}
+            {canManageAnggotaTetap && pendingAnggotaTetapCount > 0 && (
+              <div
+                onClick={() => {
+                  setSettingSubModal('anggota_tetap');
+                  setShowSettings(true);
+                }}
+                className="bg-teal-50/95 backdrop-blur-xl border border-teal-300 rounded-3xl p-4 sm:p-5 shadow-lg flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-teal-50 transition-all"
+              >
+                <div className="flex items-center gap-3">
+                  <div className="w-10 h-10 rounded-2xl bg-teal-100 text-teal-700 border border-teal-200 flex items-center justify-center shrink-0">
+                    <Award className="w-5 h-5" />
+                  </div>
+                  <div>
+                    <div className="flex items-center gap-2 flex-wrap">
+                      <h4 className="text-sm font-extrabold text-teal-950">
+                        Ada {pendingAnggotaTetapMembers.length > 0 ? `${pendingAnggotaTetapMembers.length} Pendaftaran` : ''}{pendingAnggotaTetapMembers.length > 0 && pendingCicilanTetapItems.length > 0 ? ' & ' : ''}{pendingCicilanTetapItems.length > 0 ? `${pendingCicilanTetapItems.length} Cicilan Pokok` : ''} Anggota Tetap Menunggu Verifikasi
+                      </h4>
+                      <span className="text-[10px] font-black bg-teal-600 text-white px-2 py-0.5 rounded-full animate-pulse">
+                        Verifikasi Anggota Tetap
+                      </span>
+                    </div>
+                    <p className="text-[11px] text-teal-800 mt-0.5">
+                      {pendingAnggotaTetapMembers.length > 0
+                        ? `Diajukan oleh: ${pendingAnggotaTetapMembers.slice(0, 3).map((m) => m.nama).join(', ')}${pendingAnggotaTetapMembers.length > 3 ? ` +${pendingAnggotaTetapMembers.length - 3} lainnya` : ''}. `
+                        : ''}
+                      Klik untuk memeriksa biodata, foto KTP, tanda tangan digital & bukti Tabungan Pokok.
+                    </p>
+                  </div>
+                </div>
+                <button
+                  type="button"
+                  className="px-4 py-2 bg-teal-700 hover:bg-teal-800 text-white font-black rounded-xl text-xs shrink-0 shadow-md transition-all cursor-pointer self-end sm:self-center"
+                >
+                  Verifikasi Sekarang →
                 </button>
               </div>
             )}
@@ -2426,6 +2651,11 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
             updateState={updateState}
             currentAdmin={currentAdmin}
             onBackToDashboard={() => setActiveTab('dashboard')}
+            pendingAnggotaTetapCount={pendingAnggotaTetapCount}
+            onOpenAnggotaTetapVerification={() => {
+              setSettingSubModal('anggota_tetap');
+              setShowSettings(true);
+            }}
           />
         ) : activeTab === 'anggota' ? (
           <MemberListView

@@ -588,7 +588,7 @@ export const AnggotaTetapView: React.FC<AnggotaTetapViewProps> = ({
           title: '📋 Pengajuan Anggota Tetap Baru',
           body: `${nama.trim()} mengajukan menjadi Anggota Tetap (Pokok ${formatRupiah(nominalBayarAwal)}, Kewajiban ${formatRupiah(kewajibanBulanan)}/bln).`,
           type: 'info',
-          data: { url: '/?tab=anggota' },
+          data: { url: '/?setting=anggota_tetap', subModal: 'anggota_tetap', memberId: currentMember.id },
         });
       } catch {}
 
@@ -665,7 +665,7 @@ export const AnggotaTetapView: React.FC<AnggotaTetapViewProps> = ({
           title: '💰 Cicilan Pokok Anggota Tetap',
           body: `${currentMember.nama} mengirim bukti cicilan Tabungan Pokok sebesar ${formatRupiah(amt)}.`,
           type: 'setoran_baru',
-          data: { url: '/?tab=anggota' },
+          data: { url: '/?setting=anggota_tetap', subModal: 'anggota_tetap', memberId: currentMember.id },
         });
       } catch {}
       setNextCicilanNominal('');

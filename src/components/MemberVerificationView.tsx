@@ -54,6 +54,7 @@ import {
   ArrowRight,
   Trash2,
   Sparkles,
+  Award,
 } from 'lucide-react';
 import { convertStaticToDynamicQris, generateSingleUseQrisRef } from '../lib/qris';
 import {
@@ -69,6 +70,8 @@ interface MemberVerificationViewProps {
   currentMember?: MemberUser;
   currentAdmin?: AdminUser;
   onBackToDashboard?: () => void;
+  pendingAnggotaTetapCount?: number;
+  onOpenAnggotaTetapVerification?: () => void;
 }
 
 export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
@@ -77,6 +80,8 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
   currentMember,
   currentAdmin,
   onBackToDashboard,
+  pendingAnggotaTetapCount = 0,
+  onOpenAnggotaTetapVerification,
 }) => {
   const isMember = !!currentMember;
   const [buktiSetorSuccess, setBuktiSetorSuccess] = useState<SetoranVerifikasi | null>(null);
@@ -2807,6 +2812,37 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
               </button>
             </form>
           </div>
+        </div>
+      )}
+
+      {/* ================= ADMIN: PENDING ANGGOTA TETAP ALERT ================= */}
+      {!isMember && pendingAnggotaTetapCount > 0 && onOpenAnggotaTetapVerification && (
+        <div
+          onClick={onOpenAnggotaTetapVerification}
+          className="bg-teal-50/95 border border-teal-300 rounded-2xl p-4 shadow-md flex flex-col sm:flex-row sm:items-center justify-between gap-3 cursor-pointer hover:bg-teal-50 transition-all"
+        >
+          <div className="flex items-center gap-3">
+            <div className="w-9 h-9 rounded-xl bg-teal-100 border border-teal-200 text-teal-700 flex items-center justify-center shrink-0">
+              <Award className="w-5 h-5" />
+            </div>
+            <div className="text-xs">
+              <div className="font-extrabold text-teal-950 flex flex-wrap items-center gap-1.5">
+                <span>Ada {pendingAnggotaTetapCount} Pendaftaran / Cicilan Anggota Tetap Menunggu Verifikasi</span>
+                <span className="px-2 py-0.5 rounded-full bg-teal-600 text-white text-[9px] font-black animate-pulse">
+                  Baru
+                </span>
+              </div>
+              <div className="text-[11px] text-teal-800 mt-0.5">
+                Klik untuk memeriksa biodata, foto KTP, tanda tangan digital & bukti Tabungan Pokok.
+              </div>
+            </div>
+          </div>
+          <button
+            type="button"
+            className="px-3.5 py-2 bg-teal-700 hover:bg-teal-800 text-white font-black rounded-xl text-xs shrink-0 cursor-pointer self-end sm:self-center"
+          >
+            Verifikasi Anggota Tetap →
+          </button>
         </div>
       )}
 
