@@ -16,6 +16,7 @@ import {
   getWibDateStr,
   getWibTimeStr,
   applyAuthoritativeServerState,
+  applyServerVerifyPatch,
   commitLocalStatePatch,
   scheduleShardedFirestoreSync,
   dismissBrowserNotification,
@@ -1252,12 +1253,20 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
       if (res.ok) {
         verifySuccess = true;
         const verifyData = await res.json().catch(() => null);
-        let latestState = verifyData?.state;
+        const applyVerifyPayload = (payload: any) => {
+          if (payload?.patch) {
+            applyServerVerifyPatch(payload.patch);
+            return true;
+          }
+          if (payload?.state) {
+            applyAuthoritativeServerState(payload.state, true);
+            return true;
+          }
+          return false;
+        };
 
         if (verifyData?.alreadyProcessed) {
-          if (latestState) {
-            applyAuthoritativeServerState(latestState, true);
-          } else {
+          if (!applyVerifyPayload(verifyData)) {
             await fetchStateFromServer(true);
           }
           dismissBrowserNotification(`hws-setoran-${dep.id}`);
@@ -1272,9 +1281,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
           return;
         }
 
-        if (latestState) {
-          applyAuthoritativeServerState(latestState, true);
-        } else {
+        if (!applyVerifyPayload(verifyData)) {
           await fetchStateFromServer(true);
         }
 
@@ -1787,7 +1794,10 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
       });
       if (res.ok) {
         const data = await res.json().catch(() => null);
-        if (data?.state) {
+        if (data?.patch) {
+          applyServerVerifyPatch(data.patch);
+          serverUpdated = true;
+        } else if (data?.state) {
           applyAuthoritativeServerState(data.state, true);
           serverUpdated = true;
         }

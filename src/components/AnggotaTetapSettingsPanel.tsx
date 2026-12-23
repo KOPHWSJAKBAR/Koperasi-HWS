@@ -297,17 +297,15 @@ export const AnggotaTetapSettingsPanel: React.FC<AnggotaTetapSettingsPanelProps>
         ],
       };
     });
-    try {
-      await sendRealtimeNotification({
-        recipientId: member.id,
-        title: approve ? '✅ Pembayaran Pokok Anggota Tetap Disetujui' : '⚠️ Pembayaran Pokok Perlu Diperbaiki',
-        body: approve
-          ? `Pembayaran Tabungan Pokok sebesar ${formatRupiah(cicilan.nominal)} telah disetujui oleh ${currentAdmin.nama}.`
-          : `Pembayaran Tabungan Pokok ${formatRupiah(cicilan.nominal)} ditolak. Alasan: ${rejectReason.trim() || 'Cek kembali bukti transfer.'}`,
-        type: 'setoran_verified',
-        data: { url: '/?menu=dashboard' },
-      });
-    } catch {}
+    sendRealtimeNotification({
+      recipientId: member.id,
+      title: approve ? '✅ Pembayaran Pokok Anggota Tetap Disetujui' : '⚠️ Pembayaran Pokok Perlu Diperbaiki',
+      body: approve
+        ? `Pembayaran Tabungan Pokok sebesar ${formatRupiah(cicilan.nominal)} telah disetujui oleh ${currentAdmin.nama}.`
+        : `Pembayaran Tabungan Pokok ${formatRupiah(cicilan.nominal)} ditolak. Alasan: ${rejectReason.trim() || 'Cek kembali bukti transfer.'}`,
+      type: 'setoran_verified',
+      data: { url: '/?menu=dashboard' },
+    }).catch(() => {});
     setFeedback({
       type: 'success',
       text: `Cicilan ${formatRupiah(cicilan.nominal)} milik ${member.nama} telah ${approve ? 'DISETUJUI' : 'DITOLAK'}.`,
@@ -407,17 +405,15 @@ export const AnggotaTetapSettingsPanel: React.FC<AnggotaTetapSettingsPanelProps>
         ],
       };
     });
-    try {
-      await sendRealtimeNotification({
-        recipientId: member.id,
-        title: approve ? '🏅 Selamat! Anda Resmi Anggota Tetap HWS' : '📋 Pengajuan Anggota Tetap Ditolak',
-        body: approve
-          ? `Pengajuan Anda telah disahkan oleh ${currentAdmin.nama}. Notifikasi pengingat kewajiban bulanan kini aktif untuk akun Anda.`
-          : `Pengajuan Anda belum dapat disetujui. Alasan: ${rejectReason.trim()}`,
-        type: 'info',
-        data: { url: '/?menu=dashboard' },
-      });
-    } catch {}
+    sendRealtimeNotification({
+      recipientId: member.id,
+      title: approve ? '🏅 Selamat! Anda Resmi Anggota Tetap HWS' : '📋 Pengajuan Anggota Tetap Ditolak',
+      body: approve
+        ? `Pengajuan Anda telah disahkan oleh ${currentAdmin.nama}. Notifikasi pengingat kewajiban bulanan kini aktif untuk akun Anda.`
+        : `Pengajuan Anda belum dapat disetujui. Alasan: ${rejectReason.trim()}`,
+      type: 'info',
+      data: { url: '/?menu=dashboard' },
+    }).catch(() => {});
     setRejectReason('');
     setReviewMemberId(null);
     setFeedback({

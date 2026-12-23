@@ -1666,13 +1666,47 @@ function resolveAuthorizedAdmin(state: any, adminId?: string, roleHint?: string)
 let cachedStateDigest = '';
 let cachedStateJsonBuffer: Buffer | null = null;
 let cachedStateGzipBuffer: Buffer | null = null;
+let isGzipRebuildRunning = false;
+let queuedGzipSourceBuffer: Buffer | null = null;
+let queuedGzipSourceDigest = '';
 
-function rebuildStateHttpCache(state: any) {
+function scheduleAsyncStateGzip(jsonBuf: Buffer, digest: string) {
+  queuedGzipSourceBuffer = jsonBuf;
+  queuedGzipSourceDigest = digest;
+  if (isGzipRebuildRunning) return;
+  isGzipRebuildRunning = true;
+  const runNext = () => {
+    const targetBuf = queuedGzipSourceBuffer;
+    const targetDigest = queuedGzipSourceDigest;
+    queuedGzipSourceBuffer = null;
+    if (!targetBuf) {
+      isGzipRebuildRunning = false;
+      return;
+    }
+    zlib.gzip(targetBuf, { level: 1 }, (err, compressed) => {
+      if (!err && targetDigest === cachedStateDigest) {
+        cachedStateGzipBuffer = compressed;
+      }
+      if (queuedGzipSourceBuffer) {
+        setImmediate(runNext);
+      } else {
+        isGzipRebuildRunning = false;
+      }
+    });
+  };
+  setImmediate(runNext);
+}
+
+function rebuildStateHttpCache(state: any, preSerializedJson?: string) {
   try {
     const digestSource = buildStateSyncDigest(state);
-    cachedStateDigest = crypto.createHash('sha1').update(digestSource).digest('hex');
-    cachedStateJsonBuffer = Buffer.from(JSON.stringify(state));
-    cachedStateGzipBuffer = zlib.gzipSync(cachedStateJsonBuffer, { level: 1 });
+    const nextDigest = crypto.createHash('sha1').update(digestSource).digest('hex');
+    cachedStateDigest = nextDigest;
+    const jsonStr = typeof preSerializedJson === 'string' ? preSerializedJson : JSON.stringify(state);
+    const jsonBuf = Buffer.from(jsonStr);
+    cachedStateJsonBuffer = jsonBuf;
+    cachedStateGzipBuffer = null; // Invalidate stale gzip until async rebuild completes
+    scheduleAsyncStateGzip(jsonBuf, nextDigest);
   } catch (err) {
     cachedStateDigest = String(Date.now());
     cachedStateJsonBuffer = null;
@@ -2199,9 +2233,60 @@ async function syncStateToFirestoreServer(state: any) {
 }
 
 let lastBackupCopyAtMs = 0;
+let dbAsyncFlushTimer: any = null;
+let isDbAsyncWriteRunning = false;
+let dbAsyncWriteQueuedState: any = null;
+
+function runRollingBackupAsync() {
+  try {
+    const nowMs = Date.now();
+    if (nowMs - lastBackupCopyAtMs < 30000 || !fs.existsSync(DB_FILE)) return;
+    lastBackupCopyAtMs = nowMs;
+    const bakPath = path.join(DATA_DIR, 'koperasi_db.bak');
+    const dateKey = new Date(nowMs).toISOString().slice(0, 13).replace('T', '_');
+    const snapPath = path.join(BACKUPS_DIR, `koperasi_snapshot_${dateKey}.json`);
+    fs.promises.copyFile(DB_FILE, bakPath).catch(() => {});
+    if (!fs.existsSync(snapPath)) {
+      fs.promises.copyFile(DB_FILE, snapPath).catch(() => {});
+    }
+  } catch {}
+}
+
+function scheduleAsyncDbFlush(state: any) {
+  dbAsyncWriteQueuedState = state;
+  if (dbAsyncFlushTimer) return;
+  dbAsyncFlushTimer = setTimeout(() => {
+    dbAsyncFlushTimer = null;
+    flushAsyncDbWriteQueue();
+  }, 25);
+}
+
+async function flushAsyncDbWriteQueue() {
+  if (isDbAsyncWriteRunning || !dbAsyncWriteQueuedState) return;
+  isDbAsyncWriteRunning = true;
+  try {
+    while (dbAsyncWriteQueuedState) {
+      const targetState = dbAsyncWriteQueuedState;
+      dbAsyncWriteQueuedState = null;
+      const serialized = JSON.stringify(targetState);
+      rebuildStateHttpCache(targetState, serialized);
+      runRollingBackupAsync();
+      const tmpPath = `${DB_FILE}.tmp`;
+      await fs.promises.writeFile(tmpPath, serialized);
+      await fs.promises.rename(tmpPath, DB_FILE);
+    }
+  } catch (err) {
+    console.error('Failed async DB flush', err);
+  } finally {
+    isDbAsyncWriteRunning = false;
+    if (dbAsyncWriteQueuedState) {
+      setImmediate(flushAsyncDbWriteQueue);
+    }
+  }
+}
 
 // Save DB with automated backup and physical file archiving
-function saveDatabase(state: any, options?: { skipFirestore?: boolean }) {
+function saveDatabase(state: any, options?: { skipFirestore?: boolean; deferHeavyWork?: boolean }) {
   try {
     state.serverSyncStatus = {
       ...state.serverSyncStatus,
@@ -2222,25 +2307,28 @@ function saveDatabase(state: any, options?: { skipFirestore?: boolean }) {
       state.admins.forEach((a: any) => { if (a) delete a.biometricActive; });
     }
 
-    // Rolling backup (throttled every 30s to avoid heavy 8MB synchronous disk copy loops)
-    try {
-      const nowMs = Date.now();
-      if (nowMs - lastBackupCopyAtMs >= 30000 && fs.existsSync(DB_FILE)) {
-        lastBackupCopyAtMs = nowMs;
-        fs.copyFileSync(DB_FILE, path.join(DATA_DIR, 'koperasi_db.bak'));
-        const dateKey = new Date(nowMs).toISOString().slice(0, 13).replace('T', '_');
-        const snapPath = path.join(BACKUPS_DIR, `koperasi_snapshot_${dateKey}.json`);
-        if (!fs.existsSync(snapPath)) {
-          fs.copyFileSync(DB_FILE, snapPath);
-        }
+    if (options?.deferHeavyWork) {
+      // Fast path for atomic endpoints (e.g. /api/setoran/verify): update digest instantly & flush disk/cache off the HTTP path
+      try {
+        const digestSource = buildStateSyncDigest(state);
+        cachedStateDigest = crypto.createHash('sha1').update(digestSource).digest('hex');
+      } catch {}
+      scheduleAsyncDbFlush(state);
+      if (!options?.skipFirestore) {
+        syncStateToFirestoreServer(state);
       }
-    } catch {}
+      return true;
+    }
+
+    // Rolling backup (non-blocking, throttled every 30s)
+    runRollingBackupAsync();
 
     // Physical file archiving for all uploaded base64 data URLs
     archiveAllUploadedFiles(state);
 
-    fs.writeFileSync(DB_FILE, JSON.stringify(state));
-    rebuildStateHttpCache(state);
+    const serialized = JSON.stringify(state);
+    fs.writeFileSync(DB_FILE, serialized);
+    rebuildStateHttpCache(state, serialized);
 
     // Asynchronous Realtime sync to Cloud Firestore (unless just pulled directly from Firestore)
     if (!options?.skipFirestore) {
@@ -6078,28 +6166,57 @@ async function startServer() {
       }).formatToParts(now);
       const jam = `${wibTimeParts.find((p) => p.type === 'hour')?.value || '00'}:${wibTimeParts.find((p) => p.type === 'minute')?.value || '00'}`;
 
+      const toSlimDeposit = (d: any) => {
+        if (!d) return d;
+        const { buktiTransferUrl, ...rest } = d;
+        return { ...rest, hasBuktiOmitted: Boolean(buktiTransferUrl) };
+      };
+      const toSlimMember = (m: any) => {
+        if (!m) return undefined;
+        return {
+          id: m.id,
+          saldoPokok: Number(m.saldoPokok) || 0,
+          saldoUmum: Number(m.saldoUmum) || 0,
+          saldoZakatFitrah: Number(m.saldoZakatFitrah) || 0,
+          saldoQurban: Number(m.saldoQurban) || 0,
+          totalSimpanan: Number(m.totalSimpanan) || 0,
+          jumlahHariPokok: Number(m.jumlahHariPokok) || 0,
+          updatedAt: m.updatedAt,
+        };
+      };
+      const toSlimSedekah = (sdk: any) => {
+        if (!sdk) return sdk;
+        const { buktiTransferUrl, ...rest } = sdk;
+        return { ...rest, hasBuktiOmitted: Boolean(buktiTransferUrl) };
+      };
+
       // GUARD STATUS TERMINAL GLOBAL: Jika sudah disetujui/ditolak oleh admin lain, jangan timpa & jangan kirim notifikasi ulang
       if (dep.status === 'disetujui' || dep.status === 'ditolak') {
-        currentState = reconcileBalancesWithDeposits(currentState).state;
         const latestDep = (currentState.setoranList || []).find((s: any) => s.id === dep.id) || dep;
+        const slimDep = toSlimDeposit(latestDep);
+        const slimMem = toSlimMember(targetMember);
         broadcastEvent('SETORAN_UPDATED', {
           action: 'verify',
-          deposit: latestDep,
+          deposit: slimDep,
           verifiedBy: latestDep.verifiedBy || 'Admin Lain',
         });
         return res.json({
           success: true,
+          compact: true,
           alreadyProcessed: true,
           status: latestDep.status,
           verifiedBy: latestDep.verifiedBy || 'Admin Lain',
           message: `Setoran a/n ${targetMember?.nama || latestDep.memberNama} sudah di-${latestDep.status} sebelumnya oleh ${latestDep.verifiedBy || 'Admin Lain'}.`,
-          deposit: latestDep,
-          member: targetMember,
-          state: currentState,
+          deposit: slimDep,
+          member: slimMem,
+          patch: { deposit: slimDep, member: slimMem },
         });
       }
 
       const beforeDelSetIds = new Set<string>(currentState.deletedSetoranIds || []);
+      const addedTxs: any[] = [];
+      const addedKas: any[] = [];
+      const touchedSedekah: any[] = [];
 
       if (isApproved) {
         // GUARD DOUBLE POST-CUTOFF (>= 2026-11-24): Hanya 1 setoran yang boleh masuk saat disetujui admin
@@ -6116,25 +6233,44 @@ async function startServer() {
             currentState.deletedSetoranIds = Array.from(new Set([...(currentState.deletedSetoranIds || []), dep.id]));
             currentState.setoranList = (currentState.setoranList || []).filter((s: any) => s.id !== dep.id);
             currentState.sedekahList = (currentState.sedekahList || []).filter((sdk: any) => sdk.id !== dep.id);
-            currentState = reconcileBalancesWithDeposits(currentState).state;
-            saveDatabase(currentState);
+            saveDatabase(currentState, { skipFirestore: true, deferHeavyWork: true });
+            ensureServerFirestore()
+              .then(async (fsCtx) => {
+                if (!fsCtx) return;
+                const { db, doc, deleteDoc, setDoc } = fsCtx;
+                await deleteDoc(doc(db, 'setoran', dep.id)).catch(() => {});
+                await deleteDoc(doc(db, 'sedekah', dep.id)).catch(() => {});
+                await setDoc(
+                  doc(db, 'koperasi_state', 'main_database'),
+                  { id: 'main_database', lastSynced: now.toISOString(), updatedBy: SERVER_INSTANCE_ID },
+                  { merge: true }
+                ).catch(() => {});
+              })
+              .catch(() => {});
+            const slimSibling = toSlimDeposit(alreadyApprovedSibling);
+            const slimMem = toSlimMember(targetMember);
             broadcastStatePulse('setoran_verified');
             broadcastEvent('SETORAN_DELETED', { deletedCount: 1, deletedIds: [dep.id] });
             broadcastEvent('SETORAN_UPDATED', {
               action: 'verify',
-              deposit: alreadyApprovedSibling,
+              deposit: slimSibling,
               verifiedBy: alreadyApprovedSibling.verifiedBy || 'Admin Lain',
             });
             return res.json({
               success: true,
+              compact: true,
               alreadyProcessed: true,
               duplicateSuppressed: true,
               status: alreadyApprovedSibling.status,
               verifiedBy: alreadyApprovedSibling.verifiedBy || 'Admin Lain',
               message: `Setoran ganda a/n ${targetMember?.nama || dep.memberNama} tidak dimasukkan lagi karena setoran sah sudah disetujui sebelumnya (hanya 1 setoran masuk).`,
-              deposit: alreadyApprovedSibling,
-              member: targetMember,
-              state: currentState,
+              deposit: slimSibling,
+              member: slimMem,
+              patch: {
+                deposit: slimSibling,
+                member: slimMem,
+                deletedSetoranIds: [dep.id],
+              },
             });
           }
         }
@@ -6150,23 +6286,34 @@ async function startServer() {
           dep.verifiedBy = dep.verifiedBy || adminName || 'Admin Koperasi';
           dep.updatedAt = now.toISOString();
           currentState.setoranList[depIndex] = dep;
-          currentState = reconcileBalancesWithDeposits(currentState).state;
-          saveDatabase(currentState);
+          saveDatabase(currentState, { skipFirestore: true, deferHeavyWork: true });
+          ensureServerFirestore()
+            .then(async (fsCtx) => {
+              if (!fsCtx) return;
+              const { db, doc, setDoc } = fsCtx;
+              const cleanDep = sanitizeServerDocForFirestore({ ...dep });
+              await setDoc(doc(db, 'setoran', dep.id), cleanDep, { merge: true }).catch(() => {});
+              serverFirestoreHashMap.set(`setoran/${dep.id}`, JSON.stringify(cleanDep));
+            })
+            .catch(() => {});
+          const slimDep = toSlimDeposit(dep);
+          const slimMem = toSlimMember(targetMember);
           broadcastStatePulse('setoran_verified');
           broadcastEvent('SETORAN_UPDATED', {
             action: 'verify',
-            deposit: dep,
+            deposit: slimDep,
             verifiedBy: dep.verifiedBy,
           });
           return res.json({
             success: true,
+            compact: true,
             alreadyProcessed: true,
             status: dep.status,
             verifiedBy: dep.verifiedBy,
             message: `Setoran a/n ${targetMember?.nama || dep.memberNama} telah tercatat sebelumnya, status diselaraskan tanpa duplikasi.`,
-            deposit: dep,
-            member: targetMember,
-            state: currentState,
+            deposit: slimDep,
+            member: slimMem,
+            patch: { deposit: slimDep, member: slimMem },
           });
         }
 
@@ -6188,7 +6335,7 @@ async function startServer() {
           targetMember.jumlahHariPokok = Math.floor(targetMember.saldoPokok / (currentState.profile?.pembagianPokokHarian || 1000));
 
           currentState.memberTransactions = currentState.memberTransactions || [];
-          currentState.memberTransactions.unshift({
+          const newTx = {
             id: `tx-dep-${dep.id}`,
             memberId: targetMember.id,
             tanggal: tgl,
@@ -6197,16 +6344,18 @@ async function startServer() {
             cbg: '53732',
             tipe: 'masuk',
             nominal: nomVal,
-            saldoSetelah: (targetMember.saldoPokok || 0) + (targetMember.saldoUmum || 0),
+            saldoSetelah: targetMember.totalSimpanan,
             kategori: 'pokok',
             referensiId: dep.id,
             splitOverride: { pokok: nomVal, zakat: 0, qurban: 0 },
-          });
+          };
+          currentState.memberTransactions.unshift(newTx);
+          addedTxs.push(newTx);
 
           currentState.kasList = currentState.kasList || [];
           const hasKasForDep = currentState.kasList.some((k: any) => k.referensiId === dep.id);
           if (!hasKasForDep) {
-            currentState.kasList.unshift({
+            const newKas = {
               id: `kas-ang-pokok-${dep.id}`,
               bukuKas: isTetap ? 'anggota_tetap' : 'anggota',
               tanggal: tgl,
@@ -6224,7 +6373,9 @@ async function startServer() {
               inputBy: adminName || 'Admin Koperasi',
               status: 'approved',
               createdAt: now.toISOString(),
-            });
+            };
+            currentState.kasList.unshift(newKas);
+            addedKas.push(newKas);
           }
         } else if (dep.jenis === 'zakat' || dep.jenis === 'qurban') {
           const isZakat = dep.jenis === 'zakat';
@@ -6240,7 +6391,7 @@ async function startServer() {
             (Number(targetMember.saldoQurban) || 0);
 
           currentState.memberTransactions = currentState.memberTransactions || [];
-          currentState.memberTransactions.unshift({
+          const newTx = {
             id: `tx-dep-${dep.id}`,
             memberId: targetMember.id,
             tanggal: tgl,
@@ -6251,15 +6402,17 @@ async function startServer() {
             cbg: isZakat ? '53736' : '53738',
             tipe: 'masuk',
             nominal: nomVal,
-            saldoSetelah: (targetMember.saldoPokok || 0) + (targetMember.saldoUmum || 0),
+            saldoSetelah: targetMember.totalSimpanan,
             kategori: isZakat ? 'zakat' : 'qurban',
             referensiId: dep.id,
-          });
+          };
+          currentState.memberTransactions.unshift(newTx);
+          addedTxs.push(newTx);
 
           currentState.kasList = currentState.kasList || [];
           const hasKasForDep = currentState.kasList.some((k: any) => k.referensiId === dep.id);
           if (!hasKasForDep) {
-            currentState.kasList.unshift({
+            const newKas = {
               id: isZakat ? `kas-ang-zakat-${dep.id}` : `kas-ang-qurban-${dep.id}`,
               bukuKas: 'anggota',
               tanggal: tgl,
@@ -6277,7 +6430,9 @@ async function startServer() {
               inputBy: adminName || 'Admin Koperasi',
               status: 'approved',
               createdAt: now.toISOString(),
-            });
+            };
+            currentState.kasList.unshift(newKas);
+            addedKas.push(newKas);
           }
         } else if (dep.jenis === 'kewajiban') {
           const jlhHari = dep.jumlahHari || Math.max(1, Math.round((Number(dep.nominal) || 0) / (currentState.profile?.biayaWajibHarian || 2000)));
@@ -6297,7 +6452,7 @@ async function startServer() {
           targetMember.jumlahHariPokok = Math.floor(targetMember.saldoPokok / (currentState.profile?.pembagianPokokHarian || 1000));
 
           currentState.memberTransactions = currentState.memberTransactions || [];
-          currentState.memberTransactions.unshift({
+          const newTx = {
             id: `tx-dep-${dep.id}`,
             memberId: targetMember.id,
             tanggal: tgl,
@@ -6306,16 +6461,18 @@ async function startServer() {
             cbg: '53732',
             tipe: 'masuk',
             nominal: dep.nominal,
-            saldoSetelah: (targetMember.saldoPokok || 0) + (targetMember.saldoUmum || 0),
+            saldoSetelah: targetMember.totalSimpanan,
             kategori: 'pokok',
             referensiId: dep.id,
-          });
+          };
+          currentState.memberTransactions.unshift(newTx);
+          addedTxs.push(newTx);
 
           currentState.kasList = currentState.kasList || [];
           const hasKasForDep = currentState.kasList.some((k: any) => k.referensiId === dep.id);
           if (!hasKasForDep) {
             // 1. Catat Simpanan Wajib di Buku Kas Anggota Tetap (bila anggota tetap) atau Buku Kas Anggota (reguler)
-            currentState.kasList.unshift({
+            const kPokok = {
               id: `kas-ang-pokok-${dep.id}`,
               bukuKas: isTetap ? 'anggota_tetap' : 'anggota',
               tanggal: tgl,
@@ -6334,10 +6491,9 @@ async function startServer() {
               inputBy: adminName || 'Admin Koperasi',
               status: 'approved',
               createdAt: now.toISOString(),
-            });
-
+            };
             // 2. Catat Tabungan Zakat di Buku Kas Anggota (25%)
-            currentState.kasList.unshift({
+            const kZakat = {
               id: `kas-ang-zakat-${dep.id}`,
               bukuKas: 'anggota',
               tanggal: tgl,
@@ -6354,10 +6510,9 @@ async function startServer() {
               inputBy: adminName || 'Admin Koperasi',
               status: 'approved',
               createdAt: now.toISOString(),
-            });
-
+            };
             // 3. Catat Tabungan Qurban di Buku Kas Anggota (25%)
-            currentState.kasList.unshift({
+            const kQurban = {
               id: `kas-ang-qurban-${dep.id}`,
               bukuKas: 'anggota',
               tanggal: tgl,
@@ -6374,7 +6529,9 @@ async function startServer() {
               inputBy: adminName || 'Admin Koperasi',
               status: 'approved',
               createdAt: now.toISOString(),
-            });
+            };
+            currentState.kasList.unshift(kQurban, kZakat, kPokok);
+            addedKas.push(kPokok, kZakat, kQurban);
           }
         } else if (dep.jenis === 'sedekah') {
           const linkedSdk = (currentState.sedekahList || []).find((sdk: any) => sdk.id === dep.id);
@@ -6413,7 +6570,7 @@ async function startServer() {
 
             currentState.kasList = currentState.kasList || [];
             if (!currentState.kasList.some((k: any) => k.id === kasAngId)) {
-              currentState.kasList.unshift({
+              const kTftu = {
                 id: kasAngId,
                 bukuKas: 'anggota',
                 tanggal: tgl,
@@ -6429,11 +6586,13 @@ async function startServer() {
                 inputBy: adminName || 'Admin Koperasi',
                 status: 'approved',
                 createdAt: now.toISOString(),
-              });
+              };
+              currentState.kasList.unshift(kTftu);
+              addedKas.push(kTftu);
             }
 
             currentState.memberTransactions = currentState.memberTransactions || [];
-            currentState.memberTransactions.unshift({
+            const newTx = {
               id: txId,
               memberId: targetMember.id,
               tanggal: tgl,
@@ -6442,13 +6601,15 @@ async function startServer() {
               cbg: '53532',
               tipe: 'keluar',
               nominal: dep.nominal,
-              saldoSetelah: (targetMember.saldoPokok || 0) + targetMember.saldoUmum,
+              saldoSetelah: targetMember.totalSimpanan,
               kategori: 'umum',
               referensiId: dep.id,
-            });
+            };
+            currentState.memberTransactions.unshift(newTx);
+            addedTxs.push(newTx);
           } else if (targetMember) {
             currentState.memberTransactions = currentState.memberTransactions || [];
-            currentState.memberTransactions.unshift({
+            const newTx = {
               id: txId,
               memberId: targetMember.id,
               tanggal: tgl,
@@ -6457,15 +6618,17 @@ async function startServer() {
               cbg: '53532',
               tipe: 'masuk',
               nominal: dep.nominal,
-              saldoSetelah: (targetMember.saldoPokok || 0) + (targetMember.saldoUmum || 0),
+              saldoSetelah: targetMember.totalSimpanan,
               kategori: 'sedekah',
               referensiId: dep.id,
-            });
+            };
+            currentState.memberTransactions.unshift(newTx);
+            addedTxs.push(newTx);
           }
 
           currentState.kasList = currentState.kasList || [];
           if (!currentState.kasList.some((k: any) => k.id === kasKopId)) {
-            currentState.kasList.unshift({
+            const kKop = {
               id: kasKopId,
               bukuKas: 'koperasi',
               tanggal: tgl,
@@ -6481,22 +6644,29 @@ async function startServer() {
               inputBy: adminName || 'Admin Koperasi',
               status: 'approved',
               createdAt: now.toISOString(),
-            });
+            };
+            currentState.kasList.unshift(kKop);
+            addedKas.push(kKop);
           }
 
-          currentState.sedekahList = (currentState.sedekahList || []).map((sdk: any) =>
-            sdk.id === dep.id ||
-            (sdk.donaturMemberId === dep.memberId && sdk.nominal === dep.nominal && sdk.status === 'pending')
-              ? {
-                  ...sdk,
-                  status: 'approved',
-                  kasKoperasiId: kasKopId,
-                  ...(isTftu ? { kasAnggotaId: kasAngId } : {}),
-                  verifiedAt: now.toISOString(),
-                  verifiedBy: adminName || 'Admin Koperasi',
-                }
-              : sdk
-          );
+          currentState.sedekahList = (currentState.sedekahList || []).map((sdk: any) => {
+            if (
+              sdk.id === dep.id ||
+              (sdk.donaturMemberId === dep.memberId && sdk.nominal === dep.nominal && sdk.status === 'pending')
+            ) {
+              const updatedSdk = {
+                ...sdk,
+                status: 'approved',
+                kasKoperasiId: kasKopId,
+                ...(isTftu ? { kasAnggotaId: kasAngId } : {}),
+                verifiedAt: now.toISOString(),
+                verifiedBy: adminName || 'Admin Koperasi',
+              };
+              touchedSedekah.push(updatedSdk);
+              return updatedSdk;
+            }
+            return sdk;
+          });
         } else if (targetMember) {
           // Tabungan Umum Bebas
           targetMember.saldoUmum = (Number(targetMember.saldoUmum) || 0) + dep.nominal;
@@ -6506,7 +6676,7 @@ async function startServer() {
             (Number(targetMember.saldoQurban) || 0);
 
           currentState.memberTransactions = currentState.memberTransactions || [];
-          currentState.memberTransactions.unshift({
+          const newTx = {
             id: `tx-dep-${dep.id}`,
             memberId: targetMember.id,
             tanggal: tgl,
@@ -6515,14 +6685,16 @@ async function startServer() {
             cbg: '53745',
             tipe: 'masuk',
             nominal: dep.nominal,
-            saldoSetelah: (targetMember.saldoPokok || 0) + targetMember.saldoUmum,
+            saldoSetelah: targetMember.totalSimpanan,
             kategori: 'umum',
             referensiId: dep.id,
-          });
+          };
+          currentState.memberTransactions.unshift(newTx);
+          addedTxs.push(newTx);
 
           currentState.kasList = currentState.kasList || [];
           if (!currentState.kasList.some((k: any) => k.referensiId === dep.id)) {
-            currentState.kasList.unshift({
+            const kUmum = {
               id: `kas-ang-umum-${dep.id}`,
               bukuKas: 'anggota',
               tanggal: tgl,
@@ -6538,7 +6710,9 @@ async function startServer() {
               inputBy: adminName || 'Admin Koperasi',
               status: 'approved',
               createdAt: now.toISOString(),
-            });
+            };
+            currentState.kasList.unshift(kUmum);
+            addedKas.push(kUmum);
           }
         }
       } else {
@@ -6550,24 +6724,27 @@ async function startServer() {
         dep.updatedAt = now.toISOString();
 
         if (dep.jenis === 'sedekah') {
-          currentState.sedekahList = (currentState.sedekahList || []).map((sdk: any) =>
-            sdk.id === dep.id
-              ? {
-                  ...sdk,
-                  status: 'rejected',
-                  rejectionReason: dep.catatanAdmin,
-                  verifiedAt: now.toISOString(),
-                  verifiedBy: adminName || 'Admin Koperasi',
-                  updatedAt: now.toISOString(),
-                }
-              : sdk
-          );
+          currentState.sedekahList = (currentState.sedekahList || []).map((sdk: any) => {
+            if (sdk.id === dep.id) {
+              const updatedSdk = {
+                ...sdk,
+                status: 'rejected',
+                rejectionReason: dep.catatanAdmin,
+                verifiedAt: now.toISOString(),
+                verifiedBy: adminName || 'Admin Koperasi',
+                updatedAt: now.toISOString(),
+              };
+              touchedSedekah.push(updatedSdk);
+              return updatedSdk;
+            }
+            return sdk;
+          });
         }
       }
 
       currentState.setoranList[depIndex] = dep;
       currentState.auditLogs = currentState.auditLogs || [];
-      currentState.auditLogs.unshift({
+      const auditEntry = {
         id: `log-dep-${Date.now()}`,
         timestamp: now.toISOString(),
         adminId: 'admin',
@@ -6576,29 +6753,69 @@ async function startServer() {
         action: isApproved ? 'Verifikasi Setoran Disetujui (Online Realtime)' : 'Verifikasi Setoran Ditolak',
         detail: `${isApproved ? 'Menyetujui' : 'Menolak'} setoran ${dep.jenis} Rp ${dep.nominal.toLocaleString('id-ID')} a/n ${targetMember?.nama || dep.memberNama}`,
         targetId: dep.id,
-      });
+      };
+      currentState.auditLogs.unshift(auditEntry);
 
-      if (isApproved) {
-        if (targetMember) {
-          currentState.members = (currentState.members || []).map((m: any) =>
-            m.id === targetMember.id
-              ? {
-                  ...m,
-                  saldoPokok: targetMember.saldoPokok,
-                  saldoZakatFitrah: targetMember.saldoZakatFitrah,
-                  saldoQurban: targetMember.saldoQurban,
-                  saldoUmum: targetMember.saldoUmum,
-                  totalSimpanan: targetMember.totalSimpanan,
-                }
-              : m
-          );
-        }
-        // Authoritative reconciliation to align all balances, kasList, and member transactions
-        const reconResult = reconcileBalancesWithDeposits(currentState);
-        currentState = reconResult.state;
+      if (isApproved && targetMember) {
+        // Fast O(memberTxs) balance sync solely for the verified member (matches reconcileBalancesWithDeposits)
+        const mTxs = (currentState.memberTransactions || [])
+          .filter((t: any) => t && t.memberId === targetMember.id)
+          .sort(compareMemberTransactionsChronoServer);
+        let p = 0, u = 0, z = 0, q = 0;
+        mTxs.forEach((tx: any) => {
+          if (tx.kategori === 'sedekah') {
+            tx.saldoSetelah = p + u + z + q;
+            return;
+          }
+          const nom = Number(tx.nominal) || 0;
+          const isKewajibanSplit =
+            tx.kategori === 'pokok' ||
+            String(tx.id).startsWith('tx-wajib-') ||
+            String(tx.keterangan || '').toUpperCase().includes('KEWAJIBAN') ||
+            String(tx.keterangan || '').includes('50% Pokok') ||
+            String(tx.keterangan || '').includes('50% Wajib');
+          if (tx.tipe === 'masuk') {
+            if (isKewajibanSplit) {
+              const pPart = tx.splitOverride ? (Number(tx.splitOverride.pokok) || 0) : Math.floor(nom * 0.5);
+              const qPart = tx.splitOverride ? (Number(tx.splitOverride.qurban) || 0) : Math.floor(nom * 0.25);
+              const zPart = tx.splitOverride ? (Number(tx.splitOverride.zakat) || 0) : (nom - pPart - qPart);
+              p += pPart; q += qPart; z += zPart;
+            } else if (tx.kategori === 'qurban') {
+              q += nom;
+            } else if (tx.kategori === 'zakat') {
+              z += nom;
+            } else {
+              u += nom;
+            }
+          } else {
+            if (isKewajibanSplit) {
+              const pPart = tx.splitOverride ? (Number(tx.splitOverride.pokok) || 0) : Math.floor(nom * 0.5);
+              const qPart = tx.splitOverride ? (Number(tx.splitOverride.qurban) || 0) : Math.floor(nom * 0.25);
+              const zPart = tx.splitOverride ? (Number(tx.splitOverride.zakat) || 0) : (nom - pPart - qPart);
+              p = Math.max(0, p - pPart); q = Math.max(0, q - qPart); z = Math.max(0, z - zPart);
+            } else if (tx.kategori === 'qurban') {
+              q = Math.max(0, q - nom);
+            } else if (tx.kategori === 'zakat') {
+              z = Math.max(0, z - nom);
+            } else {
+              u = Math.max(0, u - nom);
+            }
+          }
+          tx.saldoSetelah = p + u + z + q;
+        });
+        targetMember.saldoPokok = p;
+        targetMember.saldoUmum = u;
+        targetMember.saldoZakatFitrah = z;
+        targetMember.saldoQurban = q;
+        targetMember.totalSimpanan = p + u + z + q;
+        targetMember.jumlahHariPokok = Math.floor(p / (currentState.profile?.pembagianPokokHarian || 1000));
+        targetMember.updatedAt = now.toISOString();
       }
 
       const finalDep = (currentState.setoranList || []).find((s: any) => s.id === dep.id) || dep;
+      const slimDep = toSlimDeposit(finalDep);
+      const slimMember = toSlimMember(targetMember);
+      const slimSedekah = touchedSedekah.map(toSlimSedekah);
 
       const newlyRemovedSiblingIds = (currentState.deletedSetoranIds || []).filter(
         (id: string) => !beforeDelSetIds.has(id)
@@ -6638,7 +6855,8 @@ async function startServer() {
         data: { depositId: dep.id, nominal: dep.nominal, status: finalDep.status },
       });
 
-      saveDatabase(currentState);
+      // Persist asynchronously & skip full-database Firestore diff (push only touched docs below)
+      saveDatabase(currentState, { skipFirestore: true, deferHeavyWork: true });
       broadcastStatePulse('setoran_verified');
       if (newlyRemovedSiblingIds.length > 0) {
         broadcastEvent('SETORAN_DELETED', {
@@ -6648,33 +6866,66 @@ async function startServer() {
       }
       broadcastEvent('SETORAN_UPDATED', {
         action: 'verify',
-        deposit: finalDep,
+        deposit: slimDep,
         verifiedBy: finalDep.verifiedBy || adminName || 'Admin Koperasi',
       });
 
-      // Push instan dokumen setoran (dan sedekah bila perlu) + pulse metadata ke Firestore agar admin lain lintas origin langsung tersinkron
+      // Targeted Firestore sync: push ONLY touched documents in background (instead of diffing 16MB!)
       ensureServerFirestore()
         .then(async (fsCtx) => {
           if (!fsCtx) return;
           const { db, doc, setDoc } = fsCtx;
+          const writes: Promise<any>[] = [];
           const cleanDep = sanitizeServerDocForFirestore({ ...finalDep });
-          await setDoc(doc(db, 'setoran', finalDep.id), cleanDep, { merge: true }).catch(() => {});
-          serverFirestoreHashMap.set(`setoran/${finalDep.id}`, JSON.stringify(cleanDep));
-          if (finalDep.jenis === 'sedekah') {
-            const linkedSdk = (currentState.sedekahList || []).find((sdk: any) => sdk.id === finalDep.id);
-            if (linkedSdk) {
-              const cleanSdk = sanitizeServerDocForFirestore({ ...linkedSdk });
-              await setDoc(doc(db, 'sedekah', finalDep.id), cleanSdk, { merge: true }).catch(() => {});
-              serverFirestoreHashMap.set(`sedekah/${finalDep.id}`, JSON.stringify(cleanSdk));
-            }
+          writes.push(
+            setDoc(doc(db, 'setoran', finalDep.id), cleanDep, { merge: true })
+              .then(() => serverFirestoreHashMap.set(`setoran/${finalDep.id}`, JSON.stringify(cleanDep)))
+              .catch(() => {})
+          );
+          if (isApproved && targetMember && targetMember.id) {
+            const cleanMem = sanitizeServerDocForFirestore({ ...targetMember });
+            delete cleanMem.biometricActive;
+            writes.push(
+              setDoc(doc(db, 'members', targetMember.id), cleanMem, { merge: true })
+                .then(() => serverFirestoreHashMap.set(`members/${targetMember.id}`, JSON.stringify(cleanMem)))
+                .catch(() => {})
+            );
           }
+          for (const tx of addedTxs) {
+            const cleanTx = sanitizeServerDocForFirestore({ ...tx });
+            writes.push(
+              setDoc(doc(db, 'transactions', tx.id), cleanTx, { merge: true })
+                .then(() => serverFirestoreHashMap.set(`transactions/${tx.id}`, JSON.stringify(stripDerivedTxCompareFields(cleanTx))))
+                .catch(() => {})
+            );
+          }
+          for (const k of addedKas) {
+            const cleanKas = sanitizeServerDocForFirestore({ ...k });
+            writes.push(
+              setDoc(doc(db, 'kas', k.id), cleanKas, { merge: true })
+                .then(() => serverFirestoreHashMap.set(`kas/${k.id}`, JSON.stringify(stripDerivedKasCompareFields(cleanKas))))
+                .catch(() => {})
+            );
+          }
+          for (const sdk of touchedSedekah) {
+            const cleanSdk = sanitizeServerDocForFirestore({ ...sdk });
+            writes.push(
+              setDoc(doc(db, 'sedekah', sdk.id), cleanSdk, { merge: true })
+                .then(() => serverFirestoreHashMap.set(`sedekah/${sdk.id}`, JSON.stringify(cleanSdk)))
+                .catch(() => {})
+            );
+          }
+          await Promise.all(writes);
           await setDoc(
             doc(db, 'koperasi_state', 'main_database'),
             {
               id: 'main_database',
               lastSynced: now.toISOString(),
               updatedBy: SERVER_INSTANCE_ID,
+              isSharded: true,
               totalSetoran: (currentState.setoranList || []).length,
+              totalKas: (currentState.kasList || []).length,
+              totalTransactions: (currentState.memberTransactions || []).length,
             },
             { merge: true }
           ).catch(() => {});
@@ -6704,12 +6955,22 @@ async function startServer() {
         url: '/?menu=mutasi',
         data: { depositId: dep.id, nominal: dep.nominal, status: finalDep.status },
       })).catch(() => {});
+
       res.json({
         success: true,
+        compact: true,
         message: `Setoran a/n ${targetMember?.nama || dep.memberNama} berhasil di-${isApproved ? 'setujui' : 'tolak'} secara online realtime!`,
-        deposit: finalDep,
-        member: targetMember,
-        state: currentState
+        deposit: slimDep,
+        member: slimMember,
+        patch: {
+          deposit: slimDep,
+          member: slimMember,
+          newTransactions: addedTxs,
+          newKasEntries: addedKas,
+          updatedSedekah: slimSedekah,
+          auditLog: auditEntry,
+          deletedSetoranIds: newlyRemovedSiblingIds,
+        },
       });
     } catch (err: any) {
       console.error('Error in /api/setoran/verify:', err);

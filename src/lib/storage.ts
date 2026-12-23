@@ -983,15 +983,21 @@ export function isSuratDeletedClient(
 }
 
 let storagePersistTimer: any = null;
+let storageQuotaBackoffUntil = 0;
 function scheduleLocalStoragePersist() {
   if (typeof window === 'undefined') return;
+  if (Date.now() < storageQuotaBackoffUntil) return;
   if (storagePersistTimer) clearTimeout(storagePersistTimer);
   storagePersistTimer = setTimeout(() => {
     storagePersistTimer = null;
     try {
       localStorage.setItem(STORAGE_KEY, JSON.stringify(globalState));
-    } catch {}
-  }, 150);
+      storageQuotaBackoffUntil = 0;
+    } catch {
+      // Back off 30s if payload exceeds browser localStorage quota (~5MB) to avoid freezing UI on every click
+      storageQuotaBackoffUntil = Date.now() + 30000;
+    }
+  }, 400);
 }
 
 function flushLocalStoragePersist() {
@@ -1060,6 +1066,114 @@ export function applyAuthoritativeServerState(serverState: AppState, syncToFires
   if (syncToFirestore && getIsInternetConnected()) {
     scheduleShardedFirestoreSync(globalState, 50);
   }
+  return globalState;
+}
+
+// Fast atomic patch applier for /api/setoran/verify (~1-2 KB response instead of 16 MB full state)
+export function applyServerVerifyPatch(patch: {
+  deposit?: any;
+  member?: any;
+  newTransactions?: any[];
+  newKasEntries?: any[];
+  updatedSedekah?: any[];
+  auditLog?: any;
+  deletedSetoranIds?: string[];
+}): AppState {
+  if (!patch || typeof patch !== 'object') return globalState;
+  hasHydratedRemoteState = true;
+
+  const delSetIds = new Set<string>([
+    ...(globalState.deletedSetoranIds || []),
+    ...(Array.isArray(patch.deletedSetoranIds) ? patch.deletedSetoranIds : []),
+  ]);
+
+  let nextSetoran = (globalState.setoranList || []).filter((s) => !delSetIds.has(s.id));
+  if (patch.deposit && patch.deposit.id && !delSetIds.has(patch.deposit.id)) {
+    const depPatch = { ...patch.deposit };
+    const omitBukti = depPatch.hasBuktiOmitted;
+    delete depPatch.hasBuktiOmitted;
+    const idx = nextSetoran.findIndex((s) => s.id === depPatch.id);
+    if (idx !== -1) {
+      const existing = nextSetoran[idx];
+      nextSetoran = [...nextSetoran];
+      nextSetoran[idx] = {
+        ...existing,
+        ...depPatch,
+        ...(omitBukti && existing.buktiTransferUrl ? { buktiTransferUrl: existing.buktiTransferUrl } : {}),
+      };
+    } else {
+      nextSetoran = [depPatch, ...nextSetoran];
+    }
+  }
+
+  let nextMembers = globalState.members || [];
+  if (patch.member && patch.member.id) {
+    const mIdx = nextMembers.findIndex((m) => m.id === patch.member.id);
+    if (mIdx !== -1) {
+      nextMembers = [...nextMembers];
+      nextMembers[mIdx] = {
+        ...nextMembers[mIdx],
+        ...patch.member,
+      };
+    }
+  }
+
+  let nextTxs = globalState.memberTransactions || [];
+  if (Array.isArray(patch.newTransactions) && patch.newTransactions.length > 0) {
+    const existingTxIds = new Set(nextTxs.map((t) => t.id));
+    const toAdd = patch.newTransactions.filter((t) => t && t.id && !existingTxIds.has(t.id));
+    if (toAdd.length > 0) {
+      nextTxs = [...toAdd, ...nextTxs];
+    }
+  }
+
+  let nextKas = globalState.kasList || [];
+  if (Array.isArray(patch.newKasEntries) && patch.newKasEntries.length > 0) {
+    const existingKasIds = new Set(nextKas.map((k) => k.id));
+    const toAdd = patch.newKasEntries.filter((k) => k && k.id && !existingKasIds.has(k.id));
+    if (toAdd.length > 0) {
+      nextKas = [...toAdd, ...nextKas];
+    }
+  }
+
+  let nextSedekah = (globalState.sedekahList || []).filter((s) => !delSetIds.has(s.id));
+  if (Array.isArray(patch.updatedSedekah) && patch.updatedSedekah.length > 0) {
+    const sdkPatchMap = new Map<string, any>();
+    patch.updatedSedekah.forEach((sdk) => {
+      if (sdk && sdk.id) sdkPatchMap.set(sdk.id, sdk);
+    });
+    nextSedekah = nextSedekah.map((sdk) => {
+      const sp = sdkPatchMap.get(sdk.id);
+      if (!sp) return sdk;
+      const cleanSp = { ...sp };
+      const omitBukti = cleanSp.hasBuktiOmitted;
+      delete cleanSp.hasBuktiOmitted;
+      return {
+        ...sdk,
+        ...cleanSp,
+        ...(omitBukti && sdk.buktiTransferUrl ? { buktiTransferUrl: sdk.buktiTransferUrl } : {}),
+      };
+    });
+  }
+
+  let nextLogs = globalState.auditLogs || [];
+  if (patch.auditLog && patch.auditLog.id && !nextLogs.some((l) => l.id === patch.auditLog.id)) {
+    nextLogs = [patch.auditLog, ...nextLogs];
+  }
+
+  globalState = {
+    ...globalState,
+    setoranList: nextSetoran,
+    members: nextMembers,
+    memberTransactions: nextTxs,
+    kasList: nextKas,
+    sedekahList: nextSedekah,
+    auditLogs: nextLogs,
+    deletedSetoranIds: Array.from(delSetIds),
+  };
+  lastServerStateDigest = '';
+  scheduleLocalStoragePersist();
+  notifyListeners();
   return globalState;
 }
 

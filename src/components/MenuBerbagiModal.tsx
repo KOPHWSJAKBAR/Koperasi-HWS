@@ -9,7 +9,7 @@ import {
   KasEntry,
   WilayahKoperasi,
 } from '../types';
-import { formatRupiah, createAuditLog, sortMembersDesc, canApproveByRole, getRequiredApproverLabel, applyAuthoritativeServerState, commitLocalStatePatch, scheduleShardedFirestoreSync, getWibDateStr, getWibTimeStr, dismissBrowserNotification, findBlockingDoubleDepositClient, fetchStateFromServer, QRIS_EXPIRY_MS, isQrisExpired } from '../lib/storage';
+import { formatRupiah, createAuditLog, sortMembersDesc, canApproveByRole, getRequiredApproverLabel, applyAuthoritativeServerState, applyServerVerifyPatch, commitLocalStatePatch, scheduleShardedFirestoreSync, getWibDateStr, getWibTimeStr, dismissBrowserNotification, findBlockingDoubleDepositClient, fetchStateFromServer, QRIS_EXPIRY_MS, isQrisExpired } from '../lib/storage';
 import { uploadToCloudStorage } from '../lib/cloudStorage';
 import { processProofImageFile } from '../lib/imageUpload';
 import { exportLaporanBerbagiPdf, exportLaporanBerbagiExcel } from '../lib/exportPdf';
@@ -1052,7 +1052,9 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
         if (res.ok) {
           const data = await res.json().catch(() => null);
           verifyHandled = true;
-          if (data?.state) {
+          if (data?.patch) {
+            applyServerVerifyPatch(data.patch);
+          } else if (data?.state) {
             applyAuthoritativeServerState(data.state, true);
           }
           dismissBrowserNotification(`hws-setoran-${entry.id}`);
@@ -1246,7 +1248,10 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
       });
       if (res.ok) {
         const data = await res.json().catch(() => null);
-        if (data?.state) {
+        if (data?.patch) {
+          applyServerVerifyPatch(data.patch);
+          serverUpdated = true;
+        } else if (data?.state) {
           applyAuthoritativeServerState(data.state, true);
           serverUpdated = true;
         }
