@@ -280,6 +280,13 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   const pendingDeposits = React.useMemo(() => {
     const deletedSet = new Set(state.deletedSetoranIds || []);
     const sedekahStatusById = new Map((state.sedekahList || []).map((sdk) => [sdk.id, sdk.status]));
+    const txRefsSet = new Set<string>();
+    (state.memberTransactions || []).forEach((tx) => {
+      if (!tx) return;
+      if (tx.referensiId) txRefsSet.add(tx.referensiId);
+      const m = String(tx.id || '').match(/^tx-(?:dep|sdk)-(.+)$/);
+      if (m) txRefsSet.add(m[1]);
+    });
     const dedupedList = deduplicateSetoranListPostCutoffClient(
       state.setoranList || [],
       state.members || [],
@@ -288,13 +295,14 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
     return dedupedList.filter((s) => {
       if (!s || !s.id || deletedSet.has(s.id)) return false;
       if (s.status !== 'pending' || s.verifiedBy || s.verifiedAt) return false;
+      if (txRefsSet.has(s.id)) return false;
       if (s.jenis === 'sedekah') {
         const sdkSt = sedekahStatusById.get(s.id);
         if (sdkSt === 'approved' || sdkSt === 'rejected') return false;
       }
       return true;
     });
-  }, [state.setoranList, state.sedekahList, state.deletedSetoranIds, state.members, state.deletedMemberIds]);
+  }, [state.setoranList, state.sedekahList, state.memberTransactions, state.deletedSetoranIds, state.members, state.deletedMemberIds]);
 
   const prevPendingIdsRef = useRef<Set<string>>(
     new Set(pendingDeposits.map((s) => s.id))
@@ -686,13 +694,20 @@ export const AdminDashboard: React.FC<AdminDashboardProps> = ({
   // Pending Pendaftaran & Cicilan Pokok Anggota Tetap (khusus Super Admin, Admin Write, & Admin Approval)
   const canManageAnggotaTetap = isAdminCanManageAnggotaTetap(currentAdmin);
   const pendingAnggotaTetapMembers = canManageAnggotaTetap
-    ? (state.members || []).filter((m) => m.anggotaTetap?.status === 'pending')
+    ? (state.members || []).filter(
+        (m) =>
+          m.anggotaTetap?.status === 'pending' &&
+          !m.anggotaTetap?.approvedAt &&
+          !m.anggotaTetap?.approvedBy &&
+          !m.anggotaTetap?.rejectedAt &&
+          !m.anggotaTetap?.rejectedBy
+      )
     : [];
   const pendingCicilanTetapItems = canManageAnggotaTetap
     ? (state.members || []).flatMap((m) =>
         m.anggotaTetap?.status !== 'pending'
           ? (m.anggotaTetap?.cicilanPokok || [])
-              .filter((c) => c.status === 'pending')
+              .filter((c) => c.status === 'pending' && !c.verifiedAt && !c.verifiedBy)
               .map((c) => ({ member: m, cicilan: c }))
           : []
       )

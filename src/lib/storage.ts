@@ -1629,7 +1629,25 @@ export function mergeStates(base: AppState, incoming: AppState): AppState {
   );
   const finalSanitizedUsed = sanitizeUsedUnifiedNumbersClient(sanitizedUsedUnifiedBefore, mergedMembers);
 
-  // 2. Setoran List (Preserve all deposits & uploaded buktiTransferUrl, protect approved status)
+  const isSetoranTerminalClient = (x: any): boolean =>
+    Boolean(
+      x &&
+        (x.status === 'disetujui' ||
+          x.status === 'ditolak' ||
+          x.status === 'approved' ||
+          x.status === 'rejected' ||
+          x.verifiedAt ||
+          x.verifiedBy)
+    );
+  const resolveSetoranTerminalStatusClient = (x: any): 'pending' | 'disetujui' | 'ditolak' => {
+    if (!x) return 'pending';
+    if (x.status === 'disetujui' || x.status === 'approved') return 'disetujui';
+    if (x.status === 'ditolak' || x.status === 'rejected') return 'ditolak';
+    if (x.verifiedAt || x.verifiedBy) return 'ditolak';
+    return 'pending';
+  };
+
+  // 2. Setoran List (Preserve all deposits & uploaded buktiTransferUrl, protect approved/rejected status)
   const allDeletedSetoranIds = new Set<string>([
     ...(base.deletedSetoranIds || []),
     ...(incoming.deletedSetoranIds || []),
@@ -1637,24 +1655,39 @@ export function mergeStates(base: AppState, incoming: AppState): AppState {
   const setoranMap = new Map<string, SetoranVerifikasi>();
   (base.setoranList || []).forEach((s) => {
     if (s && s.id && !allDeletedSetoranIds.has(s.id)) {
-      setoranMap.set(s.id, { ...s });
+      const normalizedStatus = isSetoranTerminalClient(s)
+        ? resolveSetoranTerminalStatusClient(s)
+        : (s.status || 'pending');
+      setoranMap.set(s.id, { ...s, status: normalizedStatus });
     }
   });
   (incoming.setoranList || []).forEach((s) => {
     if (s && s.id && !allDeletedSetoranIds.has(s.id)) {
       const existing = setoranMap.get(s.id);
       if (!existing) {
-        setoranMap.set(s.id, s);
+        const normalizedStatus = isSetoranTerminalClient(s)
+          ? resolveSetoranTerminalStatusClient(s)
+          : (s.status || 'pending');
+        setoranMap.set(s.id, { ...s, status: normalizedStatus });
       } else {
-        // TERMINAL STATUS GUARD: Once disetujui or ditolak, NEVER revert to pending!
-        const isTerminal = existing.status === 'disetujui' || existing.status === 'ditolak';
-        const finalStatus = isTerminal ? existing.status : (s.status || existing.status);
+        // TERMINAL STATUS GUARD: Once disetujui/ditolak (or has verifiedAt/verifiedBy), NEVER revert to pending!
+        const exTerm = isSetoranTerminalClient(existing);
+        const inTerm = isSetoranTerminalClient(s);
+        const finalStatus = exTerm
+          ? resolveSetoranTerminalStatusClient(existing)
+          : inTerm
+          ? resolveSetoranTerminalStatusClient(s)
+          : (s.status || existing.status || 'pending');
+        const winner = exTerm ? existing : s;
+        const loser = exTerm ? s : existing;
         setoranMap.set(s.id, {
-          ...existing,
-          ...s,
+          ...loser,
+          ...winner,
           status: finalStatus,
-          verifiedAt: existing.verifiedAt || s.verifiedAt,
-          verifiedBy: existing.verifiedBy || s.verifiedBy,
+          verifiedAt: winner.verifiedAt || loser.verifiedAt,
+          verifiedBy: winner.verifiedBy || loser.verifiedBy,
+          alasanTolak: winner.alasanTolak || loser.alasanTolak,
+          catatanAdmin: winner.catatanAdmin || loser.catatanAdmin,
           buktiTransferUrl: s.buktiTransferUrl || existing.buktiTransferUrl,
         });
       }
@@ -2639,11 +2672,27 @@ export function reconcileBalancesWithDeposits(state: AppState): AppState {
     sedekahMap.set(sdk.id, { ...sdk });
   });
 
+  const activeTxRefsForHeal = new Set<string>();
+  (state.memberTransactions || []).forEach((tx) => {
+    if (!tx) return;
+    if (tx.referensiId) activeTxRefsForHeal.add(tx.referensiId);
+    const m = String(tx.id || '').match(/^tx-(?:dep|sdk)-(.+)$/);
+    if (m) activeTxRefsForHeal.add(m[1]);
+  });
+
   const setoranMap = new Map<string, SetoranVerifikasi>();
   rawSetoranList.forEach((s) => {
     // Keep sedekah or deposits belonging to active members
     if (s.jenis === 'sedekah' || activeMemberIds.has(s.memberId)) {
-      setoranMap.set(s.id, { ...s });
+      let normalizedStatus = s.status;
+      if (normalizedStatus === 'pending') {
+        if (activeTxRefsForHeal.has(s.id)) {
+          normalizedStatus = 'disetujui';
+        } else if (s.verifiedAt || s.verifiedBy) {
+          normalizedStatus = 'ditolak';
+        }
+      }
+      setoranMap.set(s.id, { ...s, status: normalizedStatus });
     }
   });
 
@@ -4832,13 +4881,24 @@ export function useKoperasiState() {
               let nextSetoranList = [...(globalState.setoranList || [])];
               if (existingIdx >= 0) {
                 const ex = nextSetoranList[existingIdx];
-                const isExTerminal = ex.status === 'disetujui' || ex.status === 'ditolak';
+                const isExTerminal =
+                  ex.status === 'disetujui' ||
+                  ex.status === 'ditolak' ||
+                  Boolean(ex.verifiedBy || ex.verifiedAt);
+                const resolvedExStatus =
+                  ex.status === 'disetujui' || ex.status === 'ditolak'
+                    ? ex.status
+                    : isExTerminal
+                    ? 'ditolak'
+                    : dep.status;
                 nextSetoranList[existingIdx] = {
-                  ...ex,
-                  ...dep,
-                  status: isExTerminal ? ex.status : dep.status,
+                  ...(isExTerminal ? dep : ex),
+                  ...(isExTerminal ? ex : dep),
+                  status: isExTerminal ? resolvedExStatus : dep.status,
                   verifiedBy: ex.verifiedBy || dep.verifiedBy,
                   verifiedAt: ex.verifiedAt || dep.verifiedAt,
+                  alasanTolak: isExTerminal ? (ex.alasanTolak || dep.alasanTolak) : (dep.alasanTolak || ex.alasanTolak),
+                  catatanAdmin: isExTerminal ? (ex.catatanAdmin || dep.catatanAdmin) : (dep.catatanAdmin || ex.catatanAdmin),
                   buktiTransferUrl: dep.buktiTransferUrl || ex.buktiTransferUrl,
                 };
               } else {
@@ -5344,7 +5404,18 @@ export function useKoperasiState() {
               const remoteSetoran = snapshot.docs
                 .map((d) => d.data() as SetoranVerifikasi)
                 .filter((s) => s && s.id && !delSet.has(s.id));
-              seedFirestoreSyncedHashesFromServer({ setoranList: remoteSetoran }, true);
+              const localSetoranById = new Map((globalState.setoranList || []).map((s) => [s.id, s]));
+              const nonStaleRemoteSetoran = remoteSetoran.filter((rs) => {
+                const loc = localSetoranById.get(rs.id);
+                const locTerminal =
+                  loc &&
+                  (loc.status === 'disetujui' || loc.status === 'ditolak' || Boolean(loc.verifiedAt || loc.verifiedBy));
+                const remotePending = rs.status === 'pending' && !rs.verifiedAt && !rs.verifiedBy;
+                return !(locTerminal && remotePending);
+              });
+              if (nonStaleRemoteSetoran.length > 0) {
+                seedFirestoreSyncedHashesFromServer({ setoranList: nonStaleRemoteSetoran }, true);
+              }
               globalState = mergeStates(
                 {
                   ...globalState,

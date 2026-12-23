@@ -1117,6 +1117,30 @@ function mergeServerState(current: any, incoming: any): any {
   );
   const mergedDeletedMemIds = Array.from(allDeletedMemIds);
 
+  // Helper: normalize terminal status so verified/rejected deposits NEVER revert to or stay pending
+  const isSetoranTerminalServer = (x: any): boolean =>
+    Boolean(
+      x &&
+        (x.status === 'disetujui' ||
+          x.status === 'ditolak' ||
+          x.status === 'approved' ||
+          x.status === 'rejected' ||
+          x.verifiedAt ||
+          x.verifiedBy)
+    );
+  const resolveSetoranTerminalStatusServer = (x: any): 'pending' | 'disetujui' | 'ditolak' => {
+    if (!x) return 'pending';
+    if (x.status === 'disetujui' || x.status === 'approved') return 'disetujui';
+    if (x.status === 'ditolak' || x.status === 'rejected') return 'ditolak';
+    if (x.verifiedAt || x.verifiedBy) {
+      if (x.alasanTolak || (typeof x.catatanAdmin === 'string' && x.catatanAdmin.trim())) {
+        return 'ditolak';
+      }
+      return 'ditolak';
+    }
+    return 'pending';
+  };
+
   // 2. Setoran List (Preserve all deposits & filter deletedSetoranIds)
   const allDeletedSetoranIds = new Set<string>([
     ...(current.deletedSetoranIds || []),
@@ -1125,24 +1149,35 @@ function mergeServerState(current: any, incoming: any): any {
   const setoranMap = new Map<string, any>();
   (current.setoranList || []).forEach((s: any) => {
     if (s && s.id && !allDeletedSetoranIds.has(s.id)) {
-      setoranMap.set(s.id, { ...s });
+      const normalizedStatus = isSetoranTerminalServer(s) ? resolveSetoranTerminalStatusServer(s) : (s.status || 'pending');
+      setoranMap.set(s.id, { ...s, status: normalizedStatus });
     }
   });
   (incoming.setoranList || []).forEach((s: any) => {
     if (s && s.id && !allDeletedSetoranIds.has(s.id)) {
       const existing = setoranMap.get(s.id);
       if (!existing) {
-        setoranMap.set(s.id, s);
+        const normalizedStatus = isSetoranTerminalServer(s) ? resolveSetoranTerminalStatusServer(s) : (s.status || 'pending');
+        setoranMap.set(s.id, { ...s, status: normalizedStatus });
       } else {
-        // TERMINAL STATUS GUARD: Once disetujui or ditolak, NEVER revert to pending!
-        const isTerminal = existing.status === 'disetujui' || existing.status === 'ditolak';
-        const finalStatus = isTerminal ? existing.status : (s.status || existing.status);
+        // TERMINAL STATUS GUARD: Once disetujui/ditolak (or has verifiedAt/verifiedBy), NEVER revert to pending!
+        const exTerm = isSetoranTerminalServer(existing);
+        const inTerm = isSetoranTerminalServer(s);
+        const finalStatus = exTerm
+          ? resolveSetoranTerminalStatusServer(existing)
+          : inTerm
+          ? resolveSetoranTerminalStatusServer(s)
+          : (s.status || existing.status || 'pending');
+        const winner = exTerm ? existing : s;
+        const loser = exTerm ? s : existing;
         setoranMap.set(s.id, {
-          ...existing,
-          ...s,
+          ...loser,
+          ...winner,
           status: finalStatus,
-          verifiedAt: existing.verifiedAt || s.verifiedAt,
-          verifiedBy: existing.verifiedBy || s.verifiedBy,
+          verifiedAt: winner.verifiedAt || loser.verifiedAt,
+          verifiedBy: winner.verifiedBy || loser.verifiedBy,
+          alasanTolak: winner.alasanTolak || loser.alasanTolak,
+          catatanAdmin: winner.catatanAdmin || loser.catatanAdmin,
           buktiTransferUrl: s.buktiTransferUrl || existing.buktiTransferUrl,
         });
       }
@@ -3025,18 +3060,42 @@ async function initServerFirestoreRealtimeWatchers() {
             if (!sId || delSetoranSet.has(sId)) continue;
             currentState.setoranList = currentState.setoranList || [];
             const ex = currentState.setoranList.find((s: any) => s.id === sId);
-            const isExTerminal = ex && (ex.status === 'disetujui' || ex.status === 'ditolak');
-            const finalStatus = isExTerminal ? ex.status : (cleanDoc.status || ex?.status || 'pending');
+            const isSetTerm = (x: any) =>
+              Boolean(
+                x &&
+                  (x.status === 'disetujui' ||
+                    x.status === 'ditolak' ||
+                    x.status === 'approved' ||
+                    x.status === 'rejected' ||
+                    x.verifiedAt ||
+                    x.verifiedBy)
+              );
+            const resolveTerm = (x: any): 'pending' | 'disetujui' | 'ditolak' => {
+              if (!x) return 'pending';
+              if (x.status === 'disetujui' || x.status === 'approved') return 'disetujui';
+              if (x.status === 'ditolak' || x.status === 'rejected') return 'ditolak';
+              if (x.verifiedAt || x.verifiedBy) return 'ditolak';
+              return 'pending';
+            };
+            const isExTerminal = isSetTerm(ex);
+            const isInTerminal = isSetTerm(cleanDoc);
+            const finalStatus = isExTerminal
+              ? resolveTerm(ex)
+              : isInTerminal
+              ? resolveTerm(cleanDoc)
+              : (cleanDoc.status || ex?.status || 'pending');
             const mergedSet = ex
               ? {
-                  ...ex,
-                  ...cleanDoc,
+                  ...(isExTerminal ? cleanDoc : ex),
+                  ...(isExTerminal ? ex : cleanDoc),
                   status: finalStatus,
                   verifiedBy: ex.verifiedBy || cleanDoc.verifiedBy,
                   verifiedAt: ex.verifiedAt || cleanDoc.verifiedAt,
+                  alasanTolak: isExTerminal ? (ex.alasanTolak || cleanDoc.alasanTolak) : (cleanDoc.alasanTolak || ex.alasanTolak),
+                  catatanAdmin: isExTerminal ? (ex.catatanAdmin || cleanDoc.catatanAdmin) : (cleanDoc.catatanAdmin || ex.catatanAdmin),
                   buktiTransferUrl: cleanDoc.buktiTransferUrl || ex.buktiTransferUrl,
                 }
-              : cleanDoc;
+              : { ...cleanDoc, status: finalStatus };
             upsertById(currentState.setoranList, mergedSet);
             if (mergedSet.jenis === 'sedekah' && (mergedSet.status === 'disetujui' || mergedSet.status === 'ditolak')) {
               currentState.sedekahList = (currentState.sedekahList || []).map((sdk: any) =>
@@ -3951,6 +4010,20 @@ function reconcileBalancesWithDeposits(state: any): { state: any; reconciledCoun
       s.memberRekening = m.nomorRekening;
       s.memberNomorAnggota = m.nomorAnggota;
       s.memberWilayah = m.wilayah;
+    }
+    // Self-heal stale status='pending' when deposit already has a canonical transaction or verifiedBy/verifiedAt
+    if (s.status === 'pending') {
+      const hasTxMatch = (Array.isArray(state.memberTransactions) ? state.memberTransactions : []).some(
+        (tx: any) =>
+          tx &&
+          !deletedTxSet.has(tx.id) &&
+          (tx.referensiId === s.id || tx.id === `tx-dep-${s.id}` || tx.id === `tx-sdk-${s.id}`)
+      );
+      if (hasTxMatch) {
+        s.status = 'disetujui';
+      } else if (s.verifiedAt || s.verifiedBy) {
+        s.status = 'ditolak';
+      }
     }
     validSetoran.push(s);
   });
@@ -6190,9 +6263,26 @@ async function startServer() {
         return { ...rest, hasBuktiOmitted: Boolean(buktiTransferUrl) };
       };
 
-      // GUARD STATUS TERMINAL GLOBAL: Jika sudah disetujui/ditolak oleh admin lain, jangan timpa & jangan kirim notifikasi ulang
-      if (dep.status === 'disetujui' || dep.status === 'ditolak') {
+      // GUARD STATUS TERMINAL GLOBAL: Jika sudah disetujui/ditolak (atau memiliki verifiedAt/verifiedBy) oleh admin lain, jangan timpa & jangan kirim notifikasi ulang
+      if (dep.status === 'disetujui' || dep.status === 'ditolak' || dep.verifiedAt || dep.verifiedBy) {
         const latestDep = (currentState.setoranList || []).find((s: any) => s.id === dep.id) || dep;
+        if (latestDep.status === 'pending') {
+          const hasTxMatch = (currentState.memberTransactions || []).some(
+            (tx: any) => tx && (tx.referensiId === latestDep.id || tx.id === `tx-dep-${latestDep.id}` || tx.id === `tx-sdk-${latestDep.id}`)
+          );
+          latestDep.status = hasTxMatch ? 'disetujui' : 'ditolak';
+          currentState.setoranList[depIndex] = latestDep;
+          saveDatabase(currentState, { skipFirestore: true, deferHeavyWork: true });
+          ensureServerFirestore()
+            .then(async (fsCtx) => {
+              if (!fsCtx) return;
+              const { db, doc, setDoc } = fsCtx;
+              const cleanDep = sanitizeServerDocForFirestore({ ...latestDep });
+              await setDoc(doc(db, 'setoran', latestDep.id), cleanDep, { merge: true }).catch(() => {});
+              serverFirestoreHashMap.set(`setoran/${latestDep.id}`, JSON.stringify(cleanDep));
+            })
+            .catch(() => {});
+        }
         const slimDep = toSlimDeposit(latestDep);
         const slimMem = toSlimMember(targetMember);
         broadcastEvent('SETORAN_UPDATED', {

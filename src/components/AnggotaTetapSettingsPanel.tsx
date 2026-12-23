@@ -105,11 +105,18 @@ export const AnggotaTetapSettingsPanel: React.FC<AnggotaTetapSettingsPanelProps>
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [state.pengaturanAnggotaTetap?.updatedAt]);
 
-  const pendingCount = (state.members || []).filter(
-    (m) => m.anggotaTetap?.status === 'pending'
-  ).length;
+  const isRegPending = (m: MemberUser) =>
+    m.anggotaTetap?.status === 'pending' &&
+    !m.anggotaTetap?.approvedAt &&
+    !m.anggotaTetap?.approvedBy &&
+    !m.anggotaTetap?.rejectedAt &&
+    !m.anggotaTetap?.rejectedBy;
+  const isCicilanPending = (c: AnggotaTetapCicilan) =>
+    c.status === 'pending' && !c.verifiedAt && !c.verifiedBy;
+
+  const pendingCount = (state.members || []).filter(isRegPending).length;
   const pendingCicilanCount = (state.members || []).filter((m) =>
-    (m.anggotaTetap?.cicilanPokok || []).some((c) => c.status === 'pending')
+    (m.anggotaTetap?.cicilanPokok || []).some(isCicilanPending)
   ).length;
   const tetapAktifCount = (state.members || []).filter((m) =>
     isMemberAnggotaTetapAktif(m)
@@ -128,10 +135,10 @@ export const AnggotaTetapSettingsPanel: React.FC<AnggotaTetapSettingsPanelProps>
       (m.nik || '').toLowerCase().includes(q) ||
       (m.wilayah || '').toLowerCase().includes(q);
     if (!matchQ) return false;
-    if (filterMember === 'pending') return m.anggotaTetap?.status === 'pending';
+    if (filterMember === 'pending') return isRegPending(m);
     if (filterMember === 'tetap') return isMemberAnggotaTetapAktif(m);
     if (filterMember === 'cicilan_pending') {
-      return (m.anggotaTetap?.cicilanPokok || []).some((c) => c.status === 'pending');
+      return (m.anggotaTetap?.cicilanPokok || []).some(isCicilanPending);
     }
     return true;
   });

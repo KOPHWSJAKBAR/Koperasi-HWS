@@ -189,7 +189,7 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
   useEffect(() => {
     if (!rejectingDeposit) return;
     const latest = (state.setoranList || []).find((s) => s.id === rejectingDeposit.id);
-    if (latest && latest.status !== 'pending') {
+    if (latest && (latest.status !== 'pending' || latest.verifiedBy || latest.verifiedAt)) {
       setRejectingDeposit(null);
       setRejectReasonInput('');
       setActionBanner({
@@ -2943,9 +2943,34 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
 
         {/* Quick Filter Status Tabs */}
         {(() => {
-          const baseList = isMember
+          const sedekahStatusById = new Map((state.sedekahList || []).map((sdk) => [sdk.id, sdk.status]));
+          const verifiedTxRefs = new Set<string>();
+          (state.memberTransactions || []).forEach((tx) => {
+            if (!tx) return;
+            if (tx.referensiId) verifiedTxRefs.add(tx.referensiId);
+            const m = String(tx.id || '').match(/^tx-(?:dep|sdk)-(.+)$/);
+            if (m) verifiedTxRefs.add(m[1]);
+          });
+          const getEffectiveStatus = (s: SetoranVerifikasi): 'pending' | 'disetujui' | 'ditolak' => {
+            if (s.status === 'disetujui' || (s as any).status === 'approved') return 'disetujui';
+            if (s.status === 'ditolak' || (s as any).status === 'rejected') return 'ditolak';
+            if (verifiedTxRefs.has(s.id)) return 'disetujui';
+            if (s.jenis === 'sedekah') {
+              const sdkSt = sedekahStatusById.get(s.id);
+              if (sdkSt === 'approved') return 'disetujui';
+              if (sdkSt === 'rejected') return 'ditolak';
+            }
+            if (s.verifiedBy || s.verifiedAt) return 'ditolak';
+            return 'pending';
+          };
+
+          const baseList = (isMember
             ? deduplicatedSetoranList.filter((s) => isOwnDeposit(s))
-            : deduplicatedSetoranList;
+            : deduplicatedSetoranList
+          ).map((s) => {
+            const eff = getEffectiveStatus(s);
+            return eff === s.status ? s : { ...s, status: eff };
+          });
           const pendingCount = baseList.filter((s) => s.status === 'pending').length;
           const disetujuiCount = baseList.filter((s) => s.status === 'disetujui').length;
           const ditolakCount = baseList.filter((s) => s.status === 'ditolak').length;
