@@ -165,6 +165,36 @@ html, body {
   animation: hws-dual-ring-ccw 0.72s linear infinite;
 }
 
+.hws-dual-ring-md {
+  position: relative;
+  display: inline-block;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+}
+
+.hws-dual-ring-md::before,
+.hws-dual-ring-md::after {
+  content: '';
+  position: absolute;
+  border-radius: 9999px;
+  border-style: solid;
+}
+
+.hws-dual-ring-md::before {
+  inset: 0;
+  border-width: 3px;
+  border-color: var(--hws-accent-10, #0a3b2e) transparent var(--hws-accent-10, #0a3b2e) transparent;
+  animation: hws-dual-ring-cw 1s linear infinite;
+}
+
+.hws-dual-ring-md::after {
+  inset: 6px;
+  border-width: 2.5px;
+  border-color: transparent #f59e0b transparent #f59e0b;
+  animation: hws-dual-ring-ccw 0.78s linear infinite;
+}
+
 /* ================= PENGATURAN TEMA WARNA PER PENGGUNA (DASHBOARD SETELAH LOGIN) ================= */
 html[data-hws-themed="true"] body,
 html[data-hws-themed="true"] .hws-glass-canvas {

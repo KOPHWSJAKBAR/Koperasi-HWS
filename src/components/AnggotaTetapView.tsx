@@ -1039,7 +1039,7 @@ export const AnggotaTetapView: React.FC<AnggotaTetapViewProps> = ({
                     <div className="text-[11px] text-slate-600">Pastikan foto KTP jelas, tidak terpotong, dan mudah terbaca.</div>
                   </div>
                   <label className="px-3.5 py-2 rounded-xl bg-[#072a21] hover:brightness-110 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5" />
+                    {isUploadingKtp ? <span className="hws-dual-ring-sm" aria-hidden="true" /> : <Upload className="w-3.5 h-3.5" />}
                     <span>{isUploadingKtp ? 'Mengunggah...' : ktpPhotoUrl ? 'Ganti Foto KTP' : 'Pilih Foto KTP'}</span>
                     <input
                       type="file"
@@ -1178,7 +1178,7 @@ export const AnggotaTetapView: React.FC<AnggotaTetapViewProps> = ({
                     <div className="text-[11px] text-slate-600">Screenshot/foto resi pembayaran QRIS sebesar {formatRupiah(nominalBayarAwal)}.</div>
                   </div>
                   <label className="px-3.5 py-2 rounded-xl bg-emerald-700 hover:bg-emerald-600 text-white font-bold text-xs inline-flex items-center gap-1.5 cursor-pointer">
-                    <Upload className="w-3.5 h-3.5" />
+                    {isUploadingBukti ? <span className="hws-dual-ring-sm" aria-hidden="true" /> : <Upload className="w-3.5 h-3.5" />}
                     <span>{isUploadingBukti ? 'Mengunggah...' : buktiPokokUrl ? 'Ganti Bukti' : 'Upload Bukti'}</span>
                     <input
                       type="file"

@@ -2325,8 +2325,8 @@ export const LoginView: React.FC<LoginViewProps> = ({
                               Masukkan jumlah hari atau nominal setoran di atas untuk membuat barcode QRIS Dinamis.
                             </div>
                           ) : isGeneratingRegQr ? (
-                            <div className="w-36 h-36 mx-auto bg-slate-50 rounded-xl border border-emerald-200 flex flex-col items-center justify-center gap-1.5">
-                              <RefreshCw className="w-6 h-6 text-emerald-600 animate-spin" />
+                            <div className="w-36 h-36 mx-auto bg-slate-50 rounded-xl border border-emerald-200 flex flex-col items-center justify-center gap-2">
+                              <div className="hws-dual-ring-md" role="status" aria-label="Membuat QRIS Dinamis" />
                               <span className="text-[10px] font-bold text-emerald-800">Membuat QRIS Dinamis...</span>
                             </div>
                           ) : regQrError ? (
@@ -2450,7 +2450,7 @@ export const LoginView: React.FC<LoginViewProps> = ({
                 >
                   {isRegistering ? (
                     <>
-                      <div className="w-3.5 h-3.5 border-2 border-white border-t-transparent rounded-full animate-spin" />
+                      <span className="hws-dual-ring-sm" aria-hidden="true" />
                       <span>Memproses Pendaftaran...</span>
                     </>
                   ) : (

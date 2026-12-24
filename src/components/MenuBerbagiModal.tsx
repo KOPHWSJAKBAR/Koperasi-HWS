@@ -2117,8 +2117,8 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
                               </div>
                             ) : isSedekahDynamicQrisActive ? (
                               isGeneratingSedekahQr ? (
-                                <div className="w-48 h-48 mx-auto bg-slate-50 rounded-xl p-3 border-2 border-emerald-200 flex flex-col items-center justify-center gap-2">
-                                  <RefreshCw className="w-7 h-7 text-emerald-600 animate-spin" />
+                                <div className="w-48 h-48 mx-auto bg-slate-50 rounded-xl p-3 border-2 border-emerald-200 flex flex-col items-center justify-center gap-2.5">
+                                  <div className="hws-dual-ring-md" role="status" aria-label="Membuat QRIS Dinamis" />
                                   <span className="text-[10px] font-bold text-emerald-800">
                                     Membuat QRIS Dinamis...
                                   </span>
@@ -3273,6 +3273,26 @@ export const MenuBerbagiModal: React.FC<MenuBerbagiModalProps> = ({
           </span>
         </div>
       </div>
+      {(isSubmittingDonasi || isSubmittingSalur) && (
+        <div
+          role="status"
+          aria-live="polite"
+          aria-label="Memproses berbagi"
+          className="fixed inset-0 z-[80] bg-[#041d17]/55 backdrop-blur-sm flex items-center justify-center p-4"
+        >
+          <div className="bg-white/95 backdrop-blur-2xl border border-white text-[#07261e] rounded-3xl px-8 py-7 shadow-2xl flex flex-col items-center text-center gap-4 max-w-xs w-full">
+            <div className="hws-dual-ring" aria-hidden="true" />
+            <div className="space-y-1">
+              <div className="text-sm font-extrabold text-[#07261e]">
+                {isSubmittingSalur ? 'Menyimpan Penyaluran...' : 'Mengirim Donasi...'}
+              </div>
+              <div className="text-xs text-slate-600 leading-relaxed">
+                Mohon tunggu sebentar, data sedang diproses.
+              </div>
+            </div>
+          </div>
+        </div>
+      )}
     </div>
   );
 };
