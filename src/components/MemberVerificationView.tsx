@@ -2508,8 +2508,8 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                       </div>
                     ) : isDynamicQrisActive ? (
                       isGeneratingDynamicQris ? (
-                        <div className="w-44 h-44 mx-auto bg-white p-3 rounded-2xl shadow-md border border-emerald-200 flex flex-col items-center justify-center gap-2.5">
-                          <div className="hws-dual-ring-md" role="status" aria-label="Membuat QRIS Dinamis" />
+                        <div className="w-44 h-44 mx-auto bg-white p-3 rounded-2xl shadow-md border border-emerald-200 flex flex-col items-center justify-center gap-2">
+                          <RefreshCw className="w-7 h-7 text-emerald-600 animate-spin" />
                           <span className="text-[10px] font-bold text-emerald-800">
                             Membuat QRIS Dinamis...
                           </span>
@@ -3254,16 +3254,9 @@ export const MemberVerificationView: React.FC<MemberVerificationViewProps> = ({
                                     type="button"
                                     disabled={approvingId === dep.id}
                                     onClick={() => handleApproveDeposit(dep)}
-                                    className="py-1 px-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-70 disabled:cursor-not-allowed text-white rounded-lg text-[11px] font-bold shadow transition-all flex items-center gap-1.5 cursor-pointer"
+                                    className="py-1 px-2.5 bg-emerald-600 hover:bg-emerald-500 disabled:opacity-40 disabled:cursor-not-allowed text-white rounded-lg text-[11px] font-bold shadow transition-all flex items-center gap-1 cursor-pointer"
                                   >
-                                    {approvingId === dep.id ? (
-                                      <>
-                                        <span className="hws-dual-ring-sm" aria-hidden="true" />
-                                        <span>Memproses...</span>
-                                      </>
-                                    ) : (
-                                      '✓ Setujui'
-                                    )}
+                                    {approvingId === dep.id ? 'Memproses...' : '✓ Setujui'}
                                   </button>
                                   <button
                                     type="button"

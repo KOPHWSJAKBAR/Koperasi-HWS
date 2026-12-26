@@ -420,9 +420,9 @@ export const GoogleDriveModal: React.FC<GoogleDriveModalProps> = ({
                 </div>
 
                 {isLoadingFiles ? (
-                  <div className="text-center py-6 text-slate-600 text-xs flex flex-col items-center justify-center gap-2.5">
-                    <div className="hws-dual-ring-md" role="status" aria-label="Memuat file Google Drive" />
-                    <span className="font-semibold">Memuat daftar file dari Google Drive...</span>
+                  <div className="text-center py-6 text-slate-600 text-xs flex items-center justify-center gap-2">
+                    <RefreshCw className="w-4 h-4 animate-spin text-amber-600" />
+                    <span>Memuat daftar file dari Google Drive...</span>
                   </div>
                 ) : files.length === 0 ? (
                   <div className="text-center py-6 text-slate-500 text-xs">

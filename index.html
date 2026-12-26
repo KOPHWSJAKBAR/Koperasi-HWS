@@ -141,35 +141,6 @@
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
-    <style>
-      @keyframes hws-splash-cw { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
-      @keyframes hws-splash-ccw { 0% { transform: rotate(360deg); } 100% { transform: rotate(0deg); } }
-      .hws-splash-dual-ring {
-        position: relative;
-        width: 48px;
-        height: 48px;
-        margin-top: 18px;
-      }
-      .hws-splash-dual-ring::before,
-      .hws-splash-dual-ring::after {
-        content: '';
-        position: absolute;
-        border-radius: 9999px;
-        border-style: solid;
-      }
-      .hws-splash-dual-ring::before {
-        inset: 0;
-        border-width: 3.5px;
-        border-color: #0a3b2e transparent #0a3b2e transparent;
-        animation: hws-splash-cw 1.05s linear infinite;
-      }
-      .hws-splash-dual-ring::after {
-        inset: 8px;
-        border-width: 3px;
-        border-color: transparent #f59e0b transparent #f59e0b;
-        animation: hws-splash-ccw 0.8s linear infinite;
-      }
-    </style>
   </head>
   <body class="hws-glass-canvas text-[#07261e] antialiased font-sans select-none">
     <div id="root">
@@ -181,8 +152,6 @@
           </div>
           <div class="text-xl font-black tracking-tight text-[#07261e]">KOPERASI HWS</div>
           <div class="text-xs text-slate-600 font-semibold mt-1">Koperasi Himpunan Wirausaha Sejahtera</div>
-          <div class="hws-splash-dual-ring" role="status" aria-label="Memuat aplikasi"></div>
-          <div class="text-[11px] font-semibold text-slate-500 mt-2.5">Memuat aplikasi...</div>
         </div>
       </div>
     </div>
